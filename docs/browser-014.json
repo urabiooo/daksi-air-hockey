@@ -1,0 +1,99 @@
+{
+  "version": "0.14.0",
+  "at": "2026-12-03T17:34:24.724295+00:00",
+  "origin": "https://leura-daksi.onrender.com/",
+  "browser": "Real cloud Chrome; manual UI actions through CUA",
+  "responsiveMethod": "Same-origin real application iframe via layout-preview.html; not physical-device or Telegram emulation",
+  "views": [
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "horizontalOverflow": false,
+      "canvas": [
+        266.25,
+        426
+      ],
+      "toolbarHeight": 44,
+      "settingsWidth": 320,
+      "settingsScrollWidth": 320,
+      "settingsScrollable": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "horizontalOverflow": false,
+      "canvas": [
+        384,
+        614.390625
+      ],
+      "pauseResume": true,
+      "pointerDrag": true
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "horizontalOverflow": false,
+      "canvas": [
+        233.75,
+        374
+      ],
+      "canvasTop": 8,
+      "canvasBottom": 382,
+      "toolbarHeight": 96,
+      "toolbarBottom": 360
+    },
+    {
+      "viewport": [
+        1000,
+        800
+      ],
+      "horizontalOverflow": false,
+      "canvas": [
+        477.5,
+        764
+      ],
+      "canvasTop": 18,
+      "canvasBottom": 782,
+      "toolbarBottom": 758
+    }
+  ],
+  "checked": [
+    "published lobby and navigation",
+    "settings sensitivity 1.25 / performance and persistence after reload",
+    "practice pointer input, pause, resume and menu",
+    "three case cards, odds, visible prices 250/350/400 and disabled real payments",
+    "accuracy drill",
+    "resize during practice and resume after focus loss",
+    "settings in 320px iframe scroll and remain inside viewport"
+  ],
+  "measurements": {
+    "drawP95MsApprox": 0.5,
+    "inputToCanvasMsObservedApprox": 9.9,
+    "observedFpsRange": [
+      1,
+      12
+    ],
+    "observedFrameP95MsMaxApprox": 1016.5,
+    "limitations": "Cloud rAF had long pauses; 60fps is not confirmed. Input measurement excludes sensor, display and server latency."
+  },
+  "notVerified": [
+    "physical touch hardware",
+    "native Telegram Android/iOS/Desktop",
+    "real user /start delivery",
+    "live Stars payment",
+    "complete 0.14 browser UI match; full match tested separately with public WebSocket clients"
+  ],
+  "screenshots": [
+    "docs/screenshots/014-lobby.jpg",
+    "docs/screenshots/014-arena.jpg",
+    "docs/screenshots/014-cases.jpg",
+    "docs/screenshots/014-settings.jpg",
+    "docs/screenshots/014-mobile.jpg"
+  ]
+}

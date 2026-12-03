@@ -1,0 +1,48 @@
+{
+  "version": "0.14.0",
+  "at": "2026-12-03T17:14:23.658Z",
+  "origin": "https://leura-daksi.onrender.com",
+  "accounts": "isolated dev fixtures",
+  "checks": [
+    {
+      "case": "club",
+      "reward": "arena-dusk",
+      "duplicateRequestSameReceipt": true,
+      "equipped": true,
+      "balance": 1850
+    },
+    {
+      "case": "neon",
+      "reward": "trail-photon",
+      "duplicateRequestSameReceipt": true,
+      "equipped": true,
+      "balance": 2150
+    },
+    {
+      "case": "arena",
+      "reward": "arena-frost",
+      "duplicateRequestSameReceipt": true,
+      "equipped": true,
+      "balance": 1850
+    },
+    {
+      "privacySaved": true
+    },
+    {
+      "fullMatch": "5b62d22a-1969-4c6e-9ae2-721446bd3934",
+      "score": {
+        "blue": 4,
+        "red": 5
+      },
+      "reason": "goals",
+      "wallSeconds": 107,
+      "reconnected": true
+    },
+    {
+      "mutualRematch": true,
+      "friendlyNoRating": true,
+      "matchId": "e3958756-d3f1-42be-a5d2-58a9cef500ec"
+    }
+  ],
+  "passed": true
+}

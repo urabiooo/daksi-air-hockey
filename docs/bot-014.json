@@ -1,0 +1,25 @@
+[
+  {
+    "method": "getMe",
+    "ok": true,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00",
+    "username": "test_daksi_bot"
+  },
+  {
+    "method": "getChatMenuButton",
+    "ok": true,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00",
+    "url": "https://leura-daksi.onrender.com/?launch=telegram",
+    "text": "ОТКРЫТЬ LEURA"
+  },
+  {
+    "method": "getWebhookInfo",
+    "ok": true,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00",
+    "url": "https://leura-daksi.onrender.com/api/telegram/webhook",
+    "pending_updates": 0,
+    "last_error": "Wrong response from the webhook: 500 Internal Server Error",
+    "last_error_at": "2026-12-03T16:35:46+00:00",
+    "historical_error_diagnosis": "Render log at 2026-12-03T16:35:46.767Z: Telegram connection ETIMEDOUT; before 0.14 deployment. No new incoming Telegram message was sent in this check."
+  }
+]

@@ -1,0 +1,7 @@
+{
+  "scenarios": 100,
+  "ticks": 120000,
+  "durationMs": 787.468908,
+  "meanMsPerTick": 0.0065622409,
+  "scope": "Node CPU simulation only, not device rendering or network latency"
+}

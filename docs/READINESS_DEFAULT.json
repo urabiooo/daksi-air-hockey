@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-02T18:10:16.222Z",
+  "checkedAt": "2026-12-03T17:29:43.277Z",
   "scope": "Local API/assets and offline configuration only; no Bot API or public network probes",
   "health": {
     "service": "LEURA",
     "ok": true,
-    "version": "0.12.7",
+    "version": "0.14.0",
     "server": {
       "ready": true,
       "status": "ready",
@@ -76,6 +76,10 @@
   },
   "assets": [
     {
+      "path": "js/runtime-config.js",
+      "status": 200
+    },
+    {
       "path": "style-1.css",
       "status": 200
     },
@@ -101,6 +105,10 @@
     },
     {
       "path": "style-telegram.css",
+      "status": 200
+    },
+    {
+      "path": "style-comfort.css",
       "status": 200
     },
     {
@@ -149,6 +157,14 @@
     },
     {
       "path": "js/online_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/comfort.js",
+      "status": 200
+    },
+    {
+      "path": "js/social.js",
       "status": 200
     },
     {

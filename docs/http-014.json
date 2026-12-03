@@ -1,0 +1,47 @@
+[
+  {
+    "path": "/api/health",
+    "status": 200,
+    "secretProvided": false,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00",
+    "version": "0.14.0",
+    "server": {
+      "ready": true,
+      "status": "ready",
+      "physics": "authoritative-120hz",
+      "active_matches": 0,
+      "queue": 0
+    },
+    "payments": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "dev_auth": false
+  },
+  {
+    "path": "/api/ready",
+    "status": 200,
+    "secretProvided": false,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00",
+    "ok": true,
+    "storage": "postgres"
+  },
+  {
+    "path": "/api/telegram/webhook",
+    "status": 200,
+    "secretProvided": true,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00"
+  },
+  {
+    "path": "/api/telegram/webhook",
+    "status": 403,
+    "secretProvided": false,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00"
+  },
+  {
+    "path": "/api/dev/session",
+    "status": 403,
+    "secretProvided": false,
+    "checkedAt": "2026-12-03T17:24:36.756502+00:00"
+  }
+]
