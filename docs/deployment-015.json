@@ -50,5 +50,24 @@
   "ready": {
     "ok": true,
     "storage": "postgres"
+  },
+  "verificationScope": {
+    "botApi": "setChatMenuButton and getChatMenuButton confirmed the versioned URL; webhook read back with zero pending updates",
+    "miniApp": "public HTTPS assets and authenticated WSS verified by docs/public-015.json",
+    "telegramDevice": false,
+    "healthNote": "The application health endpoint reports its own persisted diagnostic probes as unchecked on this ephemeral host; external checks above do not change those fields."
+  },
+  "realProgress": {
+    "players": 3,
+    "beforeDigest": "a2ded55639f61acb1c5a4d01c28e4925",
+    "afterDigest": "a2ded55639f61acb1c5a4d01c28e4925",
+    "unchanged": true
+  },
+  "qaAccountsDisabled": 4,
+  "releaseDeploy": {
+    "id": "dep-dc8rol7lot8c738l5n5g",
+    "commit": "35e39d746406ee730b4b6f58f03f9e8eff2970d9",
+    "state": "live",
+    "finishedAt": "2026-12-03T19:01:37.631688Z"
   }
 }

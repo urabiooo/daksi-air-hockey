@@ -1,0 +1,73 @@
+{
+  "version": "0.15.0",
+  "browser": "Chrome cloud CUA",
+  "realTelegramDevice": false,
+  "settingsPersistedAfterReload": {
+    "caseAnimation": "quick",
+    "quality": "performance",
+    "sensitivity": 1.25,
+    "metrics": true,
+    "contrast": true,
+    "ai": "easy"
+  },
+  "layouts": [
+    {
+      "viewport": [
+        320,
+        568
+      ],
+      "documentWidth": 320,
+      "scrollWidth": 320,
+      "canvas": [
+        266.25,
+        426
+      ]
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "canvas": [
+        384,
+        614.390625
+      ]
+    },
+    {
+      "viewport": [
+        844,
+        390
+      ],
+      "documentWidth": 844,
+      "scrollWidth": 844,
+      "canvas": [
+        233.75,
+        374
+      ]
+    }
+  ],
+  "practiceMeasurements": {
+    "fpsObservedRange": [
+      1,
+      12
+    ],
+    "drawMsObservedRange": [
+      0.3,
+      0.6
+    ],
+    "frameIntervalP95MaxMs": 1016.5,
+    "inputToFrameOneObservationMs": 24.3,
+    "smooth60fpsConfirmed": false
+  },
+  "casePreview": "Full opening stage and settled server-style reel observed; preview explicitly does not grant items.",
+  "phoneLobbySettingsVerified": true,
+  "caseInstantAndSkipVerified": true,
+  "caseModal320": {
+    "width": 296,
+    "height": 399.140625,
+    "x": 12,
+    "y": 84.421875,
+    "clientWidth": 294,
+    "scrollWidth": 294
+  }
+}
