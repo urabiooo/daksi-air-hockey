@@ -1,0 +1,26 @@
+{
+  "scope": "CPU shared collision prediction only; no display or device touch measurement",
+  "results": [
+    {
+      "mode": "ranked",
+      "predictionFrames": 12000,
+      "meanMs": 0.15006131583333274,
+      "p95Ms": 0.45088099999975384,
+      "maxMs": 15.420413000000053
+    },
+    {
+      "mode": "duo",
+      "predictionFrames": 12000,
+      "meanMs": 0.19647789641666577,
+      "p95Ms": 1.015447000000222,
+      "maxMs": 19.093524000000343
+    },
+    {
+      "mode": "ricochet",
+      "predictionFrames": 12000,
+      "meanMs": 0.06854485191667255,
+      "p95Ms": 0.048840999999811174,
+      "maxMs": 10.087016999999832
+    }
+  ]
+}

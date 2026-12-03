@@ -4,3 +4,6 @@
 @media(max-height:620px){.arena-edition .reward-reel{height:145px;min-height:135px}.arena-edition .reward-tile{height:125px;gap:3px}.arena-edition .reward-tile .item-art{min-height:68px;height:68px}.arena-edition .reward-dialog{padding-top:15px;padding-bottom:15px}.arena-edition .reward-result h2{font-size:20px;margin:6px 0}.reward-progress{margin:8px 0}.case-opening-stage{height:145px}.arena-edition .reward-skip{margin:3px 0;min-height:40px}.reward-actions{padding-top:6px}}
 
 .case-demo{width:100%;margin-top:10px;min-height:44px}.case-odds{margin-top:10px}
+/* Settings remain reachable from the phone lobby, before a match starts. */
+.arena-edition .settings-card{background:#192335;border-color:#435269}
+@media(max-width:900px){.arena-edition .topbar-right .profile-button{display:none}.arena-edition .topbar-settings{display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid #3a465b;border-radius:10px;background:#1a2333;color:#d9edb5}.arena-edition .topbar-settings svg{width:19px;height:19px;fill:none;stroke:currentColor}}

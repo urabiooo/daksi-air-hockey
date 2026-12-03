@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-12-03T18:54:54.151Z",
+  "botMenu": {
+    "text": "LEURA 0.15 · ИГРАТЬ",
+    "url": "https://leura-daksi.onrender.com/?launch=telegram&v=0.15.0"
+  },
+  "webhook": {
+    "url": "https://leura-daksi.onrender.com/api/telegram/webhook",
+    "pending": 0
+  },
+  "health": {
+    "service": "LEURA",
+    "ok": true,
+    "version": "0.15.0",
+    "server": {
+      "ready": true,
+      "status": "ready",
+      "physics": "authoritative-120hz",
+      "active_matches": 0,
+      "queue": 0
+    },
+    "bot": {
+      "configured": true,
+      "ready": false,
+      "status": "unchecked",
+      "hint": "Проверь Bot API командой npm run diagnose. Получение /start проверяется отдельно."
+    },
+    "bot_runtime": {
+      "configured": true,
+      "ready": false,
+      "status": "unchecked",
+      "hint": "Процесс получения команд бота ещё не подтверждён."
+    },
+    "public_https": {
+      "configured": true,
+      "url": "https://leura-daksi.onrender.com",
+      "ready": false,
+      "status": "unchecked",
+      "api_reachable": false,
+      "application_ready": false,
+      "device_verified": false,
+      "hint": "Локальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно."
+    },
+    "payments": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "dev_auth": false
+  },
+  "ready": {
+    "ok": true,
+    "storage": "postgres"
+  }
+}

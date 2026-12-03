@@ -1,0 +1,1 @@
+{"version":"0.15.0","localApi":200,"assets":29,"botConfigured":false,"botVerified":false,"publicHttpsConfigured":false,"publicHttpsVerified":false,"paymentsEnabled":false,"publicSecretScan":"passed"}
