@@ -1,0 +1,15 @@
+{
+  "checks": [
+    "Original file replaced at same path retains exact legacy profile",
+    "Standalone shared physics works without HTTP server or Telegram",
+    "Settings export produces valid practice JSON",
+    "UI import restores same state and keeps previous backup",
+    "Standalone training enters playing phase"
+  ],
+  "pageErrors": [],
+  "scope": "Standalone file:// in Chromium; not Telegram or public hosting",
+  "success": true,
+  "browser": "158.0.8127.0",
+  "testedAt": "2026-12-01T18:07:31.958Z",
+  "testedVersion": "0.12.0"
+}

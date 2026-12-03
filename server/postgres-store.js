@@ -1,0 +1,524 @@
+'use strict';
+
+// PostgreSQL implementation of the same LEURA economy rules as store.js.
+const {
+  randomUUID,
+  randomBytes,
+  randomInt
+} = require('node:crypto');
+const Ranks = require('../public/js/ranks.js');
+const {
+  CATALOG,
+  BOXES,
+  PACKS,
+  DEFAULTS,
+  SEASON,
+  league,
+  hash,
+  fail
+} = require('./store.js');
+const {
+  createPostgresDatabase
+} = require('./postgres-db.js');
+async function createPostgresStore(options = {}) {
+  const db = await createPostgresDatabase(options);
+  const tx = async fn => await db.transaction(fn);
+  async function row(id) {
+    return await db.prepare('SELECT * FROM users WHERE id=?').get(id);
+  }
+  async function user(id) {
+    const u = await row(id);
+    if (!u) return null;
+    const stats = JSON.parse(u.stats);
+    stats.peakRating = Math.max(stats.peakRating || 0, u.rating);
+    const titles = Ranks.titles(stats),
+      selected = titles.find(t => t.id === u.title_id && t.unlocked) || titles[0];
+    return {
+      id: u.id,
+      telegram_id: u.telegram_id,
+      name: u.name,
+      display_name: u.name,
+      telegram_username: u.telegram_username,
+      telegram_name: u.telegram_name,
+      dev: !!u.dev,
+      rating: u.rating,
+      dr: u.rating,
+      ...league(u.rating),
+      ratingSystem: Ranks.VERSION,
+      balance: u.balance,
+      chips: u.balance,
+      currency: 'лэйры',
+      owned: JSON.parse(u.owned),
+      inventory: JSON.parse(u.owned),
+      equipped: JSON.parse(u.equipped),
+      stats,
+      matches: stats.matches,
+      wins: stats.wins,
+      losses: stats.losses,
+      banned: !!u.banned,
+      title: selected.name,
+      title_id: selected.id,
+      title_color: selected.color,
+      titles,
+      created_at: u.created_at
+    };
+  }
+  async function createUser({
+    id,
+    telegramId = null,
+    name = 'Игрок',
+    username = '',
+    dev = false
+  }) {
+    return tx(async()=>{
+    // Only the verified initData route supplies Telegram identity. Never identify
+    // accounts by a mutable username, or accept a client-selected competitive name.
+    const clean = Array.from(String(name).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim()).slice(0, 48).join('') || 'Игрок';
+    const handle = telegramId && typeof username === 'string' && /^[a-z0-9_]{1,64}$/i.test(username) ? username : '';
+    const display = handle ? '@' + handle : clean;
+    const exists = await row(id);
+    if (!exists) {
+      await db.prepare('INSERT INTO users(id,telegram_id,name,dev,rating,owned,equipped,stats,created_at,telegram_username,telegram_name) VALUES(?,?,?,?,0,?,?,?,?,?,?)').run(id, telegramId, display, Number(dev), JSON.stringify(Object.values(DEFAULTS)), JSON.stringify(DEFAULTS), JSON.stringify({
+        matches: 0,
+        wins: 0,
+        losses: 0,
+        draws: 0,
+        goalsFor: 0,
+        goalsAgainst: 0,
+        xp: 0,
+        level: 1,
+        peakRating: 0
+      }), Date.now(), handle, telegramId ? clean : '');
+    } else if (telegramId) {
+      await db.prepare('UPDATE users SET name=?,telegram_username=?,telegram_name=? WHERE id=?').run(display, handle, clean, id);
+    }
+    return await user(id);
+    });
+  }
+  async function session(id) {
+    const token = randomBytes(32).toString('base64url');
+    await db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token), id, Date.now() + 86400000);
+    await db.prepare('DELETE FROM sessions WHERE expires_at<?').run(Date.now());
+    return token;
+  }
+  async function authenticate(token) {
+    if (typeof token !== 'string' || token.length > 150) return null;
+    const s = await db.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?').get(hash(token), Date.now());
+    return s ? await user(s.user_id) : null;
+  }
+  async function audit(actor, action, target, data = {}) {
+    await db.prepare('INSERT INTO audit(actor,action,target,data,created_at) VALUES(?,?,?,?,?)').run(actor, action, target, JSON.stringify(data), Date.now());
+  }
+  async function idempotent(id, key, request, fn) {
+    if (typeof key !== 'string' || !/^[A-Za-z0-9_.:-]{8,128}$/.test(key)) fail(400, 'Нужен корректный Idempotency-Key.', 'idempotency_required');
+    const digest = hash(JSON.stringify(request));
+    return await tx(async () => {
+      const old = await db.prepare('SELECT * FROM receipts WHERE user_id=? AND key=?').get(id, key);
+      if (old) {
+        if (old.request_hash !== digest) fail(409, 'Этот ключ уже использован для другого действия.', 'idempotency_conflict');
+        return {
+          ...JSON.parse(old.response),
+          duplicate_request: true
+        };
+      }
+      const result = await fn();
+      await db.prepare('INSERT INTO receipts VALUES(?,?,?,?,?)').run(id, key, digest, JSON.stringify(result), Date.now());
+      return result;
+    });
+  }
+  async function purchase(id, itemId, key) {
+    return await idempotent(id, key, {
+      action: 'purchase',
+      itemId
+    }, async () => {
+      const u = await user(id),
+        item = CATALOG.find(i => i.id === itemId);
+      if (!item) fail(404, 'Предмет не найден.');
+      if (u.owned.includes(itemId)) return {
+        ok: true,
+        already_owned: true,
+        user: u
+      };
+      if (u.balance < item.price) fail(409, 'Недостаточно лэйров.', 'insufficient_funds');
+      u.owned.push(itemId);
+      await db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price, JSON.stringify(u.owned), id);
+      await audit(id, 'purchase', itemId, {
+        spent: item.price
+      });
+      return {
+        ok: true,
+        item,
+        spent: item.price,
+        user: await user(id)
+      };
+    });
+  }
+  async function equip(id, itemId, key) {
+    return await idempotent(id, key, {
+      action: 'equip',
+      itemId
+    }, async () => {
+      const u = await user(id),
+        item = CATALOG.find(i => i.id === itemId);
+      if (!item || !u.owned.includes(itemId)) fail(409, 'Предмет отсутствует в серверной коллекции.');
+      u.equipped[item.type] = itemId;
+      await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(u.equipped), id);
+      await audit(id, 'equip', itemId);
+      return {
+        ok: true,
+        user: await user(id)
+      };
+    });
+  }
+  async function equipTitle(id, titleId, key) {
+    return await idempotent(id, key, {
+      action: 'title',
+      titleId
+    }, async () => {
+      const title = (await user(id)).titles.find(t => t.id === titleId && t.unlocked);
+      if (!title) fail(409, 'Этот титул ещё не заслужен.', 'title_locked');
+      await db.prepare('UPDATE users SET title_id=? WHERE id=?').run(titleId, id);
+      await audit(id, 'title', titleId);
+      return {
+        ok: true,
+        user: await user(id)
+      };
+    });
+  }
+  // Called only within an enclosing transaction: currency purchase or verified payment.
+  async function awardBox(id, box, {
+    currency = 'layr',
+    spent = box.price,
+    order_id = null
+  } = {}) {
+    const u = await user(id),
+      cost = currency === 'layr' ? spent : 0;
+    if (u.balance < cost) fail(409, 'Недостаточно лэйров.', 'insufficient_funds');
+    const roll = randomInt(1000000) / 1000000;
+    let total = 0;
+    const reward = box.rewards.find(r => (total += r.probability) > roll) || box.rewards.at(-1),
+      item = CATALOG.find(i => i.id === reward.item_id);
+    const duplicate = u.owned.includes(item.id),
+      refund = duplicate ? Math.floor(item.price * .25) : 0;
+    if (!duplicate) u.owned.push(item.id);
+    await db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost, refund, JSON.stringify(u.owned), id);
+    const result = {
+      ok: true,
+      id: randomUUID(),
+      at: Date.now(),
+      box_id: box.id,
+      item,
+      duplicate,
+      refund,
+      probability: reward.probability,
+      currency,
+      spent,
+      order_id
+    };
+    await db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id, id, JSON.stringify(result), result.at);
+    await audit(id, 'box', result.id, {
+      boxId: box.id,
+      item_id: item.id,
+      refund,
+      currency,
+      spent,
+      order_id
+    });
+    return result;
+  }
+  async function openBox(id, boxId, key) {
+    return await idempotent(id, key, {
+      action: 'box',
+      boxId
+    }, async () => {
+      const box = BOXES.find(b => b.id === boxId);
+      if (!box) fail(404, 'Ящик не найден.');
+      return {
+        ...(await awardBox(id, box)),
+        user: await user(id)
+      };
+    });
+  }
+  async function gift(id, recipientId, itemId, key) {
+    return await idempotent(id, key, {
+      action: 'gift',
+      recipientId,
+      itemId
+    }, async () => {
+      if (id === recipientId) fail(400, 'Выбери другого получателя.');
+      const from = await user(id),
+        to = await user(recipientId),
+        item = CATALOG.find(i => i.id === itemId);
+      if (!to || to.banned) fail(404, 'Получатель не найден.');
+      if (from.dev !== to.dev) fail(403, 'Тестовые и реальные аккаунты имеют отдельную экономику.');
+      if (!item || item.price === 0 || !from.owned.includes(itemId)) fail(409, 'Можно подарить принадлежащий тебе платный косметический предмет.');
+      if (to.owned.includes(itemId)) fail(409, 'У получателя уже есть этот предмет.');
+      from.owned = from.owned.filter(x => x !== itemId);
+      if (from.equipped[item.type] === itemId) from.equipped[item.type] = DEFAULTS[item.type];
+      to.owned.push(itemId);
+      await db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(from.owned), JSON.stringify(from.equipped), id);
+      await db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(to.owned), to.id);
+      await audit(id, 'gift', to.id, {
+        item_id: itemId
+      });
+      return {
+        ok: true,
+        item,
+        recipient: {
+          id: to.id,
+          name: to.name
+        },
+        user: await user(id)
+      };
+    });
+  }
+  async function beginMatch(id, blue, red) {
+    await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id, blue, red, Date.now());
+  }
+  async function finishMatch(id, result) {
+    return await tx(async () => {
+      const m = await db.prepare('SELECT * FROM matches WHERE id=?').get(id);
+      if (!m) fail(404, 'Матч не найден.');
+      if (m.status !== 'active') return {
+        duplicate: true,
+        ...JSON.parse(m.result || '{}')
+      };
+      const blue = await user(m.blue_id),
+        red = await user(m.red_id),
+        draw = result.winner === 'draw',
+        voided = !!result.void;
+      const at = Date.now(),
+        data = {
+          ...result,
+          id,
+          at,
+          ratingSystem: Ranks.VERSION,
+          players: {}
+        };
+      const pairCount = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(blue.id, at - 86400000, red.id)).n;
+      for (const [side, u, other] of [['blue', blue, red], ['red', red, blue]]) {
+        const won = result.winner === side;
+        const ratingChange = Ranks.change({
+          rating: u.rating,
+          opponentRating: other.rating,
+          won,
+          draw,
+          voided,
+          reason: result.reason,
+          elapsed: result.elapsed
+        });
+        if (!voided && pairCount >= 3) {
+          ratingChange.delta = 0;
+          ratingChange.rule = 'repeated_pair';
+          ratingChange.penalty = false;
+        }
+        const start = Date.parse(new Date(at).toISOString().slice(0, 10) + 'T00:00:00Z');
+        const n = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(u.id, start)).n;
+        const short = ['forfeit', 'disconnect'].includes(result.reason) && Number.isFinite(result.elapsed) && result.elapsed < 60;
+        const reward = !voided && !short && pairCount < 3 && n < 20 ? draw ? 45 : won ? 80 : 30 : 0;
+        const rating = Math.max(0, u.rating + ratingChange.delta),
+          stats = {
+            ...u.stats
+          };
+        if (!voided) {
+          stats.matches++;
+          stats.wins += +won;
+          stats.losses += +(!won && !draw);
+          stats.draws += +draw;
+          stats.goalsFor += result.score[side];
+          stats.goalsAgainst += result.score[side === 'blue' ? 'red' : 'blue'];
+          stats.xp += reward;
+          stats.level = Math.floor(stats.xp / 300) + 1;
+          stats.peakRating = Math.max(stats.peakRating || 0, rating);
+        }
+        await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(rating, reward, JSON.stringify(stats), u.id);
+        const record = {
+          id,
+          at,
+          opponent: other.name,
+          opponent_id: other.id,
+          opponentRating: other.rating,
+          opponentRank: other.rankLabel,
+          scoreFor: result.score[side],
+          scoreAgainst: result.score[side === 'blue' ? 'red' : 'blue'],
+          won,
+          draw,
+          delta: rating - u.rating,
+          ratingBefore: u.rating,
+          ratingAfter: rating,
+          rankBefore: league(u.rating).rankLabel,
+          rankAfter: league(rating).rankLabel,
+          reward,
+          reason: result.reason,
+          elapsed: result.elapsed,
+          void: voided,
+          ratingSystem: Ranks.VERSION,
+          ratingRule: ratingChange.rule,
+          penalty: ratingChange.penalty
+        };
+        await db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id, u.id, JSON.stringify(record), at);
+        data.players[side] = record;
+      }
+      await db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data), id);
+      await audit('server', 'match_result', id, {
+        winner: result.winner,
+        reason: result.reason
+      });
+      return data;
+    });
+  }
+  async function history(id) {
+    return (await db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));
+  }
+  async function boxHistory(id) {
+    return (await db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));
+  }
+  async function leaderboard(dev) {
+    return await Promise.all((await db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev))).map(async (r, i) => {
+      const u = await user(r.id);
+      return {
+        rank: i + 1,
+        id: u.id,
+        name: u.name,
+        display_name: u.name,
+        rating: u.rating,
+        dr: u.rating,
+        league: u.league,
+        division: u.division,
+        stats: u.stats,
+        matches: u.matches,
+        wins: u.wins,
+        title: u.title,
+        rankLabel: u.rankLabel,
+        color: u.color,
+        stageOrdinal: u.stageOrdinal
+      };
+    }));
+  }
+  async function users(q = '') {
+    return await Promise.all((await db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%' + q + '%', '%' + q + '%')).map(async r => await user(r.id)));
+  }
+  async function ban(actor, id, banned, reason, key) {
+    return await idempotent(actor, key, {
+      action: 'ban',
+      id,
+      banned,
+      reason
+    }, async () => {
+      if (!(await row(id))) fail(404, 'Игрок не найден.');
+      if (actor === id) fail(400, 'Нельзя заблокировать свой аккаунт.');
+      await db.prepare('UPDATE users SET banned=? WHERE id=?').run(Number(banned), id);
+      await audit(actor, banned ? 'ban' : 'unban', id, {
+        reason
+      });
+      return {
+        ok: true,
+        user: await user(id)
+      };
+    });
+  }
+  async function audits() {
+    return (await db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 150').all()).map(r => ({
+      ...r,
+      data: JSON.parse(r.data)
+    }));
+  }
+  async function createInvoice(u, key, signature, product) {
+    return await idempotent(u.id, key, signature, async () => {
+      const id = randomUUID(),
+        payload = 'leura:' + id,
+        box = product.kind === 'box' ? product.box : null,
+        pack = product.pack;
+      await db.prepare("INSERT INTO invoices(id,user_id,payload,telegram_id,stars,chips,status,created_at,product) VALUES(?,?,?,?,?,?,'pending',?,?)").run(id, u.id, payload, u.telegram_id, box ? box.stars : pack.stars, box ? 0 : pack.chips, Date.now(), JSON.stringify(product));
+      return {
+        ok: true,
+        id,
+        payload
+      };
+    });
+  }
+  async function acceptCheckout(q) {
+    return await tx(async () => {
+      const tg = require('./telegram.js'),
+        order = await db.prepare('SELECT * FROM invoices WHERE payload=?').get(q.invoice_payload);
+      if (!order || (await user(order.user_id))?.banned || order.status === 'paid' || Date.now() - order.created_at > 900000) fail(409, 'Счёт истёк или уже оплачен.');
+      tg.validatePreCheckout(q, {
+        payload: order.payload,
+        telegramId: order.telegram_id,
+        stars: order.stars
+      });
+      const previous = await db.prepare("SELECT data FROM audit WHERE action='checkout' AND target=? ORDER BY id DESC LIMIT 1").get(order.id);
+      if (previous && JSON.parse(previous.data).query_id !== q.id) fail(409, 'Счёт уже используется.');
+      if (!previous) await audit('telegram', 'checkout', order.id, {
+        query_id: q.id
+      });
+    });
+  }
+  async function settlePayment(order, verified) {
+    return await tx(async () => {
+      const fresh = await db.prepare('SELECT * FROM invoices WHERE id=?').get(order.id);
+      if (fresh.status === 'paid') {
+        if (fresh.charge_id !== verified.chargeId) await audit('telegram', 'duplicate_charge_alert', fresh.id, {
+          charge_id: verified.chargeId
+        });
+        return;
+      }
+      const used = await db.prepare('SELECT id FROM invoices WHERE charge_id=?').get(verified.chargeId);
+      if (used && used.id !== order.id) fail(409, 'Этот платёж уже обработан.', 'charge_already_used');
+      await db.prepare("UPDATE invoices SET status='paid',charge_id=? WHERE id=?").run(verified.chargeId, order.id);
+      const product = fresh.product ? JSON.parse(fresh.product) : {
+        kind: 'layrs'
+      };
+      let fulfillment;
+      if (product.kind === 'box') fulfillment = await awardBox(order.user_id, product.box, {
+        currency: 'XTR',
+        spent: order.stars,
+        order_id: order.id
+      });else {
+        await db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(order.chips, order.user_id);
+        fulfillment = {
+          kind: 'layrs',
+          amount: order.chips
+        };
+      }
+      await db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment), order.id);
+      await audit('telegram', 'payment', order.id, {
+        kind: product.kind,
+        chips: order.chips,
+        stars: order.stars
+      });
+    });
+  }
+  return {
+    createInvoice,
+    acceptCheckout,
+    settlePayment,
+    db,
+    tx,
+    user,
+    row,
+    createUser,
+    session,
+    authenticate,
+    audit,
+    idempotent,
+    purchase,
+    equip,
+    equipTitle,
+    openBox,
+    awardBox,
+    gift,
+    beginMatch,
+    finishMatch,
+    history,
+    boxHistory,
+    leaderboard,
+    users,
+    ban,
+    audits,
+    close: async () => await db.close()
+  };
+}
+module.exports = {
+  createPostgresStore
+};

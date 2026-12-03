@@ -1,0 +1,10 @@
+{
+  "testedAt": "2026-12-02T16:48:30.135Z",
+  "version": "0.12.4",
+  "scope": "Temporary public Serveo port 443 HTTPS/WSS from Linux, real Chromium with emulated Telegram SDK; no owner bot changes, no physical phone",
+  "checks": [],
+  "errors": [],
+  "success": false,
+  "failure": "Не удалось найти serveo.net через DNS этой сети. Токен бота менять не нужно.\ngetaddrinfo serveo.net: Temporary failure in name resolution",
+  "failureCode": "SSH_DNS"
+}

@@ -1,0 +1,473 @@
+/* LEURA connected account UI. All competitive and economic authority belongs to the server. */
+(() => {
+  'use strict';
+  const apiOrigin=(()=>{const value=window.LEURA_API_ORIGIN;if(!value)return location.origin;const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash)throw Error('Некорректный адрес сервера LEURA.');return u.origin;})();
+  window.LeuraApiOrigin=apiOrigin;
+  const $ = selector => document.querySelector(selector);
+  const $$ = selector => [...document.querySelectorAll(selector)];
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const num = value => new Intl.NumberFormat('ru-RU').format(Number(value) || 0);
+  const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
+  const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+  const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
+  const types = {paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
+  const receiptCost=r=>Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
+  const rarityColor=item=>({'Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
+  const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
+  let me = null, token = '', health = null, catalog = null, connected = false, lastError = '', toastTimer;
+  let ratingRequest = 0, shopRequest = 0, adminRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
+  const activeInvoices=new Set();
+  const caseReceipts=new Map();
+  let casesRequest=0,rewardFinish=null,shownReward=null;
+  let previousFocus = null, giftBusy = false, activeSupply = 'items', booting = null;
+  let pendingKeys = Object.create(null);
+  try { const saved = JSON.parse(sessionStorage.getItem('leura.pending.operations') || '{}');
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) for (const [key,value] of Object.entries(saved))
+      if (typeof value === 'string' && /^[A-Za-z0-9_.:-]{8,128}$/.test(value)) pendingKeys[key] = value;
+  } catch {}
+
+  function notify(message) {
+    const node = $('#toast'); if (!node) return;
+    node.textContent = message; node.classList.add('show'); clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => node.classList.remove('show'), 4000);
+  }
+  function storeKeys() { try { sessionStorage.setItem('leura.pending.operations', JSON.stringify(pendingKeys)); } catch {} }
+  function operationKey(signature) { if (!pendingKeys[signature]) { pendingKeys[signature] = uuid(); storeKeys(); } return pendingKeys[signature]; }
+  function clearOperation(signature) { delete pendingKeys[signature]; storeKeys(); }
+  async function request(path, options = {}) {
+    if (!/^\/api\//.test(path) || path.includes('://')) throw new Error('Недопустимый адрес API.');
+    if (!/^https?:$/.test(location.protocol)) throw new Error('Сетевой режим запускается через START_LEURA, а не двойным щелчком по HTML.');
+    const headers = {...options.headers};
+    if (token) headers.Authorization = 'Bearer ' + token;
+    let body = options.body;
+    if (body && typeof body !== 'string') { body = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), options.timeout || 10000);
+    try {
+      const response = await fetch(apiOrigin+path, {...options, headers, body, cache:'no-store', signal:options.signal || controller.signal});
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) { const error = new Error(data.error || 'Сервер не смог выполнить запрос.'); error.status = response.status; error.code = data.code; throw error; }
+      connected = true;
+      return data;
+    } catch (error) {
+      if (!error.status) {
+        connected = false;
+        if (error.name === 'AbortError') error = new Error('Сервер не ответил вовремя. Повтори запрос — операция не будет выдана дважды.');
+        else if (error instanceof TypeError) error = new Error('Соединение с сервером потеряно. Проверь интернет и повтори.');
+      }
+      throw error;
+    } finally { clearTimeout(timeout); }
+  }
+  function setAccount(user) {
+    if (user) me = {...me,...user};
+    renderAccount();
+    window.dispatchEvent(new CustomEvent('leura:account', {detail:me}));
+  }
+  function renderAccount() {
+    const loggedIn = !!me && connected;
+    if(me){if($('#playerName'))$('#playerName').textContent=me.name||me.display_name||'Игрок';if($('#arenaProfileName'))$('#arenaProfileName').textContent=me.name||me.display_name||'Игрок';if($('#coreLeague'))$('#coreLeague').textContent=(leagueNames[me.league]||me.league||'')+' · '+(me.division||1)+' · '+num(me.rating)+' RP';
+      const avatar=$('#profileAvatar');if(avatar)avatar.textContent=Array.from((me.name||'L').replace(/^@/,''))[0].toLocaleUpperCase();
+      if($('#lobbyPlayerName'))$('#lobbyPlayerName').textContent=me.name;
+    }
+    const identityNote=$('#telegramIdentityNote');if(identityNote){identityNote.hidden=!me||me.dev;identityNote.textContent=me?.telegram_username?'Ник из Telegram · '+(me.telegram_name||'')+'. Чтобы изменить его, обнови @username в настройках Telegram и открой игру заново.':'Имя из Telegram. Чтобы изменить его, обнови профиль Telegram и открой игру заново. Рейтинг и коллекция сохранятся.';}
+    const rankButton = $('#quickMatchBtn');
+    if (rankButton) rankButton.disabled = !loggedIn;
+    const pill = $('#connectionPill');
+    if (pill) {
+      pill.textContent = loggedIn ? me.dev ? 'ЛОКАЛЬНЫЙ ТЕСТ' : 'АККАУНТ ПОДКЛЮЧЁН' : 'СЕРВЕР НЕДОСТУПЕН';
+      pill.classList.toggle('is-offline', !loggedIn); pill.classList.toggle('is-dev', !!me?.dev);
+    }
+    if ($('#lobbyConnection')) $('#lobbyConnection').textContent = loggedIn ? me.dev ? 'ТЕСТОВЫЙ СЕРВЕР' : 'PVP ОНЛАЙН' : 'ТРЕНИРОВКА ДОСТУПНА';
+    const league = leagueNames[me?.league] || me?.league || '—';
+    if ($('#lobbyRank')) $('#lobbyRank').textContent = me ? `${league} ${me.division || ''} · ${num(me.rating ?? me.dr)} RP` : 'Твоя лига ждёт тебя';
+    if ($('#lobbyRankInfo')) $('#lobbyRankInfo').textContent = me ? me.dev ? 'Тестовый аккаунт · отдельный рейтинг и баланс' : (me.title || 'Рейтинг подтверждается сервером') : 'Запусти сервер или открой Mini App из бота';
+    if ($('#profileOnlineTitle')) $('#profileOnlineTitle').textContent = me ? `${me.name || me.display_name} · ${league}` : 'Аккаунт не подключён';
+    if ($('#profileOnlineCopy')) $('#profileOnlineCopy').textContent = me ? `ID: ${me.id}${me.dev ? ' · Тестовый аккаунт браузера' : ' · Авторизация Telegram подтверждена сервером'}` : lastError || 'Сетевой прогресс появится после подключения к серверу.';
+    if ($('#rankLeague')) $('#rankLeague').textContent = me ? `${league} ${me.division || ''}` : 'Войти в лигу';
+    if ($('#rankNumber')) $('#rankNumber').textContent = me ? num(me.rating ?? me.dr) : '—';
+    if ($('#rankAccountLabel')) $('#rankAccountLabel').textContent = me ? me.dev ? 'Локальная тестовая лига' : me.title || 'Серверный рейтинг LEURA' : 'Нужен серверный аккаунт';
+    const progress = Math.max(0, Math.min(1, Number(me?.progress) || 0));
+    if ($('#rankProgressFill')) $('#rankProgressFill').style.width = progress * 100 + '%';
+    if ($('#rankProgressLabel')) $('#rankProgressLabel').textContent = me ? me.nextRating > me.rating ? `До следующей стадии: ${num(me.nextRating - me.rating)} RP` : 'Верхняя лига · продолжай повышать рейтинг' : 'Начни с 0 RP после авторизации';
+    const stats = me?.stats || {};
+    if ($('#onlineStats')) $('#onlineStats').innerHTML = [['Матчи', stats.matches ?? me?.matches ?? 0],['Победы', stats.wins ?? me?.wins ?? 0],['Побед, %', stats.matches ? Math.round(stats.wins / stats.matches * 100) + '%' : '—'],['Забито', stats.goalsFor || 0]].map(([label,value]) => `<div class="online-stat"><span>${label}</span><strong>${escape(value)}</strong></div>`).join('');
+    if ($('#onlineBalance')) $('#onlineBalance').textContent = me ? num(me.balance ?? me.chips) : '—';
+    const notice = $('#onlineAccountNote');
+    if (notice) { notice.classList.toggle('is-dev', !!me?.dev);notice.classList.toggle('account-error',!me||!connected); notice.textContent = me ? me.dev ? 'Тестовый аккаунт браузера. Эти лэйры и предметы не переносятся в Telegram и не являются покупками за деньги.' : 'Баланс хранится на сервере. Тренировочные лэйры с устройства не импортируются в аккаунт.' : lastError || 'Серверный магазин доступен после авторизации. Тренировочная коллекция работает отдельно.'; }
+    if ($('#adminOpenBtn')) $('#adminOpenBtn').hidden = !(me?.is_admin || me?.isAdmin);
+    renderGifts(); renderAchievements();
+  }
+  function renderAchievements(){window.LeuraCompetitive?.render(me);}
+  async function bootstrap(retrySDK = false) {
+    if (booting) return booting;
+    booting = (async () => {
+      try {
+        await window.LeuraTelegramReady;
+        if(retrySDK&&window.LeuraTelegramLoader?.status().expected&&window.LeuraTelegramLoader.status().state!=='ready')await window.LeuraTelegramLoader.retry();
+        health = await request('/api/health');
+        const initData = window.Telegram?.WebApp?.initData;
+        const sdk=window.LeuraTelegramLoader?.status();
+        if(sdk?.expected&&sdk.state!=='ready')throw new Error('Интерфейс Telegram не загрузился. Нажми «Проверить снова» или заново открой Mini App из бота.');
+        if(sdk?.expected&&!initData)throw new Error('Telegram не передал данные авторизации. Заново открой Mini App кнопкой из бота.');
+        if (initData) {
+          const data = await request('/api/auth', {method:'POST',body:{initData}});
+          token = data.token; me = data.user;
+        } else {
+          if (!['localhost','127.0.0.1','[::1]'].includes(location.hostname)) throw new Error('Для рейтинговой игры открой приложение кнопкой в Telegram-боте.');
+          try { token = sessionStorage.getItem('leura.dev.session') || ''; } catch {}
+          if (token) {
+            try { me = await request('/api/me'); }
+            catch (error) { if (error.status !== 401) throw error; token = ''; }
+          }
+          if (!token) {
+            const suffix = Math.floor(Math.random() * 900 + 100);
+            const data = await request('/api/dev/session', {method:'POST',body:{name:'Игрок ' + suffix}});
+            token = data.token; me = data.user;
+            try { sessionStorage.setItem('leura.dev.session', token); } catch {}
+          }
+        }
+        lastError = ''; connected = true; setAccount(me);
+        const data = await request('/api/shop'); catalog = data; renderShop();
+        return me;
+      } catch (error) {
+        lastError = error.message; if (error.status === 401 || error.status === 403) { token = ''; me = null; connected = false; } renderAccount(); return null;
+      } finally { booting = null; renderDiagnostics(); }
+    })();
+    return booting;
+  }
+  async function refresh() {
+    if (!token) return bootstrap();
+    try { const user = await request('/api/me'); lastError = ''; setAccount(user); return me; }
+    catch (error) { lastError = error.message; if (error.status === 401 || error.status === 403) { connected = false; token = ''; me = null; } renderAccount(); throw error; }
+  }
+  function getStyle() {
+    const items = catalog?.items || [];
+    return Object.fromEntries(Object.entries(me?.equipped || {}).map(([type,id]) => [type,items.find(i=>i.id===id)?.color]).filter(pair=>pair[1]));
+  }
+  async function loadRating() {
+    const epoch = ++ratingRequest;
+    if (!me) {
+      $('#leaderboard').innerHTML = '<div class="empty-state"><h3>Подключись к лиге.</h3><p>Запусти локальный сервер для проверки или открой приложение из Telegram-бота.</p><button class="outline-button" data-network="retry">Повторить подключение ↻</button></div>';
+      $('#onlineHistory').innerHTML = '<div class="empty-state">Пока нет серверного аккаунта.</div>'; return;
+    }
+    try {
+      await refresh();
+      const [ranking, history] = await Promise.all([request('/api/leaderboard'),request('/api/history')]);
+      if (epoch !== ratingRequest) return;
+      const players = ranking.players || [];
+      $('#leaderboard').innerHTML = players.length ? '<div class="leader-row header"><span>№</span><span>ИГРОК / ЛИГА</span><span>РЕЙТИНГ</span><span>МАТЧИ</span></div>' + players.map((p,i) => `<div class="leader-row ${p.id===me.id?'self':''}"><b>${p.rank || i+1}</b><div class="leader-name">${escape(p.name || p.display_name)}${p.id===me.id?' · ты':''}<small>${escape(leagueNames[p.league] || p.league)} ${escape(p.division || '')}</small></div><strong>${num(p.rating ?? p.dr)}</strong><span>${num(p.matches ?? p.stats?.matches)}</span></div>`).join('') : '<div class="empty-state">В лиге ещё нет игроков. Первые матчи появятся здесь.</div>';
+      $('#onlineHistory').innerHTML = (history.matches || []).length ? history.matches.map(m => `<div class="rating-history-row"><b class="${m.void?'outcome-draw':m.won?'outcome-win':m.draw?'outcome-draw':'outcome-loss'}">${m.void?'ОТМЕНЁН':m.won?'ПОБЕДА':m.draw?'НИЧЬЯ':'ПОРАЖЕНИЕ'}</b><span class="history-opponent">${escape(m.opponent)}${m.opponentRank?'<small>'+escape(m.opponentRank)+' · '+num(m.opponentRating)+' RP</small>':''}</span><strong>${num(m.scoreFor)}:${num(m.scoreAgainst)}</strong><span class="rating-change ${m.delta>=0?'outcome-win':'outcome-loss'}">${m.delta>0?'+':''}${num(m.delta)}</span><small>${stamp(m.at)} · ${escape(window.LeuraRanks?.RULE_LABELS[m.ratingRule]||reasonLabel(m.reason))} · +${num(m.reward)} ◈${m.ratingSystem!==2?' · старая шкала':''}</small></div>`).join('') : '<div class="empty-history"><span class="eyebrow">ТВОЯ ЛИГА НАЧИНАЕТСЯ ЗДЕСЬ</span><h3>История ещё впереди.</h3><p>Заверши матч с другим игроком — здесь появятся счёт, соперник и изменение рейтинга.</p><button class="outline-button" data-view="lobby">На арену <svg><use href="#i-arrow"/></svg></button></div>';
+      const season = ranking.season;
+      if (season && $('.season-rewards')) $('.season-rewards').innerHTML = `<svg><use href="#i-shield"/></svg><div><b>${escape(season.title || 'Предсезон LEURA')}</b><small>${escape(season.note || 'Сезонные награды будут объявлены отдельно.')} ${(season.rewards || []).map(r => escape(r.title)).join(' · ')}</small></div>`;
+    } catch (error) {
+      if (epoch !== ratingRequest) return;
+      $('#leaderboard').innerHTML = `<div class="empty-state"><h3>Не удалось загрузить рейтинг.</h3><p>${escape(error.message)}</p><button class="outline-button" data-network="refresh-rating">Повторить ↻</button></div>`;
+    }
+  }
+  function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
+  function art(item) { return `<div class="item-art ${escape(item.type)}-preview" style="--item-color:${safeColor(item.color)}"><div class="${escape(item.type)}-art"><i></i><b></b></div><span class="art-mark">L / ACCOUNT COLLECTION</span></div>`; }
+  function renderShop() {
+    if (!catalog) return;
+    const owned = me?.owned || me?.inventory || [];
+    $('#onlineShopGrid').innerHTML = (catalog.items || []).map(item => {
+      const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
+      return `<article class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)}">${art(item)}<div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':'Купить'}</button></div></article>`;
+    }).join('') || '<div class="empty-state">Каталог ещё не опубликован.</div>';
+    if ($('#onlineCollectionGrid')) {
+      const cards=[...$('#onlineShopGrid').children].filter(card=>owned.includes(card.querySelector('[data-server-item]')?.dataset.serverItem));
+      $('#onlineCollectionGrid').replaceChildren(...cards.map(card=>card.cloneNode(true)));
+      if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
+    }
+    $('#caseGrid').innerHTML = (catalog.boxes || []).map(box => `<article class="case-card"><div class="case-visual" aria-hidden="true"><svg><use href="#i-case"/></svg></div><span class="eyebrow">LEURA / SUPPLY DROP</span><h3>${escape(box.name)}</h3><p>${escape(box.description || 'Косметический предмет за лэйры.')}</p><div class="case-contents">${(box.rewards||[]).map(reward=>{const item=catalog.items.find(i=>i.id===reward.item_id);return item?`<div class="case-preview" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${Math.round(reward.probability*10000)/100}%</small></div>`:'';}).join('')}</div><div class="case-actions"><b>◈ ${num(box.price)}</b><button class="outline-button" data-open-box="${escape(box.id)}" ${!me?'disabled':''}>ОТКРЫТЬ <svg><use href="#i-arrow"/></svg></button></div><button class="stars-box-button" data-buy-box="${escape(box.id)}" ${!catalog.payments_enabled||!me||me.dev||typeof window.Telegram?.WebApp?.openInvoice!=='function'||activeInvoices.has('box:'+box.id)?'disabled':''}>★ ${num(box.stars)} Star · ${catalog.payments_enabled?'через Telegram':'оплата пока выключена'}</button><details class="case-odds"><summary>Вероятности выпадения</summary>${(box.rewards || []).map(reward => `<div class="odds-row"><span>${escape(catalog.items.find(i=>i.id===reward.item_id)?.name || reward.item_id)}</span><b>${Math.round(reward.probability * 10000)/100}%</b></div>`).join('')}<p class="form-help">Результат определяется на сервере до анимации. Повтор запроса возвращает ту же награду.</p></details></article>`).join('') || '<div class="empty-state">Ящики пока недоступны.</div>';
+    $('#subscriptionGrid').innerHTML = (catalog.subscriptions || []).map((plan,index) => `<article class="subscription"><span class="plan-index">LEURA CLUB / 0${index+1}</span><h3>${escape(plan.name)}</h3><p>${escape(plan.description)}</p><ul><li>Только оформление и статус</li><li>Равные параметры физики</li><li>Никаких бонусов к рейтингу</li></ul><div class="plan-status">${plan.enabled?'Параметры подписки требуют подтверждения сервера':'Продажа ещё не открыта'}<br>Цена и срок пока не объявлены.</div><button class="outline-button" data-network="plan-info" data-plan="${escape(plan.name)}">Условия подписки</button></article>`).join('');
+    const packHost=$('#paymentPacks');
+    if(packHost){
+      const enabled=!!catalog.payments_enabled && !!me && !me.dev && typeof window.Telegram?.WebApp?.openInvoice==='function';
+      packHost.hidden=false;
+      packHost.innerHTML=(catalog.packs||[]).map((pack,i)=>`<article class="stars-pack"><span class="pack-coin" aria-hidden="true">L<span>◈</span></span><span class="eyebrow">${['СТАРТ','ЗАПАС','КОЛЛЕКЦИОНЕР'][i]||'ЛЭЙРЫ'}</span><h3>${num(pack.chips)} <small>лэйров</small></h3><p>Для предметов и рулетки</p><button class="solid-button" data-buy-pack="${escape(pack.id)}" ${!enabled||activeInvoices.has(pack.id)?'disabled':''}>★ ${num(pack.stars)} ${pack.stars===1?'Star':'Stars'}</button><small>${enabled?'Подтверждение в Telegram':'Реальные списания выключены'}</small></article>`).join('');
+      const note=$('#walletPaymentNote');if(note)note.textContent=enabled?'Лэйры выдаются после подтверждения платежа сервером. Закрытое окно или ответ клиента не подтверждают покупку.':'Цены настроены. Реальные покупки выключены владельцем; заработанные лэйры уже можно тратить в магазине и рулетке.';
+    }
+    renderGifts(); renderAccount();
+  }
+  async function payPack(id,kind='pack'){
+    const activeId=kind==='box'?'box:'+id:id;
+    if(activeInvoices.has(activeId)||!catalog?.payments_enabled||me?.dev)return;
+    const product=(kind==='box'?catalog.boxes:catalog.packs)?.find(p=>p.id===id),tg=window.Telegram?.WebApp;if(!product||!tg?.openInvoice)return;
+    const signature='invoice:'+activeId,key=operationKey(signature);activeInvoices.add(activeId);renderShop();
+    const invoice=()=>request('/api/shop/invoice',{method:'POST',headers:{'Idempotency-Key':key},body:kind==='box'?{box_id:id}:{pack_id:id}});
+    async function fulfilled(order){
+      // Settlement is already verified. A failed wallet refresh must not turn it
+      // into an apparent failed payment or discard the reward presentation.
+      if(order.user?.id===me?.id)setAccount(order.user);
+      try{await refresh();}catch{/* The paid order itself carries the authoritative user and reward. */}
+      if(order.fulfillment?.item)await revealReward(order.fulfillment);
+      else notify('Платёж подтверждён сервером. Лэйры на балансе.');
+      clearOperation(signature);
+    }
+    try{
+      const order=await invoice();
+      if(order.paid){await fulfilled(order);activeInvoices.delete(activeId);renderShop();return;}
+      if(!/^https:\/\/t\.me\//.test(order.url||''))throw Error('Сервер не вернул допустимый счёт Telegram.');
+      tg.openInvoice(order.url,async status=>{
+        try{
+          if(status==='paid'){
+            notify('Telegram принял платёж. Ожидаем подтверждения сервера.');let confirmed=false;
+            for(const delay of [0,1500,3500]){if(delay)await new Promise(r=>setTimeout(r,delay));const verified=await invoice();if(verified.paid){await fulfilled(verified);confirmed=true;break;}}
+            if(!confirmed)notify('Платёж обрабатывается. Повторное нажатие проверит тот же заказ. Награда также сохранится в истории.');
+          }else notify(status==='cancelled'?'Покупка отменена.':'Статус счёта: '+status);
+        }catch(error){notify(error.message);}
+        finally{activeInvoices.delete(activeId);renderShop();}
+      });
+    }catch(error){if(error.status===409)clearOperation(signature);activeInvoices.delete(activeId);renderShop();notify(error.message);}
+  }
+  async function loadShop() {
+    const epoch = ++shopRequest;
+    try {
+      catalog = await request('/api/shop');
+      if (token) await refresh();
+      if (epoch !== shopRequest) return;
+      renderShop(); if (activeSupply === 'cases') loadCases();
+    } catch (error) {
+      if (epoch !== shopRequest) return;
+      $('#onlineShopGrid').innerHTML = `<div class="empty-state"><h3>Магазин недоступен</h3><p>${escape(error.message)}</p><button class="outline-button" data-network="refresh-shop">Повторить ↻</button></div>`;
+    }
+  }
+  function renderGifts() {
+    const select = $('#giftItem'); if (!select) return;
+    const previous = select.value;
+    const owned = me?.owned || me?.inventory || [];
+    const gifts = (catalog?.items || []).filter(item => owned.includes(item.id) && item.price > 0);
+    select.innerHTML = '<option value="">'+(gifts.length?'Выбери предмет':'Нет предметов для подарка')+'</option>' + gifts.map(item=>`<option value="${escape(item.id)}">${escape(item.name)}${me?.equipped?.[item.type]===item.id?' · сейчас надет':''}</option>`).join('');
+    if (gifts.some(item=>item.id===previous)) select.value=previous;
+    const submit = $('#giftForm button[type="submit"]'); if (submit) submit.disabled = !me || !gifts.length || giftBusy;
+  }
+  async function loadCases() {
+    if (!me) { $('#caseHistory').innerHTML='<div class="empty-state">Войди в аккаунт, чтобы увидеть награды.</div>'; return; }
+    const epoch=++casesRequest,accountId=me.id;
+    try {
+      const data = await request('/api/boxes/history');
+      if(epoch!==casesRequest||me.id!==accountId)return;
+      caseReceipts.clear();for(const r of data.history||[])caseReceipts.set(r.id,r);
+      $('#caseHistory').innerHTML = caseReceipts.size ? [...caseReceipts.values()].map(r=>`<div class="case-history-row"><span class="history-item-dot" style="--item-color:${safeColor(r.item?.color)}" aria-hidden="true"></span><div class="case-history-copy"><strong>${escape(r.item?.name || 'Предмет')}</strong><small>${stamp(r.at)} · ${receiptCost(r)}</small><em>${r.duplicate?'Дубликат · +'+num(r.refund)+' ◈':'Добавлено в коллекцию'}</em></div><button class="outline-button" data-replay-reward="${escape(r.id)}" aria-label="Посмотреть награду ${escape(r.item?.name)}">Смотреть</button></div>`).join('') : '<div class="empty-state">Первый ящик ещё впереди. Здесь сохраняются награды и компенсации за дубликаты.</div>';
+      let pending;try{pending=sessionStorage.getItem('leura.reward.pending.'+accountId);}catch{}
+      if(pending&&caseReceipts.has(pending)&&activeSupply==='cases'&&$('#rewardModal').hidden&&$('#onlinePurchaseModal').hidden)revealReward(caseReceipts.get(pending),{replay:true,recovered:true});
+    } catch (error) { if(epoch===casesRequest)$('#caseHistory').innerHTML = `<div class="empty-state">${escape(error.message)} <button class="text-link" data-network="refresh-cases">Повторить ↻</button></div>`; }
+  }
+  function openModal(id) {
+    previousFocus = document.activeElement;
+    const modal = $('#'+id); modal.hidden=false;
+    setTimeout(()=>[...modal.querySelectorAll('button:not(:disabled),input,select')].find(el=>!el.hidden&&el.getClientRects().length)?.focus(),0);
+    window.DaksiArena?.setBack?.(() => { if(id==='rewardModal'&&rewardBusy){rewardFinish?.();return;}if(id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(id); });
+  }
+  function closeModal(id) {
+    if(id==='rewardModal'){rewardFinish?.();shownReward=null;try{sessionStorage.removeItem('leura.reward.pending.'+me.id);}catch{}}
+    const modal=$('#'+id); modal.hidden=true; previousFocus?.focus?.(); previousFocus=null; window.DaksiArena?.restoreBack?.();
+  }
+  function showPurchase({title,copy,signature,path,body,button='Подтвердить',onSuccess,requireReason=false}) {
+    if (purchaseBusy) return;
+    pendingPurchase={signature,path,body,onSuccess,requireReason};
+    $('#onlineReasonRow').hidden=!requireReason; $('#onlineReason').value=''; $('#onlineReason').readOnly=false;
+    $('#onlinePurchaseTitle').textContent=title; $('#onlinePurchaseCopy').textContent=copy;
+    $('#onlinePurchaseError').textContent=''; $('#onlinePurchaseConfirm').textContent=button; $('#onlinePurchaseConfirm').disabled=false;
+    openModal('onlinePurchaseModal');
+  }
+  async function mutate(signature,path,body) {
+    const key=operationKey(signature);
+    try {
+      const result=await request(path,{method:'POST',headers:{'Idempotency-Key':key},body});
+      clearOperation(signature);
+      if(result.user?.id === me?.id)setAccount(result.user);
+      // Receipt replay may contain an older wallet snapshot; read the current account.
+      try { const current = await request('/api/me'); setAccount(current); } catch { /* The mutation is already committed; don't repeat it because a refresh failed. */ }
+      renderShop();return result;
+    } catch(error) { if(error.status && error.status>=400 && error.status<500)clearOperation(signature);throw error; }
+  }
+  async function confirmPurchase() {
+    if (!pendingPurchase || purchaseBusy) return;
+    const operation=pendingPurchase;
+    if (operation.requireReason && !operation.body.reason) {
+      const reason=$('#onlineReason').value.trim();
+      if (reason.length<3 || reason.length>300) { $('#onlinePurchaseError').textContent='Укажи причину: от 3 до 300 символов.'; $('#onlineReason').focus(); return; }
+      operation.body.reason=reason; operation.signature+=':'+reason; $('#onlineReason').readOnly=true;
+    }
+    purchaseBusy=true; $('#onlinePurchaseConfirm').disabled=true; $('#onlinePurchaseError').textContent='';
+    try {
+      const result=await mutate(operation.signature,operation.path,operation.body);
+      closeModal('onlinePurchaseModal');pendingPurchase=null;
+      await operation.onSuccess?.(result);
+    } catch(error) { $('#onlinePurchaseError').textContent=error.message; $('#onlinePurchaseConfirm').textContent='Повторить'; }
+    finally { purchaseBusy=false; $('#onlinePurchaseConfirm').disabled=false; }
+  }
+  function selectServerItem(id, sourceButton) {
+    if(!me)return notify('Подключи серверный аккаунт.');
+    const item=catalog?.items?.find(i=>i.id===id);if(!item)return;
+    const has=(me.owned||me.inventory||[]).includes(id);
+    if(has){
+      const button=sourceButton || $(`[data-server-item="${CSS.escape(id)}"]`);if(button)button.disabled=true;
+      mutate('equip:'+id,'/api/shop/equip',{item_id:id}).then(()=>notify(item.name+' — надето для сетевых матчей')).catch(error=>{notify(error.message);renderShop();});
+      return;
+    }
+    showPurchase({title:item.name,copy:`${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
+  }
+  function openBox(id) {
+    if(!me||rewardBusy)return;
+    const box=catalog?.boxes?.find(b=>b.id===id);if(!box)return;
+    showPurchase({title:'Открыть '+box.name+'?',copy:`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Возможные предметы и вероятности указаны на карточке ящика.`,signature:'box:'+id,path:'/api/boxes/open',body:{box_id:id},button:'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result)});
+  }
+  async function revealReward(result,{replay=false,recovered=false}={}) {
+    if(rewardBusy)return;
+    rewardBusy=true;shownReward=result;$('#rewardClose').disabled=true;$('#rewardEquip').hidden=true;$('#rewardSkip').hidden=false;
+    try{sessionStorage.setItem('leura.reward.pending.'+me.id,result.id);}catch{}
+    const reel=$('#rewardReel'),box=catalog?.boxes.find(b=>b.id===result.box_id);
+    const items=(box?.rewards||[]).map(r=>catalog.items.find(i=>i.id===r.item_id)).filter(Boolean);
+    const pool=items.length?items:[result.item],target=24;
+    const sequence=Array.from({length:31},(_,i)=>i===target?result.item:pool[i%pool.length]);
+    reel.innerHTML='<span class="reward-pointer" aria-hidden="true"></span><div class="reward-track">'+sequence.map((item,i)=>`<div class="reward-tile ${i===target?'chosen':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${escape(item.rarity)}</small></div>`).join('')+'</div>';
+    reel.className='reward-reel rolling';$('#rewardTitle').textContent='Твой следующий стиль';$('#rewardCopy').textContent='Награда уже сохранена. Можно пропустить анимацию.';
+    $('#rewardRarity').textContent='SUPPLY DROP / '+(box?.name||'ИМПУЛЬС');$('#rewardReceipt').textContent='';openModal('rewardModal');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
+    const track=reel.querySelector('.reward-track'),tile=track.children[target];
+    const center=()=>track.style.transform=`translateX(${-(tile.offsetLeft+tile.offsetWidth/2-reel.clientWidth/2)}px)`;
+    await new Promise(resolve=>{
+      let timer,finished=false;
+      const onVisibility=()=>{if(document.hidden)finish();};
+      function finish(){if(finished)return;finished=true;clearTimeout(timer);rewardFinish=null;track.style.transition='none';center();window.removeEventListener('resize',finish);document.removeEventListener('visibilitychange',onVisibility);
+        reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
+        $('#rewardCopy').textContent=result.duplicate?`Уже в коллекции. Компенсация: +${num(result.refund)} лэйров.`:'Предмет уже в твоей коллекции. Надень его и выходи на арену.';
+        if(recovered||result.duplicate_request)$('#rewardCopy').textContent+=' Награда восстановлена из истории, повторного списания нет.';
+        $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${result.id.slice(0,8)}`;
+        const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=(me?.owned||[]).includes(result.item.id);
+        $('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
+        if(!replay)window.DaksiArena?.onReward?.();$('#rewardClose').focus();resolve();}
+      rewardFinish=finish;track.getBoundingClientRect();
+      if(reduced||replay||document.hidden){finish();return;}
+      window.addEventListener('resize',finish);document.addEventListener('visibilitychange',onVisibility);
+      track.style.transition='transform 2600ms cubic-bezier(.12,.72,.16,1)';center();timer=setTimeout(finish,2650);
+    });
+    void loadCases();
+  }
+  async function equipReward(){
+    const result=shownReward,button=$('#rewardEquip');if(!result||rewardBusy||button.disabled)return;
+    button.disabled=true;button.textContent='СОХРАНЯЕМ…';
+    try{await mutate('equip:'+result.item.id,'/api/shop/equip',{item_id:result.item.id});if(shownReward===result){button.textContent='НАДЕТО ✓';$('#rewardCopy').textContent='Оформление надето и сохранено в аккаунте. Готово к следующему матчу.';}}
+    catch(error){if(shownReward===result){button.disabled=false;button.textContent='ПОВТОРИТЬ';$('#rewardCopy').textContent=error.message;}}
+  }
+  function setSupply(name) {
+    if(!['items','cases','wallet','club','gifts'].includes(name))return;
+    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Рулетка',wallet:'Лэйры',club:'LEURA CLUB',gifts:'Подарки'})[name];
+    for(const part of ['items','cases','wallet','club','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
+    $$('[data-supply]').forEach(button=>{button.classList.toggle('active',button.dataset.supply===name);button.setAttribute('aria-pressed',String(button.dataset.supply===name));});
+    if(name==='cases')loadCases();
+  }
+  function serviceRow(title,ready,status,copy) {
+    const labels={ready:'готов',polling:'получает команды',last_probe_passed:'проверка пройдена',disabled:'выключено',not_configured:'не настроено',error:'нет связи',retrying:'восстанавливает связь',stale_runtime:'нет свежего сигнала',stale_probe:'проверка устарела',assets_error:'ошибка файлов',api_only:'проверен только API',websocket_error:'ошибка WebSocket',unchecked:'не проверено',stopped:'остановлен',conflict:'конфликт запуска'};
+    const failed=['error','assets_error','websocket_error','conflict'].includes(status);
+    return `<div class="service-row"><span class="service-dot ${ready?'ready':failed?'error':'pending'}"></span><div><strong>${title} · ${labels[status]||'не проверено'}</strong><small>${escape(copy)}</small></div></div>`;
+  }
+  function renderDiagnostics() {
+    const list=$('#networkStatusList');if(!list)return;
+    const sdk=window.LeuraTelegramLoader?.status(),sdkReady=!!window.Telegram?.WebApp;
+    list.innerHTML=(sdk?.expected||sdkReady?serviceRow('Интерфейс Telegram',sdkReady,sdkReady?'ready':'error',sdkReady?'SDK загружен. Авторизацию и покупки подтверждает сервер.':'Не удалось загрузить SDK Telegram. Повтори подключение.'):'')+serviceRow('Игровой сервер',connected,connected?'ready':'error',connected?'Соединение с API установлено. Сетевая физика рассчитывается на сервере.':lastError||'Ожидаем ответ сервера.')+
+      serviceRow('Токен бота · Bot API',health?.bot?.ready,health?.bot?.status||'not_configured',health?.bot?.hint||'Токен бота не подключён.')+
+      serviceRow('Бот · приём команд',health?.bot_runtime?.ready,health?.bot_runtime?.status||'not_configured',health?.bot_runtime?.hint||'Процесс приёма команд не запущен.')+
+      serviceRow('Публичный HTTPS',health?.public_https?.ready,health?.public_https?.status||'not_configured',health?.public_https?.hint||'Публичный адрес не настроен. Локальная страница не подтверждает доступ с телефона.')+
+      serviceRow('Реальные платежи',false,health?.payments?.enabled?'unchecked':'disabled',health?.payments?.enabled?'Конфигурация включена. Подтверждение покупки выполняется Telegram и сервером.':'Списания и платные подписки выключены.');
+    $('#networkHelp').textContent=health?.public_https?.url?'Публичный адрес: '+health.public_https.url:'Локальный запуск подходит для проверки на компьютере. Доступ с телефона и открытие в Telegram проверяются отдельно после настройки HTTPS.';
+  }
+  async function diagnostics() {
+    if ($('#settingsModal')) $('#settingsModal').hidden = true;
+    renderDiagnostics();openModal('networkModal');
+    try{health=await request('/api/health');}catch(error){lastError=error.message;}
+    renderDiagnostics();renderAccount();
+  }
+  async function loadAdmin() {
+    if(!(me?.is_admin||me?.isAdmin)) { $('#adminUsers').innerHTML='<div class="empty-state">Этот раздел доступен только администратору.</div>';return; }
+    const epoch=++adminRequest;
+    try{
+      const q=$('#adminSearch').value.trim();
+      const [data,audit]=await Promise.all([request('/api/admin/users?q='+encodeURIComponent(q)),request('/api/admin/audit')]);
+      if(epoch!==adminRequest)return;
+      const filter=$('#adminFilter').value;
+      const users=(data.users||[]).filter(user=>filter==='all'||(filter==='banned')===!!user.banned);
+      $('#adminUsers').innerHTML=users.length?'<table class="admin-table"><thead><tr><th>Игрок</th><th>Рейтинг</th><th>Баланс</th><th>Статус</th><th>Действие</th></tr></thead><tbody>'+users.map(user=>`<tr><td>${escape(user.name)}<small>${escape(user.id)}</small></td><td>${num(user.rating)} RP<small>${escape(user.rankLabel||user.league)}</small></td><td>${num(user.balance)}</td><td>${user.banned?'Заблокирован':user.dev?'Тестовый':'Активен'}</td><td><button class="outline-button" data-admin-user="${escape(user.id)}" data-banned="${user.banned?'1':'0'}" ${user.id===me.id?'disabled':''}>${user.banned?'Разблокировать':'Блокировать'}</button></td></tr>`).join('')+'</tbody></table>':'<div class="empty-state">Игроки не найдены.</div>';
+      $('#adminAudit').innerHTML=(audit.events||[]).slice(0,50).map(event=>`<div class="audit-row"><b>${escape(event.action)}</b><code>${escape(event.target)}</code><small>${stamp(event.created_at)} · ${escape(event.actor)}</small></div>`).join('')||'<div class="empty-state">Журнал пока пуст.</div>';
+    }catch(error){if(epoch===adminRequest)$('#adminUsers').innerHTML=`<div class="empty-state">${escape(error.message)}</div>`;}
+  }
+  function navigate(next) { window.DaksiArena?.navigate?.(next); }
+  async function openSection(section){
+    if(!['lobby','profile','rating','shop','cases','wallet'].includes(section))return;
+    await window.LeuraOnline.ready;
+    navigate(['shop','cases','wallet'].includes(section)?'online':section);
+    if(section==='rating')await loadRating();
+    if(['shop','cases','wallet'].includes(section)){setSupply(section==='shop'?'items':section);await loadShop();}
+  }
+  window.LeuraOnline={
+    get token(){return token;},
+    request,refresh,getProfile:()=>me,getStyle,notify,navigate,openSection,
+    getCatalog:()=>catalog,
+    setConnection(value){connected=!!value;renderAccount();},
+    ready:null
+  };
+  $('#onlinePurchaseConfirm')?.addEventListener('click',confirmPurchase);
+  $('#giftForm')?.addEventListener('submit',event=>{
+    event.preventDefault();if(giftBusy||!me)return;
+    const id=$('#giftItem').value,recipient=$('#giftRecipient').value.trim();
+    if(!id||!recipient)return;
+    const item=catalog?.items?.find(i=>i.id===id);
+    showPurchase({title:'Передать подарок?',copy:`${item?.name || id} будет передан аккаунту ${recipient}. Если предмет надет, сервер вернёт базовое оформление.`,signature:'gift:'+id+':'+recipient,path:'/api/gifts',body:{item_id:id,recipient_id:recipient},button:'Передать предмет',onSuccess:result=>{$('#giftStatus').textContent='Подарок передан: '+result.recipient.name;$('#giftRecipient').value='';notify('Подарок передан.');}});
+  });
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('button,[data-view]');if(!button)return;
+    const next=window.DaksiArena?.resolveView?.(button.dataset.view,button)||button.dataset.view;
+    if(next){
+      if(!$('#networkModal').hidden)closeModal('networkModal');
+      if(next==='rating')loadRating();if(next==='online')loadShop();if(next==='admin')loadAdmin();if(next==='profile')renderAchievements();if(next==='collection')loadShop();
+    }
+    if(button.dataset.openSection)void openSection(button.dataset.openSection);
+    if(button.dataset.supply)setSupply(button.dataset.supply);
+    if(button.dataset.serverItem)selectServerItem(button.dataset.serverItem,button);
+    if(button.dataset.openBox)openBox(button.dataset.openBox);
+    if(button.dataset.replayReward&&!rewardBusy){const result=caseReceipts.get(button.dataset.replayReward);if(result)revealReward(result,{replay:true});}
+    if(button.dataset.buyPack)payPack(button.dataset.buyPack);
+    if(button.dataset.buyBox)payPack(button.dataset.buyBox,'box');
+    if(button.dataset.equipTitle){button.disabled=true;mutate('title:'+button.dataset.equipTitle,'/api/profile/title',{title_id:button.dataset.equipTitle}).then(()=>notify('Титул выбран. Его увидит соперник перед матчем.')).catch(error=>{notify(error.message);renderAchievements();});}
+    if(button.dataset.adminUser){
+      const banned=button.dataset.banned==='1';
+      showPurchase({title:banned?'Разблокировать игрока?':'Заблокировать игрока?',copy:`Аккаунт: ${button.dataset.adminUser}. Укажи причину — она сохранится в журнале действий.`,signature:'ban:'+button.dataset.adminUser+':'+(!banned),path:'/api/admin/ban',body:{user_id:button.dataset.adminUser,banned:!banned},requireReason:true,button:banned?'Разблокировать':'Заблокировать',onSuccess:()=>loadAdmin()});
+    }
+    switch(button.dataset.network){
+      case'diagnostics':diagnostics();break;
+      case'close-dialog':closeModal('networkModal');break;
+      case'retry':
+        button.disabled=true;bootstrap(true).then(()=>{renderDiagnostics();if(!$('#arenaRating').hidden)loadRating();if(!$('#arenaOnline').hidden)loadShop();}).finally(()=>button.disabled=false);break;
+      case'refresh-rating':loadRating();break;
+      case'refresh-shop':loadShop();break;
+      case'refresh-cases':loadCases();break;
+      case'cancel-purchase':if(!purchaseBusy){closeModal('onlinePurchaseModal');pendingPurchase=null;}break;
+      case'close-reward':if(!rewardBusy)closeModal('rewardModal');break;
+      case'skip-reward':rewardFinish?.();break;
+      case'equip-reward':equipReward();break;
+      case'plan-info':notify(button.dataset.plan+': продажа выключена. Цена, срок и окончательный набор оформления будут опубликованы перед запуском.');break;
+      case'admin-refresh':loadAdmin();break;
+    }
+  });
+  let searchTimer;
+  $('#adminSearch')?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadAdmin,300);});
+  $('#adminFilter')?.addEventListener('change',loadAdmin);
+  for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
+  document.addEventListener('keydown',event=>{
+    const modal=['networkModal','onlinePurchaseModal','rewardModal'].map(id=>$('#'+id)).find(node=>node&&!node.hidden);if(!modal)return;
+    if(event.key==='Escape'){event.stopImmediatePropagation();if(modal.id==='rewardModal'&&rewardBusy){rewardFinish?.();return;}if(modal.id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(modal.id);}
+    if(event.key==='Tab'){
+      const list=[...modal.querySelectorAll('button:not(:disabled),input,select,[tabindex="0"]')].filter(node=>!node.hidden);
+      if(!list.length)return;const first=list[0],last=list.at(-1);
+      if(event.shiftKey&&document.activeElement===first){last.focus();event.preventDefault();}else if(!event.shiftKey&&document.activeElement===last){first.focus();event.preventDefault();}
+    }
+  },true);
+  window.addEventListener('offline',()=>{connected=false;lastError='Интернет-соединение потеряно.';renderAccount();});
+  window.addEventListener('online',()=>{refresh().catch(()=>{});});
+  document.addEventListener('leura:match-end',()=>{refresh().then(()=>{if(!$('#arenaRating').hidden)loadRating();}).catch(()=>{});renderAchievements();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)refresh().catch(()=>{});});
+  window.addEventListener('leura:telegram-ready',()=>{if(!token&&!booting)window.LeuraOnline.ready=bootstrap();});
+  window.LeuraOnline.ready=bootstrap();
+})();

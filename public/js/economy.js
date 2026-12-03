@@ -1,0 +1,125 @@
+
+/* Local practice cosmetics. These credits have no cash/Stars value and are not
+ * authoritative multiplayer currency. Every API returns independent objects.
+ * create(storage[, {now: () => milliseconds}]); storage is Storage-compatible.
+ * purchase(id), equip(id), recordMatch({id,won,scoreFor,scoreAgainst}) return
+ * {ok:true,...} or {ok:false,code,error}; no user-controlled item prices.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.DaksiArenaEconomy = api;
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+  const VERSION = 1, STORAGE_KEY = 'daksi.leura.practice.v1';
+  const DAILY_LIMIT = 20, MAX_RECEIPTS = 10000;
+  const DEFAULTS = { paddle: 'paddle-ion', trail: 'trail-clean', arena: 'arena-graphite' };
+  const CATALOG = [
+    {id:'paddle-ion',type:'paddle',name:'ION / Original',description:'Твой первый удар. Чистый электрический синий.',price:0,color:'#58c9ff',rarity:'Базовая'},
+    {id:'paddle-volt',type:'paddle',name:'VOLT / Acid',description:'Кислотный лайм. Заметен с любого края арены.',price:400,color:'#d4ff44',rarity:'Редкая'},
+    {id:'paddle-cryo',type:'paddle',name:'CRYO / Ice',description:'Холодный белый корпус с ледяным свечением.',price:650,color:'#defaff',rarity:'Эпическая'},
+    {id:'paddle-solar',type:'paddle',name:'SOLAR / Ember',description:'Раскалённый оранжевый. Стиль для смелой игры.',price:900,color:'#ff8759',rarity:'Легендарная'},
+    {id:'trail-clean',type:'trail',name:'CLEAR / Clean',description:'Минимальный след. Ничего лишнего на поле.',price:0,color:'#90a1b5',rarity:'Базовая'},
+    {id:'trail-photon',type:'trail',name:'PHOTON / Blue',description:'Световой шлейф за движением шайбы.',price:200,color:'#63d9ff',rarity:'Редкая'},
+    {id:'trail-plasma',type:'trail',name:'PLASMA / Violet',description:'Фиолетовая дуга каждого ускорения.',price:450,color:'#bd90ff',rarity:'Эпическая'},
+    {id:'trail-flare',type:'trail',name:'FLARE / Neon',description:'Яркий лаймовый след. Удары с характером.',price:700,color:'#d4ff44',rarity:'Легендарная'},
+    {id:'arena-graphite',type:'arena',name:'GRAPHITE / Home',description:'Оригинальная тёмная арена DAKSI.',price:0,color:'#182b3b',rarity:'Базовая'},
+    {id:'arena-dusk',type:'arena',name:'DUSK / Violet',description:'Глубокая фиолетовая площадка вечерней серии.',price:350,color:'#302447',rarity:'Редкая'},
+    {id:'arena-frost',type:'arena',name:'FROST / Blue',description:'Холодная синяя поверхность и ледяное настроение.',price:600,color:'#143a50',rarity:'Эпическая'},
+    {id:'arena-circuit',type:'arena',name:'CIRCUIT / Green',description:'Тёмный зелёный корт для собственной коллекции.',price:850,color:'#183b31',rarity:'Легендарная'}
+  ];
+  const byID = new Map(CATALOG.map(item => [item.id, item]));
+  const clone = value => JSON.parse(JSON.stringify(value));
+  const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;
+  const fail = (code,error) => ({ok:false,code,error});
+  const getCatalog = () => clone(CATALOG);
+  function initial() {
+    return {version:VERSION,balance:600,inventory:Object.values(DEFAULTS),equipped:{...DEFAULTS},stats:{matches:0,wins:0,goalsFor:0,goalsAgainst:0,xp:0,level:1},history:[],receipts:[],day:'',rewardedToday:0};
+  }
+  function validate(raw) {
+    if (!raw || raw.version !== VERSION || !integer(raw.balance) || !raw.stats || !Array.isArray(raw.inventory) || !raw.equipped) return null;
+    if (!Array.isArray(raw.receipts) || raw.receipts.length>MAX_RECEIPTS || raw.receipts.some(id => typeof id!=='string' || !id.length || id.length>128)) return null;
+    if (new Set(raw.receipts).size!==raw.receipts.length) return null;
+    if (!Array.isArray(raw.history) || raw.history.length>20 || typeof raw.day!=='string' || !integer(raw.rewardedToday,DAILY_LIMIT)) return null;
+    if (!['matches','wins','goalsFor','goalsAgainst','xp'].every(key=>integer(raw.stats[key])) || raw.stats.wins>raw.stats.matches || raw.stats.matches!==raw.receipts.length) return null;
+    const inventory=[...new Set([...Object.values(DEFAULTS),...raw.inventory.filter(id=>byID.has(id))])];
+    const equipped={...DEFAULTS};
+    for (const kind of Object.keys(DEFAULTS)) if (inventory.includes(raw.equipped[kind]) && byID.get(raw.equipped[kind])?.type===kind) equipped[kind]=raw.equipped[kind];
+    const history=raw.history.filter(m=>m && typeof m.id==='string' && raw.receipts.includes(m.id) && typeof m.won==='boolean' && integer(m.scoreFor,5) && integer(m.scoreAgainst,5) && integer(m.reward,80) && Number.isFinite(m.at));
+    return {version:VERSION,balance:raw.balance,inventory,equipped,stats:{...raw.stats,level:Math.floor(raw.stats.xp/300)+1},history,receipts:raw.receipts.slice(),day:raw.day,rewardedToday:raw.rewardedToday};
+  }
+  function create(storage, options={}) {
+    const now=options.now || Date.now;
+    let state=initial(), persistence=true, recovery=false;
+    function load() {
+      // Retain the in-memory session if a storage write failed.
+      if (!persistence) return;
+      try {
+        const text=storage?.getItem(STORAGE_KEY);
+        if (text) {
+          if (text.length>2500000) {recovery=true;persistence=false;return;}
+          let parsed;try{parsed=validate(JSON.parse(text));}catch{}
+          if(parsed)state=parsed;else{recovery=true;persistence=false;}
+        }
+      } catch (_) { persistence=false; }
+    }
+    function save() {
+      // Keep incompatible/corrupted source bytes intact until the user explicitly imports valid data.
+      if(recovery){persistence=false;return;}
+      try {
+        if (!storage?.setItem) throw new Error('No storage');
+        storage.setItem(STORAGE_KEY,JSON.stringify(state));persistence=true;
+      } catch (_) { persistence=false; }
+    }
+    load();save();
+    function getState() {
+      return clone({...state,persistence,recovery,localOnly:true,currency:'Тренировочные фишки',dailyLimit:DAILY_LIMIT});
+    }
+    function purchase(id) {
+      const item=byID.get(id);
+      if (!item) return fail('UNKNOWN_ITEM','Предмет не найден.');
+      load();
+      if (state.inventory.includes(id)) return fail('ALREADY_OWNED','Этот предмет уже в твоей коллекции.');
+      if (state.balance<item.price) return fail('INSUFFICIENT_FUNDS','Не хватает фишек. Заверши тренировочные матчи.');
+      state.balance-=item.price;state.inventory.push(id);save();
+      return {ok:true,item:clone(item),spent:item.price,balance:state.balance,persistence};
+    }
+    function equip(id) {
+      const item=byID.get(id);
+      if (!item) return fail('UNKNOWN_ITEM','Предмет не найден.');
+      load();
+      if (!state.inventory.includes(id)) return fail('NOT_OWNED','Сначала добавь предмет в свою коллекцию.');
+      state.equipped[item.type]=id;save();
+      return {ok:true,item:clone(item),equipped:{...state.equipped},persistence};
+    }
+    function recordMatch(match) {
+      if (!match || typeof match.id!=='string' || !match.id.length || match.id.length>128 || typeof match.won!=='boolean' || !integer(match.scoreFor,5) || !integer(match.scoreAgainst,5) || Math.max(match.scoreFor,match.scoreAgainst)!==5 || match.scoreFor===match.scoreAgainst || match.won!==(match.scoreFor>match.scoreAgainst)) return fail('INVALID_MATCH','Награда доступна только за завершённый матч до пяти голов.');
+      load();
+      if (state.receipts.includes(match.id)) return {ok:true,duplicate:true,reward:0,balance:state.balance};
+      if (state.receipts.length>=MAX_RECEIPTS) return fail('HISTORY_LIMIT','Достигнут предел локального профиля. Экономика тренировок приостановлена.');
+      const at=now();
+      if (!Number.isFinite(at) || at<0 || at>8640000000000000) return fail('INVALID_CLOCK','Не удалось определить время матча.');
+      const day=new Date(at).toISOString().slice(0,10);
+      if (state.day!==day) {state.day=day;state.rewardedToday=0;}
+      const reward=state.rewardedToday<DAILY_LIMIT ? (match.won?80:30) : 0;
+      if (reward) state.rewardedToday++;
+      state.balance=Math.min(1000000000,state.balance+reward);
+      state.stats.matches++;state.stats.wins+=Number(match.won);
+      state.stats.goalsFor+=match.scoreFor;state.stats.goalsAgainst+=match.scoreAgainst;
+      state.stats.xp+=reward;state.stats.level=Math.floor(state.stats.xp/300)+1;
+      const receipt={id:match.id,won:match.won,scoreFor:match.scoreFor,scoreAgainst:match.scoreAgainst,reward,at};
+      state.receipts.push(match.id);state.history.unshift(receipt);state.history=state.history.slice(0,20);save();
+      return {ok:true,duplicate:false,reward,balance:state.balance,level:state.stats.level,dailyCapped:reward===0,persistence};
+    }
+    function importProgress(raw) {
+      const parsed=validate(raw?.kind==='leura-practice'?raw.data:raw);
+      if(!parsed)return fail('INVALID_SAVE','Файл не является совместимым тренировочным профилем LEURA.');
+      try{const old=storage?.getItem(STORAGE_KEY);if(old)storage.setItem(STORAGE_KEY+'.backup',old);}catch{return fail('BACKUP_FAILED','Не удалось сохранить резервную копию старого профиля.');}
+      state=parsed;recovery=false;persistence=true;save();return {ok:true,persistence};
+    }
+    function exportProgress(){return {kind:'leura-practice',exportedAt:now(),data:clone(state)};}
+    return {getState,purchase,equip,recordMatch,getCatalog,importProgress,exportProgress};
+  }
+  return {VERSION,STORAGE_KEY,DAILY_LIMIT,create,getCatalog};
+});
+

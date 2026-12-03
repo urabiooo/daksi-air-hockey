@@ -1,0 +1,85 @@
+{
+  "testedAt": "2026-12-01T18:06:55.696Z",
+  "browser": "Chromium headless",
+  "scope": "Two independent real browser contexts on localhost; no Telegram device or public HTTPS claim",
+  "checks": [
+    {
+      "name": "Independent browser accounts",
+      "passed": true,
+      "names": [
+        "Игрок 577",
+        "Игрок 256"
+      ]
+    },
+    {
+      "name": "No AI fallback after 3.3 seconds in queue",
+      "passed": true
+    },
+    {
+      "name": "Two humans share the same authoritative match",
+      "passed": true
+    },
+    {
+      "name": "Pointer input from both browsers is acknowledged by server",
+      "passed": true,
+      "inputAcks": [
+        7,
+        8
+      ]
+    },
+    {
+      "name": "Network loss pauses authority and opponent UI",
+      "passed": true,
+      "stableTick": true
+    },
+    {
+      "name": "Network restored into same match",
+      "passed": true
+    },
+    {
+      "name": "Reload resumes original match without new queue",
+      "passed": true
+    },
+    {
+      "name": "Confirmed forfeit creates one reciprocal result",
+      "passed": true,
+      "delta": [
+        0,
+        2
+      ],
+      "rewards": [
+        0,
+        0
+      ],
+      "forfeiterResultVisible": true,
+      "opponentResultVisible": true
+    },
+    {
+      "name": "Leaderboard and history match persisted server results",
+      "passed": true,
+      "leaderboardRows": 2,
+      "historyRows": 1,
+      "rating": 0
+    },
+    {
+      "name": "Reported input-to-frame timing is nonnegative",
+      "passed": true,
+      "note": "Measured event handler to rendering only; not hardware input latency"
+    },
+    {
+      "name": "No uncaught browser exceptions",
+      "passed": true
+    },
+    {
+      "name": "No unexpected console errors",
+      "passed": true,
+      "expectedOfflineConsoleErrors": 0
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+  "metrics": "60 FPS · кадр P95 16.7 мс · ввод→кадр 0.4 мс",
+  "success": true,
+  "testedVersion": "0.12.0"
+}

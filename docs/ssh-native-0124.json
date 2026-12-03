@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-12-02T16:48:33.994Z",
+  "version": "0.12.4",
+  "scope": "Native Linux OpenSSH configuration parser only; synthetic key, no SSH service handshake",
+  "client": "OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026",
+  "checks": [
+    {
+      "value": "hostname serveo.net",
+      "passed": true
+    },
+    {
+      "value": "port 443",
+      "passed": true
+    },
+    {
+      "value": "user leura",
+      "passed": true
+    },
+    {
+      "value": "batchmode yes",
+      "passed": true
+    },
+    {
+      "value": "stricthostkeychecking true",
+      "passed": true
+    },
+    {
+      "value": "pubkeyauthentication false",
+      "passed": true
+    },
+    {
+      "value": "identityagent none",
+      "passed": true
+    },
+    {
+      "value": "passwordauthentication no",
+      "passed": true
+    },
+    {
+      "value": "kbdinteractiveauthentication no",
+      "passed": true
+    },
+    {
+      "value": "permitlocalcommand no",
+      "passed": true
+    },
+    {
+      "value": "identityfile none",
+      "passed": true
+    }
+  ],
+  "spaceAndCyrillicPath": true,
+  "success": true
+}

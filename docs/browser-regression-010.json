@@ -1,0 +1,871 @@
+{
+  "testedAt": "2026-12-01T18:06:55.676Z",
+  "version": "0.10.0",
+  "scope": "Real headless Chromium, emulated mobile touch, synthetic Telegram.WebApp shell and localhost HTTP backend. No physical input latency, Telegram device GPU or public HTTPS claims.",
+  "checks": [
+    {
+      "name": "Shared browser solver frees all four puck/mallet corner traps",
+      "passed": true,
+      "fixture": "Isolated deterministic shared-engine states in Chromium; not a physical device or forged match result."
+    },
+    {
+      "name": "Touch hold/countdown and player-half corners 390×844",
+      "passed": true,
+      "sentDuringCountdown": true,
+      "acceptedInputs": 6
+    },
+    {
+      "name": "Pause and Telegram fixture suspend retain physics state 390×844",
+      "passed": true,
+      "resumeTicks": 16
+    },
+    {
+      "name": "In-match touch offset setting persists and native Back restores paused game 390×844",
+      "passed": true
+    },
+    {
+      "name": "Live orientation reflow keeps arena and touch controls in safe area 390×844",
+      "passed": true
+    },
+    {
+      "name": "Touch hold/countdown and player-half corners 320×568",
+      "passed": true,
+      "sentDuringCountdown": true,
+      "acceptedInputs": 6
+    },
+    {
+      "name": "Pause and Telegram fixture suspend retain physics state 320×568",
+      "passed": true,
+      "resumeTicks": 16
+    },
+    {
+      "name": "In-match touch offset setting persists and native Back restores paused game 320×568",
+      "passed": true
+    },
+    {
+      "name": "Live orientation reflow keeps arena and touch controls in safe area 320×568",
+      "passed": true
+    },
+    {
+      "name": "Touch hold/countdown and player-half corners 568×320",
+      "passed": true,
+      "sentDuringCountdown": true,
+      "acceptedInputs": 6
+    },
+    {
+      "name": "Pause and Telegram fixture suspend retain physics state 568×320",
+      "passed": true,
+      "resumeTicks": 16
+    },
+    {
+      "name": "In-match touch offset setting persists and native Back restores paused game 568×320",
+      "passed": true
+    },
+    {
+      "name": "Live orientation reflow keeps arena and touch controls in safe area 568×320",
+      "passed": true
+    },
+    {
+      "name": "Reduced motion reaches Canvas renderer and performance measurements stay finite",
+      "passed": true,
+      "note": "Event-handler-to-frame and emulated browser timings, not physical touch latency."
+    },
+    {
+      "name": "No browser exceptions, console errors or external requests",
+      "passed": true
+    }
+  ],
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "checks": [
+        {
+          "name": "held_target",
+          "sentDuringCountdown": true
+        }
+      ],
+      "inputAcks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "layouts": [
+        {
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "safe": {
+            "top": 52,
+            "bottom": 34,
+            "left": 0,
+            "right": 0
+          },
+          "canvas": {
+            "x": 16.25,
+            "y": 146,
+            "width": 357.5,
+            "height": 572,
+            "right": 373.75,
+            "bottom": 718
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 12,
+              "y": 748,
+              "width": 99.328125,
+              "height": 44,
+              "right": 111.328125,
+              "bottom": 792
+            },
+            {
+              "id": "pauseBtn",
+              "x": 119.328125,
+              "y": 748,
+              "width": 99.34375,
+              "height": 44,
+              "right": 218.671875,
+              "bottom": 792
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 226.671875,
+              "y": 748,
+              "width": 99.328125,
+              "height": 44,
+              "right": 326,
+              "bottom": 792
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 334,
+              "y": 748,
+              "width": 44,
+              "height": 44,
+              "right": 378,
+              "bottom": 792
+            }
+          ],
+          "scrollWidth": 390
+        },
+        {
+          "viewport": {
+            "width": 568,
+            "height": 320
+          },
+          "safe": {
+            "top": 0,
+            "bottom": 8,
+            "left": 30,
+            "right": 30
+          },
+          "canvas": {
+            "x": 30,
+            "y": 8,
+            "width": 190,
+            "height": 304,
+            "right": 220,
+            "bottom": 312
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 248.390625,
+              "y": 194,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 238
+            },
+            {
+              "id": "pauseBtn",
+              "x": 397.1875,
+              "y": 194,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 238
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 248.390625,
+              "y": 246,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 290
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 397.1875,
+              "y": 246,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 290
+            }
+          ],
+          "scrollWidth": 568
+        }
+      ],
+      "performance": "58 FPS · кадр P95 16.8 мс · ввод→кадр 0.3 мс",
+      "diagnostics": {
+        "version": "0.12.0",
+        "mode": "practice",
+        "phase": "playing",
+        "paused": false,
+        "side": "blue",
+        "matchID": "practice-1ec2a66f-7504-4af6-a35d-10b050a12b8f",
+        "metrics": {
+          "samples": 164,
+          "fps": 58.23036500497089,
+          "frameP95": 16.800000000000182,
+          "renderP95": 0.40000000037252903,
+          "inputToRenderP95": 0.30000000074505806,
+          "maxFrame": 66.69999999999982,
+          "rtt": null,
+          "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+        },
+        "snapshot": {
+          "phase": "playing",
+          "kind": "practice",
+          "winner": "",
+          "puck": {
+            "x": 865.96498542266,
+            "y": 1089.461611449015,
+            "vx": -1834.2551815566742,
+            "vy": 25.797757140881913
+          },
+          "local": {
+            "x": 500,
+            "y": 1162.5174142263986
+          },
+          "remote": {
+            "x": 520.2230116183521,
+            "y": 330
+          },
+          "localScore": 0,
+          "remoteScore": 0,
+          "tick": 573,
+          "matchID": "practice-1ec2a66f-7504-4af6-a35d-10b050a12b8f",
+          "side": "blue",
+          "impactSeq": 9,
+          "impactIntensity": 0.9800989482001999,
+          "impact": {
+            "x": 944,
+            "y": 1088.8704128478694
+          }
+        }
+      },
+      "renderer": {
+        "frames": 354,
+        "trailSamples": 9,
+        "activeImpacts": 2,
+        "lastImpactSeq": 9,
+        "surfaceBuilds": 3,
+        "spriteBuilds": 3,
+        "surfacePixels": 817960
+      },
+      "latest": {
+        "type": "snapshot",
+        "match_id": "practice-1ec2a66f-7504-4af6-a35d-10b050a12b8f",
+        "tick": 575,
+        "side": "blue",
+        "kind": "practice",
+        "phase": "playing",
+        "winner": "",
+        "reason": "",
+        "puck": {
+          "x": 835.3940657300491,
+          "y": 1089.89157406803,
+          "vx": -1834.2551815566742,
+          "vy": 25.797757140881913
+        },
+        "blue": {
+          "x": 500,
+          "y": 1162.5174142263986,
+          "vx": 0,
+          "vy": 0
+        },
+        "red": {
+          "x": 520.2230116183521,
+          "y": 330,
+          "vx": 0,
+          "vy": 0
+        },
+        "score": {
+          "blue": 0,
+          "red": 0
+        },
+        "elapsed": 2.7916666666666665,
+        "remaining": null,
+        "countdown": 0,
+        "countdown_remaining": 0,
+        "constraint_recoveries": 0,
+        "input_ack": 6,
+        "impact_seq": 9,
+        "impact_x": 944,
+        "impact_y": 1088.8704128478694,
+        "impact_intensity": 0.9800989482001999,
+        "opponent": "DAKSI AI"
+      }
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "reduced": false,
+      "checks": [
+        {
+          "name": "held_target",
+          "sentDuringCountdown": true
+        }
+      ],
+      "inputAcks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "layouts": [
+        {
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "safe": {
+            "top": 52,
+            "bottom": 34,
+            "left": 0,
+            "right": 0
+          },
+          "canvas": {
+            "x": 67.5,
+            "y": 146,
+            "width": 185,
+            "height": 296,
+            "right": 252.5,
+            "bottom": 442
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 12,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 90,
+              "bottom": 516
+            },
+            {
+              "id": "pauseBtn",
+              "x": 96,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 174,
+              "bottom": 516
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 180,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 258,
+              "bottom": 516
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 264,
+              "y": 472,
+              "width": 44,
+              "height": 44,
+              "right": 308,
+              "bottom": 516
+            }
+          ],
+          "scrollWidth": 320
+        },
+        {
+          "viewport": {
+            "width": 568,
+            "height": 320
+          },
+          "safe": {
+            "top": 0,
+            "bottom": 8,
+            "left": 30,
+            "right": 30
+          },
+          "canvas": {
+            "x": 30,
+            "y": 8,
+            "width": 190,
+            "height": 304,
+            "right": 220,
+            "bottom": 312
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 248.390625,
+              "y": 194,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 238
+            },
+            {
+              "id": "pauseBtn",
+              "x": 397.1875,
+              "y": 194,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 238
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 248.390625,
+              "y": 246,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 290
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 397.1875,
+              "y": 246,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 290
+            }
+          ],
+          "scrollWidth": 568
+        }
+      ],
+      "performance": "60 FPS · кадр P95 16.7 мс · ввод→кадр 0.3 мс",
+      "diagnostics": {
+        "version": "0.12.0",
+        "mode": "practice",
+        "phase": "playing",
+        "paused": false,
+        "side": "blue",
+        "matchID": "practice-6ce4adc4-3742-482a-9e00-aa31a9602b72",
+        "metrics": {
+          "samples": 170,
+          "fps": 60.002823662289984,
+          "frameP95": 16.700000000000728,
+          "renderP95": 0.30000000074505806,
+          "inputToRenderP95": 0.2999999998137355,
+          "maxFrame": 16.800000000000182,
+          "rtt": null,
+          "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+        },
+        "snapshot": {
+          "phase": "playing",
+          "kind": "practice",
+          "winner": "",
+          "puck": {
+            "x": 505.20911943832095,
+            "y": 1265.1542093116025,
+            "vx": 280.9353786549507,
+            "vy": 101.71897248326479
+          },
+          "local": {
+            "x": 500,
+            "y": 1055.9999340160473
+          },
+          "remote": {
+            "x": 480.8236571341712,
+            "y": 330
+          },
+          "localScore": 0,
+          "remoteScore": 0,
+          "tick": 575,
+          "matchID": "practice-6ce4adc4-3742-482a-9e00-aa31a9602b72",
+          "side": "blue",
+          "impactSeq": 2,
+          "impactIntensity": 0.15011241178463836,
+          "impact": {
+            "x": 56,
+            "y": 1115.5425539508763
+          }
+        }
+      },
+      "renderer": {
+        "frames": 359,
+        "trailSamples": 0,
+        "activeImpacts": 0,
+        "lastImpactSeq": 2,
+        "surfaceBuilds": 4,
+        "spriteBuilds": 3,
+        "surfacePixels": 219040
+      },
+      "latest": {
+        "type": "snapshot",
+        "match_id": "practice-6ce4adc4-3742-482a-9e00-aa31a9602b72",
+        "tick": 577,
+        "side": "blue",
+        "kind": "practice",
+        "phase": "playing",
+        "winner": "",
+        "reason": "",
+        "puck": {
+          "x": 509.8913757492368,
+          "y": 1266.849525519656,
+          "vx": 280.9353786549507,
+          "vy": 101.71897248326479
+        },
+        "blue": {
+          "x": 500,
+          "y": 1055.9999340160473,
+          "vx": 0,
+          "vy": 0
+        },
+        "red": {
+          "x": 486.1227598658819,
+          "y": 330,
+          "vx": 0,
+          "vy": 0
+        },
+        "score": {
+          "blue": 0,
+          "red": 0
+        },
+        "elapsed": 2.808333333333333,
+        "remaining": null,
+        "countdown": 0,
+        "countdown_remaining": 0,
+        "constraint_recoveries": 0,
+        "input_ack": 6,
+        "impact_seq": 2,
+        "impact_x": 56,
+        "impact_y": 1115.5425539508763,
+        "impact_intensity": 0.15011241178463836,
+        "opponent": "DAKSI AI"
+      }
+    },
+    {
+      "width": 568,
+      "height": 320,
+      "reduced": true,
+      "checks": [
+        {
+          "name": "held_target",
+          "sentDuringCountdown": true
+        }
+      ],
+      "inputAcks": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "layouts": [
+        {
+          "viewport": {
+            "width": 568,
+            "height": 320
+          },
+          "safe": {
+            "top": 0,
+            "bottom": 8,
+            "left": 30,
+            "right": 30
+          },
+          "canvas": {
+            "x": 30,
+            "y": 8,
+            "width": 190,
+            "height": 304,
+            "right": 220,
+            "bottom": 312
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 248.390625,
+              "y": 194,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 238
+            },
+            {
+              "id": "pauseBtn",
+              "x": 397.1875,
+              "y": 194,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 238
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 248.390625,
+              "y": 246,
+              "width": 140.796875,
+              "height": 44,
+              "right": 389.1875,
+              "bottom": 290
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 397.1875,
+              "y": 246,
+              "width": 140.8125,
+              "height": 44,
+              "right": 538,
+              "bottom": 290
+            }
+          ],
+          "scrollWidth": 568
+        },
+        {
+          "viewport": {
+            "width": 320,
+            "height": 568
+          },
+          "safe": {
+            "top": 52,
+            "bottom": 34,
+            "left": 0,
+            "right": 0
+          },
+          "canvas": {
+            "x": 67.5,
+            "y": 146,
+            "width": 185,
+            "height": 296,
+            "right": 252.5,
+            "bottom": 442
+          },
+          "controls": [
+            {
+              "id": "leaveBtn",
+              "x": 12,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 90,
+              "bottom": 516
+            },
+            {
+              "id": "pauseBtn",
+              "x": 96,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 174,
+              "bottom": 516
+            },
+            {
+              "id": "fullscreenBtn",
+              "x": 180,
+              "y": 472,
+              "width": 78,
+              "height": 44,
+              "right": 258,
+              "bottom": 516
+            },
+            {
+              "id": "matchSettingsBtn",
+              "x": 264,
+              "y": 472,
+              "width": 44,
+              "height": 44,
+              "right": 308,
+              "bottom": 516
+            }
+          ],
+          "scrollWidth": 320
+        }
+      ],
+      "performance": "60 FPS · кадр P95 16.8 мс · ввод→кадр 0.2 мс",
+      "diagnostics": {
+        "version": "0.12.0",
+        "mode": "practice",
+        "phase": "playing",
+        "paused": false,
+        "side": "blue",
+        "matchID": "practice-92b09827-c35c-495c-be5e-e4e514845731",
+        "metrics": {
+          "samples": 107,
+          "fps": 60.00112151629,
+          "frameP95": 16.700000000000728,
+          "renderP95": 0.20000000018626451,
+          "inputToRenderP95": 0.20000000018626451,
+          "maxFrame": 16.800000000000182,
+          "rtt": null,
+          "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+        },
+        "snapshot": {
+          "phase": "playing",
+          "kind": "practice",
+          "winner": "",
+          "puck": {
+            "x": 883.0968593583752,
+            "y": 1450.0000000000175,
+            "vx": -426.91098242786245,
+            "vy": 650
+          },
+          "local": {
+            "x": 500,
+            "y": 1058.9473523591694
+          },
+          "remote": {
+            "x": 493.8049395367668,
+            "y": 330
+          },
+          "localScore": 0,
+          "remoteScore": 1,
+          "tick": 575,
+          "matchID": "practice-92b09827-c35c-495c-be5e-e4e514845731",
+          "side": "blue",
+          "impactSeq": 3,
+          "impactIntensity": 0.2281116657375701,
+          "impact": {
+            "x": 944,
+            "y": 1412.0833333333487
+          }
+        }
+      },
+      "renderer": {
+        "frames": 360,
+        "trailSamples": 0,
+        "activeImpacts": 0,
+        "lastImpactSeq": 3,
+        "surfaceBuilds": 4,
+        "spriteBuilds": 3,
+        "surfacePixels": 231040
+      },
+      "latest": {
+        "type": "snapshot",
+        "match_id": "practice-92b09827-c35c-495c-be5e-e4e514845731",
+        "tick": 575,
+        "side": "blue",
+        "kind": "practice",
+        "phase": "playing",
+        "winner": "",
+        "reason": "",
+        "puck": {
+          "x": 883.0968593583752,
+          "y": 1450.0000000000175,
+          "vx": -426.91098242786245,
+          "vy": 650
+        },
+        "blue": {
+          "x": 500,
+          "y": 1058.9473523591694,
+          "vx": 0,
+          "vy": 0
+        },
+        "red": {
+          "x": 493.8049395367668,
+          "y": 330,
+          "vx": 0,
+          "vy": 0
+        },
+        "score": {
+          "blue": 0,
+          "red": 1
+        },
+        "elapsed": 1.7916666666666667,
+        "remaining": null,
+        "countdown": 0,
+        "countdown_remaining": 0,
+        "constraint_recoveries": 0,
+        "input_ack": 6,
+        "impact_seq": 3,
+        "impact_x": 944,
+        "impact_y": 1412.0833333333487,
+        "impact_intensity": 0.2281116657375701,
+        "opponent": "DAKSI AI"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "success": true,
+  "cornerFixtures": [
+    {
+      "name": "bottom-right",
+      "clearedDistance": 111.07644556237175,
+      "displacement": 322.3742150091225,
+      "recoveries": 1,
+      "score": {
+        "blue": 0,
+        "red": 0
+      },
+      "puck": {
+        "x": 908,
+        "y": 1163.6257849908775,
+        "vx": 0,
+        "vy": -180
+      }
+    },
+    {
+      "name": "bottom-left",
+      "clearedDistance": 111.07644556237169,
+      "displacement": 232.29724709336347,
+      "recoveries": 1,
+      "score": {
+        "blue": 0,
+        "red": 0
+      },
+      "puck": {
+        "x": 300.156241449221,
+        "y": 1382.8836087089508,
+        "vx": -16.853621448987298,
+        "vy": -177.7201470462534
+      }
+    },
+    {
+      "name": "top-right",
+      "clearedDistance": 111.07644556237169,
+      "displacement": 322.37421500912245,
+      "recoveries": 1,
+      "score": {
+        "blue": 0,
+        "red": 0
+      },
+      "puck": {
+        "x": 908,
+        "y": 436.37421500912245,
+        "vx": 0,
+        "vy": 180
+      }
+    },
+    {
+      "name": "top-left",
+      "clearedDistance": 111.07644556237169,
+      "displacement": 322.37421500912245,
+      "recoveries": 1,
+      "score": {
+        "blue": 0,
+        "red": 0
+      },
+      "puck": {
+        "x": 92,
+        "y": 436.37421500912245,
+        "vx": 0,
+        "vy": 180
+      }
+    }
+  ],
+  "testedVersion": "0.12.0"
+}

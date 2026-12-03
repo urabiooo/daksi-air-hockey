@@ -1,0 +1,453 @@
+/* LEURA 0.10 — match presentation. These styles never alter world coordinates. */
+.arena-edition .game-screen {
+  --match-top: max(8px, var(--arena-safe-top, env(safe-area-inset-top, 0px)));
+  --match-bottom: max(8px, var(--arena-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  --match-left: max(12px, var(--arena-safe-left, env(safe-area-inset-left, 0px)));
+  --match-right: max(12px, var(--arena-safe-right, env(safe-area-inset-right, 0px)));
+  --match-board-height: calc(var(--arena-viewport-height, 100dvh) - var(--match-top) - var(--match-bottom) - 176px);
+  height: var(--arena-viewport-height, 100dvh);
+  padding: var(--match-top) var(--match-right) var(--match-bottom) var(--match-left);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 55%, #293a2a35 0%, transparent 58%),
+    #0b1113;
+}
+.arena-edition .game-hud {
+  width: min(100%, 580px);
+  height: 78px;
+  flex: 0 0 78px;
+  padding: 4px 8px 8px;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  border-bottom: 1px solid #9eb2ad14;
+}
+.arena-edition .hud-side { gap: 5px; }
+.arena-edition .hud-side b {
+  color: #eef5ea;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: .04em;
+}
+.arena-edition .hud-side.local b { color: #d7fca6; }
+.arena-edition .hud-side.remote b { color: #ffa7a7; }
+.arena-edition .hud-side small {
+  color: #91a19c;
+  font-size: 9px;
+  letter-spacing: .04em;
+  line-height: 1.35;
+}
+.arena-edition .score-stack { gap: 4px; min-width: 115px; }
+.arena-edition .score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 39px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: .95;
+  color: #f1f5ee;
+  font-variant-numeric: tabular-nums;
+}
+.arena-edition .score > span { min-width: .7em; }
+.arena-edition .score i {
+  margin: 0;
+  font-size: 20px;
+  color: #657570;
+  font-weight: 400;
+}
+.arena-edition .score-stack small {
+  margin: 0;
+  font-size: 9px;
+  letter-spacing: .07em;
+  color: #b0beb4;
+  line-height: 1.3;
+}
+.arena-edition .score-stack em {
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: .045em;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #93a88e;
+}
+#matchTimer { color: #eff5e8; font-variant-numeric: tabular-nums; }
+.arena-edition .board-wrap {
+  width: min(100%, calc(var(--match-board-height) * .625), 560px);
+  aspect-ratio: 5 / 8;
+  height: auto;
+  flex: 0 0 auto;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 18px;
+  box-shadow: 0 18px 45px #0005;
+}
+.arena-edition .board-wrap canvas {
+  border-radius: 18px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.arena-edition .match-connection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 0 0 18px;
+  height: 18px;
+  min-height: 18px;
+  max-width: 100%;
+  padding: 0 7px;
+  font-size: 10px;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: #a3b8a5;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.arena-edition .match-connection::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c4ec8d;
+  flex: 0 0 5px;
+}
+.arena-edition .match-connection > .status-dot { display: none; }
+.arena-edition .match-connection[data-state='waiting'] { color: #d9c58b; }
+.arena-edition .match-connection[data-state='waiting']::before { background: #dec27a; }
+.arena-edition .match-connection[data-state='offline'] { color: #f5aaa0; }
+.arena-edition .match-connection[data-state='offline']::before { background: #f39e91; }
+.arena-edition .game-toolbar {
+  width: min(100%, 450px);
+  height: 44px;
+  min-height: 44px;
+  flex: 0 0 44px;
+  margin: 0;
+  gap: 8px;
+}
+.arena-edition .game-toolbar button {
+  position: static;
+  height: 44px;
+  min-height: 44px;
+  min-width: 44px;
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #18211e;
+  border: 1px solid #36443b;
+  color: #d1dec9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .035em;
+  line-height: 1.3;
+  box-shadow: inset 0 1px 0 #ffffff04;
+}
+.arena-edition .game-toolbar #leaveBtn { background: #131b18; color: #9faf9e; }
+.arena-edition .game-toolbar #matchSettingsBtn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  padding: 10px;
+}
+.arena-edition .game-toolbar #matchSettingsBtn span { display: none; }
+.arena-edition .game-toolbar #matchSettingsBtn svg { width: 19px; height: 19px; }
+.arena-edition .game-toolbar #pauseBtn[aria-pressed='true'] {
+  background: #c8ff4315;
+  color: #d1f79d;
+  border-color: #829756;
+}
+.arena-edition .game-toolbar kbd {
+  color: #839180;
+  font-size: 8px;
+  margin-left: 5px;
+}
+.arena-edition .performance-line {
+  flex: 0 0 12px;
+  height: 12px;
+  min-height: 12px;
+  max-width: 100%;
+  padding: 0 3px;
+  font-size: 8px;
+  line-height: 1.3;
+  color: #82948a;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.arena-edition .matchmaking-overlay {
+  border-radius: 18px;
+  padding: 14px;
+  background: #0b141be8;
+}
+.arena-edition .matchmaking-card {
+  width: min(300px, 100%);
+  min-width: 0;
+  padding: 23px 18px;
+  border: 1px solid #62746755;
+  border-radius: 14px;
+  background: #17221e;
+  gap: 13px;
+  box-shadow: 0 20px 30px #0003;
+}
+.arena-edition .matchmaking-card > b {
+  font-size: clamp(11px, 3.4vw, 16px);
+  letter-spacing: .04em;
+  color: #e6efdf;
+  line-height: 1.4;
+}
+.arena-edition .matchmaking-card > strong {
+  display: block;
+  font-size: 24px;
+  line-height: 1;
+  font-weight: 600;
+  color: #cbeb9c;
+}
+.arena-edition .matchmaking-card > small {
+  font-size: 12px;
+  line-height: 1.65;
+  color: #a7b5a4;
+}
+.arena-edition .countdown {
+  color: #e8f8d7;
+  font-size: clamp(30px, 8vw, 58px);
+  font-weight: 800;
+  letter-spacing: -.035em;
+  text-shadow: 0 3px 12px #000a;
+}
+.arena-edition .goal-callout {
+  inset: 31% 8% auto;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d7e9bd4a;
+  border-radius: 8px;
+  background: #13201fe6;
+  color: #e4f8cf;
+  font-size: clamp(14px, 4vw, 23px);
+  letter-spacing: .035em;
+  font-weight: 750;
+  text-shadow: none;
+}
+.arena-edition .browser-pause {
+  padding: 18px;
+  border-radius: 18px;
+  background: #0c151be8;
+  backdrop-filter: blur(3px);
+}
+.arena-edition .pause-card { width: 100%; max-width: 300px; }
+.arena-edition .pause-card .eyebrow {
+  display: block;
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: .08em;
+  color: #a9bda0;
+  margin-bottom: 14px;
+}
+.arena-edition .pause-card h2 {
+  font-size: clamp(25px, 7vw, 42px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.03em;
+  margin: 0 0 13px;
+  color: #edf4e9;
+}
+.arena-edition .pause-card p {
+  color: #aebdad;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0 0 22px;
+}
+.arena-edition .pause-card button {
+  min-height: 46px;
+  max-width: 100%;
+  width: 100%;
+  padding: 12px 10px;
+  border-radius: 9px;
+  background: #c8ff43;
+  color: #18240e;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .04em;
+}
+.arena-edition #resultModal {
+  padding: max(20px, var(--arena-safe-top, env(safe-area-inset-top, 0px)))
+    max(18px, var(--arena-safe-right, env(safe-area-inset-right, 0px)))
+    max(20px, var(--arena-safe-bottom, env(safe-area-inset-bottom, 0px)))
+    max(18px, var(--arena-safe-left, env(safe-area-inset-left, 0px)));
+  background: #0b1114ed;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.arena-edition .result-card {
+  width: min(410px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 30px;
+  border-radius: 18px;
+  border: 1px solid #5d705441;
+  background: linear-gradient(155deg, #273323, #141e19 65%);
+  box-shadow: 0 24px 70px #0005;
+  gap: 15px;
+}
+.arena-edition .result-card > .eyebrow {
+  margin: 0;
+  font-size: 8px;
+  letter-spacing: .17em;
+  color: #9cb58b;
+}
+.arena-edition .result-card h2 {
+  margin: 3px 0 0;
+  color: #edf4e5;
+  font-size: clamp(23px, 7vw, 33px);
+  font-weight: 750;
+  letter-spacing: -.035em;
+  line-height: 1.1;
+}
+.arena-edition .result-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 23px;
+  padding: 13px 0;
+  font-size: 64px;
+  line-height: 1;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #d7f3af;
+}
+.arena-edition .result-score i { color: #61725b; font-size: 30px; font-weight: 400; }
+.arena-edition .result-card > strong {
+  color: #b6c6a9;
+  font-size: 12px;
+  line-height: 1.65;
+  font-weight: 500;
+}
+.arena-edition .result-card button {
+  min-height: 46px;
+  border-radius: 9px;
+  padding: 13px 14px;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  background: #c8ff43;
+  color: #1d290f;
+}
+.arena-edition .result-card button.secondary {
+  background: #253020;
+  color: #c0cdb6;
+  border: 1px solid #425039;
+}
+.arena-edition .arena-dialog {
+  padding: max(18px, var(--arena-safe-top, env(safe-area-inset-top, 0px)))
+    max(18px, var(--arena-safe-right, env(safe-area-inset-right, 0px)))
+    max(18px, var(--arena-safe-bottom, env(safe-area-inset-bottom, 0px)))
+    max(18px, var(--arena-safe-left, env(safe-area-inset-left, 0px)));
+}
+.arena-edition .arena-dialog > div {
+  max-height: calc(var(--arena-viewport-height, 100dvh) - max(18px, var(--arena-safe-top, 0px)) - max(18px, var(--arena-safe-bottom, 0px)));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.arena-edition .arena-dialog .icon-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+}
+@media (hover: hover) {
+  .arena-edition .game-toolbar button:hover { border-color: #789461; background: #253222; }
+  .arena-edition .game-toolbar #leaveBtn:hover { background: #202a22; color: #dce8d2; }
+}
+@media (max-width: 360px) {
+  .arena-edition .game-hud { gap: 7px; padding-left: 0; padding-right: 0; }
+  .arena-edition .hud-side b { font-size: 11px; }
+  .arena-edition .hud-side small { font-size: 8px; }
+  .arena-edition .score-stack { min-width: 105px; }
+  .arena-edition .game-toolbar { gap: 6px; }
+  .arena-edition .game-toolbar button { padding: 9px 7px; font-size: 9px; }
+  .arena-edition .result-card { padding: 25px 22px; }
+}
+/* A side console keeps the playing surface large on Telegram Desktop and phones
+   turned sideways. The canvas remains exactly 5:8, so aiming never stretches. */
+@media (max-height: 520px) and (min-width: 560px) and (orientation: landscape) {
+  .arena-edition .game-screen.active {
+    display: grid;
+    grid-template-columns: auto minmax(235px, 320px);
+    grid-template-rows: minmax(78px, 1fr) 22px 96px 16px;
+    column-gap: clamp(18px, 5vw, 64px);
+    row-gap: 6px;
+    justify-content: center;
+    justify-items: center;
+    align-content: center;
+    align-items: center;
+    padding-top: var(--match-top);
+    padding-bottom: var(--match-bottom);
+  }
+  .arena-edition .board-wrap {
+    grid-column: 1;
+    grid-row: 1 / 5;
+    width: min(calc((var(--arena-viewport-height, 100dvh) - var(--match-top) - var(--match-bottom)) * .625), 42vw);
+    align-self: center;
+    border-radius: 14px;
+  }
+  .arena-edition .board-wrap canvas { border-radius: 14px; }
+  .arena-edition .game-hud {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+    height: auto;
+    min-height: 78px;
+    align-self: end;
+    padding: 6px 0 18px;
+    gap: 9px;
+  }
+  .arena-edition .score { font-size: 38px; }
+  .arena-edition .hud-side b { font-size: 11px; }
+  .arena-edition .hud-side small { font-size: 8px; }
+  .arena-edition .score-stack { min-width: 111px; }
+  .arena-edition .match-connection { grid-column: 2; grid-row: 2; height: 22px; font-size: 10px; }
+  .arena-edition .game-toolbar {
+    grid-column: 2;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    height: 96px;
+    gap: 8px;
+  }
+  .arena-edition .game-toolbar button { height: 44px; min-height: 44px; flex: 1 1 43%; font-size: 10px; }
+  .arena-edition .game-toolbar #matchSettingsBtn { display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .arena-edition .game-toolbar #matchSettingsBtn span { display: inline; }
+  .arena-edition .performance-line {
+    grid-column: 2;
+    grid-row: 4;
+    height: 16px;
+    font-size: 7px;
+  }
+  .arena-edition .pause-card .eyebrow { font-size: 6px; margin-bottom: 10px; }
+  .arena-edition .pause-card h2 { font-size: 28px; }
+  .arena-edition .pause-card p { font-size: 11px; margin-bottom: 15px; }
+  .arena-edition .pause-card button { font-size: 10px; }
+  .arena-edition .matchmaking-card { padding: 20px 12px; gap: 11px; }
+  .arena-edition .matchmaking-card > b { font-size: 11px; }
+  .arena-edition .matchmaking-card > small { font-size: 10px; }
+  .arena-edition .matchmaking-card > strong { font-size: 19px; }
+  .arena-edition .result-card { padding: 20px 27px; gap: 9px; }
+  .arena-edition .result-card h2 { font-size: 25px; }
+  .arena-edition .result-score { padding: 5px 0; font-size: 46px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-edition .game-toolbar button,
+  .arena-edition .result-card,
+  .arena-edition .goal-callout { animation: none; transition: none; }
+}
+
+/* Account currency is primary inside Telegram; local practice funds stay separate. */
+.arena-edition .wallet-button::after{content:attr(data-label)}
+.arena-edition .hud-side.local b{color:var(--equipped-paddle,#c8ff43)}
+.arena-edition .hud-side.remote b{color:#d3baf2}
+.arena-edition .touch-setting select{min-height:44px;max-width:130px;padding:8px 10px;border:1px solid #ffffff20;border-radius:9px;background:#18231f;color:#e9f1e6;font:inherit}

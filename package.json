@@ -1,0 +1,40 @@
+{
+  "name": "leura-by-daksi",
+  "version": "0.13.0",
+  "description": "LEURA Telegram Mini App and browser air hockey — shared 120 Hz physics and authoritative PvP",
+  "main": "server/index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/index.js",
+    "start:telegram": "node --env-file-if-exists=.env scripts/start-production.js",
+    "telegram": "node --env-file-if-exists=.env scripts/start-telegram-local.js",
+    "connect:bot": "node --env-file-if-exists=.env scripts/connect-bot.js",
+    "test": "node --test tests/*.test.js",
+    "bot": "node --env-file-if-exists=.env scripts/telegram-bot.js",
+    "diagnose": "node --env-file-if-exists=.env scripts/diagnose.js",
+    "setup:telegram": "node scripts/setup-ui.js",
+    "setup:check": "node --env-file-if-exists=.env scripts/setup-telegram.js",
+    "start:cloud": "node --env-file-if-exists=.env server/cloud.js",
+    "connect:cloud": "node --env-file-if-exists=.env scripts/connect-cloud-bot.js",
+    "migrate:postgres": "node --env-file-if-exists=.env scripts/migrate-sqlite-to-postgres.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "pg": "8.16.3",
+    "ssh2": "1.17.0",
+    "ws": "8.23.1"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.1"
+  }
+}

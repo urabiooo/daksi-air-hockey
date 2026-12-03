@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: leura-daksi
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run start:cloud
+    healthCheckPath: /api/ready
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: DATABASE_URL
+        sync: false
+      - key: BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        generateValue: true
+      - key: ALLOW_DEV_AUTH
+        value: 'false'
+      - key: ENABLE_REAL_PAYMENTS
+        value: 'false'

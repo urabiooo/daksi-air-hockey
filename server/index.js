@@ -1,0 +1,1082 @@
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const {
+  randomUUID,
+  randomBytes,
+  timingSafeEqual,
+  createHash
+} = require('node:crypto');
+const {
+  WebSocketServer,
+  WebSocket
+} = require('ws');
+const {
+  createStore,
+  CATALOG,
+  BOXES,
+  PACKS,
+  SEASON,
+  fail
+} = require('./store.js');
+const Physics = require('./physics.js');
+const Ranks = require('../public/js/ranks.js');
+const VERSION = require('../package.json').version;
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+function json(res, status, data) {
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff'
+  });
+  res.end(JSON.stringify(data));
+}
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '',
+      done = false;
+    req.on('data', chunk => {
+      if (done) return;
+      data += chunk;
+      if (Buffer.byteLength(data) > 16384) {
+        done = true;
+        reject(Object.assign(new Error('Запрос слишком большой.'), {
+          status: 413
+        }));
+        req.resume();
+      }
+    });
+    req.on('end', () => {
+      if (done) return;
+      try {
+        const parsed = data ? JSON.parse(data) : {};
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Object required');
+        resolve(parsed);
+      } catch {
+        reject(Object.assign(new Error('Некорректный JSON.'), {
+          status: 400
+        }));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+function safeSend(ws, data) {
+  if (ws?.readyState === WebSocket.OPEN && ws.bufferedAmount < 128 * 1024) ws.send(JSON.stringify(data));
+}
+function createApp(options = {}) {
+  const env = options.env || process.env;
+  const host = options.host || env.HOST || '127.0.0.1';
+  const port = options.port ?? Number(env.PORT || 8787);
+  const dbPath = options.dbPath || env.DATA_FILE || path.join(__dirname, '../data/leura.sqlite');
+  if (env.RENDER && !options.store) throw new Error('Облачный запуск требует DATABASE_URL и npm run start:cloud. SQLite на временном диске запрещён.');
+  const store = options.store || createStore(dbPath);
+  const token = env.BOT_TOKEN || '';
+  const devEnabled = env.ALLOW_DEV_AUTH !== 'false' && env.NODE_ENV !== 'production';
+  const adminIds = new Set((env.ADMIN_TELEGRAM_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
+  const publicUrl = env.PUBLIC_URL || '';
+  const frontendOrigins = new Set((env.FRONTEND_ORIGINS || '').split(',').map(x => x.trim()).filter(Boolean).map(x => new URL(x).origin));
+  const paymentsEnabled = env.ENABLE_REAL_PAYMENTS === 'true' && env.PAYMENTS_OWNER_APPROVED === 'true' && !!token && typeof env.TELEGRAM_WEBHOOK_SECRET === 'string' && env.TELEGRAM_WEBHOOK_SECRET.length >= 24;
+  let packs = [];
+  try {
+    packs = JSON.parse(env.PAYMENT_PACKS_JSON || '[]').filter(p => typeof p.id === 'string' && /^[a-z0-9_-]{1,40}$/.test(p.id) && Number.isSafeInteger(p.stars) && p.stars > 0 && p.stars < 100000 && Number.isSafeInteger(p.chips) && p.chips > 0 && p.chips < 1000000);
+  } catch {}
+  if (!packs.length) packs = PACKS;
+  const callTelegram = options.telegramCall || ((...args) => require('./telegram.js').telegramCall(...args));
+  const grace = options.reconnectGraceMs ?? 30000;
+  const slots = new Map(),
+    rooms = new Map(),
+    tickets = new Map(),
+    rate = new Map();
+  const botReplies = new Map();
+  const pendingTasks=new Set();
+  function background(promise){const task=Promise.resolve(promise).catch(e=>{if(options.logger!==false)console.error('[LEURA async]',String(e.message).replaceAll(token||'__NONE__','[redacted]'));}).finally(()=>pendingTasks.delete(task));pendingTasks.add(task);return task;}
+  function safeAsync(fn){return (...args)=>background(Promise.resolve().then(()=>fn(...args)));}
+  let closing = false,
+    lastTick = performance.now(),
+    lastMatchmake = 0;
+  const wss = new WebSocketServer({
+    noServer: true,
+    maxPayload: 2048,
+    perMessageDeflate: false
+  });
+  const publicDir = options.publicDir || path.join(__dirname, '../public');
+  const mime = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.wasm': 'application/wasm',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.ico': 'image/x-icon',
+    '.json': 'application/json'
+  };
+  function admin(user) {
+    return !!user && !user.dev && adminIds.has(String(user.telegram_id));
+  }
+  function publicUser(user) {
+    return {
+      ...user,
+      is_admin: admin(user),
+      isAdmin: admin(user),
+      server_account: true
+    };
+  }
+  async function auth(req) {
+    const raw = req.headers.authorization || '';
+    if (!raw.startsWith('Bearer ')) fail(401, 'Нужно подключить серверный аккаунт.', 'auth_required');
+    const user = await store.authenticate(raw.slice(7));
+    if (!user) fail(401, 'Сессия истекла. Подключись снова.', 'session_expired');
+    if (user.banned) fail(403, 'Этот аккаунт заблокирован.', 'banned');
+    return user;
+  }
+  function limited(key, limit = 180, windowMs = 60000) {
+    const now = Date.now();
+    let r = rate.get(key);
+    if (!r || r.until < now) {
+      r = {
+        n: 0,
+        until: now + windowMs
+      };
+      rate.set(key, r);
+    }
+    r.n++;
+    return r.n > limit;
+  }
+  function allowedOrigin(req) {
+    const origin = req.headers.origin;
+    if (!origin) return true;
+    try {
+      const u = new URL(origin);
+      const serverHost = req.headers.host;
+      return u.host === serverHost || frontendOrigins.has(u.origin) || publicUrl && u.origin === new URL(publicUrl).origin;
+    } catch {
+      return false;
+    }
+  }
+  function health() {
+    const result = {
+      service: 'LEURA',
+      ok: true,
+      version: VERSION,
+      server: {
+        ready: true,
+        status: 'ready',
+        physics: 'authoritative-120hz',
+        active_matches: rooms.size,
+        queue: [...slots.values()].filter(s => !s.matchId && s.ws).length
+      },
+      bot: {
+        configured: !!token,
+        ready: false,
+        status: token ? 'unchecked' : 'not_configured',
+        hint: token ? 'Проверь Bot API командой npm run diagnose. Получение /start проверяется отдельно.' : 'BOT_TOKEN не задан.'
+      },
+      bot_runtime: {
+        configured: !!token,
+        ready: false,
+        status: token ? 'unchecked' : 'not_configured',
+        hint: 'Процесс получения команд бота ещё не подтверждён.'
+      },
+      public_https: {
+        configured: !!publicUrl,
+        url: (() => {
+          try {
+            return new URL(publicUrl).origin;
+          } catch {
+            return null;
+          }
+        })(),
+        ready: false,
+        status: publicUrl ? 'unchecked' : 'not_configured',
+        api_reachable: false,
+        application_ready: false,
+        device_verified: false,
+        hint: 'Локальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно.'
+      },
+      payments: {
+        enabled: paymentsEnabled,
+        status: paymentsEnabled ? 'configured' : 'disabled'
+      },
+      dev_auth: devEnabled
+    };
+    const directory = env.DATA_DIR || path.join(__dirname, '../data');
+    const fingerprint = createHash('sha256').update(token + '\0' + publicUrl).digest('hex');
+    const clean = value => String(value || '').replaceAll(token || '__NO_TOKEN__', '[redacted]').slice(0, 250);
+    try {
+      const report = JSON.parse(fs.readFileSync(path.join(directory, 'diagnostics.json'), 'utf8'));
+      const age = Date.now() - Date.parse(report.checkedAt);
+      if (report.configFingerprint === fingerprint && Number.isFinite(age) && age >= 0) {
+        const recent = age < 300000,
+          applicationReady = report.miniApp?.applicationReady === true,
+          wsState = report.miniApp?.probes?.websocket?.state || 'not_tested';
+        result.last_diagnostic = {
+          checked_at: report.checkedAt,
+          age_seconds: Math.floor(age / 1000),
+          recent,
+          device_tested: false,
+          bot: report.bot?.state || 'unchecked',
+          public_https: report.miniApp?.state || 'unchecked',
+          application_ready: applicationReady,
+          websocket_auth_boundary: wsState,
+          authenticated_websocket_verified: false
+        };
+        if (result.bot.configured) {
+          result.bot.checked_at = report.checkedAt;
+          result.bot.ready = recent && report.bot?.state === 'ready';
+          result.bot.status = recent ? report.bot?.state === 'ready' ? 'last_probe_passed' : report.bot?.state || 'unchecked' : 'stale_probe';
+          result.bot.hint = report.bot?.reason ? clean(report.bot.reason) : 'Только последняя проверка getMe. Получение команд /start показано отдельным статусом.';
+        }
+        if (result.public_https.configured) {
+          const apiReachable = report.miniApp?.state === 'reachable';
+          const wsFailed = wsState === 'error';
+          Object.assign(result.public_https, {
+            checked_at: report.checkedAt,
+            api_reachable: recent && apiReachable,
+            application_ready: recent && applicationReady,
+            ready: recent && apiReachable && applicationReady && !wsFailed,
+            websocket_auth_boundary: wsState,
+            authenticated_websocket_verified: false
+          });
+          result.public_https.status = !recent ? 'stale_probe' : !apiReachable ? 'error' : !applicationReady ? report.miniApp?.applicationReady === false ? 'assets_error' : 'api_only' : wsFailed ? 'websocket_error' : 'last_probe_passed';
+          result.public_https.hint = report.miniApp?.reason ? clean(report.miniApp.reason) : !applicationReady ? 'Проверен только API; файлы интерфейса ещё не подтверждены. Запусти новую диагностику.' : wsFailed ? 'Файлы доступны, но проверка маршрута WebSocket завершилась ошибкой.' : 'HTTPS, страница и файлы прошли последнюю проверку с сервера. Авторизованный WSS и телефон ещё требуют проверки.';
+        }
+      }
+    } catch {}
+    try {
+      const runtime = JSON.parse(fs.readFileSync(path.join(directory, 'bot-runtime.json'), 'utf8'));
+      const age = Date.now() - Date.parse(runtime.updatedAt);
+      if (token && runtime.configFingerprint === fingerprint && Number.isFinite(age) && age >= 0) {
+        const recent = age < 90000,
+          ready = recent && runtime.state === 'polling';
+        result.bot_runtime = {
+          configured: true,
+          ready,
+          status: !recent ? 'stale_runtime' : ready ? 'polling' : runtime.state || 'unchecked',
+          checked_at: runtime.updatedAt,
+          age_seconds: Math.floor(age / 1000),
+          hint: runtime.lastError ? clean(runtime.lastError) : ready ? 'Процесс получает getUpdates. Доставка /start на конкретное устройство отдельно не проверена.' : !recent ? 'Обновления статуса polling не приходили более 90 секунд. Проверь процесс бота.' : 'Процесс бота пока не получает команды.'
+        };
+      }
+    } catch {}
+    return result;
+  }
+  async function handle(req, res) {
+    try {
+      if (limited('ip:' + req.socket.remoteAddress, 600)) fail(429, 'Слишком много запросов. Попробуй через минуту.', 'rate_limit');
+      if (!allowedOrigin(req)) fail(403, 'Недопустимый источник запроса.', 'origin_rejected');
+      const origin = req.headers.origin;
+      if (origin) {
+        res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Vary', 'Origin');
+      }
+      if (req.method === 'OPTIONS') {
+        res.writeHead(204, {
+          'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+          'Access-Control-Allow-Headers': 'Authorization, Content-Type, Idempotency-Key',
+          'Access-Control-Max-Age': '600'
+        });
+        return res.end();
+      }
+      const url = new URL(req.url, 'http://localhost'),
+        route = url.pathname;
+      if(route==='/api/ready'&&req.method==='GET'){await store.db.prepare('SELECT 1 AS ok').get();return json(res,200,{ok:!closing,storage:store.db.kind||'sqlite'});}
+      if (route === '/api/health' && req.method === 'GET') return json(res, 200, health());
+      if (route === '/api/shop' && req.method === 'GET') return json(res, 200, {
+        enabled: true,
+        payments_enabled: paymentsEnabled,
+        items: CATALOG,
+        boxes: BOXES,
+        packs,
+        ranks: Ranks.TIERS,
+        rating_rules: {
+          version: 2,
+          initial: 0,
+          win_max: 8,
+          loss_max: 5,
+          draw: 0,
+          high_rank_from: Ranks.TIERS[6].base,
+          early_exit_10: -9,
+          early_exit_60: -6,
+          match_seconds: 180,
+          pair_limit: 3
+        },
+        subscriptions: [{
+          id: 'go',
+          name: 'GO',
+          enabled: false,
+          description: 'Клубный профиль и косметическое оформление. Подписка пока не продаётся.'
+        }, {
+          id: 'premium',
+          name: 'PREMIUM',
+          enabled: false,
+          description: 'Расширенная коллекция оформления. Подписка пока не продаётся.'
+        }, {
+          id: 'pro',
+          name: 'PRO',
+          enabled: false,
+          description: 'Титул PRO и оформление профиля. Подписка пока не продаётся.'
+        }],
+        economy: {
+          starter: 600,
+          win: 80,
+          loss: 30,
+          draw: 45,
+          daily_rewarded_matches: 20,
+          paid_currency_import: false,
+          currency: 'лэйры',
+          short_match_rewards: false
+        },
+        season: SEASON
+      });
+      if (route === '/api/dev/session' && req.method === 'POST') {
+        if (!devEnabled || !LOOPBACK.has(req.socket.remoteAddress) || !['localhost', '127.0.0.1', '[::1]'].includes(new URL('http://' + req.headers.host).hostname) || req.headers['x-forwarded-for'] || req.headers.forwarded) fail(403, 'Тестовый вход доступен только на localhost.', 'dev_auth_disabled');
+        if (limited('auth:' + req.socket.remoteAddress, 30)) fail(429, 'Слишком много входов.');
+        const b = await readBody(req);
+        const user = await store.createUser({
+          id: 'dev_' + randomUUID(),
+          name: typeof b.name === 'string' ? b.name : 'Игрок',
+          dev: true
+        });
+        return json(res, 200, {
+          token: await store.session(user.id),
+          user: publicUser(user)
+        });
+      }
+      if (route === '/api/auth' && req.method === 'POST') {
+        if (!token) fail(503, 'Владелец ещё не подключил Telegram-бота.', 'bot_not_configured');
+        if (limited('auth:' + req.socket.remoteAddress, 30)) fail(429, 'Слишком много входов.');
+        const b = await readBody(req);
+        let identity;
+        try {
+          identity = require('./telegram.js').validateInitData(b.initData, token);
+        } catch {
+          fail(401, 'Telegram не подтвердил вход. Открой приложение заново из бота.', 'telegram_auth_failed');
+        }
+        const user = await store.createUser({
+          id: 'tg_' + identity.id,
+          telegramId: identity.id,
+          name: identity.name,
+          username: identity.username
+        });
+        if (user.banned) fail(403, 'Аккаунт заблокирован.', 'banned');
+        return json(res, 200, {
+          token: await store.session(user.id),
+          user: publicUser(user)
+        });
+      }
+      if (route === '/api/telegram/webhook' && req.method === 'POST') return await webhook(req, res);
+      if (route.startsWith('/api/')) {
+        const u = await auth(req);
+        if (req.method === 'GET') {
+          if (route === '/api/me' || route === '/api/profile' || route === '/api/shop/wallet') return json(res, 200, publicUser(u));
+          if (route === '/api/leaderboard') return json(res, 200, {
+            players: await store.leaderboard(u.dev),
+            season: SEASON,
+            dev: u.dev
+          });
+          if (route === '/api/history') return json(res, 200, {
+            matches: await store.history(u.id)
+          });
+          if (route === '/api/boxes/history') return json(res, 200, {
+            history: await store.boxHistory(u.id)
+          });
+          if (route === '/api/admin/users') {
+            if (!admin(u)) fail(403, 'Нужны права администратора.');
+            return json(res, 200, {
+              users: await store.users((url.searchParams.get('q') || '').slice(0, 80))
+            });
+          }
+          if (route === '/api/admin/audit') {
+            if (!admin(u)) fail(403, 'Нужны права администратора.');
+            return json(res, 200, {
+              events: await store.audits()
+            });
+          }
+          if (route === '/api/admin/status') {
+            if (!admin(u)) fail(403, 'Нужны права администратора.');
+            return json(res, 200, health());
+          }
+        }
+        if (req.method === 'POST') {
+          if (limited('mutation:' + u.id, 100)) fail(429, 'Слишком много действий.');
+          const b = await readBody(req),
+            key = req.headers['idempotency-key'];
+          if (route === '/api/ws-ticket') {
+            const ticket = randomBytes(24).toString('base64url');
+            if (b.resume_match_id !== undefined && (typeof b.resume_match_id !== 'string' || b.resume_match_id.length > 80)) fail(400, 'Некорректный ID матча.');
+            tickets.set(ticket, {
+              id: u.id,
+              resume: b.resume_match_id || null,
+              expires: Date.now() + 30000
+            });
+            return json(res, 200, {
+              ticket,
+              expires_in: 30
+            });
+          }
+          if (route === '/api/shop/purchase') return json(res, 200, await store.purchase(u.id, b.item_id, key));
+          if (route === '/api/profile/title') return json(res, 200, await store.equipTitle(u.id, b.title_id, key));
+          if (route === '/api/shop/equip') return json(res, 200, await store.equip(u.id, b.item_id, key));
+          if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key));
+          if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
+          if (route === '/api/admin/ban') {
+            if (!admin(u)) fail(403, 'Нужны права администратора.');
+            if (typeof b.banned !== 'boolean' || typeof b.reason !== 'string' || b.reason.length < 3 || b.reason.length > 300) fail(400, 'Укажи причину (3–300 символов).');
+            const result = await store.ban(u.id, b.user_id, b.banned, b.reason, key);
+            const slot = slots.get(b.user_id);
+            if (b.banned && !result.duplicate_request && (await store.user(b.user_id))?.banned && slot) {
+              if (slot.matchId) await endRoom(rooms.get(slot.matchId), slot.side === 'blue' ? 'red' : 'blue', 'moderation');
+              slot.ws?.close(4003, 'Account banned');
+            }
+            return json(res, 200, result);
+          }
+          if (route === '/api/shop/invoice') return await invoice(req, res, u, b, key);
+        }
+        fail(404, 'Метод API не найден.');
+      }
+      if (req.method !== 'GET' && req.method !== 'HEAD') fail(405, 'Метод недоступен.');
+      let file;
+      try {
+        file = decodeURIComponent(route);
+      } catch {
+        fail(400, 'Неверный путь.');
+      }
+      if (file === '/') file = '/index.html';
+      const target = path.resolve(publicDir, '.' + file);
+      if (!target.startsWith(path.resolve(publicDir) + path.sep)) fail(403, 'Недоступный файл.');
+      let stat;
+      try {
+        stat = fs.statSync(target);
+      } catch {
+        fail(404, 'Файл не найден.');
+      }
+      if (!stat.isFile()) fail(404, 'Файл не найден.');
+      res.writeHead(200, {
+        'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
+        'Content-Length': stat.size,
+        'Cache-Control': file.endsWith('.wasm') ? 'public, max-age=3600' : 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; worker-src 'self' blob:"
+      });
+      if (req.method === 'HEAD') res.end();else fs.createReadStream(target).pipe(res);
+    } catch (e) {
+      if (!res.headersSent) json(res, e.status || 500, {
+        error: e.status ? e.message : 'Ошибка сервера. Попробуй ещё раз.',
+        code: e.code || 'server_error'
+      });else res.end();
+      if (!e.status && options.logger !== false) console.error('[LEURA]', e.message);
+    }
+  }
+  async function invoice(req, res, u, b, key) {
+    if (!paymentsEnabled) fail(403, 'Реальные платежи выключены владельцем.', 'payments_disabled');
+    if (u.dev || !u.telegram_id) fail(403, 'Покупки Stars доступны только подтверждённому Telegram-аккаунту.');
+    if (!!b.box_id === !!b.pack_id) fail(400, 'Выбери один товар.');
+    const box = BOXES.find(p => p.id === b.box_id),
+      pack = packs.find(p => p.id === b.pack_id);
+    if (!box && !pack) fail(404, 'Товар не найден.');
+    const product = box ? {
+      kind: 'box',
+      box
+    } : {
+      kind: 'layrs',
+      pack
+    };
+    const signature = box ? {
+      action: 'invoice_box',
+      box_id: box.id
+    } : {
+      action: 'invoice',
+      pack_id: pack.id
+    };
+    const created = await store.createInvoice(u, key, signature, product);
+    const order = await store.db.prepare('SELECT * FROM invoices WHERE id=?').get(created.id);
+    if (order.status === 'paid') return json(res, 200, {
+      ok: true,
+      paid: true,
+      order_id: order.id,
+      fulfillment: order.fulfillment ? JSON.parse(order.fulfillment) : null,
+      user: publicUser(await store.user(u.id))
+    });
+    if (Date.now() - order.created_at > 900000) fail(409, 'Счёт истёк. Создай новый заказ.');
+    const saved = order.product ? JSON.parse(order.product) : {
+      kind: 'layrs'
+    };
+    const title = saved.kind === 'box' ? 'LEURA · ' + saved.box.name : 'LEURA · лэйры';
+    const description = saved.kind === 'box' ? 'Один случайный косметический предмет. Вероятности в приложении. Дубликат: 25% цены предмета в лэйрах.' : `${order.chips} лэйров для косметики`;
+    let invoiceUrl = order.url;
+    if (!invoiceUrl) {
+      invoiceUrl = await callTelegram(token, 'createInvoiceLink', {
+        title,
+        description,
+        payload: order.payload,
+        provider_token: '',
+        currency: 'XTR',
+        prices: [{
+          label: saved.kind === 'box' ? '1 открытие' : `${order.chips} лэйров`,
+          amount: order.stars
+        }]
+      });
+      if (typeof invoiceUrl !== 'string' || !/^https:\/\/t\.me\//.test(invoiceUrl)) throw new Error('Unexpected invoice URL');
+      await store.db.prepare('UPDATE invoices SET url=? WHERE id=?').run(invoiceUrl, order.id);
+    }
+    return json(res, 200, {
+      ok: true,
+      url: invoiceUrl,
+      order_id: order.id
+    });
+  }
+  async function webhook(req, res) {
+    const tg = require('./telegram.js');
+    if (!token || !env.TELEGRAM_WEBHOOK_SECRET || env.TELEGRAM_WEBHOOK_SECRET.length < 24) fail(403, 'Webhook не настроен.', 'webhook_disabled');
+    if (!tg.verifyWebhookSecret(req.headers['x-telegram-bot-api-secret-token'], env.TELEGRAM_WEBHOOK_SECRET)) fail(403, 'Неверный webhook secret.');
+    const update = await readBody(req);
+    if (!paymentsEnabled && (update.pre_checkout_query || update.message?.successful_payment)) fail(403, 'Платежи выключены.', 'payments_disabled');
+    if (update.pre_checkout_query) {
+      let ok = false;
+      try {
+        await store.acceptCheckout(update.pre_checkout_query);
+        ok = true;
+      } catch {}
+      await callTelegram(token, 'answerPreCheckoutQuery', {
+        pre_checkout_query_id: update.pre_checkout_query.id,
+        ok,
+        ...(!ok ? {
+          error_message: 'Счёт истёк, уже оплачен или данные не совпадают.'
+        } : {})
+      });
+    }
+    if (update.message?.successful_payment) {
+      const payment = update.message.successful_payment;
+      const order = await store.db.prepare('SELECT * FROM invoices WHERE payload=?').get(payment.invoice_payload);
+      if (!order) fail(400, 'Неизвестный счёт.');
+      let verified;
+      try {
+        verified = tg.validatePayment(update, {
+          payload: order.payload,
+          telegramId: order.telegram_id,
+          stars: order.stars
+        });
+      } catch {
+        fail(400, 'Параметры оплаты не совпадают.');
+      }
+      await store.settlePayment(order, verified);
+    }
+    if (!update.pre_checkout_query && !update.message?.successful_payment) {
+      const {
+          botCommand,
+          botMenu
+        } = require('../scripts/telegram-bot'),
+        command = botCommand(update.message, env.BOT_USERNAME);
+      if (command) {
+        if (!Number.isSafeInteger(update.update_id) || update.update_id < 0) fail(400, 'Некорректное обновление Telegram.');
+        let url;
+        try {
+          url = new URL(env.MINI_APP_URL||publicUrl);
+          if (url.protocol !== 'https:' || url.username || url.password) throw Error();
+        } catch {
+          fail(503, 'Публичный HTTPS-адрес Mini App не настроен.');
+        }
+        const key = token.split(':')[0] + ':' + update.update_id;
+        if (!(await store.db.prepare("SELECT id FROM audit WHERE actor='telegram' AND action='bot_reply' AND target=?").get(key))) {
+          if (!botReplies.has(key)) botReplies.set(key, (async () => {
+            await callTelegram(token, 'sendMessage', {
+              chat_id: update.message.chat.id,
+              ...botMenu(url, command)
+            });
+            // Bot API has no idempotency key for messages: a crash precisely after
+            // sending may repeat a greeting, but never changes the wallet or awards.
+            await store.audit('telegram', 'bot_reply', key, {
+              command
+            });
+          })());
+          const pending = botReplies.get(key);
+          try {
+            await pending;
+          } finally {
+            if (botReplies.get(key) === pending) botReplies.delete(key);
+          }
+        }
+      }
+    }
+    return json(res, 200, {
+      ok: true
+    });
+  }
+  const server = http.createServer(handle);
+  server.requestTimeout = 15000;
+  server.headersTimeout = 10000;
+  server.on('upgrade', safeAsync(async (req, socket, head) => {
+    try {
+      if (closing || !allowedOrigin(req)) throw new Error('Origin');
+      const url = new URL(req.url, 'http://localhost');
+      if (url.pathname !== '/ws') throw new Error('Path');
+      if (limited('ws:' + req.socket.remoteAddress, 100)) throw new Error('Rate');
+      const ticket = url.searchParams.get('ticket'),
+        t = tickets.get(ticket);
+      if (!t || t.expires < Date.now()) throw new Error('Ticket');
+      tickets.delete(ticket);
+      const user = await store.user(t.id);
+      if (!user || user.banned) throw new Error('User');
+      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume)));
+    } catch {
+      socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
+      socket.destroy();
+    }
+  }));
+  async function connect(ws, u, resumeId = null) {
+    if (resumeId && !rooms.has(resumeId)) {
+      const ended = await store.db.prepare('SELECT * FROM matches WHERE id=?').get(resumeId);
+      if (!ended || ![ended.blue_id, ended.red_id].includes(u.id)) {
+        safeSend(ws, {
+          type: 'error',
+          code: 'match_not_found',
+          message: 'Матч не найден. Вернись в лобби.'
+        });
+        ws.close(4004, 'Match not found');
+        return;
+      }
+      const side = ended.blue_id === u.id ? 'blue' : 'red';
+      if (ended.status === 'finished') {
+        const result = JSON.parse(ended.result),
+          record = result.players?.[side];
+        safeSend(ws, {
+          type: 'matched',
+          name: 'human',
+          match_id: resumeId,
+          side,
+          reconnect: true
+        });
+        safeSend(ws, {
+          type: 'result',
+          match_id: resumeId,
+          side: result.winner,
+          winner: result.winner,
+          score: result.score,
+          delta: record?.delta || 0,
+          reward: record?.reward || 0,
+          rating: record?.ratingAfter ?? u.rating,
+          record,
+          reason: result.reason,
+          void: !!result.void,
+          recovered: true
+        });
+        ws.close(1000, 'Result recovered');
+        return;
+      }
+      safeSend(ws, {
+        type: 'error',
+        code: 'match_interrupted',
+        message: 'Матч прерван перезапуском сервера. Рейтинг и баланс сохранены.'
+      });
+      ws.close(4004, 'Match interrupted');
+      return;
+    }
+    if (resumeId && rooms.has(resumeId) && !rooms.get(resumeId).ids.includes(u.id)) {
+      safeSend(ws, {
+        type: 'error',
+        code: 'match_not_found',
+        message: 'Матч не найден.'
+      });
+      ws.close(4004, 'Match not found');
+      return;
+    }
+    let slot = slots.get(u.id);
+    if (slot?.matchId && slot.disconnectedAt && Date.now() - slot.disconnectedAt + (slot.offlineUsedMs || 0) >= grace) {
+      const oldMatch = slot.matchId,
+        room = rooms.get(oldMatch),
+        bothMissing = room && room.ids.every(id => !slots.get(id)?.ws);
+      await endRoom(room, bothMissing ? 'draw' : slot.side === 'blue' ? 'red' : 'blue', bothMissing ? 'double_disconnect' : 'disconnect');
+      return await connect(ws, u, resumeId || oldMatch);
+    }
+    if (slot?.ws) {
+      const previous = slot.ws;
+      slot.ws = null;
+      safeSend(previous, {
+        type: 'error',
+        code: 'session_replaced',
+        message: 'Матч открыт в другом окне.'
+      });
+      previous.close(4001, 'Session replaced');
+    }
+    if (!slot) {
+      slot = {
+        id: u.id,
+        ws: null,
+        queueAt: Date.now(),
+        matchId: null,
+        side: null,
+        disconnectedAt: 0,
+        offlineUsedMs: 0,
+        inputSecond: 0,
+        inputCount: 0
+      };
+      slots.set(u.id, slot);
+    }
+    if (slot.disconnectedAt) slot.offlineUsedMs = (slot.offlineUsedMs || 0) + Date.now() - slot.disconnectedAt;
+    slot.ws = ws;
+    slot.disconnectedAt = 0;
+    ws.isAlive = true;
+    ws.on('pong', () => ws.isAlive = true);
+    ws.on('message', safeAsync(async raw => {
+      if (slot.ws !== ws) return;
+      const now = Date.now();
+      if (now - slot.inputSecond >= 1000) {
+        slot.inputSecond = now;
+        slot.inputCount = 0;
+      }
+      if (++slot.inputCount > 180) {
+        ws.close(4008, 'Input rate exceeded');
+        return;
+      }
+      let m;
+      try {
+        m = JSON.parse(raw);
+      } catch {
+        return;
+      }
+      if (!m || typeof m !== 'object' || Array.isArray(m)) return;
+      if (m.type === 'ping') {
+        safeSend(ws, {
+          type: 'pong',
+          sent_at: m.sent_at,
+          server_at: now
+        });
+        return;
+      }
+      if (m.type === 'leave') {
+        if (slot.matchId) await endRoom(rooms.get(slot.matchId), slot.side === 'blue' ? 'red' : 'blue', 'forfeit');else slots.delete(u.id);
+        ws.close(1000, 'Left queue');
+        return;
+      }
+      const room = rooms.get(slot.matchId);
+      if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) Physics.input(room.physics, slot.side, {
+        seq: m.seq,
+        x: m.x,
+        y: m.y
+      });
+    }));
+    ws.on('error', () => {});
+    ws.on('close', () => {
+      if (slot.ws !== ws) return;
+      slot.ws = null;
+      if (closing) return;
+      if (slot.matchId) {
+        slot.disconnectedAt = Date.now();
+        const room = rooms.get(slot.matchId);
+        if (room) {
+          room.paused = true;
+          for (const id of room.ids) safeSend(slots.get(id)?.ws, {
+            type: 'disconnected',
+            side: slot.side,
+            grace_seconds: Math.max(0, Math.ceil((grace - (slot.offlineUsedMs || 0)) / 1000)),
+            message: 'Соперник потерял соединение. Матч приостановлен.'
+          });
+        }
+      } else slots.delete(u.id);
+    });
+    if (slot.matchId && rooms.has(slot.matchId)) {
+      const room = rooms.get(slot.matchId);
+      safeSend(ws, {
+        type: 'matched',
+        name: 'human',
+        match_id: room.id,
+        side: slot.side,
+        reconnect: true,
+        players: playerCards(room)
+      });
+      safeSend(ws, {
+        type: 'reconnected',
+        match_id: room.id
+      });
+      safeSend(ws, clientSnapshot(room, slot.side));
+      if (room.ids.every(id => slots.get(id)?.ws)) {
+        room.paused = false;
+        for (const id of room.ids) safeSend(slots.get(id)?.ws, {
+          type: 'reconnected',
+          match_id: room.id
+        });
+      }
+    } else {
+      slot.matchId = null;
+      slot.side = null;
+      slot.queueAt = Date.now();
+      safeSend(ws, {
+        type: 'searching',
+        rating: u.rating,
+        range: Ranks.range(0),
+        humans_only: true
+      });
+      await matchmake();
+    }
+  }
+  function playerCards(room) {
+    return room.cards;
+  }
+  function clientSnapshot(room, side) {
+    const state = Physics.snapshot(room.physics, side),
+      opponent = room.cards[side === 'blue' ? 'red' : 'blue'];
+    return {
+      ...state,
+      kind: 'human',
+      opponent: opponent?.name || 'Игрок',
+      opponent_rating: opponent?.rating,
+      opponent_rank: opponent?.rankLabel,
+      phase: room.paused ? 'paused' : state.phase,
+      paused: room.paused,
+      connection: room.paused ? 'reconnecting' : 'connected'
+    };
+  }
+  let matchmaking = false;
+  async function matchmake() {
+    if (matchmaking || closing) return;
+    matchmaking = true;
+    try {
+      const waiting = [...slots.values()].filter(s => s.ws?.readyState === WebSocket.OPEN && !s.matchId).sort((a, b) => a.queueAt - b.queueAt);
+      const profiles = new Map(await Promise.all(waiting.map(async s => [s.id, await store.user(s.id)])));
+      const eligible = s => !closing && slots.get(s.id) === s && s.ws?.readyState === WebSocket.OPEN && !s.matchId && profiles.get(s.id) && !profiles.get(s.id).banned;
+      for (const a of waiting) {
+        if (!eligible(a)) continue;
+        const ua = profiles.get(a.id),
+          rangeA = Ranks.range(Date.now() - a.queueAt);
+        const b = waiting.find(b => {
+          if (b.id === a.id || !eligible(b)) return false;
+          const ub = profiles.get(b.id);
+          return ua.dev === ub.dev && Math.abs(ua.rating - ub.rating) <= Math.min(rangeA, Ranks.range(Date.now() - b.queueAt));
+        });
+        if (!b) {
+          safeSend(a.ws, {
+            type: 'searching',
+            rating: ua.rating,
+            range: rangeA,
+            wait_seconds: Math.floor((Date.now() - a.queueAt) / 1000),
+            humans_only: true
+          });
+          continue;
+        }
+        const cards = Object.fromEntries([ua, profiles.get(b.id)].map((u, i) => [i === 0 ? 'blue' : 'red', {
+          name: u.name,
+          rating: u.rating,
+          rankLabel: u.rankLabel,
+          title: u.title,
+          titleColor: u.title_color,
+          color: u.color,
+          rankId: u.rankId,
+          division: u.division
+        }]));
+        const id = randomUUID(),
+          room = {
+            id,
+            ids: [a.id, b.id],
+            cards,
+            physics: Physics.createMatch({
+              id,
+              seed: randomBytes(4).readUInt32LE(),
+              countdown: 3.5,
+              duration: 180,
+              noGoalLimit: true,
+              clockDuringReset: true,
+              ...(options.physicsOptions || {})
+            }),
+            paused: false,
+            lastSnapshot: 0,
+            starting: true
+          };
+        rooms.set(id, room);
+        a.matchId = b.matchId = id;
+        a.side = 'blue';
+        b.side = 'red';
+        room.ready = Promise.resolve().then(async () => await store.beginMatch(id, a.id, b.id));
+        try {
+          await room.ready;
+        } catch (e) {
+          rooms.delete(id);
+          for (const slot of [a, b]) {
+            slot.matchId = null;
+            slot.side = null;
+            safeSend(slot.ws, {
+              type: 'error',
+              code: 'storage_unavailable',
+              message: 'Не удалось сохранить матч. Повтори поиск.'
+            });
+            slot.ws?.close(1011, 'Storage unavailable');
+          }
+          throw e;
+        } finally {
+          room.starting = false;
+        }
+        for (const slot of [a, b]) {
+          safeSend(slot.ws, {
+            type: 'matched',
+            name: 'human',
+            side: slot.side,
+            match_id: id,
+            opponent: cards[slot.side === 'blue' ? 'red' : 'blue'].name,
+            players: cards
+          });
+          safeSend(slot.ws, clientSnapshot(room, slot.side));
+        }
+      }
+    } finally {
+      matchmaking = false;
+    }
+  }
+  async function endRoom(room, winner, reason) {
+    if (!room || room.finished || room.retryAt > Date.now()) return;
+    room.finished = true;
+    try {
+      await room.ready;
+      room.physics.phase = 'ended';
+      room.physics.winner = winner;
+      room.physics.reason = reason;
+      const settled = await store.finishMatch(room.id, {
+        winner,
+        reason,
+        score: {
+          ...room.physics.score
+        },
+        elapsed: room.physics.elapsed,
+        void: reason === 'double_disconnect'
+      });
+      for (const [i, id] of room.ids.entries()) {
+        const slot = slots.get(id),
+          side = i === 0 ? 'blue' : 'red';
+        if (slot) {
+          safeSend(slot.ws, clientSnapshot(room, side));
+          const r = settled.players?.[side];
+          safeSend(slot.ws, {
+            type: 'result',
+            match_id: room.id,
+            side: winner,
+            winner,
+            score: {
+              ...room.physics.score
+            },
+            delta: r?.delta || 0,
+            reward: r?.reward || 0,
+            rating: r?.ratingAfter ?? room.cards[side]?.rating,
+            record: r,
+            reason,
+            void: !!settled.void
+          });
+          slot.matchId = null;
+          slot.side = null;
+          slot.disconnectedAt = 0;
+          const finishedSocket = slot.ws;
+          slot.ws = null;
+          finishedSocket?.close(1000, 'Match finished');
+          slots.delete(id);
+        }
+      }
+      rooms.delete(room.id);
+    } catch (e) {
+      room.finished = false;
+      room.retryAt = Date.now() + 2000;
+      for (const id of room.ids) safeSend(slots.get(id)?.ws, {
+        type: 'error',
+        code: 'result_pending',
+        message: 'Сохраняем результат. Соединение с базой восстанавливается.'
+      });
+      throw e;
+    }
+  }
+  function tick() {
+    const now = performance.now(),
+      elapsed = Math.min(.1, Math.max(0, (now - lastTick) / 1000));
+    lastTick = now;
+    if (closing) return;
+    for (const room of rooms.values()) {
+      if (room.starting || room.finished || room.retryAt > Date.now()) continue;
+      if(room.physics.phase==='ended'){background(endRoom(room,room.physics.winner,room.physics.reason));continue;}
+      const missing = room.ids.map(id => slots.get(id)).filter(s => !s?.ws);
+      if (missing.length) {
+        room.paused = true;
+        const expired = missing.filter(s => s && Date.now() - s.disconnectedAt + (s.offlineUsedMs || 0) >= grace);
+        if (expired.length) {
+          if (missing.length === 2) background(endRoom(room, 'draw', 'double_disconnect'));else background(endRoom(room, expired[0].side === 'blue' ? 'red' : 'blue', 'disconnect'));
+        }
+        continue;
+      }
+      room.paused = false;
+      Physics.step(room.physics, elapsed);
+      if (room.physics.phase === 'ended') {
+        background(endRoom(room, room.physics.winner, room.physics.reason));
+        continue;
+      }
+      if (now - room.lastSnapshot >= 1000 / 30) {
+        room.lastSnapshot = now;
+        for (const id of room.ids) {
+          const slot = slots.get(id);
+          safeSend(slot?.ws, clientSnapshot(room, slot.side));
+        }
+      }
+    }
+    if (now - lastMatchmake > 1000) {
+      lastMatchmake = now;
+      background(matchmake());
+    }
+    for (const [t, v] of tickets) if (v.expires < Date.now()) tickets.delete(t);
+    for (const [k, v] of rate) if (v.until < Date.now()) rate.delete(k);
+  }
+  const timer = setInterval(tick, 8);
+  const heartbeat = setInterval(() => {
+    for (const ws of wss.clients) {
+      if (!ws.isAlive) {
+        ws.terminate();
+        continue;
+      }
+      ws.isAlive = false;
+      ws.ping();
+    }
+  }, 5000);
+  function listen() {
+    return new Promise((resolve, reject) => {
+      server.once('error', reject);
+      server.listen(port, host, () => resolve(server.address()));
+    });
+  }
+  async function close() {
+    if (closing) return;
+    closing = true;
+    clearInterval(timer);
+    clearInterval(heartbeat);
+    for (const ws of wss.clients) ws.terminate();
+    await new Promise(resolve => server.close(resolve));
+    wss.close();
+    await Promise.allSettled([...pendingTasks]);
+    await store.close();
+  }
+  return {
+    server,
+    wss,
+    store,
+    listen,
+    close,
+    health,
+    address: () => server.address(),
+    rooms,
+    slots,
+    config: {
+      host,
+      port,
+      paymentsEnabled
+    }
+  };
+}
+if (require.main === module) {
+  const app = createApp();
+  app.listen().then(a => console.log(`LEURA ${VERSION}: http://${a.address.includes(':') ? '[' + a.address + ']' : a.address}:${a.port}\nReal payments: ${app.config.paymentsEnabled ? 'configured' : 'OFF'} | public HTTPS: not verified`)).catch(async e => {
+    console.error(e.message);
+    await app.close();
+    process.exitCode = 1;
+  });
+  for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => app.close().then(() => process.exit()));
+}
+module.exports = {
+  createApp,
+  VERSION
+};

@@ -1,0 +1,18 @@
+{
+  "version": "0.12.0",
+  "testedAt": "2026-12-01T18:15:12.858Z",
+  "scope": "Actual Chromium and backend; synthetic Telegram SDK, synthetic webhook, injected Bot API. No real charges.",
+  "checks": [
+    "double_tap_opens_one_telegram_invoice_for_one_star",
+    "paid_callback_alone_does_not_award_box",
+    "server_reward_is_the_exact_centered_roulette_stop",
+    "failed_wallet_refresh_does_not_hide_verified_paid_reward_or_lose_order",
+    "repeated_payment_delivers_exactly_one_reward",
+    "reward_and_history_survive_reload",
+    "no_browser_exceptions_or_external_calls"
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "success": true,
+  "browser": "158.0.8127.0"
+}

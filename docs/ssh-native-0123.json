@@ -1,0 +1,49 @@
+{
+  "checkedAt": "2026-12-02T16:03:44.025Z",
+  "version": "0.12.3",
+  "scope": "Native OpenSSH -G configuration parsing; no connection, no owner credentials",
+  "client": "OpenSSH_10.0p2 Debian-7+deb13u4, OpenSSL 3.5.9 29 Sep 2026",
+  "checks": [
+    {
+      "item": "user nokey",
+      "passed": true
+    },
+    {
+      "item": "hostname localhost.run",
+      "passed": true
+    },
+    {
+      "item": "batchmode yes",
+      "passed": true
+    },
+    {
+      "item": "stricthostkeychecking true",
+      "passed": true
+    },
+    {
+      "item": "identityagent none",
+      "passed": true
+    },
+    {
+      "item": "pubkeyauthentication false",
+      "passed": true
+    },
+    {
+      "item": "passwordauthentication no",
+      "passed": true
+    },
+    {
+      "item": "kbdinteractiveauthentication no",
+      "passed": true
+    },
+    {
+      "item": "permitlocalcommand no",
+      "passed": true
+    },
+    {
+      "item": "identityfile none",
+      "passed": true
+    }
+  ],
+  "success": true
+}

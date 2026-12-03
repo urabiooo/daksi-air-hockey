@@ -1,0 +1,143 @@
+'use strict';
+const {DatabaseSync}=require('node:sqlite');
+const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
+const fs=require('node:fs');
+const path=require('node:path');
+const Ranks=require('../public/js/ranks.js');
+const CATALOG=require('../public/js/economy.js').getCatalog();
+const DEFAULTS={paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite'};
+const BOXES=[{id:'club',name:'Импульс',description:'Одна рулетка — один предмет. Дубликат возвращает 25% цены предмета в лэйрах. Все награды — косметика.',price:250,stars:1,rewards:[{item_id:'trail-photon',probability:.60},{item_id:'arena-dusk',probability:.25},{item_id:'paddle-cryo',probability:.10},{item_id:'paddle-solar',probability:.05}]}];
+const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
+const SEASON={id:'2026-preseason',title:'Предсезон · Восхождение',endsAt:null,rewards:Ranks.TITLES.filter(t=>t.stat==='peakRating').map(t=>({title:t.name,rating:t.need})),note:'Титулы за достигнутый ранг остаются в коллекции. Сброс рейтинга и призовой фонд пока не объявлены.'};
+const league=Ranks.rank;
+function hash(value){return createHash('sha256').update(value).digest('hex');}
+function fail(status,message,code='invalid_request'){const e=new Error(message);e.status=status;e.code=code;throw e;}
+function createStore(filename='data/leura.sqlite'){
+ if(filename!==':memory:')fs.mkdirSync(path.dirname(path.resolve(filename)),{recursive:true});
+ const db=new DatabaseSync(filename);db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
+ CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY, telegram_id TEXT UNIQUE, name TEXT NOT NULL, dev INTEGER NOT NULL DEFAULT 0, rating INTEGER NOT NULL DEFAULT 0, balance INTEGER NOT NULL DEFAULT 600 CHECK(balance>=0), owned TEXT NOT NULL, equipped TEXT NOT NULL, stats TEXT NOT NULL, banned INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY,user_id TEXT NOT NULL REFERENCES users(id),expires_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS receipts(user_id TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL, response TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(user_id,key));
+ CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY,blue_id TEXT NOT NULL,red_id TEXT NOT NULL,status TEXT NOT NULL,result TEXT,created_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS history(match_id TEXT NOT NULL,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(match_id,user_id));
+ CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS boxes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS invoices(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,payload TEXT UNIQUE NOT NULL,telegram_id TEXT NOT NULL,stars INTEGER NOT NULL,chips INTEGER NOT NULL,url TEXT,status TEXT NOT NULL,charge_id TEXT UNIQUE,created_at INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS rating_migrations(user_id TEXT PRIMARY KEY,before INTEGER NOT NULL,after INTEGER NOT NULL,at INTEGER NOT NULL);
+ `);
+ const userColumns=db.prepare('PRAGMA table_info(users)').all().map(c=>c.name);
+ if(!userColumns.includes('title_id'))db.exec("ALTER TABLE users ADD COLUMN title_id TEXT NOT NULL DEFAULT 'rookie'");
+ for(const field of ['telegram_username','telegram_name'])if(!userColumns.includes(field))db.exec(`ALTER TABLE users ADD COLUMN ${field} TEXT NOT NULL DEFAULT ''`);
+ const invoiceColumns=db.prepare('PRAGMA table_info(invoices)').all().map(c=>c.name);
+ if(!invoiceColumns.includes('product'))db.exec("ALTER TABLE invoices ADD COLUMN product TEXT");
+ if(!invoiceColumns.includes('fulfillment'))db.exec("ALTER TABLE invoices ADD COLUMN fulfillment TEXT");
+ if(!db.prepare("SELECT value FROM meta WHERE key='rating_system'").get())tx(()=>{
+  const at=Date.now();
+  for(const u of db.prepare('SELECT id,rating,stats FROM users').all()){
+   const rating=Math.max(0,u.rating-1000),stats=JSON.parse(u.stats);stats.peakRating=rating;
+   db.prepare('INSERT OR IGNORE INTO rating_migrations VALUES(?,?,?,?)').run(u.id,u.rating,rating,at);
+   db.prepare('UPDATE users SET rating=?,stats=? WHERE id=?').run(rating,JSON.stringify(stats),u.id);
+  }
+  // Historical receipts/scores remain immutable evidence of the old rating system.
+  db.prepare("INSERT INTO meta VALUES('rating_system','2')").run();
+ });
+ // No live simulation can survive a process restart. Preserve interrupted records without rating or reward changes.
+ db.prepare("UPDATE matches SET status='interrupted',result=? WHERE status='active'").run(JSON.stringify({reason:'server_restart',void:true}));
+ function tx(fn){db.exec('BEGIN IMMEDIATE');try{const result=fn();db.exec('COMMIT');return result;}catch(e){db.exec('ROLLBACK');throw e;}}
+ function row(id){return db.prepare('SELECT * FROM users WHERE id=?').get(id);}
+ function user(id){
+  const u=row(id);if(!u)return null;const stats=JSON.parse(u.stats);stats.peakRating=Math.max(stats.peakRating||0,u.rating);
+  const titles=Ranks.titles(stats),selected=titles.find(t=>t.id===u.title_id&&t.unlocked)||titles[0];
+  return {id:u.id,telegram_id:u.telegram_id,name:u.name,display_name:u.name,telegram_username:u.telegram_username,telegram_name:u.telegram_name,dev:!!u.dev,rating:u.rating,dr:u.rating,...league(u.rating),ratingSystem:Ranks.VERSION,
+   balance:u.balance,chips:u.balance,currency:'лэйры',owned:JSON.parse(u.owned),inventory:JSON.parse(u.owned),equipped:JSON.parse(u.equipped),stats,matches:stats.matches,wins:stats.wins,losses:stats.losses,banned:!!u.banned,
+   title:selected.name,title_id:selected.id,title_color:selected.color,titles,created_at:u.created_at};
+ }
+ function createUser({id,telegramId=null,name='Игрок',username='',dev=false}){
+  // Only the verified initData route supplies Telegram identity. Never identify
+  // accounts by a mutable username, or accept a client-selected competitive name.
+  const clean=Array.from(String(name).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,'').trim()).slice(0,48).join('')||'Игрок';
+  const handle=telegramId&&typeof username==='string'&&/^[a-z0-9_]{1,64}$/i.test(username)?username:'';
+  const display=handle?'@'+handle:clean;
+  const exists=row(id);if(!exists){db.prepare('INSERT INTO users(id,telegram_id,name,dev,rating,owned,equipped,stats,created_at,telegram_username,telegram_name) VALUES(?,?,?,?,0,?,?,?,?,?,?)').run(id,telegramId,display,Number(dev),JSON.stringify(Object.values(DEFAULTS)),JSON.stringify(DEFAULTS),JSON.stringify({matches:0,wins:0,losses:0,draws:0,goalsFor:0,goalsAgainst:0,xp:0,level:1,peakRating:0}),Date.now(),handle,telegramId?clean:'');}
+  else if(telegramId){db.prepare('UPDATE users SET name=?,telegram_username=?,telegram_name=? WHERE id=?').run(display,handle,clean,id);}return user(id);
+ }
+ function session(id){const token=randomBytes(32).toString('base64url');db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token),id,Date.now()+86400000);db.prepare('DELETE FROM sessions WHERE expires_at<?').run(Date.now());return token;}
+ function authenticate(token){if(typeof token!=='string'||token.length>150)return null;const s=db.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?').get(hash(token),Date.now());return s?user(s.user_id):null;}
+ function audit(actor,action,target,data={}){db.prepare('INSERT INTO audit(actor,action,target,data,created_at) VALUES(?,?,?,?,?)').run(actor,action,target,JSON.stringify(data),Date.now());}
+ function idempotent(id,key,request,fn){if(typeof key!=='string'||!/^[A-Za-z0-9_.:-]{8,128}$/.test(key))fail(400,'Нужен корректный Idempotency-Key.','idempotency_required');const digest=hash(JSON.stringify(request));return tx(()=>{const old=db.prepare('SELECT * FROM receipts WHERE user_id=? AND key=?').get(id,key);if(old){if(old.request_hash!==digest)fail(409,'Этот ключ уже использован для другого действия.','idempotency_conflict');return {...JSON.parse(old.response),duplicate_request:true};}const result=fn();db.prepare('INSERT INTO receipts VALUES(?,?,?,?,?)').run(id,key,digest,JSON.stringify(result),Date.now());return result;});}
+ function purchase(id,itemId,key){return idempotent(id,key,{action:'purchase',itemId},()=>{const u=user(id),item=CATALOG.find(i=>i.id===itemId);if(!item)fail(404,'Предмет не найден.');if(u.owned.includes(itemId))return {ok:true,already_owned:true,user:u};if(u.balance<item.price)fail(409,'Недостаточно лэйров.','insufficient_funds');u.owned.push(itemId);db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price,JSON.stringify(u.owned),id);audit(id,'purchase',itemId,{spent:item.price});return {ok:true,item,spent:item.price,user:user(id)};});}
+ function equip(id,itemId,key){return idempotent(id,key,{action:'equip',itemId},()=>{const u=user(id),item=CATALOG.find(i=>i.id===itemId);if(!item||!u.owned.includes(itemId))fail(409,'Предмет отсутствует в серверной коллекции.');u.equipped[item.type]=itemId;db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(u.equipped),id);audit(id,'equip',itemId);return {ok:true,user:user(id)};});}
+ function equipTitle(id,titleId,key){return idempotent(id,key,{action:'title',titleId},()=>{const title=user(id).titles.find(t=>t.id===titleId&&t.unlocked);if(!title)fail(409,'Этот титул ещё не заслужен.','title_locked');db.prepare('UPDATE users SET title_id=? WHERE id=?').run(titleId,id);audit(id,'title',titleId);return {ok:true,user:user(id)};});}
+ // Called only within an enclosing transaction: currency purchase or verified payment.
+ function awardBox(id,box,{currency='layr',spent=box.price,order_id=null}={}){
+  const u=user(id),cost=currency==='layr'?spent:0;
+  if(u.balance<cost)fail(409,'Недостаточно лэйров.','insufficient_funds');
+  const roll=randomInt(1000000)/1000000;let total=0;
+  const reward=box.rewards.find(r=>(total+=r.probability)>roll)||box.rewards.at(-1),item=CATALOG.find(i=>i.id===reward.item_id);
+  const duplicate=u.owned.includes(item.id),refund=duplicate?Math.floor(item.price*.25):0;
+  if(!duplicate)u.owned.push(item.id);
+  db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost,refund,JSON.stringify(u.owned),id);
+  const result={ok:true,id:randomUUID(),at:Date.now(),box_id:box.id,item,duplicate,refund,probability:reward.probability,currency,spent,order_id};
+  db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id,id,JSON.stringify(result),result.at);
+  audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,currency,spent,order_id});return result;
+ }
+ function openBox(id,boxId,key){return idempotent(id,key,{action:'box',boxId},()=>{const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');return {...awardBox(id,box),user:user(id)};});}
+ function gift(id,recipientId,itemId,key){return idempotent(id,key,{action:'gift',recipientId,itemId},()=>{if(id===recipientId)fail(400,'Выбери другого получателя.');const from=user(id),to=user(recipientId),item=CATALOG.find(i=>i.id===itemId);if(!to||to.banned)fail(404,'Получатель не найден.');if(from.dev!==to.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельную экономику.');if(!item||item.price===0||!from.owned.includes(itemId))fail(409,'Можно подарить принадлежащий тебе платный косметический предмет.');if(to.owned.includes(itemId))fail(409,'У получателя уже есть этот предмет.');from.owned=from.owned.filter(x=>x!==itemId);if(from.equipped[item.type]===itemId)from.equipped[item.type]=DEFAULTS[item.type];to.owned.push(itemId);db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(from.owned),JSON.stringify(from.equipped),id);db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(to.owned),to.id);audit(id,'gift',to.id,{item_id:itemId});return {ok:true,item,recipient:{id:to.id,name:to.name},user:user(id)};});}
+ function beginMatch(id,blue,red){db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());}
+ function finishMatch(id,result){return tx(()=>{
+  const m=db.prepare('SELECT * FROM matches WHERE id=?').get(id);if(!m)fail(404,'Матч не найден.');
+  if(m.status!=='active')return {duplicate:true,...JSON.parse(m.result||'{}')};
+  const blue=user(m.blue_id),red=user(m.red_id),draw=result.winner==='draw',voided=!!result.void;
+  const at=Date.now(),data={...result,id,at,ratingSystem:Ranks.VERSION,players:{}};
+  const pairCount=db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(blue.id,at-86400000,red.id).n;
+  for(const [side,u,other] of [['blue',blue,red],['red',red,blue]]){
+   const won=result.winner===side;
+   const ratingChange=Ranks.change({rating:u.rating,opponentRating:other.rating,won,draw,voided,reason:result.reason,elapsed:result.elapsed});
+   if(!voided&&pairCount>=3){ratingChange.delta=0;ratingChange.rule='repeated_pair';ratingChange.penalty=false;}
+   const start=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00Z');
+   const n=db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(u.id,start).n;
+   const short=['forfeit','disconnect'].includes(result.reason)&&Number.isFinite(result.elapsed)&&result.elapsed<60;
+   const reward=!voided&&!short&&pairCount<3&&n<20?(draw?45:won?80:30):0;
+   const rating=Math.max(0,u.rating+ratingChange.delta),stats={...u.stats};
+   if(!voided){stats.matches++;stats.wins+=+won;stats.losses+=+(!won&&!draw);stats.draws+=+draw;stats.goalsFor+=result.score[side];stats.goalsAgainst+=result.score[side==='blue'?'red':'blue'];stats.xp+=reward;stats.level=Math.floor(stats.xp/300)+1;stats.peakRating=Math.max(stats.peakRating||0,rating);}
+   db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(rating,reward,JSON.stringify(stats),u.id);
+   const record={id,at,opponent:other.name,opponent_id:other.id,opponentRating:other.rating,opponentRank:other.rankLabel,scoreFor:result.score[side],scoreAgainst:result.score[side==='blue'?'red':'blue'],won,draw,delta:rating-u.rating,ratingBefore:u.rating,ratingAfter:rating,rankBefore:league(u.rating).rankLabel,rankAfter:league(rating).rankLabel,reward,reason:result.reason,elapsed:result.elapsed,void:voided,ratingSystem:Ranks.VERSION,ratingRule:ratingChange.rule,penalty:ratingChange.penalty};
+   db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(record),at);data.players[side]=record;
+  }
+  db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data),id);audit('server','match_result',id,{winner:result.winner,reason:result.reason});return data;
+ });}
+ function history(id){return db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
+ function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
+ function leaderboard(dev){return db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev)).map((r,i)=>{const u=user(r.id);return {rank:i+1,id:u.id,name:u.name,display_name:u.name,rating:u.rating,dr:u.rating,league:u.league,division:u.division,stats:u.stats,matches:u.matches,wins:u.wins,title:u.title,rankLabel:u.rankLabel,color:u.color,stageOrdinal:u.stageOrdinal};});}
+ function users(q=''){return db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%'+q+'%','%'+q+'%').map(r=>user(r.id));}
+ function ban(actor,id,banned,reason,key){return idempotent(actor,key,{action:'ban',id,banned,reason},()=>{if(!row(id))fail(404,'Игрок не найден.');if(actor===id)fail(400,'Нельзя заблокировать свой аккаунт.');db.prepare('UPDATE users SET banned=? WHERE id=?').run(Number(banned),id);audit(actor,banned?'ban':'unban',id,{reason});return {ok:true,user:user(id)};});}
+ function audits(){return db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 150').all().map(r=>({...r,data:JSON.parse(r.data)}));}
+ function createInvoice(u,key,signature,product){return idempotent(u.id,key,signature,()=>{
+  const id=randomUUID(),payload='leura:'+id,box=product.kind==='box'?product.box:null,pack=product.pack;
+  db.prepare("INSERT INTO invoices(id,user_id,payload,telegram_id,stars,chips,status,created_at,product) VALUES(?,?,?,?,?,?,'pending',?,?)").run(id,u.id,payload,u.telegram_id,box?box.stars:pack.stars,box?0:pack.chips,Date.now(),JSON.stringify(product));
+  return {ok:true,id,payload};
+ });}
+ function acceptCheckout(q){return tx(()=>{
+  const tg=require('./telegram.js'),order=db.prepare('SELECT * FROM invoices WHERE payload=?').get(q.invoice_payload);
+  if(!order||user(order.user_id)?.banned||order.status==='paid'||Date.now()-order.created_at>900000)fail(409,'Счёт истёк или уже оплачен.');
+  tg.validatePreCheckout(q,{payload:order.payload,telegramId:order.telegram_id,stars:order.stars});
+  const previous=db.prepare("SELECT data FROM audit WHERE action='checkout' AND target=? ORDER BY id DESC LIMIT 1").get(order.id);
+  if(previous&&JSON.parse(previous.data).query_id!==q.id)fail(409,'Счёт уже используется.');
+  if(!previous)audit('telegram','checkout',order.id,{query_id:q.id});
+ });}
+ function settlePayment(order,verified){return tx(()=>{
+  const fresh=db.prepare('SELECT * FROM invoices WHERE id=?').get(order.id);
+  if(fresh.status==='paid'){if(fresh.charge_id!==verified.chargeId)audit('telegram','duplicate_charge_alert',fresh.id,{charge_id:verified.chargeId});return;}
+  const used=db.prepare('SELECT id FROM invoices WHERE charge_id=?').get(verified.chargeId);
+  if(used&&used.id!==order.id)fail(409,'Этот платёж уже обработан.','charge_already_used');
+  db.prepare("UPDATE invoices SET status='paid',charge_id=? WHERE id=?").run(verified.chargeId,order.id);
+  const product=fresh.product?JSON.parse(fresh.product):{kind:'layrs'};let fulfillment;
+  if(product.kind==='box')fulfillment=awardBox(order.user_id,product.box,{currency:'XTR',spent:order.stars,order_id:order.id});
+  else{db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(order.chips,order.user_id);fulfillment={kind:'layrs',amount:order.chips};}
+  db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
+  audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
+ });}
+ return {createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,leaderboard,users,ban,audits,close:()=>db.close()};
+}
+module.exports={createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};

@@ -1,0 +1,369 @@
+{
+  "testedAt": "2026-12-01T17:18:59.773Z",
+  "kind": "Chromium mobile emulation, not a physical phone or Telegram",
+  "viewports": [
+    {
+      "width": 390,
+      "height": 844,
+      "views": [
+        {
+          "view": "#arenaLobby",
+          "contentWidth": 390,
+          "scrollWidth": 390,
+          "viewport": 390,
+          "clipped": []
+        },
+        {
+          "view": "#arenaShop",
+          "contentWidth": 390,
+          "scrollWidth": 390,
+          "viewport": 390,
+          "clipped": []
+        },
+        {
+          "view": "#arenaProfile",
+          "contentWidth": 390,
+          "scrollWidth": 390,
+          "viewport": 390,
+          "clipped": []
+        },
+        {
+          "view": "#arenaRating",
+          "contentWidth": 390,
+          "scrollWidth": 390,
+          "viewport": 390,
+          "clipped": []
+        },
+        {
+          "view": "#arenaCollection",
+          "contentWidth": 390,
+          "scrollWidth": 390,
+          "viewport": 390,
+          "clipped": []
+        },
+        {
+          "tab": "#supplyCases",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyClub",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyGifts",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyItems",
+          "clipped": []
+        }
+      ],
+      "criticalTargets": [
+        {
+          "text": "Арена01",
+          "x": 9,
+          "y": 780,
+          "width": 73.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Магазин02",
+          "x": 83.59375,
+          "y": 780,
+          "width": 73.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Рейтинг03",
+          "x": 158.1875,
+          "y": 780,
+          "width": 73.609375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Коллекция04",
+          "x": 232.796875,
+          "y": 780,
+          "width": 73.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Профиль05",
+          "x": 307.390625,
+          "y": 780,
+          "width": 73.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "id": "leaveBtn",
+          "width": 99.328125,
+          "height": 44,
+          "bottom": 789.796875,
+          "top": 745.796875
+        },
+        {
+          "id": "pauseBtn",
+          "width": 99.34375,
+          "height": 44,
+          "bottom": 789.796875,
+          "top": 745.796875
+        }
+      ],
+      "touchInputs": 17,
+      "errors": [],
+      "performance": "60 FPS · кадр P95 16.8 мс · ввод→кадр 0.3 мс"
+    },
+    {
+      "width": 320,
+      "height": 640,
+      "views": [
+        {
+          "view": "#arenaLobby",
+          "contentWidth": 320,
+          "scrollWidth": 320,
+          "viewport": 320,
+          "clipped": []
+        },
+        {
+          "view": "#arenaShop",
+          "contentWidth": 320,
+          "scrollWidth": 320,
+          "viewport": 320,
+          "clipped": []
+        },
+        {
+          "view": "#arenaProfile",
+          "contentWidth": 320,
+          "scrollWidth": 320,
+          "viewport": 320,
+          "clipped": []
+        },
+        {
+          "view": "#arenaRating",
+          "contentWidth": 320,
+          "scrollWidth": 320,
+          "viewport": 320,
+          "clipped": []
+        },
+        {
+          "view": "#arenaCollection",
+          "contentWidth": 320,
+          "scrollWidth": 320,
+          "viewport": 320,
+          "clipped": []
+        },
+        {
+          "tab": "#supplyCases",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyClub",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyGifts",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyItems",
+          "clipped": []
+        }
+      ],
+      "criticalTargets": [
+        {
+          "text": "Арена01",
+          "x": 9,
+          "y": 576,
+          "width": 59.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Магазин02",
+          "x": 69.59375,
+          "y": 576,
+          "width": 59.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Рейтинг03",
+          "x": 130.1875,
+          "y": 576,
+          "width": 59.609375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Коллекция04",
+          "x": 190.796875,
+          "y": 576,
+          "width": 59.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "text": "Профиль05",
+          "x": 251.390625,
+          "y": 576,
+          "width": 59.59375,
+          "height": 58,
+          "inViewport": true
+        },
+        {
+          "id": "leaveBtn",
+          "width": 78,
+          "height": 44,
+          "bottom": 614,
+          "top": 570
+        },
+        {
+          "id": "pauseBtn",
+          "width": 78,
+          "height": 44,
+          "bottom": 614,
+          "top": 570
+        }
+      ],
+      "touchInputs": 17,
+      "errors": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "views": [
+        {
+          "view": "#arenaLobby",
+          "contentWidth": 763,
+          "scrollWidth": 763,
+          "viewport": 844,
+          "clipped": []
+        },
+        {
+          "view": "#arenaShop",
+          "contentWidth": 763,
+          "scrollWidth": 763,
+          "viewport": 844,
+          "clipped": []
+        },
+        {
+          "view": "#arenaProfile",
+          "contentWidth": 763,
+          "scrollWidth": 763,
+          "viewport": 844,
+          "clipped": []
+        },
+        {
+          "view": "#arenaRating",
+          "contentWidth": 763,
+          "scrollWidth": 763,
+          "viewport": 844,
+          "clipped": []
+        },
+        {
+          "view": "#arenaCollection",
+          "contentWidth": 763,
+          "scrollWidth": 763,
+          "viewport": 844,
+          "clipped": []
+        },
+        {
+          "tab": "#supplyCases",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyClub",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyGifts",
+          "clipped": []
+        },
+        {
+          "tab": "#supplyItems",
+          "clipped": []
+        }
+      ],
+      "criticalTargets": [
+        {
+          "text": "Арена01",
+          "x": 12,
+          "y": 100,
+          "width": 56,
+          "height": 50,
+          "inViewport": true
+        },
+        {
+          "text": "Магазин02",
+          "x": 12,
+          "y": 160,
+          "width": 56,
+          "height": 50,
+          "inViewport": true
+        },
+        {
+          "text": "Рейтинг03",
+          "x": 12,
+          "y": 220,
+          "width": 56,
+          "height": 50,
+          "inViewport": true
+        },
+        {
+          "text": "Коллекция04",
+          "x": 12,
+          "y": 280,
+          "width": 56,
+          "height": 50,
+          "inViewport": true
+        },
+        {
+          "text": "Профиль05",
+          "x": 12,
+          "y": 340,
+          "width": 56,
+          "height": 50,
+          "inViewport": true
+        },
+        {
+          "id": "leaveBtn",
+          "width": 156,
+          "height": 44,
+          "bottom": 308,
+          "top": 264
+        },
+        {
+          "id": "pauseBtn",
+          "width": 156,
+          "height": 44,
+          "bottom": 308,
+          "top": 264
+        }
+      ],
+      "touchInputs": 17,
+      "errors": []
+    }
+  ],
+  "checks": [
+    "5 navigation routes at 3 viewport sizes",
+    "Server shop items/cases/club/gifts at 3 sizes",
+    "No horizontal content overflow or clipped visible controls",
+    "Main navigation and match touch targets at least 44×44 px",
+    "Both start buttons visible above navigation at390×844",
+    "Actual Chromium touch drag reaches shared physics input",
+    "Practice pause keeps simulation tick fixed",
+    "Resume advances simulation",
+    "Live match resizes portrait ↔ landscape",
+    "Three screenshot deliverables"
+  ],
+  "errors": [],
+  "limitations": [
+    "No physical touch latency, Telegram client, device GPU or public HTTPS measurements."
+  ],
+  "passed": true
+}

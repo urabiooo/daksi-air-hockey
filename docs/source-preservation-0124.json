@@ -1,0 +1,13 @@
+{
+  "version": "0.12.4",
+  "baseline": "0.12.3",
+  "comparedFiles": 30,
+  "unchangedFiles": 29,
+  "changed": [
+    "server/telegram.js"
+  ],
+  "telegramIdentityAndPaymentValidationUnchanged": true,
+  "configurationUnchanged": true,
+  "tokenPrinted": false,
+  "tokenInPublicFiles": false
+}

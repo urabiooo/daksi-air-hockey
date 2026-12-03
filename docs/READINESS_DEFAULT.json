@@ -1,0 +1,168 @@
+{
+  "checkedAt": "2026-12-02T18:10:16.222Z",
+  "scope": "Local API/assets and offline configuration only; no Bot API or public network probes",
+  "health": {
+    "service": "LEURA",
+    "ok": true,
+    "version": "0.12.7",
+    "server": {
+      "ready": true,
+      "status": "ready",
+      "physics": "authoritative-120hz",
+      "active_matches": 0,
+      "queue": 0
+    },
+    "bot": {
+      "configured": false,
+      "ready": false,
+      "status": "not_configured",
+      "hint": "BOT_TOKEN не задан."
+    },
+    "bot_runtime": {
+      "configured": false,
+      "ready": false,
+      "status": "not_configured",
+      "hint": "Процесс получения команд бота ещё не подтверждён."
+    },
+    "public_https": {
+      "configured": false,
+      "url": null,
+      "ready": false,
+      "status": "not_configured",
+      "api_reachable": false,
+      "application_ready": false,
+      "device_verified": false,
+      "hint": "Локальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно."
+    },
+    "payments": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "dev_auth": true
+  },
+  "configuration": {
+    "mode": "offline",
+    "status": "incomplete",
+    "networkChecked": false,
+    "bot": {
+      "configured": false,
+      "formatValid": false
+    },
+    "publicUrl": {
+      "configured": false,
+      "formatValid": false
+    },
+    "payments": {
+      "requested": false,
+      "ownerApproved": false,
+      "secretConfigured": false,
+      "enabledByConfig": false
+    },
+    "problems": [
+      "Укажи BOT_TOKEN в локальном .env.",
+      "PUBLIC_URL должен быть публичным HTTPS-адресом без query, пароля и #. DNS здесь не проверяется."
+    ],
+    "warnings": [
+      "Перед публичным запуском установи ALLOW_DEV_AUTH=false."
+    ],
+    "steps": [
+      "Настрой .env вручную; не отправляй токен в чат и не добавляй его в public/.",
+      "После отдельного разрешения на размещение настрой HTTPS reverse proxy с WebSocket Upgrade.",
+      "В BotFather укажи HTTPS-адрес Mini App и меню этого же бота.",
+      "Запусти npm run diagnose для независимых проверок бота, API и файлов приложения.",
+      "При отключённых платежах запусти npm run bot; проверь /start и кнопку Mini App.",
+      "Проверь телефон через мобильный интернет и Telegram Desktop. Эти проверки не заменяются localhost."
+    ]
+  },
+  "assets": [
+    {
+      "path": "style-1.css",
+      "status": 200
+    },
+    {
+      "path": "style-2.css",
+      "status": 200
+    },
+    {
+      "path": "style-3.css",
+      "status": 200
+    },
+    {
+      "path": "style-league.css",
+      "status": 200
+    },
+    {
+      "path": "style-match.css",
+      "status": 200
+    },
+    {
+      "path": "style-competitive.css",
+      "status": 200
+    },
+    {
+      "path": "style-telegram.css",
+      "status": 200
+    },
+    {
+      "path": "js/telegram_loader.js",
+      "status": 200
+    },
+    {
+      "path": "js/telegram_identity.js",
+      "status": 200
+    },
+    {
+      "path": "js/camera.js",
+      "status": 200
+    },
+    {
+      "path": "js/client_helpers.js",
+      "status": 200
+    },
+    {
+      "path": "js/physics.js",
+      "status": 200
+    },
+    {
+      "path": "js/practice_socket.js",
+      "status": 200
+    },
+    {
+      "path": "js/bootstrap.js",
+      "status": 200
+    },
+    {
+      "path": "js/economy.js",
+      "status": 200
+    },
+    {
+      "path": "js/renderer.js",
+      "status": 200
+    },
+    {
+      "path": "js/ranks.js",
+      "status": 200
+    },
+    {
+      "path": "js/competitive_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/online_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/game.js",
+      "status": 200
+    },
+    {
+      "path": "js/telegram_bridge.js",
+      "status": 200
+    },
+    {
+      "path": "js/arena_ui.js",
+      "status": 200
+    }
+  ],
+  "publicSecretScan": "passed"
+}

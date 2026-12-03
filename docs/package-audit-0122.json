@@ -1,0 +1,16 @@
+{
+  "source_version": "0.12.1",
+  "source_zip_sha256": "fc128fc084dd8c90bf5318aedb1cb4b509cf2f518b583800aab86cab406ed5d6",
+  "source_native_executable": {
+    "path": "tools/cloudflared/cloudflared-windows-amd64.exe",
+    "sha256": "555b46c85582461d189cac30d14ad05480d612613801be9f110b8ce08c5b2113",
+    "size": 55470800,
+    "upstream_release_match": true
+  },
+  "game_and_private_configuration_files_unchanged": 30,
+  "executable_not_extracted_or_run": true,
+  "antivirus_engine_run": false,
+  "windows_defender_detection_name": null,
+  "false_positive_confirmed": false,
+  "renamed_native_payload_build_guard": "passed"
+}

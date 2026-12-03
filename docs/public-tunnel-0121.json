@@ -1,0 +1,9 @@
+{
+  "testedAt": "2026-12-01T18:54:39.401Z",
+  "version": "0.12.1",
+  "scope": "Temporary public Cloudflare HTTPS/WSS from Linux, real Chromium with emulated Telegram SDK; no owner bot changes, no physical phone",
+  "checks": [],
+  "errors": [],
+  "success": false,
+  "failure": "HTTPS-туннель завершился (1). failed to request quick Tunnel: Post \"https://api.trycloudflare.com/tunnel\": dial tcp: lookup api.trycloudflare.com on 168.63.129.16:53: dial udp 168.63.129.16:53: connect: network is unreachable"
+}

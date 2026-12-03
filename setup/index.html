@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>LEURA — токен бота</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c8ff43'/%3E%3Cpath d='M19 14h10v26h19v10H19z' fill='%23101411'/%3E%3C/svg%3E"><link rel="stylesheet" href="style.css"><script src="app.js" defer></script></head>
+<body><main class="setup-shell">
+<header><a class="brand" href="./" aria-label="LEURA — настройка"><i>L</i> LEURA <small>BY DAKSI</small></a><span class="local-badge">На твоём компьютере</span></header>
+<section class="setup-card" aria-labelledby="title">
+  <span class="eyebrow">ПОДКЛЮЧЕНИЕ TELEGRAM</span>
+  <h1 id="title">Вставь токен бота.</h1>
+  <p class="intro">Скопируй его из <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer">BotFather</a>, вставь в поле и нажми «Сохранить».</p>
+  <form id="setupForm">
+    <label for="botToken">Токен бота</label>
+    <div class="token-field"><input id="botToken" name="botToken" type="password" autocomplete="off" spellcheck="false" maxlength="256" placeholder="123456789:AA…" aria-describedby="tokenHint"><button type="button" id="showToken" aria-label="Показать токен" aria-pressed="false">Показать</button></div>
+    <p id="tokenHint" class="field-hint">Токен сохранится в файле настроек этой игры.</p>
+    <button type="submit" class="save-button" id="saveButton" disabled>СОХРАНИТЬ ТОКЕН <span aria-hidden="true">→</span></button>
+    <p id="feedback" class="feedback" role="status" aria-live="polite">Открываем настройку…</p>
+    <details id="advanced"><summary>Дополнительные настройки</summary>
+      <label for="publicUrl">HTTPS-адрес игры <span class="optional">необязательно сейчас</span></label>
+      <input id="publicUrl" name="publicUrl" type="url" autocomplete="off" placeholder="https://…" maxlength="2048" aria-describedby="urlHint">
+      <p id="urlHint" class="field-hint">Заполни, если игра уже размещена в интернете. Этот адрес нужен для открытия Mini App с телефона. Ссылку на бота сюда вставлять не нужно.</p>
+      <button type="button" class="check-button" id="checkButton" disabled>Проверить подключение</button>
+      <div id="diagnosticResults" class="diagnostic-results" aria-live="polite"></div>
+    </details>
+  </form>
+  <p class="footnote">Пустое поле оставит ранее сохранённый токен. После настройки это окно можно закрыть.</p>
+</section><footer>LEURA 0.11.0 <span>Настройка сохраняется только в выбранной папке проекта.</span></footer>
+</main></body></html>

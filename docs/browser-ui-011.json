@@ -1,0 +1,44 @@
+{
+  "version": "0.11.0",
+  "testedAt": "2026-12-01T17:25:18.665Z",
+  "scope": "Real Chromium, independent localhost clients; synthetic accounts, no real Telegram or payment",
+  "checks": [
+    {
+      "name": "both_new_accounts_start_at_zero",
+      "passed": true
+    },
+    {
+      "name": "ten_ranks_and_138_stages_with_accurate_zero_start_no_mobile_overflow",
+      "passed": true
+    },
+    {
+      "name": "server_player_cards_show_both_names_titles_rank_and_rating",
+      "passed": true
+    },
+    {
+      "name": "short_forfeit_win_is_plus_two_and_no_currency_farming",
+      "passed": true
+    },
+    {
+      "name": "earned_title_selects_and_persists_after_reload",
+      "passed": true
+    },
+    {
+      "name": "configured_one_star_roulette_and_layr_packs_visible_billing_disabled",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "screenshots": [
+    "15_lobby_011_desktop.png",
+    "24_ranks_011_desktop.png",
+    "16_lobby_011_mobile.png",
+    "17_ranks_011_mobile.png",
+    "18_intro_011_mobile.png",
+    "19_titles_011_mobile.png",
+    "20_layrs_011_mobile.png",
+    "21_roulette_011_mobile.png"
+  ],
+  "success": true,
+  "browser": "158.0.8127.0"
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <script src="js/runtime-config.js"></script>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="LEURA by DAKSI. Аэрохоккей: тренируй реакцию, собирай свою коллекцию и выходи на арену.">
+  <title>LEURA by DAKSI — Competitive Air Hockey</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101211'/%3E%3Cpath d='M18 14h11v34H18zm13 23h18v11H31z' fill='%23c8ff43'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style-1.css">
+  <link rel="stylesheet" href="style-2.css">
+  <link rel="stylesheet" href="style-3.css">
+  <link rel="stylesheet" href="style-league.css">
+  <link rel="stylesheet" href="style-match.css">
+  <link rel="stylesheet" href="style-competitive.css">
+  <link rel="stylesheet" href="style-telegram.css">
+</head>
+<body class="browser-edition arena-edition">
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+ <symbol id="i-arena" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="4"/><path d="M4 12h16M9 3v2h6V3M9 21v-2h6v2"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-shop" viewBox="0 0 24 24"><path d="m5 7 1-4h12l1 4M4 7h16v4a3 3 0 0 1-5 2 4 4 0 0 1-6 0 3 3 0 0 1-5-2ZM5 14v7h14v-7M10 21v-5h4v5"/></symbol>
+ <symbol id="i-collection" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+ <symbol id="i-profile" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+ <symbol id="i-settings" viewBox="0 0 24 24"><path d="m9 3 6 0 .8 3 2.7.6L21 12l-2.5 5.4-2.7.6-.8 3H9l-.8-3-2.7-.6L3 12l2.5-5.4L8.2 6Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24"><path d="m14 2-9 12h6l-1 8 9-12h-6Z"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+ <symbol id="i-rank" viewBox="0 0 24 24"><path d="M8 3h8v7a4 4 0 0 1-8 0ZM8 5H4v3a4 4 0 0 0 4 4m8-7h4v3a4 4 0 0 1-4 4M12 14v6m-4 1h8"/></symbol>
+ <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 7 7 9a5 5 0 0 0 7 7l2-2M15 17l2-2a5 5 0 0 0-7-7L8 10m1 5 6-6"/></symbol>
+ <symbol id="i-case" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v11l-9 4-9-4Zm0 0 9 5 9-5M12 12v10M7 5l10 5"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6Zm-5 9 3 3 7-7"/></symbol>
+</defs></svg>
+<div class="app" id="app">
+  <section class="screen home-screen active" id="home">
+    <aside class="arena-sidebar">
+      <a class="arena-wordmark" href="#" data-view="lobby" aria-label="LEURA — главная"><span class="brand-glyph">L</span><span>LEURA<small>BY DAKSI</small></span></a>
+      <span class="sidebar-label">ТВОЯ ИГРА</span>
+      <nav class="arena-nav" aria-label="Разделы приложения">
+        <button class="nav-link active" data-view="lobby" aria-current="page"><svg><use href="#i-arena"/></svg><span>Арена</span><i>01</i></button>
+        <button class="nav-link" data-view="shop"><svg><use href="#i-shop"/></svg><span>Магазин</span><i>02</i></button>
+        <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span><i>03</i></button>
+        <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Коллекция</span><i>04</i></button>
+        <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span><i>05</i></button>
+      </nav>
+      <div class="sidebar-bottom"><div class="club-note"><span class="micro">PLAY WITH STYLE</span><strong>Твой характер.<br>Твоя арена.</strong><span class="club-mark">L.</span></div><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.12.0</small></div>
+    </aside>
+    <div class="arena-main">
+      <header class="arena-topbar">
+        <div class="topbar-location"><span class="status-dot"></span><span>AIR HOCKEY CLUB</span><span class="topbar-divider">/</span><button class="network-pill" id="connectionPill" data-network="diagnostics" aria-label="Состояние подключения">ПОДКЛЮЧЕНИЕ…</button></div>
+        <div class="topbar-right"><button class="wallet-button" data-view="shop" aria-label="Открыть магазин и баланс"><span class="coin-icon">L</span><b id="balanceValue" data-balance>0</b><span class="wallet-plus">+</span></button><button class="profile-button" data-view="profile"><span class="avatar player-avatar" id="profileAvatar" aria-hidden="true">D</span><span class="profile-copy"><b id="playerName">Игрок</b><small id="coreLeague">ЛИЧНЫЙ ПРОГРЕСС</small><strong id="coreDr" hidden>0</strong></span></button><button class="topbar-settings icon-button" data-action="settings" aria-label="Настройки"><svg><use href="#i-settings"/></svg></button></div>
+      </header>
+      <div class="arena-content">
+        <main class="arena-view" id="arenaLobby">
+          <div class="page-heading"><div><p class="eyebrow">LEURA / COMPETITIVE</p><h1>Арена</h1></div><button class="outline-badge" data-network="diagnostics"><span class="status-dot"></span><span id="lobbyConnection">ЛОКАЛЬНАЯ АРЕНА</span></button></div>
+          <div class="lobby-layout">
+            <article class="arena-hero">
+              <div class="hero-grid" aria-hidden="true"></div><span class="hero-topline" id="lobbyPlayerName">LEURA / AIR HOCKEY</span><span class="hero-edition">PRESEASON 00</span>
+              <div class="hero-copy"><span class="micro">ТВОЙ ПУТЬ К ВЕРШИНЕ.</span><h2>КАЖДЫЙ<br>УДАР <em>РЕШАЕТ.</em></h2><p>138 стадий. Одна вершина.</p><div class="hero-tags"><span>1 × 1</span><span>3 МИНУТЫ</span><span>RANKED SERIES</span></div></div>
+              <div class="hero-visual" aria-hidden="true"><div class="art-orbit one"></div><div class="art-orbit two"></div><div class="showcase-rink"><span class="showcase-line"></span><span class="showcase-circle"></span><span class="showcase-goal goal-top"></span><span class="showcase-goal goal-bottom"></span><span class="showcase-paddle enemy"><i></i></span><span class="showcase-puck"></span><span class="showcase-paddle player"><i></i></span></div><div class="hero-speedline"></div><span class="art-caption">BUILT FOR THE NEXT SHOT</span></div>
+              <div class="hero-bottom"><span>CONTROL THE GAME</span><span><svg aria-hidden="true"><use href="#i-arrow"/></svg></span></div>
+            </article>
+            <aside class="play-panel"><div class="panel-heading"><span class="eyebrow">RANKED / 1 × 1</span><span class="panel-number">01</span></div><div class="mode-symbol" aria-hidden="true"><svg><use href="#i-bolt"/></svg></div><h2>Рейтинговый</h2><p>Игрок против игрока.<br>Побеждает точность.</p><div class="match-facts"><div><small>ФОРМАТ</small><b>1 на 1</b></div><div><small>МАТЧ</small><b>3 минуты</b></div></div><button class="primary play-button ranked-button" id="quickMatchBtn" disabled><span><b>НАЙТИ МАТЧ</b><small>PvP · до +8 RP за победу</small></span><svg><use href="#i-arrow"/></svg></button><button class="primary bot play-button practice-button" id="botMatchBtn" disabled><span><b>ТРЕНИРОВКА</b><small>DAKSI AI · без изменения рейтинга</small></span><svg><use href="#i-arena"/></svg></button><p class="load-status" id="browserLoadStatus" role="status" aria-live="polite">Подготавливаем арену…</p><div class="control-tip"><span class="control-icon">↔</span><span>Веди биту пальцем или мышью.<br><b>Управляй. Чувствуй. Побеждай.</b></span></div></aside>
+          </div>
+          <div class="competitive-strip"><div class="division-icon" aria-hidden="true"><svg><use href="#i-rank"/></svg></div><div><span class="eyebrow"><span id="lobbyStage">ТВОЙ СОРЕВНОВАТЕЛЬНЫЙ ПРОГРЕСС</span></span><strong id="lobbyRank">Готов к первому матчу</strong><small id="lobbyRankInfo">Подключаем серверный аккаунт…</small><div class="lobby-stage-track"><span id="lobbyStageProgress"></span></div></div><button class="text-link" data-view="rating">Мой рейтинг <svg><use href="#i-arrow"/></svg></button></div>
+          <div class="arena-shortcuts"><button data-open-section="cases"><svg><use href="#i-case"/></svg><span><b>Рулетка</b><small>ИМПУЛЬС / SUPPLY</small></span><i aria-hidden="true"><svg><use href="#i-arrow"/></svg></i></button><button data-open-section="profile"><svg><use href="#i-profile"/></svg><span><b>Карточка игрока</b><small>ТИТУЛЫ И ПРОГРЕСС</small></span><i aria-hidden="true"><svg><use href="#i-arrow"/></svg></i></button></div><div class="lobby-lower"><button class="collection-teaser" data-view="shop"><div><span class="eyebrow">СОБЕРИ СВОЙ СТИЛЬ</span><h3>Характер в каждой детали.</h3><p>Биты, арены и следы шайбы.</p><span class="text-link">Открыть магазин <svg><use href="#i-arrow"/></svg></span></div><div class="teaser-paddles" aria-hidden="true"><i class="teaser-paddle lavender"></i><i class="teaser-paddle lime"></i><i class="teaser-paddle coral"></i></div></button><div class="fair-play"><span class="fair-play-symbol">◎</span><div><span class="eyebrow">FAIR PLAY</span><h3>Побеждает мастерство.</h3><p>Косметика меняет стиль.<br>Физика одинакова для всех.</p></div></div></div>
+          <footer class="arena-footer"><span>ТРЕНИРУЙСЯ. ЭКСПЕРИМЕНТИРУЙ. ПОБЕЖДАЙ.</span><button class="footer-status" data-network="diagnostics">Статус сервисов ↗</button></footer>
+        </main>
+        <main class="arena-view" id="arenaShop" hidden>
+          <div class="page-heading"><div><p class="eyebrow">LEURA SUPPLY</p><h1>Играй по-своему.</h1></div><span class="outline-badge">ТОЛЬКО КОСМЕТИКА</span></div>
+          <div class="store-switch" aria-label="Выбрать магазин"><button class="active" data-view="shop" aria-current="page">Тренировочная коллекция</button><button data-view="online">Серверный магазин <svg><use href="#i-arrow"/></svg></button></div>
+          <article class="shop-banner"><div><span class="micro">THE SIGNATURE COLLECTION</span><h2>ТВОЙ СТИЛЬ.<br><em>БЕЗ КОМПРОМИССОВ.</em></h2><p>Новая бита. Знакомый контроль.<br>Найди своё сочетание и выходи на арену.</p></div><div class="shop-banner-art" aria-hidden="true"><span class="display-paddle"></span><span class="display-orbit"></span><b>01 / LIME</b></div></article>
+          <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="paddle">Фишки</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
+          <div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+          <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><span class="eyebrow">LEURA CLUB</span><h2>Коллекция твоего аккаунта.</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
+        </main>
+        <main class="arena-view" id="arenaCollection" hidden><div class="page-heading"><div><p class="eyebrow">ТВОЙ АРСЕНАЛ</p><h1>Собрано с характером.</h1></div><span class="outline-badge">LOADOUT</span></div><div class="collection-intro"><span class="collection-monogram">L.</span><div><h2>Выбери свой комплект.</h2><p>Экипируй биту, след и арену. Твои покупки сохраняются на этом устройстве.</p></div></div><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div><div class="section-heading history-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></main>
+        <main class="arena-view" id="arenaProfile" hidden><div class="page-heading"><div><p class="eyebrow">PLAYER CARD</p><h1>Каждый матч — опыт.</h1></div><span class="outline-badge">ЛИЧНЫЙ ПРОГРЕСС</span></div><div class="profile-cover"><div class="profile-emblem" aria-hidden="true">L<span>PLAYER</span></div><div><span class="eyebrow">LEURA HOCKEY CLUB</span><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div><span class="profile-cover-number" aria-hidden="true">01</span></div><div class="profile-account" id="onlineProfileCard"><div><span class="eyebrow">СЕРВЕРНЫЙ АККАУНТ</span><strong id="profileOnlineTitle">Подключение…</strong><p id="profileOnlineCopy">Рейтинг и сетевые матчи появятся после авторизации.</p></div><button class="outline-button" data-view="rating">Мой рейтинг <svg><use href="#i-arrow"/></svg></button></div><p class="telegram-identity-note" id="telegramIdentityNote" hidden></p><div class="online-stats" id="profileCompetitiveStats"></div><div class="section-heading"><h2>Титулы и достижения</h2><span>ТВОЙ ПУТЬ</span></div><div class="achievement-grid" id="achievementGrid"><article class="achievement"><span>01</span><b>Первый выход</b><small>Заверши первый матч</small></article><article class="achievement"><span>05</span><b>Поймал ритм</b><small>Выиграй 5 тренировок</small></article><article class="achievement"><span>25</span><b>Своя игра</b><small>Забей 25 голов</small></article></div><div class="section-heading"><h2>Личная тренировка</h2><span>ПРОГРЕСС УСТРОЙСТВА</span></div><div class="profile-stats" id="profileStats"></div><div class="section-heading"><h2>История матчей</h2><span>ТРЕНИРОВКИ С ИИ</span></div><div class="match-history" id="matchHistory"></div><p class="shop-disclaimer">Тренировочная статистика сохраняется на этом устройстве. Сетевые результаты — в разделе «Рейтинг».</p><button class="text-link" data-view="shop">Тренировочный магазин <svg><use href="#i-arrow"/></svg></button></main>
+
+        <main class="arena-view" id="arenaRating" hidden>
+          <div class="page-heading"><div><p class="eyebrow">LEURA COMPETITIVE</p><h1>Каждая победа имеет вес.</h1></div><button class="outline-badge" data-network="refresh-rating">Обновить ↻</button></div>
+          <div class="rating-hero"><div class="rank-mark" aria-hidden="true"><svg><use href="#i-rank"/></svg></div><div class="rank-copy"><span class="eyebrow">ТВОЙ ДИВИЗИОН</span><h2 id="rankLeague">—</h2><p id="rankAccountLabel">Подключаем аккаунт…</p><div class="rank-progress"><span id="rankProgressFill"></span></div><small id="rankProgressLabel">Рейтинг появится после авторизации</small></div><div class="rank-value"><strong id="rankNumber">—</strong><span>RATING POINTS</span></div></div>
+          <div class="online-stats" id="onlineStats"></div>
+          <section class="rank-journey"><div class="section-heading"><h2>Путь к вершине</h2><span>10 РАНГОВ · 138 СТАДИЙ</span></div><p class="journey-help">Нажми на ранг, чтобы увидеть все стадии и точные пороги рейтинга.</p><div id="rankRoad" class="rank-road"></div></section><div class="rating-columns"><section class="leaderboard-panel"><div class="section-heading"><h2>Таблица лидеров</h2><span>РЕАЛЬНЫЕ МАТЧИ</span></div><div class="leaderboard-table" id="leaderboard"><div class="empty-state">Загружаем рейтинг…</div></div></section><aside class="season-panel"><span class="eyebrow">ПРАВИЛА ЛИГИ</span><h2>Три минуты.<br>Твой максимум.</h2><p>Старт с 0 RP. Победа: +2…+8; обычное поражение: до −5. Ничья: 0. Ниже нуля рейтинг не падает.</p><div class="season-rule"><span>01</span><p>Подбор по рейтингу.<br>Диапазон расширяется с ожиданием.</p></div><div class="season-rule"><span>02</span><p>Суммарно 30 секунд на возвращение.<br>Затем — техническое поражение.</p></div><div class="season-rule"><span>03</span><p>Нано и выше: сдача до 10 с — −9;<br>до 60 с — −6. За обрыв связи — обычное поражение.</p></div><div class="season-rule"><span>04</span><p>Первые 3 матча с одним соперником за 24 часа дают рейтинг. При завершении до минуты из-за выхода: победителю до +2, лэйры не выдаются.</p></div><div class="season-rewards"><svg><use href="#i-shield"/></svg><div><b>Сезонные награды</b><small>Сезон пока не объявлен. Правила и награды появятся до старта.</small></div></div></aside></div>
+          <div class="section-heading history-heading"><h2>Сетевые матчи</h2><span>РЕЙТИНГ · ИСТОРИЯ</span></div><div id="onlineHistory" class="match-history"><div class="empty-state">Здесь будет твоя история матчей.</div></div>
+        </main>
+        <main class="arena-view" id="arenaOnline" hidden>
+          <div class="page-heading"><div><p class="eyebrow">LEURA ACCOUNT SUPPLY</p><h1 id="supplyTitle">Магазин</h1></div><div class="account-balance"><span>ЛЭЙРЫ АККАУНТА</span><b id="onlineBalance">—</b></div></div>
+          <div class="store-switch"><button data-view="shop">Тренировочная коллекция</button><button class="active" data-view="online" aria-current="page">Серверный магазин</button></div>
+          <div class="online-shop-intro"><div><span class="eyebrow">LOOK DIFFERENT. PLAY EQUAL.</span><h2>ТВОЯ ПОДПИСЬ<br><em>НА АРЕНЕ.</em></h2><p>Косметика, которую запомнят.</p></div><span class="online-art-paddle" aria-hidden="true"><i></i></span></div>
+          <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
+          <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Рулетка</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="club" aria-pressed="false">GO / PREMIUM / PRO</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
+          <section class="supply-panel" id="supplyItems"><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
+          <section class="supply-panel" id="supplyCases" hidden><div class="case-grid" id="caseGrid"></div><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить ↻</button></div><div id="caseHistory" class="match-history"></div></section>
+          <section class="supply-panel" id="supplyWallet" hidden><div class="wallet-intro"><span class="eyebrow">ВАЛЮТА LEURA</span><h2>Лэйры для твоего стиля.</h2><p>Зарабатывай в матчах или пополняй через Telegram Stars. Косметика не влияет на физику и рейтинг.</p></div><div id="paymentPacks" class="stars-shop"></div><p id="walletPaymentNote" class="account-notice"></p></section><section class="supply-panel" id="supplyClub" hidden><div class="subscription-grid" id="subscriptionGrid"></div><div class="payment-note"><svg><use href="#i-shield"/></svg><p>Реальные платежи выключены. Покупка подписок появится после подключения и проверки Telegram Stars владельцем проекта.</p></div></section>
+          <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><span class="eyebrow">ДЛЯ СВОЕЙ КОМАНДЫ</span><h2>Хороший стиль.<br>Лучший подарок.</h2><p>Передай приобретённый серверный предмет другому игроку. Базовые предметы подарить нельзя. При передаче надетого предмета сервер вернёт базовое оформление.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">ПОДАРИТЬ ПРЕДМЕТ <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
+        </main>
+        <main class="arena-view" id="arenaAdmin" hidden><div class="page-heading"><div><p class="eyebrow">LEURA CONTROL</p><h1>Управление сообществом.</h1></div><button class="outline-button" data-network="admin-refresh">Обновить ↻</button></div><div class="admin-toolbar"><label class="search-field"><svg><use href="#i-profile"/></svg><input id="adminSearch" placeholder="Поиск по имени или ID" aria-label="Поиск пользователей"></label><select id="adminFilter" aria-label="Фильтр пользователей"><option value="all">Все игроки</option><option value="active">Активные</option><option value="banned">Заблокированные</option></select></div><div class="table-scroll" id="adminUsers"></div><div class="section-heading history-heading"><h2>Журнал действий</h2><span>АУДИТ</span></div><div id="adminAudit" class="match-history"></div></main>
+      </div>
+    </div>
+  </section>
+  <section class="screen game-screen" id="game">
+    <header class="game-hud"><div class="hud-side local"><b id="hudLocalName">ТЫ</b><small id="hudLocalDr">ТВОЯ БИТА</small></div><div class="score-stack"><div class="score"><span id="scoreBlue">0</span><i>:</i><span id="scoreRed">0</span></div><small><span id="matchTimer">—</span> · <span id="matchFormat">ДО 5 ГОЛОВ</span></small><em id="gameModeLabel">ТРЕНИРОВКА</em></div><div class="hud-side remote"><b id="opponentName">DAKSI AI</b><small id="hudOpponentKind">БОТ</small></div></header>
+    <div class="board-wrap" id="boardWrap"><canvas id="gameCanvas" width="1000" height="1600" aria-label="Игровое поле. Управляйте битой в нижней половине мышью или пальцем."></canvas><div class="countdown" id="countdown">ГОТОВ?</div><div class="match-intro" id="matchIntro" hidden aria-label="Представление игроков"><span class="intro-brand">LEURA <i>COMPETITIVE</i></span><div id="matchIntroCards" class="versus-cards"></div><span class="intro-mode" id="introMode"></span></div><div class="goal-callout" id="goalCallout">ГОЛ!</div><div class="matchmaking-overlay show" id="matchmakingOverlay"><div class="matchmaking-card"><b id="matchmakingStatus">НАЧИНАЕМ МАТЧ</b><strong id="searchTimer">0.0 s</strong><small id="matchmakingHint">Матч против бота</small></div></div><div class="browser-pause" id="browserPause" hidden><div class="pause-card"><span class="eyebrow">ВЫДОХНИ. ТВОЙ ХОД ВПЕРЕДИ.</span><h2>ПАУЗА</h2><p>Матч продолжится, когда ты будешь готов.</p><button id="resumeBtn">ПРОДОЛЖИТЬ →</button></div></div></div>
+    <div id="matchConnection" class="match-connection" role="status"><span class="status-dot"></span>ЛОКАЛЬНАЯ ТРЕНИРОВКА</div>
+    <nav class="game-toolbar" aria-label="Управление матчем"><button class="leave-btn" id="leaveBtn">В МЕНЮ</button><button id="pauseBtn" aria-label="Поставить игру на паузу" aria-pressed="false">ПАУЗА <kbd>Esc</kbd></button><button id="fullscreenBtn" aria-label="На весь экран">ЭКРАН</button><button id="matchSettingsBtn" class="match-settings" data-action="settings" aria-label="Настройки управления"><svg aria-hidden="true"><use href="#i-settings"/></svg><span>НАСТРОЙКИ</span></button></nav>
+  </section>
+  <div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">MATCH COMPLETE</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><button id="playAgainBtn">ЕЩЁ ОДИН МАТЧ →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div></div>
+  <div class="arena-dialog" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-card"><div class="section-heading"><h2 id="settingsTitle">Настрой свою игру</h2><button class="icon-button" data-action="close-settings" aria-label="Закрыть настройки">×</button></div><label class="setting-row"><span><b>Звуки игры</b><small>Удары, голы и кнопки</small></span><input type="checkbox" id="soundToggle"></label><label class="setting-row"><span><b>Анимации</b><small>Движение интерфейса и эффекты</small></span><input type="checkbox" id="motionToggle" checked></label><label class="setting-row"><span><b>Вибрация</b><small>На поддерживаемых устройствах</small></span><input type="checkbox" id="hapticToggle" checked></label><label class="setting-row touch-setting"><span><b>Бита выше пальца</b><small>Оставляет шайбу в поле зрения</small></span><select id="touchLift" aria-label="Расстояние биты над пальцем"><option value="0">Под пальцем</option><option value="24">24 px</option><option value="42" selected>42 px</option><option value="60">60 px</option></select></label><button class="outline-button diagnostics-link" data-network="diagnostics"><svg><use href="#i-link"/></svg>Состояние сервисов</button><button class="solid-button" data-action="close-settings">ГОТОВО</button></div></div>
+  <div class="arena-dialog" id="networkModal" hidden role="dialog" aria-modal="true" aria-labelledby="networkTitle"><div class="network-dialog"><div class="section-heading"><h2 id="networkTitle">Состояние сервисов</h2><button class="icon-button" data-network="close-dialog" aria-label="Закрыть">×</button></div><div id="networkStatusList" class="service-list"></div><p class="form-help" id="networkHelp"></p><div class="dialog-actions"><button class="outline-button" data-network="retry">Проверить снова ↻</button><button class="outline-button" id="adminOpenBtn" data-view="admin" hidden>Админ-панель</button></div></div></div>
+  <div class="arena-dialog" id="onlinePurchaseModal" hidden role="dialog" aria-modal="true" aria-labelledby="onlinePurchaseTitle"><div class="purchase-dialog"><span class="eyebrow">LEURA / СЕРВЕРНЫЙ АККАУНТ</span><h2 id="onlinePurchaseTitle"></h2><p id="onlinePurchaseCopy"></p><label id="onlineReasonRow" class="modal-reason" hidden>Причина действия<input id="onlineReason" minlength="3" maxlength="300" placeholder="От 3 до 300 символов" autocomplete="off"></label><p class="operation-error" id="onlinePurchaseError" role="alert"></p><div class="purchase-actions"><button class="outline-button" data-network="cancel-purchase">Отмена</button><button class="solid-button" id="onlinePurchaseConfirm">Подтвердить</button></div></div></div>
+  <div class="arena-dialog" id="rewardModal" hidden role="dialog" aria-modal="true" aria-labelledby="rewardTitle"><div class="reward-dialog"><span class="eyebrow" id="rewardRarity">LEURA / ТВОЯ НАГРАДА</span><div class="reward-reel" id="rewardReel" aria-hidden="true"></div><div class="reward-result" id="rewardResult" aria-live="polite"><h2 id="rewardTitle">Открываем ящик…</h2><p id="rewardCopy">Результат определяет сервер</p></div><small class="reward-receipt" id="rewardReceipt"></small><button class="outline-button reward-skip" data-network="skip-reward" id="rewardSkip">ПРОПУСТИТЬ АНИМАЦИЮ</button><div class="reward-actions"><button class="solid-button" data-network="equip-reward" id="rewardEquip" hidden>НАДЕТЬ</button><button class="outline-button" data-network="close-reward" id="rewardClose" disabled>ГОТОВО</button></div></div></div>
+  <div class="browser-error" id="browserError" hidden role="alert"><div><h2>Не удалось запустить игру</h2><p id="browserErrorText"></p><button id="browserRetryBtn">ПОВТОРИТЬ</button></div></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+<!-- TELEGRAM_SDK -->
+
+<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/physics.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/economy.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/online_ui.js"></script><script src="js/game.js"></script><script src="js/telegram_bridge.js"></script><script src="js/arena_ui.js"></script>
+<!-- Go runtime license:
+Copyright (c) 2009 The Go Authors. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google Inc. nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-->
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "version": "0.12.0",
+  "testedAt": "2026-12-01T18:04:12.487Z",
+  "method": "32 seeds × 45 s; identical deterministic target schedules, 120 Hz / 4 substeps. Virtual simulation, not physical touch latency.",
+  "before": {
+    "cap": 2600,
+    "paddleCap": 2800,
+    "serveAverage": 868.74,
+    "sampleCount": 146127,
+    "averageSpeed": 1697.36,
+    "p95Speed": 2600,
+    "maxObservedSpeed": 2600,
+    "fractionAtCap": 0.0911,
+    "goals": 223,
+    "ticks": 172800,
+    "cpuMs": 236.01
+  },
+  "after": {
+    "cap": 1900,
+    "paddleCap": 2800,
+    "serveAverage": 742.27,
+    "sampleCount": 151276,
+    "averageSpeed": 1389.62,
+    "p95Speed": 1900,
+    "maxObservedSpeed": 1900,
+    "fractionAtCap": 0.1204,
+    "goals": 180,
+    "ticks": 172800,
+    "cpuMs": 198.38
+  },
+  "capReductionPercent": 26.92,
+  "averageReductionPercent": 18.13
+}

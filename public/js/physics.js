@@ -1,0 +1,292 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.LeuraPhysics = api;
+})(typeof window !== 'undefined' ? window : globalThis, function () {
+'use strict';
+
+/**
+ * LEURA shared practice/network physics. This module is deliberately independent of rendering,
+ * wall-clock time, account state and cosmetics. Legacy WASM remains archived.
+ * Units are the 1000 x 1600 logical board, seconds and units/second.
+ */
+const C = Object.freeze({
+  width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
+  goalLeft: 350, goalRight: 650, puckRadius: 36, malletRadius: 74, postRadius: 18,
+  tickRate: 120, substeps: 4, puckMaxSpeed: 1900, malletMaxSpeed: 2800,
+  serveSpeedY: 650, serveSpeedX: 290, serveSpreadX: 150,
+  wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
+});
+const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+const POSTS = [[C.goalLeft, C.top], [C.goalRight, C.top],
+  [C.goalLeft, C.bottom], [C.goalRight, C.bottom]];
+
+function createMatch(options = {}) {
+  const id = String(options.id || 'match');
+  const seed = Number.isFinite(options.seed) ? options.seed >>> 0 : 1;
+  const initialCountdown = Number.isFinite(options.countdown) ? clamp(options.countdown, 0, 10) : 2;
+  return {
+    id, seed: seed || 1, phase: initialCountdown ? 'countdown' : 'playing',
+    tick: 0, score: { blue: 0, red: 0 }, winner: '', reason: '',
+    elapsed: 0, playingTicks: 0, clockTicks: 0, clockDuringReset: options.clockDuringReset === true, accumulator: 0,
+    duration: options.unlimited === true ? Infinity : Number.isFinite(options.duration) ? clamp(options.duration, 1, 1800) : 180,
+    goalLimit: options.noGoalLimit === true ? Infinity : Number.isSafeInteger(options.goalLimit) ? clamp(options.goalLimit, 1, 99) : 5,
+    countdownTicks: Math.round(initialCountdown * C.tickRate),
+    blue: mallet(500, 1270), red: mallet(500, 330),
+    puck: { x: 500, y: 800, vx: 0, vy: 0 },
+    serveSide: seed % 2 ? 'red' : 'blue', serveNeeded: true,
+    impactSeq: 0, impactX: 0, impactY: 0, impactIntensity: 0,
+    slowTicks: 0, horizontalTicks: 0, goalSequence: 0, constraintRecoveries: 0
+  };
+}
+
+function mallet(x, y) { return { x, y, vx: 0, vy: 0, targetX: x, targetY: y, seq: 0 }; }
+
+function input(m, side, message) {
+  if (!m || m.phase === 'ended' || !['blue', 'red'].includes(side) || !message ||
+    !Number.isSafeInteger(message.seq) || message.seq <= 0 ||
+    !Number.isFinite(message.x) || !Number.isFinite(message.y)) return false;
+  const p = m[side];
+  if (message.seq <= p.seq) return false;
+  p.seq = message.seq;
+  p.targetX = clamp(message.x, C.left + C.malletRadius, C.right - C.malletRadius);
+  p.targetY = side === 'blue'
+    ? clamp(message.y, C.height / 2 + C.malletRadius, C.bottom - C.malletRadius)
+    : clamp(message.y, C.top + C.malletRadius, C.height / 2 - C.malletRadius);
+  return true;
+}
+
+function random(m) {
+  // xorshift32: no Math.random, stable seed and inputs produce the same match.
+  let x = m.seed;
+  x ^= x << 13; x ^= x >>> 17; x ^= x << 5;
+  m.seed = x >>> 0;
+  return m.seed / 4294967296;
+}
+
+function serve(m) {
+  const x = (random(m) < 0.5 ? -1 : 1) * (C.serveSpeedX + random(m) * C.serveSpreadX);
+  m.puck = { x: 500, y: 800, vx: x, vy: m.serveSide === 'blue' ? C.serveSpeedY : -C.serveSpeedY };
+  m.serveNeeded = false; m.slowTicks = 0; m.horizontalTicks = 0;
+}
+
+function limitSpeed(p) {
+  const speed = Math.hypot(p.vx, p.vy);
+  if (speed > C.puckMaxSpeed) {
+    const k = C.puckMaxSpeed / speed; p.vx *= k; p.vy *= k;
+  }
+}
+
+function impact(m, x, y, speed) {
+  m.impactSeq++; m.impactX = x; m.impactY = y;
+  m.impactIntensity = clamp(Math.abs(speed) / C.puckMaxSpeed, 0, 1);
+}
+
+function moveMallet(p, dt) {
+  const dx = p.targetX - p.x, dy = p.targetY - p.y, distance = Math.hypot(dx, dy);
+  const k = distance > 0 ? Math.min(1, C.malletMaxSpeed * dt / distance) : 0;
+  p.vx = dx * k / dt; p.vy = dy * k / dt;
+  p.x += dx * k; p.y += dy * k;
+}
+
+function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution) {
+  const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
+  const distance = Math.hypot(dx, dy), minimum = C.puckRadius + r;
+  if (distance >= minimum) return;
+  // Exactly coincident circles use an incoming-velocity normal, then a fixed
+  // vertical normal. Never divide by zero or choose a random separation.
+  const relativeX = puck.vx - vx, relativeY = puck.vy - vy;
+  const relativeSpeed = Math.hypot(relativeX, relativeY);
+  const nx = distance > 1e-9 ? dx / distance : relativeSpeed > 1e-9 ? -relativeX / relativeSpeed : 0;
+  const ny = distance > 1e-9 ? dy / distance : relativeSpeed > 1e-9 ? -relativeY / relativeSpeed : -1;
+  puck.x = x + nx * (minimum + 0.001);
+  puck.y = y + ny * (minimum + 0.001);
+  const normalVelocity = relativeX * nx + relativeY * ny;
+  if (normalVelocity < 0) {
+    const impulse = (1 + restitution) * normalVelocity;
+    puck.vx -= impulse * nx; puck.vy -= impulse * ny;
+    limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
+  }
+}
+
+function walls(m) {
+  const p = m.puck, r = C.puckRadius;
+  if (p.x < C.left + r) { p.x = C.left + r; if (p.vx < 0) { impact(m, C.left, p.y, p.vx); p.vx = -p.vx * C.wallRestitution; } }
+  if (p.x > C.right - r) { p.x = C.right - r; if (p.vx > 0) { impact(m, C.right, p.y, p.vx); p.vx = -p.vx * C.wallRestitution; } }
+  // Solid board ends flank the mouth. The circular posts below cover their
+  // rounded ends, including diagonal approaches to the opening.
+  if (p.x <= C.goalLeft || p.x >= C.goalRight) {
+    if (p.y < C.top + r) { p.y = C.top + r; if (p.vy < 0) { impact(m, p.x, C.top, p.vy); p.vy = -p.vy * C.wallRestitution; } }
+    if (p.y > C.bottom - r) { p.y = C.bottom - r; if (p.vy > 0) { impact(m, p.x, C.bottom, p.vy); p.vy = -p.vy * C.wallRestitution; } }
+  }
+  for (const [x, y] of POSTS) collideCircle(m, x, y, C.postRadius);
+  // The next substep always begins in bounds, even if a mallet squeezed the
+  // puck against a side rail. Resolving a wall must never add kinetic energy.
+  p.x = clamp(p.x, C.left + r, C.right - r);
+}
+
+function resolvePin(m, previous) {
+  // Sequential circle separation followed by a rail clamp can put the puck
+  // right back inside a paddle forever (notably in all four corners). Find the
+  // closest point satisfying ALL contact constraints, rather than fighting the
+  // rail with the same correction each substep. This path runs only on overlap.
+  const p = m.puck, hitRadius = C.malletRadius + C.puckRadius;
+  if (Math.hypot(p.x - m.blue.x, p.y - m.blue.y) >= hitRadius - 1e-6 &&
+      Math.hypot(p.x - m.red.x, p.y - m.red.y) >= hitRadius - 1e-6) return;
+  const circles = [
+    { x: m.blue.x, y: m.blue.y, r: hitRadius + 0.02 },
+    { x: m.red.x, y: m.red.y, r: hitRadius + 0.02 },
+    ...POSTS.map(([x, y]) => ({ x, y, r: C.postRadius + C.puckRadius + 0.02 }))
+  ];
+  const x0 = C.left + C.puckRadius, x1 = C.right - C.puckRadius;
+  const y0 = C.top + C.puckRadius, y1 = C.bottom - C.puckRadius;
+  const candidates = [{ x: previous.x, y: previous.y }];
+  const valid = q => q.x >= x0 - 1e-7 && q.x <= x1 + 1e-7 &&
+    ((q.x > C.goalLeft && q.x < C.goalRight) || (q.y >= y0 - 1e-7 && q.y <= y1 + 1e-7)) &&
+    circles.every(c => Math.hypot(q.x - c.x, q.y - c.y) >= c.r - 1e-5);
+  for (const c of circles) {
+    const angle = Math.atan2(p.y - c.y, p.x - c.x);
+    candidates.push({ x: c.x + Math.cos(angle) * c.r, y: c.y + Math.sin(angle) * c.r });
+    // Axis points cover an exact centre coincidence and the unconstrained
+    // nearest escape when a second paddle blocks the radial correction.
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      candidates.push({ x: c.x + dx * c.r, y: c.y + dy * c.r });
+    }
+    for (const x of [x0, x1]) {
+      const d = c.r * c.r - (x - c.x) ** 2;
+      if (d >= 0) { const h = Math.sqrt(d); candidates.push({ x, y: c.y - h }, { x, y: c.y + h }); }
+    }
+    for (const y of [y0, y1]) {
+      const d = c.r * c.r - (y - c.y) ** 2;
+      if (d >= 0) { const h = Math.sqrt(d); candidates.push({ x: c.x - h, y }, { x: c.x + h, y }); }
+    }
+  }
+  for (let i = 0; i < circles.length; i++) for (let j = i + 1; j < circles.length; j++) {
+    const a = circles[i], b = circles[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+    if (d < 1e-9 || d > a.r + b.r || d < Math.abs(a.r - b.r)) continue;
+    const along = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, a.r * a.r - along * along));
+    const x = a.x + along * dx / d, y = a.y + along * dy / d;
+    candidates.push({ x: x - h * dy / d, y: y + h * dx / d }, { x: x + h * dy / d, y: y - h * dx / d });
+  }
+  let best = null, distance = Infinity;
+  for (const q of candidates) {
+    if (!valid(q)) continue;
+    const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2;
+    if (d < distance) { best = q; distance = d; }
+  }
+  if (!best) return; // Geometry guarantees room; retained only as a defensive guard.
+  const dx = best.x - p.x, dy = best.y - p.y, length = Math.hypot(dx, dy);
+  p.x = best.x; p.y = best.y; m.constraintRecoveries++;
+  if (length > 1e-9) {
+    const nx = dx / length, ny = dy / length, normalSpeed = p.vx * nx + p.vy * ny;
+    // Recover out of an impossible pin with a small, bounded outward impulse.
+    // Regular contacts keep their physical impulse and do not enter this path.
+    if (normalSpeed < 180) { p.vx += (180 - normalSpeed) * nx; p.vy += (180 - normalSpeed) * ny; }
+    limitSpeed(p);
+  }
+}
+
+function finish(m, reason, events) {
+  if (m.phase === 'ended') return;
+  m.phase = 'ended'; m.reason = reason;
+  m.winner = m.score.blue === m.score.red ? 'draw' : m.score.blue > m.score.red ? 'blue' : 'red';
+  m.puck.vx = 0; m.puck.vy = 0;
+  events.push({ type: 'result', match_id: m.id, side: m.winner, winner: m.winner,
+    score: { ...m.score }, reason });
+}
+
+function goal(m, side, events) {
+  if (m.phase !== 'playing') return;
+  m.score[side]++; m.goalSequence++;
+  events.push({ type: 'goal', match_id: m.id, side, sequence: m.goalSequence, score: { ...m.score } });
+  if (m.elapsed + 1e-9 >= m.duration) return finish(m, 'timeout', events);
+  if (m.score[side] >= m.goalLimit) return finish(m, 'goals', events);
+  m.phase = 'countdown'; m.countdownTicks = C.tickRate;
+  m.serveSide = side === 'blue' ? 'red' : 'blue';
+  m.serveNeeded = true; m.puck = { x: 500, y: 800, vx: 0, vy: 0 };
+  m.blue = { ...mallet(500, 1270), seq: m.blue.seq };
+  m.red = { ...mallet(500, 330), seq: m.red.seq };
+}
+
+function simulateTick(m, events) {
+  m.tick++;
+  const subDt = C.fixedDt / C.substeps;
+  if (m.phase === 'countdown') {
+    if (m.clockDuringReset && m.goalSequence > 0) {
+      m.elapsed = ++m.clockTicks / C.tickRate;
+      if (m.elapsed + 1e-9 >= m.duration) { finish(m, 'timeout', events); return; }
+    }
+    for (let j = 0; j < C.substeps; j++) { moveMallet(m.blue, subDt); moveMallet(m.red, subDt); }
+    if (--m.countdownTicks <= 0) { m.phase = 'playing'; if (m.serveNeeded) serve(m); }
+    return;
+  }
+  if (m.phase !== 'playing') return;
+  if (m.serveNeeded) serve(m);
+  m.playingTicks++; m.clockTicks++; m.elapsed = (m.clockDuringReset ? m.clockTicks : m.playingTicks) / C.tickRate;
+  limitSpeed(m.puck);
+  for (let j = 0; j < C.substeps; j++) {
+    moveMallet(m.blue, subDt); moveMallet(m.red, subDt);
+    const p = m.puck;
+    const previous = { x: p.x, y: p.y };
+    p.x += p.vx * subDt; p.y += p.vy * subDt;
+    collideCircle(m, m.blue.x, m.blue.y, C.malletRadius, m.blue.vx, m.blue.vy, C.malletRestitution);
+    collideCircle(m, m.red.x, m.red.y, C.malletRadius, m.red.vx, m.red.vy, C.malletRestitution);
+    walls(m);
+    resolvePin(m, previous);
+    // A whole puck crossing the line is a goal. The phase transition above
+    // prevents a second goal in later substeps or repeated network packets.
+    if (p.x > C.goalLeft && p.x < C.goalRight) {
+      if (p.y < C.top - C.puckRadius) { goal(m, 'blue', events); break; }
+      if (p.y > C.bottom + C.puckRadius) { goal(m, 'red', events); break; }
+    }
+  }
+  if (m.phase !== 'playing') return;
+  const p = m.puck, speed = Math.hypot(p.vx, p.vy);
+  m.slowTicks = speed < 120 ? m.slowTicks + 1 : 0;
+  m.horizontalTicks = Math.abs(p.vy) < 65 ? m.horizontalTicks + 1 : 0;
+  // Shared symmetric anti-stall rule, evaluated in simulation time.
+  if (m.slowTicks >= C.tickRate * 2) {
+    const angle = random(m) * Math.PI * 2;
+    p.vx = Math.cos(angle) * 420; p.vy = Math.sin(angle) * 420;
+    m.slowTicks = 0;
+  }
+  if (m.horizontalTicks >= C.tickRate * 3) {
+    p.vy = (random(m) < 0.5 ? -1 : 1) * 150;
+    m.horizontalTicks = 0; limitSpeed(p);
+  }
+  if (m.elapsed + 1e-9 >= m.duration) finish(m, 'timeout', events);
+}
+
+function step(m, elapsedSeconds = C.fixedDt, beforeTick) {
+  const events = [];
+  if (!m || m.phase === 'ended' || !Number.isFinite(elapsedSeconds) || elapsedSeconds <= 0) return events;
+  // At most 100ms of catch-up. A long host suspend must not teleport the puck.
+  // The server separately handles disconnect/availability deadlines by time.
+  m.accumulator += Math.min(elapsedSeconds, 0.1);
+  while (m.accumulator + 1e-12 >= C.fixedDt && m.phase !== 'ended') {
+    m.accumulator = Math.max(0, m.accumulator - C.fixedDt);
+    if (beforeTick) beforeTick(m);
+    simulateTick(m, events);
+  }
+  return events;
+}
+
+function snapshot(m, side = 'blue') {
+  return {
+    type: 'snapshot', match_id: m.id, tick: m.tick, side: side === 'red' ? 'red' : 'blue',
+    kind: 'human', phase: m.phase, winner: m.winner, reason: m.reason,
+    puck: { ...m.puck }, blue: { x: m.blue.x, y: m.blue.y, vx: m.blue.vx, vy: m.blue.vy },
+    red: { x: m.red.x, y: m.red.y, vx: m.red.vx, vy: m.red.vy }, score: { ...m.score },
+    elapsed: m.elapsed, remaining: Math.max(0, m.duration - m.elapsed),
+    countdown: m.phase === 'countdown' ? Math.max(0, m.countdownTicks / C.tickRate) : 0,
+    countdown_remaining: m.phase === 'countdown' ? Math.max(0, m.countdownTicks / C.tickRate) : 0,
+    constraint_recoveries: m.constraintRecoveries,
+    input_ack: m[side === 'red' ? 'red' : 'blue'].seq,
+    impact_seq: m.impactSeq, impact_x: m.impactX, impact_y: m.impactY,
+    impact_intensity: m.impactIntensity
+  };
+}
+
+return { createMatch, step, input, snapshot, constants: C };
+});

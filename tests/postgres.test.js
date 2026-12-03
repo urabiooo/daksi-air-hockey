@@ -1,0 +1,36 @@
+'use strict';
+const {test}=require('node:test');const assert=require('node:assert/strict');
+const {PGlite}=require('@electric-sql/pglite');const {mkdtempSync,rmSync}=require('node:fs');const {tmpdir}=require('node:os');const path=require('node:path');
+const {createPostgresStore}=require('../server/postgres-store');
+// Runs PostgreSQL itself in WASM, not a SQL mock. One connection is serialized
+// because PGlite is single-session; hosted pg pool/network are checked separately.
+const {poolFor}=require('./helpers/pglite');
+async function open(dir){return createPostgresStore({pool:poolFor(new PGlite(dir)),exclusive:false});}
+test('PostgreSQL wallet, concurrent receipts, rollback, gifts and restart persistence',async()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'leura-pg-'));let s;try{
+ s=await open(dir);await Promise.all(Array.from({length:4},()=>s.createUser({id:'a',telegramId:'101',name:'A'})));await s.createUser({id:'b',telegramId:'102',name:'B'});
+ const copies=await Promise.all(Array.from({length:8},()=>s.purchase('a','paddle-volt','same_purchase')));assert.equal(copies.filter(x=>!x.duplicate_request).length,1);assert.equal((await s.user('a')).balance,200);
+ await assert.rejects(s.purchase('a','arena-frost','same_purchase'),e=>e.status===409);
+ await s.equip('a','paddle-volt','equip_once');await s.gift('a','b','paddle-volt','gift_once');assert.equal((await s.user('b')).owned.filter(x=>x==='paddle-volt').length,1);
+ await assert.rejects(s.tx(async()=>{await s.db.prepare('UPDATE users SET balance=0 WHERE id=?').run('a');throw Error('rollback');}));assert.equal((await s.user('a')).balance,200);
+ const box=await s.openBox('b','club','box_once');assert.equal((await s.openBox('b','club','box_once')).id,box.id);
+ await s.beginMatch('m','a','b');const results=await Promise.all(Array.from({length:5},()=>s.finishMatch('m',{winner:'blue',reason:'timeout',elapsed:180,score:{blue:3,red:1}})));assert.equal(results.filter(x=>!x.duplicate).length,1);assert.equal((await s.history('a')).length,1);assert.equal((await s.leaderboard(false)).length,2);
+ const before=await s.user('a');await s.beginMatch('interrupted','a','b');await s.close();s=await open(dir);assert.deepEqual(await s.user('a'),before);assert.equal((await s.db.prepare('SELECT status FROM matches WHERE id=?').get('interrupted')).status,'interrupted');assert.equal((await s.purchase('a','paddle-volt','same_purchase')).duplicate_request,true);
+ }finally{await s?.close();rmSync(dir,{recursive:true,force:true});}
+});
+test('PostgreSQL payment fulfillment is exactly once with concurrent delivery',async()=>{const s=await open();try{
+ const u=await s.createUser({id:'p',telegramId:'201',name:'P'});const product={kind:'layrs',pack:{id:'test',stars:1,chips:250}};
+ const receipt=await s.createInvoice(u,'invoice_123',{action:'invoice',pack_id:'test'},product);const order=await s.db.prepare('SELECT * FROM invoices WHERE id=?').get(receipt.id);
+ await Promise.all(Array.from({length:5},()=>s.settlePayment(order,{chargeId:'verified_fixture_charge'})));assert.equal((await s.user('p')).balance,850);assert.equal((await s.audits()).filter(x=>x.action==='payment').length,1);
+ }finally{await s.close();}});
+test('PostgreSQL server: two WebSocket players, timed result, failed save retried without duplicates',async()=>{
+ const {createApp}=require('../server'),{WebSocket}=require('ws');const s=await open();let app;
+ try{
+ let writes=0;const settle=s.finishMatch;s.finishMatch=async(...args)=>{if(++writes===1)throw Error('Synthetic transient storage error');return settle(...args);};
+ app=createApp({store:s,port:0,env:{},logger:false,physicsOptions:{countdown:0,duration:.15}});await app.listen();const base='http://127.0.0.1:'+app.address().port;
+ const api=async(route,token,body)=>{const r=await fetch(base+route,{method:body===undefined?'GET':'POST',headers:{...(token?{Authorization:'Bearer '+token}:{}),'Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});assert.equal(r.status,200);return r.json();};
+ const a=await api('/api/dev/session',null,{name:'PG A'}),b=await api('/api/dev/session',null,{name:'PG B'});
+ async function play(token){const {ticket}=await api('/api/ws-ticket',token,{});const ws=new WebSocket(base.replace('http','ws')+'/ws?ticket='+ticket);return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{ws.terminate();reject(Error('No result'));},7000);ws.on('error',reject);ws.on('message',raw=>{const m=JSON.parse(raw);if(m.type==='result'){clearTimeout(timer);resolve(m);}});});}
+ const [ra,rb]=await Promise.all([play(a.token),play(b.token)]);assert.equal(ra.match_id,rb.match_id);assert.equal(ra.reason,'timeout');assert.equal(writes,2);assert.equal((await api('/api/history',a.token)).matches.length,1);assert.equal((await api('/api/me',a.token)).balance,645);
+ }finally{if(app)await app.close();else await s.close();}
+});

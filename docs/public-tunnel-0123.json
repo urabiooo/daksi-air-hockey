@@ -1,0 +1,10 @@
+{
+  "testedAt": "2026-12-02T16:09:51.813Z",
+  "version": "0.12.3",
+  "scope": "Temporary public localhost.run HTTPS/WSS from Linux, real Chromium with emulated Telegram SDK; no owner bot changes, no physical phone",
+  "checks": [],
+  "errors": [],
+  "success": false,
+  "failure": "Не удалось найти localhost.run через DNS этой сети. Проверь подключение к интернету; можно попробовать другую сеть. Токен бота менять не нужно.\ngetaddrinfo localhost.run: Temporary failure in name resolution",
+  "failureCode": "SSH_DNS"
+}

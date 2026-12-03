@@ -1,0 +1,101 @@
+{
+  "checkedAt": "2026-12-02T16:51:07.292Z",
+  "version": "0.12.4",
+  "scope": "Actual localhost HTTP only",
+  "success": true,
+  "html": 200,
+  "assets": [
+    {
+      "asset": "style-1.css",
+      "status": 200
+    },
+    {
+      "asset": "style-2.css",
+      "status": 200
+    },
+    {
+      "asset": "style-3.css",
+      "status": 200
+    },
+    {
+      "asset": "style-league.css",
+      "status": 200
+    },
+    {
+      "asset": "style-match.css",
+      "status": 200
+    },
+    {
+      "asset": "style-competitive.css",
+      "status": 200
+    },
+    {
+      "asset": "style-telegram.css",
+      "status": 200
+    },
+    {
+      "asset": "js/telegram_loader.js",
+      "status": 200
+    },
+    {
+      "asset": "js/telegram_identity.js",
+      "status": 200
+    },
+    {
+      "asset": "js/camera.js",
+      "status": 200
+    },
+    {
+      "asset": "js/client_helpers.js",
+      "status": 200
+    },
+    {
+      "asset": "js/physics.js",
+      "status": 200
+    },
+    {
+      "asset": "js/practice_socket.js",
+      "status": 200
+    },
+    {
+      "asset": "js/bootstrap.js",
+      "status": 200
+    },
+    {
+      "asset": "js/economy.js",
+      "status": 200
+    },
+    {
+      "asset": "js/renderer.js",
+      "status": 200
+    },
+    {
+      "asset": "js/ranks.js",
+      "status": 200
+    },
+    {
+      "asset": "js/competitive_ui.js",
+      "status": 200
+    },
+    {
+      "asset": "js/online_ui.js",
+      "status": 200
+    },
+    {
+      "asset": "js/game.js",
+      "status": 200
+    },
+    {
+      "asset": "js/telegram_bridge.js",
+      "status": 200
+    },
+    {
+      "asset": "js/arena_ui.js",
+      "status": 200
+    }
+  ],
+  "paymentsEnabled": false,
+  "devLoginAllowed": false,
+  "privateFilesServed": false,
+  "browserBinaryPresent": false
+}

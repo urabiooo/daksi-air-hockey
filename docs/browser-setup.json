@@ -1,0 +1,75 @@
+{
+  "testedAt": "2026-12-01T17:12:23.821Z",
+  "scope": "Real Chromium, local setup HTTP server, temporary project folder, synthetic tokens and injected diagnostic answers. No actual Telegram token, Bot API call, deployment, public HTTPS verification or payment.",
+  "checks": [
+    {
+      "name": "Setup opens with one masked token field and Save; optional HTTPS settings stay collapsed",
+      "passed": true
+    },
+    {
+      "name": "Empty first save asks for the token without changing configuration",
+      "passed": true
+    },
+    {
+      "name": "Pasted token saves without an HTTPS address; repeated click writes once and preserves data/flags",
+      "passed": true,
+      "saveRequests": 1,
+      "backups": 1
+    },
+    {
+      "name": "Reload acknowledges saved token but never exposes it in DOM or browser storage",
+      "passed": true
+    },
+    {
+      "name": "Lost save response can be retried with the same idempotency key and creates no duplicate backup",
+      "passed": true
+    },
+    {
+      "name": "Invalid token shows a readable error; newline injection is rejected before any write",
+      "passed": true
+    },
+    {
+      "name": "Explicit injected diagnostic separates bot readiness from missing Mini App address and device check",
+      "passed": true
+    },
+    {
+      "name": "Concurrent external edit is preserved and a reload restores the setup form",
+      "passed": true
+    },
+    {
+      "name": "Small viewport keeps primary controls inside the page with at least 44px tap dimensions",
+      "passed": true
+    },
+    {
+      "name": "No uncaught errors or external requests; console failures match intentionally rejected requests",
+      "passed": true
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "stage": "lost_response",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    },
+    {
+      "stage": "invalid_token",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "stage": "invalid_token",
+      "message": "Failed to load resource: the server responded with a status of 400 (Bad Request)"
+    },
+    {
+      "stage": "stale_revision",
+      "message": "Failed to load resource: the server responded with a status of 409 (Conflict)"
+    }
+  ],
+  "unexpectedExternalRequests": [],
+  "success": true,
+  "screenshot": {
+    "path": "docs/screenshots/14_token_setup.png",
+    "viewport": "1280x900",
+    "tokenFieldEmpty": true,
+    "scope": "Actual local setup interface; empty token input, advanced settings collapsed, no token or external Telegram page shown."
+  }
+}
