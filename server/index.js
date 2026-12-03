@@ -88,6 +88,7 @@ function createApp(options = {}) {
   const grace = options.reconnectGraceMs ?? 30000;
   const slots = new Map(),
     rooms = new Map(),
+    friendRooms = new (require('./friend-rooms').FriendRooms)(),
     tickets = new Map(),
     rate = new Map();
   const botReplies = new Map();
@@ -301,7 +302,8 @@ function createApp(options = {}) {
           high_rank_from: Ranks.TIERS[6].base,
           early_exit_10: -9,
           early_exit_60: -6,
-          match_seconds: 180,
+          match_seconds: null,
+          goal_limit: 5,
           pair_limit: 3
         },
         subscriptions: [{
@@ -360,7 +362,8 @@ function createApp(options = {}) {
           id: 'tg_' + identity.id,
           telegramId: identity.id,
           name: identity.name,
-          username: identity.username
+          username: identity.username,
+          photo:identity.photo
         });
         if (user.banned) fail(403, 'Аккаунт заблокирован.', 'banned');
         return json(res, 200, {
@@ -405,12 +408,20 @@ function createApp(options = {}) {
           if (limited('mutation:' + u.id, 100)) fail(429, 'Слишком много действий.');
           const b = await readBody(req),
             key = req.headers['idempotency-key'];
+          if(route==='/api/profile/privacy')return json(res,200,{user:publicUser(await store.setPrivacy(u.id,b.hide_photo))});
+          if(route==='/api/rooms'){
+            if(limited('room:'+u.id,5))fail(429,'Слишком много комнат. Подожди минуту.');
+            const code=friendRooms.create([u.id],u.dev);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
+          }
+          if(route==='/api/rooms/join')return json(res,200,{code:friendRooms.join(b.code,u)});
           if (route === '/api/ws-ticket') {
             const ticket = randomBytes(24).toString('base64url');
             if (b.resume_match_id !== undefined && (typeof b.resume_match_id !== 'string' || b.resume_match_id.length > 80)) fail(400, 'Некорректный ID матча.');
+            if(b.room_code&&!friendRooms.allowed(b.room_code,u.id))fail(403,'Сначала войди в комнату.');
             tickets.set(ticket, {
               id: u.id,
               resume: b.resume_match_id || null,
+              roomCode:b.room_code||null,
               expires: Date.now() + 30000
             });
             return json(res, 200, {
@@ -577,6 +588,7 @@ function createApp(options = {}) {
         let url;
         try {
           url = new URL(env.MINI_APP_URL||publicUrl);
+          const invitation=String(update.message?.text||'').match(/^\/start(?:@\w+)? room_([a-f0-9]{16})$/);if(invitation)url.searchParams.set('room',invitation[1]);
           if (url.protocol !== 'https:' || url.username || url.password) throw Error();
         } catch {
           fail(503, 'Публичный HTTPS-адрес Mini App не настроен.');
@@ -607,7 +619,8 @@ function createApp(options = {}) {
       ok: true
     });
   }
-  const server = http.createServer(handle);
+  const server = options.server || http.createServer();
+  server.on('request',handle);
   server.requestTimeout = 15000;
   server.headersTimeout = 10000;
   server.on('upgrade', safeAsync(async (req, socket, head) => {
@@ -622,13 +635,13 @@ function createApp(options = {}) {
       tickets.delete(ticket);
       const user = await store.user(t.id);
       if (!user || user.banned) throw new Error('User');
-      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume)));
+      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume,t.roomCode)));
     } catch {
       socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
       socket.destroy();
     }
   }));
-  async function connect(ws, u, resumeId = null) {
+  async function connect(ws, u, resumeId = null,roomCode=null) {
     if (resumeId && !rooms.has(resumeId)) {
       const ended = await store.db.prepare('SELECT * FROM matches WHERE id=?').get(resumeId);
       if (!ended || ![ended.blue_id, ended.red_id].includes(u.id)) {
@@ -663,6 +676,7 @@ function createApp(options = {}) {
           record,
           reason: result.reason,
           void: !!result.void,
+          friendly:!!result.friendly,
           recovered: true
         });
         ws.close(1000, 'Result recovered');
@@ -708,6 +722,7 @@ function createApp(options = {}) {
         id: u.id,
         ws: null,
         queueAt: Date.now(),
+        roomCode,
         matchId: null,
         side: null,
         disconnectedAt: 0,
@@ -717,6 +732,7 @@ function createApp(options = {}) {
       };
       slots.set(u.id, slot);
     }
+    if(!slot.matchId)slot.roomCode=roomCode;
     if (slot.disconnectedAt) slot.offlineUsedMs = (slot.offlineUsedMs || 0) + Date.now() - slot.disconnectedAt;
     slot.ws = ws;
     slot.disconnectedAt = 0;
@@ -846,6 +862,7 @@ function createApp(options = {}) {
         const b = waiting.find(b => {
           if (b.id === a.id || !eligible(b)) return false;
           const ub = profiles.get(b.id);
+          if(a.roomCode||b.roomCode)return a.roomCode===b.roomCode&&ua.dev===ub.dev;
           return ua.dev === ub.dev && Math.abs(ua.rating - ub.rating) <= Math.min(rangeA, Ranks.range(Date.now() - b.queueAt));
         });
         if (!b) {
@@ -860,6 +877,7 @@ function createApp(options = {}) {
         }
         const cards = Object.fromEntries([ua, profiles.get(b.id)].map((u, i) => [i === 0 ? 'blue' : 'red', {
           name: u.name,
+          avatar_url:u.avatar_url,
           rating: u.rating,
           rankLabel: u.rankLabel,
           title: u.title,
@@ -873,12 +891,13 @@ function createApp(options = {}) {
             id,
             ids: [a.id, b.id],
             cards,
+            friendly:!!a.roomCode,dev:ua.dev,
             physics: Physics.createMatch({
               id,
               seed: randomBytes(4).readUInt32LE(),
               countdown: 3.5,
-              duration: 180,
-              noGoalLimit: true,
+              unlimited: !Number.isFinite(options.physicsOptions?.duration),
+              goalLimit: 5,
               clockDuringReset: true,
               ...(options.physicsOptions || {})
             }),
@@ -940,8 +959,10 @@ function createApp(options = {}) {
           ...room.physics.score
         },
         elapsed: room.physics.elapsed,
-        void: reason === 'double_disconnect'
+        void: reason === 'double_disconnect',
+        friendly:room.friendly
       });
+      room.rematchCode ||= friendRooms.create(room.ids,room.dev);
       for (const [i, id] of room.ids.entries()) {
         const slot = slots.get(id),
           side = i === 0 ? 'blue' : 'red';
@@ -950,6 +971,7 @@ function createApp(options = {}) {
           const r = settled.players?.[side];
           safeSend(slot.ws, {
             type: 'result',
+            rematch_code:room.rematchCode,friendly:room.friendly,
             match_id: room.id,
             side: winner,
             winner,
@@ -1057,6 +1079,7 @@ function createApp(options = {}) {
     listen,
     close,
     health,
+    handle,
     address: () => server.address(),
     rooms,
     slots,

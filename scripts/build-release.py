@@ -9,7 +9,7 @@ version=json.loads((root/'package.json').read_text())['version']
 excluded={'node_modules','data','.git','__pycache__','.cache','test-results','playwright-report'}
 def include(p):
  r=p.relative_to(root)
- return p.is_file() and not any(part in excluded for part in r.parts) and p.name!='FILE_MANIFEST.json' and (p.name!='.env' or args.configured) and p.suffix not in {'.zip','.log','.tmp','.sqlite','.pyc'}
+ return p.is_file() and not any(part in excluded for part in r.parts) and p.name!='FILE_MANIFEST.json' and (not p.name.startswith('.env') or p.name=='.env.example' or (p.name=='.env' and args.configured)) and p.suffix not in {'.zip','.log','.tmp','.sqlite','.pyc'}
 files=sorted(p for p in root.rglob('*') if include(p))
 for p in files:
  with p.open('rb') as stream: signature=stream.read(4)

@@ -12,7 +12,7 @@
  */
 const C = Object.freeze({
   width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
-  goalLeft: 350, goalRight: 650, puckRadius: 36, malletRadius: 74, postRadius: 18,
+  goalLeft: 350, goalRight: 650, puckRadius: 44, malletRadius: 74, postRadius: 18,
   tickRate: 120, substeps: 4, puckMaxSpeed: 1900, malletMaxSpeed: 2800,
   serveSpeedY: 650, serveSpeedX: 290, serveSpreadX: 150,
   wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120

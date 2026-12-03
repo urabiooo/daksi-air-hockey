@@ -6,6 +6,7 @@ const {
   randomBytes,
   randomInt
 } = require('node:crypto');
+const {displayName,safePhoto,parseProfile}=require('./identity');
 const Ranks = require('../public/js/ranks.js');
 const {
   CATALOG,
@@ -29,6 +30,7 @@ async function createPostgresStore(options = {}) {
   async function user(id) {
     const u = await row(id);
     if (!u) return null;
+    const profile=parseProfile((await db.prepare('SELECT value FROM meta WHERE key=?').get('profile:'+id))?.value);
     const stats = JSON.parse(u.stats);
     stats.peakRating = Math.max(stats.peakRating || 0, u.rating);
     const titles = Ranks.titles(stats),
@@ -36,8 +38,9 @@ async function createPostgresStore(options = {}) {
     return {
       id: u.id,
       telegram_id: u.telegram_id,
-      name: u.name,
-      display_name: u.name,
+      name: displayName(u),
+      display_name: displayName(u),
+      avatar_url:profile.hide_photo?'':profile.photo,hide_photo:profile.hide_photo,
       telegram_username: u.telegram_username,
       telegram_name: u.telegram_name,
       dev: !!u.dev,
@@ -68,6 +71,7 @@ async function createPostgresStore(options = {}) {
     telegramId = null,
     name = 'Игрок',
     username = '',
+    photo = '',
     dev = false
   }) {
     return tx(async()=>{
@@ -75,7 +79,7 @@ async function createPostgresStore(options = {}) {
     // accounts by a mutable username, or accept a client-selected competitive name.
     const clean = Array.from(String(name).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim()).slice(0, 48).join('') || 'Игрок';
     const handle = telegramId && typeof username === 'string' && /^[a-z0-9_]{1,64}$/i.test(username) ? username : '';
-    const display = handle ? '@' + handle : clean;
+    const display = clean;
     const exists = await row(id);
     if (!exists) {
       await db.prepare('INSERT INTO users(id,telegram_id,name,dev,rating,owned,equipped,stats,created_at,telegram_username,telegram_name) VALUES(?,?,?,?,0,?,?,?,?,?,?)').run(id, telegramId, display, Number(dev), JSON.stringify(Object.values(DEFAULTS)), JSON.stringify(DEFAULTS), JSON.stringify({
@@ -92,9 +96,12 @@ async function createPostgresStore(options = {}) {
     } else if (telegramId) {
       await db.prepare('UPDATE users SET name=?,telegram_username=?,telegram_name=? WHERE id=?').run(display, handle, clean, id);
     }
+    const oldProfile=parseProfile((await db.prepare('SELECT value FROM meta WHERE key=?').get('profile:'+id))?.value);
+    if(telegramId)await db.prepare('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('profile:'+id,JSON.stringify({...oldProfile,photo:safePhoto(photo)}));
     return await user(id);
     });
   }
+  async function setPrivacy(id,hide){if(typeof hide!=='boolean')fail(400,'Нужен переключатель приватности.');return tx(async()=>{const p=parseProfile((await db.prepare('SELECT value FROM meta WHERE key=?').get('profile:'+id))?.value);await db.prepare('INSERT INTO meta(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value').run('profile:'+id,JSON.stringify({...p,hide_photo:hide}));return user(id);});}
   async function session(id) {
     const token = randomBytes(32).toString('base64url');
     await db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token), id, Date.now() + 86400000);
@@ -295,7 +302,7 @@ async function createPostgresStore(options = {}) {
           ratingSystem: Ranks.VERSION,
           players: {}
         };
-      const pairCount = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(blue.id, at - 86400000, red.id)).n;
+      const pairCount = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(blue.id, at - 86400000, red.id)).n;
       for (const [side, u, other] of [['blue', blue, red], ['red', red, blue]]) {
         const won = result.winner === side;
         const ratingChange = Ranks.change({
@@ -307,20 +314,21 @@ async function createPostgresStore(options = {}) {
           reason: result.reason,
           elapsed: result.elapsed
         });
-        if (!voided && pairCount >= 3) {
+        if(result.friendly){ratingChange.delta=0;ratingChange.rule='friendly';ratingChange.penalty=false;}
+        if (!result.friendly && !voided && pairCount >= 3) {
           ratingChange.delta = 0;
           ratingChange.rule = 'repeated_pair';
           ratingChange.penalty = false;
         }
         const start = Date.parse(new Date(at).toISOString().slice(0, 10) + 'T00:00:00Z');
-        const n = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0").get(u.id, start)).n;
+        const n = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(u.id, start)).n;
         const short = ['forfeit', 'disconnect'].includes(result.reason) && Number.isFinite(result.elapsed) && result.elapsed < 60;
-        const reward = !voided && !short && pairCount < 3 && n < 20 ? draw ? 45 : won ? 80 : 30 : 0;
+        const reward = !result.friendly && !voided && !short && pairCount < 3 && n < 20 ? draw ? 45 : won ? 80 : 30 : 0;
         const rating = Math.max(0, u.rating + ratingChange.delta),
           stats = {
             ...u.stats
           };
-        if (!voided) {
+        if (!voided && !result.friendly) {
           stats.matches++;
           stats.wins += +won;
           stats.losses += +(!won && !draw);
@@ -368,7 +376,7 @@ async function createPostgresStore(options = {}) {
     });
   }
   async function history(id) {
-    return (await db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));
+    return Promise.all((await db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(async r=>{const m=JSON.parse(r.data);m.opponent=displayName(await row(m.opponent_id)||{name:m.opponent});return m;}));
   }
   async function boxHistory(id) {
     return (await db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));
@@ -379,8 +387,9 @@ async function createPostgresStore(options = {}) {
       return {
         rank: i + 1,
         id: u.id,
-        name: u.name,
-        display_name: u.name,
+        name: displayName(u),
+        display_name: displayName(u),
+        avatar_url:u.avatar_url,
         rating: u.rating,
         dr: u.rating,
         league: u.league,
@@ -490,6 +499,7 @@ async function createPostgresStore(options = {}) {
     });
   }
   return {
+    setPrivacy,
     createInvoice,
     acceptCheckout,
     settlePayment,

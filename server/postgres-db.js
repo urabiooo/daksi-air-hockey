@@ -23,6 +23,7 @@ INSERT INTO meta(key,value) VALUES('rating_system','2') ON CONFLICT DO NOTHING;
 // These are fixed internal SQLite queries, never user-supplied SQL.
 function translate(sql){
  sql=sql.replaceAll("json_extract(data,'$.opponent_id')","(data::jsonb->>'opponent_id')")
+  .replaceAll("json_extract(data,'$.ratingRule')","(data::jsonb->>'ratingRule')")
   .replaceAll("COALESCE(json_extract(data,'$.void'),0)=0","COALESCE((data::jsonb->>'void')::boolean,false)=false");
  let n=0,quoted=false,out='';
  for(let i=0;i<sql.length;i++){const ch=sql[i];if(ch==="'"){out+=ch;if(quoted&&sql[i+1]==="'"){out+=sql[++i];continue;}quoted=!quoted;}else out+=ch==='?'&&!quoted?'$'+(++n):ch;}
@@ -36,7 +37,7 @@ async function createPostgresDatabase({connectionString=process.env.DATABASE_URL
  pool.on?.('error',lost);
  // Session pooling/direct connection required. Transaction-pool mode cannot hold this lock.
  try{
-  if(exclusive){lease=await pool.connect();const lock=await lease.query('SELECT pg_try_advisory_lock(17762,1) AS acquired');lease.on?.('error',lost);if(!lock.rows[0].acquired)throw Error('Другой сервер LEURA уже использует эту базу. Сначала останови его.');}
+  if(exclusive){lease=await pool.connect();const lock=await lease.query('SELECT pg_try_advisory_lock(17762,1) AS acquired');lease.on?.('error',lost);if(!lock.rows[0].acquired){const e=Error('Другой сервер LEURA уже использует эту базу. Ожидаем завершения предыдущего процесса.');e.code='LEURA_LEASE_BUSY';throw e;}}
   const c=await pool.connect();try{await c.query('BEGIN');if(initialize){await c.query(SCHEMA);for(const table of ['users','sessions','receipts','matches','history','audit','boxes','invoices','meta','rating_migrations'])await c.query(`ALTER TABLE leura.${table} ENABLE ROW LEVEL SECURITY`);}
  if(recoverMatches)await c.query("UPDATE leura.matches SET status='interrupted',result=$1 WHERE status='active'",[JSON.stringify({reason:'server_restart',void:true})]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }catch(e){lease?.release(true);await pool.end();throw e;}

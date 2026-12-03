@@ -231,7 +231,7 @@ function drawMallet(c,position,spriteImage,tint){
  else{c.save();c.translate(position.x-96,position.y-90);drawMalletMaterial(c,tint);c.restore();}
 }
 root.DaksiArenaRenderer={
- version:'0.10.0',
+ version:'0.14.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,'#c8ff43'),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -242,9 +242,10 @@ root.DaksiArenaRenderer={
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
   if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();
+  if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,'#c8ff43',5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
   drawMallet(c,s.remote,state.remoteSprite,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle);
-  if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64,s.puck.y-60,128,128);
-  else{c.save();c.translate(s.puck.x-64,s.puck.y-60);drawPuckMaterial(c);c.restore();}
+  if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*44/36,s.puck.y-60*44/36,128*44/36,128*44/36);
+  else{c.save();c.translate(s.puck.x-64*44/36,s.puck.y-60*44/36);c.scale(44/36,44/36);drawPuckMaterial(c);c.restore();}
   c.restore();
  },
  reset(c){states.delete(c);},

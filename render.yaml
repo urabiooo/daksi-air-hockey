@@ -6,9 +6,11 @@ services:
     region: frankfurt
     buildCommand: npm ci --omit=dev
     startCommand: npm run start:cloud
-    healthCheckPath: /api/ready
+    # TCP admission permits one-instance handover; /api/ready remains HTTP 503 until the lease is held.
     autoDeployTrigger: off
     envVars:
+      - key: CLOUD_HANDOVER
+        value: 'true'
       - key: NODE_VERSION
         value: 24.22.3
       - key: DATABASE_URL

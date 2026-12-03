@@ -33,7 +33,7 @@ function validateInitData(initData, token, { now = Date.now(), maxAge = 3600, fu
   if (!user || Array.isArray(user) || !Number.isSafeInteger(user.id) || user.id <= 0 || user.is_bot === true || typeof user.first_name !== 'string') reject('Некорректный пользователь Telegram');
   const name = [user.first_name, typeof user.last_name === 'string' ? user.last_name : ''].join(' ').replace(/[\x00-\x1f\x7f]/g, '').trim().slice(0, 80) || 'Игрок';
   const username = typeof user.username === 'string' && /^[a-z0-9_]{1,64}$/i.test(user.username) ? user.username : '';
-  return { id: String(user.id), name, username, authDate: seconds };
+  return { id: String(user.id), name, username, photo:require('./identity').safePhoto(user.photo_url), authDate: seconds };
 }
 
 async function telegramCall(token, method, body = {}, { timeout = 12000, signal } = {}) {

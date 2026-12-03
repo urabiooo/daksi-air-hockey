@@ -54,7 +54,7 @@ function createUpdateProcessor({ botId, username, url, getConnection, checkpoint
     let replied = false;
     if (command) {
       const connection = getConnection ? getConnection() : { url };
-      const menu = botMenu(connection.url, command, connection);
+      const room=/^\/start(?:@[a-z0-9_]+)?\s+room_([a-f0-9]{16})$/i.exec(message?.text||'');const target=connection.url?new URL(connection.url):null;if(target&&room)target.searchParams.set('room',room[1]);const menu=botMenu(target?.href||connection.url,command,connection);
       if (statusButton) {
         try { await call('answerCallbackQuery', { callback_query_id: callback.id, text: connection.url ? 'Ссылка на игру готова' : 'Игра ещё подключается' }); }
         catch (error) { if (!(error.telegramCode === 400 && /query is too old|query id is invalid/i.test(error.message))) throw error; }
@@ -88,7 +88,7 @@ function botMenu(baseURL,command='start',connection={}) {
   const route=({profile:'profile',rank:'rating',shop:'shop',roulette:'cases'})[command]||'lobby';
   const launch=(text,screen)=>{const url=new URL(baseURL);url.searchParams.set('leura',screen);return {text,web_app:{url:url.href}};};
   const labels={lobby:'ИГРАТЬ В LEURA ↗',profile:'Мой профиль ↗',rating:'Мой рейтинг ↗',shop:'Магазин ↗',cases:'Открыть рулетку ↗'};
-  return {text:'LEURA by DAKSI\n\n1 × 1 · 3 минуты · твой путь к вершине.\nРейтинговые матчи с людьми. Тренировка с ИИ — отдельный режим.\n\nНик берём из Telegram. Рейтинг, коллекция и лэйры сохраняются в аккаунте.'+
+  return {text:'LEURA by DAKSI\n\n1 × 1 · до 5 голов · твой путь к вершине.\nРейтинговые матчи с людьми. Тренировка с ИИ — отдельный режим.\n\nНик берём из Telegram. Рейтинг, коллекция и лэйры сохраняются в аккаунте.'+
     (connection.browserReviewRequired ? '\n\nПеред первым входом сервис Serveo может показать предупреждение о внешнем сайте. Прочитай его; продолжай, только если согласен открыть игру.' : '')+
     (command==='help'?'\n\n/play — арена\n/rank — рейтинг\n/profile — профиль\n/shop — магазин\n/roulette — рулетка\n\nИмя меняется в настройках Telegram; затем открой Mini App заново.':''),
     reply_markup:{inline_keyboard:[[launch(labels[route],route)],[launch('Рейтинг','rating'),launch('Профиль','profile')],[launch('Магазин','shop'),launch('Рулетка','cases')]]}};

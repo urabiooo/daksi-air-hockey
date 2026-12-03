@@ -17,7 +17,7 @@
     const localWorld=flip?s.red:s.blue, remoteWorld=flip?s.blue:s.red;
     const score=Cam.scoreForView(s.score,s.side);
     const impact=(s.impact_seq||0)>0?Cam.worldToView({x:s.impact_x||0,y:s.impact_y||0},s.side,w,h):null;
-    return {phase:s.phase,kind:s.kind||'',winner:s.winner||'',puck,local:toViewPoint(s.side,localWorld,w,h),remote:toViewPoint(s.side,remoteWorld,w,h),localScore:score.local,remoteScore:score.remote,tick:s.tick||0,matchID:s.match_id||'',side:s.side,impactSeq:s.impact_seq||0,impactIntensity:s.impact_intensity||0,impact};
+    return {drill:s.drill,phase:s.phase,kind:s.kind||'',winner:s.winner||'',puck,local:toViewPoint(s.side,localWorld,w,h),remote:toViewPoint(s.side,remoteWorld,w,h),localScore:score.local,remoteScore:score.remote,tick:s.tick||0,matchID:s.match_id||'',side:s.side,impactSeq:s.impact_seq||0,impactIntensity:s.impact_intensity||0,impact};
   }
   function extrapolatePuck(puck,ageSeconds,maxAge=.08){
     const age=clamp(Number.isFinite(ageSeconds)?ageSeconds:0,0,maxAge);

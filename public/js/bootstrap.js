@@ -54,7 +54,7 @@
   browser.ready = (async () => {
     if (!window.LeuraPhysics || !window.DaksiBrowserTransport?.createPracticeEngine) throw new Error('Не удалось загрузить движок арены.');
     browser.engine = window.DaksiBrowserTransport.createPracticeEngine(window.LeuraPhysics);
-    connect = window.DaksiBrowserTransport.createSocketFactory(browser.engine);
+    connect = window.DaksiBrowserTransport.createSocketFactory(browser.engine,{level:()=>browser.practiceLevel||'normal'});
     get('botMatchBtn').disabled = false;
     get('browserLoadStatus').textContent = 'Арена готова · тренировка доступна';
     browser.setPlaying(false);

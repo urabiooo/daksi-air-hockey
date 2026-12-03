@@ -14,13 +14,16 @@
   function createPracticeEngine(physics, options = {}) {
     if (!physics?.createMatch || !physics?.step) throw new Error('Физика LEURA не загружена.');
     let match = null, generation = 0, result = null, botSequence = 0, difficulty = 'normal', botSeed = 1;
+    let drill=null,shotAt=0,banked=false,previousVX=0;
+    function resetShot(){if(!drill)return;const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=130;match.red.y=170;match.red.targetX=130;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:1130,vx:0,vy:0};}
+    function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<850:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
     let botTarget = { x: 500, y: 330 };
     const C = physics.constants;
     const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     function view() {
       if (!match) return null;
       const s = physics.snapshot(match, 'blue');
-      s.kind = 'practice'; s.opponent = 'DAKSI AI';
+      s.kind = 'practice';if(drill)s.drill={...drill}; s.opponent = 'DAKSI AI';
       return s;
     }
     function frame() {
@@ -34,6 +37,7 @@
     function think(m) {
       const reactionTicks = difficulty === 'easy' ? 14 : difficulty === 'hard' ? 5 : 8;
       const p = m.puck, b = m.red;
+      if(drill)return;
       if (m.tick % reactionTicks === 0) {
         let targetX = 500, targetY = 330;
         const attacking = p.y > 190 && p.y < 735;
@@ -58,18 +62,20 @@
     }
     return {
       start(seed, level = 'normal') {
-        generation++; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
+        generation++;drill=['drill-accuracy','drill-banks','drill-defense'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
         botTarget = { x: 500, y: 330 };
         difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
         const id = options.idFactory?.(seed, generation) ||
           ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
-        match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true });
+        match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
+        if(drill)resetShot();
         return frame();
       },
       advance(dt) {
         if (!match) throw new Error('Тренировка не запущена.');
         if (!result) {
           for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
+          if(drill)drillFrame();
         }
         return frame();
       },
@@ -106,7 +112,7 @@
         defer(() => {
           if (this.readyState !== 0 || active !== this) return;
           try {
-            const frame = JSON.parse(engine.start(seed(), 'normal'));
+            const frame = JSON.parse(engine.start(seed(), options.level?.()||'normal'));
             if (!frame?.snapshot?.match_id) throw new Error('Не удалось начать матч.');
             this.started = true;
             this.matchID = frame.snapshot.match_id;

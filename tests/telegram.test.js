@@ -15,7 +15,7 @@ function signed(overrides = {}) {
   return p.toString();
 }
 test('Telegram HMAC validates unicode identity and full size safe user ID', () => {
-  assert.deepEqual(validateInitData(signed(), TOKEN, { now: NOW }), { id: '1234567890123', name: 'Дакси', username: 'daksi', authDate: NOW / 1000 });
+  assert.deepEqual(validateInitData(signed(), TOKEN, { now: NOW }), { id: '1234567890123', name: 'Дакси', username: 'daksi', photo: '', authDate: NOW / 1000 });
 });
 test('Telegram signature field remains part of bot-token HMAC', () => {
   assert.equal(validateInitData(signed({ signature: 'some_ED25519_signature' }), TOKEN, { now: NOW }).name, 'Дакси');

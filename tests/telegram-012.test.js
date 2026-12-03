@@ -11,14 +11,14 @@ test('Telegram handle is server verified; rename preserves account, purchases an
  const base='http://127.0.0.1:'+app.address().port;
  async function auth(user,extra={}){const r=await fetch(base+'/api/auth',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:signed(user),...extra})});assert.equal(r.status,200);return r.json();}
  const first=await auth({id:12001,first_name:'Дакси',last_name:'Игрок',username:'Daksi_LEURA'},{name:'Чужое имя',username:'forged',balance:99999,rating:9999});
- assert.equal(first.user.name,'@Daksi_LEURA');assert.equal(first.user.telegram_name,'Дакси Игрок');assert.equal(first.user.balance,600);assert.equal(first.user.rating,0);
+ assert.equal(first.user.name,'Дакси Игрок');assert.equal(first.user.telegram_name,'Дакси Игрок');assert.equal(first.user.balance,600);assert.equal(first.user.rating,0);
  app.store.purchase(first.user.id,'paddle-volt','purchase-name-test');app.store.equip(first.user.id,'paddle-volt','equip-name-test');
  app.store.db.prepare('UPDATE users SET rating=228 WHERE id=?').run(first.user.id);
  const before=app.store.user(first.user.id);
  const renamed=await auth({id:12001,first_name:'Дакси',username:'NewHandle'});
- assert.equal(renamed.user.id,first.user.id);assert.equal(renamed.user.name,'@NewHandle');
+ assert.equal(renamed.user.id,first.user.id);assert.equal(renamed.user.name,'Дакси');
  for(const field of ['balance','rating','owned','equipped','stats','title_id'])assert.deepEqual(renamed.user[field],before[field]);
- assert.equal(app.store.authenticate(first.token).name,'@NewHandle');
+ assert.equal(app.store.authenticate(first.token).name,'Дакси');
  const fallback=await auth({id:12001,first_name:'Новое',last_name:'Имя'});assert.equal(fallback.user.name,'Новое Имя');assert.equal(fallback.user.telegram_username,'');
  assert.equal(app.store.db.prepare('SELECT COUNT(*) AS n FROM users').get().n,1);
  const tampered=signed({id:12001,first_name:'Real'}).replace('Real','Fake');
@@ -41,9 +41,9 @@ test('Bot routes include profile, ranks, store and roulette without changing ori
  assert.equal(calls.length,7);
 });
 
-test('Puck tune reduces maximum 26.9% and serves 14.5%; geometry, tick and paddle speed are unchanged',()=>{
+test('Puck tune reduces maximum 26.9% and serves 14.5%; court, tick and paddle speed are unchanged; puck enlarged in 0.14',()=>{
  assert.equal(P.constants.puckMaxSpeed,1900);assert.equal(old.constants.puckMaxSpeed,2600);
- for(const key of ['width','height','left','right','top','bottom','goalLeft','goalRight','puckRadius','malletRadius','postRadius','tickRate','substeps','malletMaxSpeed','wallRestitution','malletRestitution'])assert.equal(P.constants[key],old.constants[key],key);
+ for(const key of ['width','height','left','right','top','bottom','goalLeft','goalRight','malletRadius','postRadius','tickRate','substeps','malletMaxSpeed','wallRestitution','malletRestitution'])assert.equal(P.constants[key],old.constants[key],key);
  for(let seed=1;seed<=100;seed++){
   const a=old.createMatch({seed,countdown:0}),b=P.createMatch({seed,countdown:0});old.step(a);P.step(b);
   assert(Math.hypot(b.puck.vx,b.puck.vy)<Math.hypot(a.puck.vx,a.puck.vy)*.87);
