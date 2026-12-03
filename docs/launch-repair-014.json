@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-03T17:54:31.631740+00:00",
+  "issue": "User screenshot shows blocked legacy chatgpt.site entry",
+  "changes": [
+    "Versioned direct launch URL and visible LEURA 0.14 menu label",
+    "MenuButton sent as an explicit JSON-serialized form parameter",
+    "On a private /start or /play, restore only the requesting sender chat to the current global menu",
+    "Old messages remain unchanged; use the fresh launch button"
+  ],
+  "verified": {
+    "nodeBotApiMenuWrite": true,
+    "nodeBotApiMenuReadback": true,
+    "menuText": "LEURA 0.14 · ИГРАТЬ",
+    "url": "https://leura-daksi.onrender.com/?launch=telegram&v=0.14.0",
+    "relatedTestsPassed": 68,
+    "relatedTestsFailed": 0
+  },
+  "limitations": [
+    "No bulk inspection of other players private chat menu settings",
+    "No new real user /start was sent by the test",
+    "Opening on the user device still needs confirmation"
+  ],
+  "productionGameData": "No direct updates made to player data by this fix"
+}
