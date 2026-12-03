@@ -29,6 +29,7 @@ function noOverlap(m) {
 test('0.10 server and browser expose the same physics source', () => {
   assert.equal(P, shared);
   const context = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/modes.js'), 'utf8'), context);
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/js/physics.js'), 'utf8'), context);
   assert.ok(context.LeuraPhysics);
   const browser = context.LeuraPhysics.createMatch({ id: 'same', seed: 100 });

@@ -81,12 +81,13 @@ function drawSurface(c,s,colors){
  const marking='#c4ded14d',secondary='#c4ded125';
  line(c,f.left,H/2,f.right,H/2,marking,2.2);
  disk(c,W/2,H/2,142,null,marking,2.2);disk(c,W/2,H/2,7,'#bfd8cf99');
- for(const yy of [330,1270]){
+ for(const yy of [330,H-330]){
   disk(c,W/2,yy,174,null,secondary,1.5);
   line(c,W/2-12,yy,W/2+12,yy,secondary,1.5);line(c,W/2,yy-12,W/2,yy+12,secondary,1.5);
  }
  c.font='600 18px Arial,sans-serif';c.textAlign='center';c.fillStyle='#c4ded12a';
  c.fillText('L E U R A',W/2,H/2-184);
+ for(const o of f.obstacles||[]){disk(c,o.x,o.y,o.r,'#322b45','#bda3e2',3);disk(c,o.x,o.y,o.r-12,null,'#d0b8ff50',2);disk(c,o.x,o.y,6,'#d5bcff');}
  // Small mechanical index marks, outside the main flight path.
  for(const x of [f.left+13,f.right-13])for(const yy of [H/2-14,H/2,H/2+14])line(c,x-3,yy,x+3,yy,'#c4ded158',1.5);
  c.restore();
@@ -105,7 +106,7 @@ function drawSurface(c,s,colors){
 function drawMalletMaterial(c,tint){
  const x=96,y=90;
  softShadow(c,x+4,y+15,88,78,.7);
- disk(c,x,y,74,'#091218','#68828c70',1.5);
+ disk(c,x,y,74,'#13252a',alpha(tint,.9),2);
  const bevel=c.createLinearGradient(x-55,y-70,x+48,y+65);
  bevel.addColorStop(0,mix(tint,'#eff8ee',.72));bevel.addColorStop(.2,tint);bevel.addColorStop(.62,mix(tint,'#23333c',.25));bevel.addColorStop(1,mix(tint,'#071317',.62));
  disk(c,x,y-3,69,bevel,'#e0f1e835',1.4);
@@ -243,7 +244,8 @@ root.DaksiArenaRenderer={
   if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();
   if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,'#c8ff43',5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
-  drawMallet(c,s.remote,state.remoteSprite,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle);
+  if(s.paddles?.length>2){for(const p of s.paddles){drawMallet(c,p,p.ally?state.localSprite:state.remoteSprite,p.ally?colors.paddle:REMOTE);if(p.own){disk(c,p.x,p.y,76,null,'#f1fff0',2);c.fillStyle='#f1fff0';c.font='bold 18px Arial';c.textAlign='center';c.fillText('ТЫ',p.x,p.y+106);}else if(p.ally){c.fillStyle='#c8ff43';c.font='bold 16px Arial';c.textAlign='center';c.fillText('СОЮЗНИК',p.x,p.y+106);}}}
+  else {drawMallet(c,s.remote,state.remoteSprite,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle);}
   if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*44/36,s.puck.y-60*44/36,128*44/36,128*44/36);
   else{c.save();c.translate(s.puck.x-64*44/36,s.puck.y-60*44/36);c.scale(44/36,44/36);drawPuckMaterial(c);c.restore();}
   c.restore();

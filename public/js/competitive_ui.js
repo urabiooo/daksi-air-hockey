@@ -37,14 +37,17 @@ function card(player,local){
  const rank=R.rank(player.rating||0);
  return `<article class="versus-player ${local?'own':'rival'}" style="--player-color:${color(player.color||rank.color)}"><span class="versus-side">${local?'ТВОЯ СТОРОНА':'СОПЕРНИК'}</span>${window.LeuraAvatars?.html(player)||''}${emblem(rank)}<h2>${esc(player.name)}</h2><p class="versus-title" style="color:${color(player.titleColor)}">${esc(player.title||'На старте')}</p><strong>${esc(player.rankLabel||rank.rankLabel)}</strong><small>${n(player.rating)} RP</small></article>`;
 }
-function intro(players,side,practice,friendly=false){
+function intro(players,side,practice,friendly=false,slot=side){
  const panel=$('#matchIntro');if(!panel)return;
  const me=window.LeuraOnline?.getProfile();
  const own=practice?{name:me?.name||'Игрок',title:'Тренировка',rankLabel:'Без рейтинга',rating:0}:players?.[side];
  const rival=practice?{name:'DAKSI AI',title:'Тренировочный соперник',rankLabel:'Без рейтинга',rating:0}:players?.[side==='blue'?'red':'blue'];
  if(!own||!rival){panel.hidden=true;return;}
- $('#matchIntroCards').innerHTML=card(own,true)+'<span class="versus-divider" aria-hidden="true">VS</span>'+card(rival,false);
+ const duo=!!players?.blue2;$('#matchIntroCards').classList.toggle('duo-intro',duo);
+ if(duo){const group=team=>'<div class="versus-team">'+Object.entries(players).filter(([k])=>k.startsWith(team)).map(([k,p])=>card({...p,name:p.name+(k===slot?' · ТЫ':'')},team===side)).join('')+'</div>';$('#matchIntroCards').innerHTML=group(side)+'<span class="versus-divider">VS</span>'+group(side==='blue'?'red':'blue');}
+ else $('#matchIntroCards').innerHTML=card(own,true)+'<span class="versus-divider" aria-hidden="true">VS</span>'+card(rival,false);
  $('#introMode').textContent=practice?'ТРЕНИРОВКА · ДО 5 ГОЛОВ':friendly?'С ДРУГОМ · ДО 5 ГОЛОВ · БЕЗ RP':'РЕЙТИНГОВЫЙ МАТЧ · ДО 5 ГОЛОВ';
+ if(duo)$('#introMode').textContent='2 × 2 · ДО 5 ГОЛОВ · '+(friendly?'БЕЗ RP':'РЕЙТИНГ');
  panel.hidden=false;
 }
 function hideIntro(){if($('#matchIntro'))$('#matchIntro').hidden=true;}

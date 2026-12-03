@@ -4,11 +4,15 @@ const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
 const {displayName,safePhoto,parseProfile}=require('./identity');
+const Modes=require('../public/js/modes');
+const {settlePlayer}=require('./match-rewards');
 const Ranks=require('../public/js/ranks.js');
 const CATALOG=require('../public/js/economy.js').getCatalog();
 const DEFAULTS={paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite'};
 const BOXES=[{id:'club',name:'Импульс',description:'Одна рулетка — один предмет. Дубликат возвращает 25% цены предмета в лэйрах. Все награды — косметика.',price:250,stars:1,rewards:[{item_id:'trail-photon',probability:.60},{item_id:'arena-dusk',probability:.25},{item_id:'paddle-cryo',probability:.10},{item_id:'paddle-solar',probability:.05}]}];
 BOXES.push({id:'neon',name:'Неон',description:'Следы шайбы. Дубликат: 25% цены предмета.',price:350,stars:1,rewards:[{item_id:'trail-photon',probability:.55},{item_id:'trail-plasma',probability:.35},{item_id:'trail-flare',probability:.10}]},{id:'arena',name:'Арена',description:'Покрытия поля. Только оформление, без преимущества.',price:400,stars:1,rewards:[{item_id:'arena-dusk',probability:.55},{item_id:'arena-frost',probability:.35},{item_id:'arena-circuit',probability:.10}]});
+Object.assign(BOXES[0],{rarity:'Редкий',color:'#89b9e5'});Object.assign(BOXES[1],{rarity:'Эпический',color:'#bb95ef'});Object.assign(BOXES[2],{rarity:'Эпический',color:'#79cbdc'});
+BOXES.push(...[{"id": "titan", "name": "Титан", "rarity": "Редкий", "color": "#7aa9e4", "price": 300, "stars": 1, "description": "Матовые биты новой коллекции. Дубликат возвращает 25% цены.", "rewards": [{"item_id": "paddle-nova", "probability": 0.4}, {"item_id": "paddle-copper", "probability": 0.35}, {"item_id": "paddle-cobalt", "probability": 0.2}, {"item_id": "paddle-eclipse", "probability": 0.05}]}, {"id": "elite", "name": "Элита", "rarity": "Легендарный", "color": "#edc981", "price": 900, "stars": 1, "description": "Коллекции ROYAL, ECLIPSE и AURORA. Все предметы доступны и в магазине.", "rewards": [{"item_id": "paddle-eclipse", "probability": 0.35}, {"item_id": "trail-royal", "probability": 0.3}, {"item_id": "arena-royal", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.1}, {"item_id": "trail-aurora", "probability": 0.05}]}, {"id": "aurora", "name": "Аврора", "rarity": "Мифический", "color": "#b4f7de", "price": 1200, "stars": 1, "description": "Северная палитра: нефрит, прилив и редкое сияние.", "rewards": [{"item_id": "paddle-jade", "probability": 0.3}, {"item_id": "trail-tide", "probability": 0.3}, {"item_id": "arena-aurora", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.15}, {"item_id": "trail-aurora", "probability": 0.05}]}]);
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
 const SEASON={id:'2026-preseason',title:'Предсезон · Восхождение',endsAt:null,rewards:Ranks.TITLES.filter(t=>t.stat==='peakRating').map(t=>({title:t.name,rating:t.need})),note:'Титулы за достигнутый ранг остаются в коллекции. Сброс рейтинга и призовой фонд пока не объявлены.'};
 const league=Ranks.rank;
@@ -86,33 +90,37 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id,id,JSON.stringify(result),result.at);
   audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,currency,spent,order_id});return result;
  }
- function openBox(id,boxId,key){return idempotent(id,key,{action:'box',boxId},()=>{const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');return {...awardBox(id,box),user:user(id)};});}
+ function openBox(id,boxId,key,useInventory=false){return idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},()=>{
+  const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
+  if(useInventory){const u=user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
+  return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:undefined),user:user(id)};
+ });}
  function gift(id,recipientId,itemId,key){return idempotent(id,key,{action:'gift',recipientId,itemId},()=>{if(id===recipientId)fail(400,'Выбери другого получателя.');const from=user(id),to=user(recipientId),item=CATALOG.find(i=>i.id===itemId);if(!to||to.banned)fail(404,'Получатель не найден.');if(from.dev!==to.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельную экономику.');if(!item||item.price===0||!from.owned.includes(itemId))fail(409,'Можно подарить принадлежащий тебе платный косметический предмет.');if(to.owned.includes(itemId))fail(409,'У получателя уже есть этот предмет.');from.owned=from.owned.filter(x=>x!==itemId);if(from.equipped[item.type]===itemId)from.equipped[item.type]=DEFAULTS[item.type];to.owned.push(itemId);db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(from.owned),JSON.stringify(from.equipped),id);db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(to.owned),to.id);audit(id,'gift',to.id,{item_id:itemId});return {ok:true,item,recipient:{id:to.id,name:to.name},user:user(id)};});}
- function beginMatch(id,blue,red){db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());}
+ function beginMatch(id,blue,red,context={}){return tx(()=>{
+  const roster=context.roster||{blue,red};
+  if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
+  db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
+  db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked'}));
+ });}
  function finishMatch(id,result){return tx(()=>{
   const m=db.prepare('SELECT * FROM matches WHERE id=?').get(id);if(!m)fail(404,'Матч не найден.');
   if(m.status!=='active')return {duplicate:true,...JSON.parse(m.result||'{}')};
-  const blue=user(m.blue_id),red=user(m.red_id),draw=result.winner==='draw',voided=!!result.void;
-  const at=Date.now(),data={...result,id,at,ratingSystem:Ranks.VERSION,players:{}};
-  const pairCount=db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(blue.id,at-86400000,red.id).n;
-  for(const [side,u,other] of [['blue',blue,red],['red',red,blue]]){
-   const won=result.winner===side;
-   const ratingChange=Ranks.change({rating:u.rating,opponentRating:other.rating,won,draw,voided,reason:result.reason,elapsed:result.elapsed});
-   if(result.friendly){ratingChange.delta=0;ratingChange.rule='friendly';ratingChange.penalty=false;}
-   if(!result.friendly&&!voided&&pairCount>=3){ratingChange.delta=0;ratingChange.rule='repeated_pair';ratingChange.penalty=false;}
-   const start=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00Z');
-   const n=db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(u.id,start).n;
-   const short=['forfeit','disconnect'].includes(result.reason)&&Number.isFinite(result.elapsed)&&result.elapsed<60;
-   const reward=!result.friendly&&!voided&&!short&&pairCount<3&&n<20?(draw?45:won?80:30):0;
-   const rating=Math.max(0,u.rating+ratingChange.delta),stats={...u.stats};
-   if(!voided&&!result.friendly){stats.matches++;stats.wins+=+won;stats.losses+=+(!won&&!draw);stats.draws+=+draw;stats.goalsFor+=result.score[side];stats.goalsAgainst+=result.score[side==='blue'?'red':'blue'];stats.xp+=reward;stats.level=Math.floor(stats.xp/300)+1;stats.peakRating=Math.max(stats.peakRating||0,rating);}
-   db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(rating,reward,JSON.stringify(stats),u.id);
-   const record={id,at,opponent:other.name,opponent_id:other.id,opponentRating:other.rating,opponentRank:other.rankLabel,scoreFor:result.score[side],scoreAgainst:result.score[side==='blue'?'red':'blue'],won,draw,delta:rating-u.rating,ratingBefore:u.rating,ratingAfter:rating,rankBefore:league(u.rating).rankLabel,rankAfter:league(rating).rankLabel,reward,reason:result.reason,elapsed:result.elapsed,void:voided,ratingSystem:Ranks.VERSION,ratingRule:ratingChange.rule,penalty:ratingChange.penalty};
-   db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(record),at);data.players[side]=record;
+  const metadata=JSON.parse((db.prepare('SELECT value FROM meta WHERE key=?').get('match:'+id))?.value||'{}');
+  const roster=metadata.roster||{blue:m.blue_id,red:m.red_id},mode=Modes.get(metadata.mode||'ranked');
+  const at=Date.now(),data={...result,id,at,mode:mode.id,roster,ratingSystem:Ranks.VERSION,players:{}},users={};
+  for(const [slot,uid] of Object.entries(roster))users[slot]=user(uid);
+  for(const [slot,u] of Object.entries(users)){
+   const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
+   const previous=(db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
+   const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
+   db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(planned.rating,planned.reward,JSON.stringify(planned.stats),u.id);
+   db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(planned.record),at);
+   data.players[slot]=planned.record;
   }
-  db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data),id);audit('server','match_result',id,{winner:result.winner,reason:result.reason});return data;
+  db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data),id);
+  audit('server','match_result',id,{winner:result.winner,reason:result.reason,mode:mode.id});return data;
  });}
- function history(id){return db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>{const m=JSON.parse(r.data);m.opponent=displayName(row(m.opponent_id)||{name:m.opponent});return m;});}
+ function history(id){return db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>{const m=JSON.parse(r.data);if(!m.opponent_ids||m.opponent_ids.length===1)m.opponent=displayName(row(m.opponent_id)||{name:m.opponent});return m;});}
  function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
  function leaderboard(dev){return db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev)).map((r,i)=>{const u=user(r.id);return {rank:i+1,id:u.id,name:u.name,display_name:u.name,avatar_url:u.avatar_url,rating:u.rating,dr:u.rating,league:u.league,division:u.division,stats:u.stats,matches:u.matches,wins:u.wins,title:u.title,rankLabel:u.rankLabel,color:u.color,stageOrdinal:u.stageOrdinal};});}
  function users(q=''){return db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%'+q+'%','%'+q+'%').map(r=>user(r.id));}

@@ -7,6 +7,8 @@ const {
   randomInt
 } = require('node:crypto');
 const {displayName,safePhoto,parseProfile}=require('./identity');
+const Modes=require('../public/js/modes');
+const {settlePlayer}=require('./match-rewards');
 const Ranks = require('../public/js/ranks.js');
 const {
   CATALOG,
@@ -233,19 +235,11 @@ async function createPostgresStore(options = {}) {
     });
     return result;
   }
-  async function openBox(id, boxId, key) {
-    return await idempotent(id, key, {
-      action: 'box',
-      boxId
-    }, async () => {
-      const box = BOXES.find(b => b.id === boxId);
-      if (!box) fail(404, 'Ящик не найден.');
-      return {
-        ...(await awardBox(id, box)),
-        user: await user(id)
-      };
-    });
-  }
+ async function openBox(id,boxId,key,useInventory=false){return await idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},async ()=>{
+  const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
+  if(useInventory){const u=await user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
+  return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:undefined),user:await user(id)};
+ });}
   async function gift(id, recipientId, itemId, key) {
     return await idempotent(id, key, {
       action: 'gift',
@@ -279,104 +273,32 @@ async function createPostgresStore(options = {}) {
       };
     });
   }
-  async function beginMatch(id, blue, red) {
-    await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id, blue, red, Date.now());
+ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
+  const roster=context.roster||{blue,red};
+  if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
+  await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
+  await db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked'}));
+ });}
+ async function finishMatch(id,result){return await tx(async ()=>{
+  const m=await db.prepare('SELECT * FROM matches WHERE id=?').get(id);if(!m)fail(404,'Матч не найден.');
+  if(m.status!=='active')return {duplicate:true,...JSON.parse(m.result||'{}')};
+  const metadata=JSON.parse((await db.prepare('SELECT value FROM meta WHERE key=?').get('match:'+id))?.value||'{}');
+  const roster=metadata.roster||{blue:m.blue_id,red:m.red_id},mode=Modes.get(metadata.mode||'ranked');
+  const at=Date.now(),data={...result,id,at,mode:mode.id,roster,ratingSystem:Ranks.VERSION,players:{}},users={};
+  for(const [slot,uid] of Object.entries(roster))users[slot]=await user(uid);
+  for(const [slot,u] of Object.entries(users)){
+   const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
+   const previous=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
+   const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
+   await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(planned.rating,planned.reward,JSON.stringify(planned.stats),u.id);
+   await db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(planned.record),at);
+   data.players[slot]=planned.record;
   }
-  async function finishMatch(id, result) {
-    return await tx(async () => {
-      const m = await db.prepare('SELECT * FROM matches WHERE id=?').get(id);
-      if (!m) fail(404, 'Матч не найден.');
-      if (m.status !== 'active') return {
-        duplicate: true,
-        ...JSON.parse(m.result || '{}')
-      };
-      const blue = await user(m.blue_id),
-        red = await user(m.red_id),
-        draw = result.winner === 'draw',
-        voided = !!result.void;
-      const at = Date.now(),
-        data = {
-          ...result,
-          id,
-          at,
-          ratingSystem: Ranks.VERSION,
-          players: {}
-        };
-      const pairCount = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND json_extract(data,'$.opponent_id')=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(blue.id, at - 86400000, red.id)).n;
-      for (const [side, u, other] of [['blue', blue, red], ['red', red, blue]]) {
-        const won = result.winner === side;
-        const ratingChange = Ranks.change({
-          rating: u.rating,
-          opponentRating: other.rating,
-          won,
-          draw,
-          voided,
-          reason: result.reason,
-          elapsed: result.elapsed
-        });
-        if(result.friendly){ratingChange.delta=0;ratingChange.rule='friendly';ratingChange.penalty=false;}
-        if (!result.friendly && !voided && pairCount >= 3) {
-          ratingChange.delta = 0;
-          ratingChange.rule = 'repeated_pair';
-          ratingChange.penalty = false;
-        }
-        const start = Date.parse(new Date(at).toISOString().slice(0, 10) + 'T00:00:00Z');
-        const n = (await db.prepare("SELECT COUNT(*) AS n FROM history WHERE user_id=? AND created_at>=? AND COALESCE(json_extract(data,'$.void'),0)=0 AND COALESCE(json_extract(data,'$.ratingRule'),'')!='friendly'").get(u.id, start)).n;
-        const short = ['forfeit', 'disconnect'].includes(result.reason) && Number.isFinite(result.elapsed) && result.elapsed < 60;
-        const reward = !result.friendly && !voided && !short && pairCount < 3 && n < 20 ? draw ? 45 : won ? 80 : 30 : 0;
-        const rating = Math.max(0, u.rating + ratingChange.delta),
-          stats = {
-            ...u.stats
-          };
-        if (!voided && !result.friendly) {
-          stats.matches++;
-          stats.wins += +won;
-          stats.losses += +(!won && !draw);
-          stats.draws += +draw;
-          stats.goalsFor += result.score[side];
-          stats.goalsAgainst += result.score[side === 'blue' ? 'red' : 'blue'];
-          stats.xp += reward;
-          stats.level = Math.floor(stats.xp / 300) + 1;
-          stats.peakRating = Math.max(stats.peakRating || 0, rating);
-        }
-        await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(rating, reward, JSON.stringify(stats), u.id);
-        const record = {
-          id,
-          at,
-          opponent: other.name,
-          opponent_id: other.id,
-          opponentRating: other.rating,
-          opponentRank: other.rankLabel,
-          scoreFor: result.score[side],
-          scoreAgainst: result.score[side === 'blue' ? 'red' : 'blue'],
-          won,
-          draw,
-          delta: rating - u.rating,
-          ratingBefore: u.rating,
-          ratingAfter: rating,
-          rankBefore: league(u.rating).rankLabel,
-          rankAfter: league(rating).rankLabel,
-          reward,
-          reason: result.reason,
-          elapsed: result.elapsed,
-          void: voided,
-          ratingSystem: Ranks.VERSION,
-          ratingRule: ratingChange.rule,
-          penalty: ratingChange.penalty
-        };
-        await db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id, u.id, JSON.stringify(record), at);
-        data.players[side] = record;
-      }
-      await db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data), id);
-      await audit('server', 'match_result', id, {
-        winner: result.winner,
-        reason: result.reason
-      });
-      return data;
-    });
-  }
+  await db.prepare("UPDATE matches SET status='finished',result=? WHERE id=?").run(JSON.stringify(data),id);
+  await audit('server','match_result',id,{winner:result.winner,reason:result.reason,mode:mode.id});return data;
+ });}
   async function history(id) {
-    return Promise.all((await db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(async r=>{const m=JSON.parse(r.data);m.opponent=displayName(await row(m.opponent_id)||{name:m.opponent});return m;}));
+    return Promise.all((await db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(async r=>{const m=JSON.parse(r.data);if(!m.opponent_ids||m.opponent_ids.length===1)m.opponent=displayName(await row(m.opponent_id)||{name:m.opponent});return m;}));
   }
   async function boxHistory(id) {
     return (await db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));

@@ -1,8 +1,9 @@
 (function (root, factory) {
-  const api = factory();
+  const modes=typeof module==='object'&&module.exports?require('./modes.js'):root.LeuraModes;
+  const api = factory(modes);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.LeuraPhysics = api;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (Modes) {
 'use strict';
 
 /**
@@ -12,20 +13,24 @@
  */
 const C = Object.freeze({
   width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
-  goalLeft: 350, goalRight: 650, puckRadius: 44, malletRadius: 74, postRadius: 18,
+  goalLeft: 335, goalRight: 665, puckRadius: 44, malletRadius: 74, postRadius: 18,
   tickRate: 120, substeps: 4, puckMaxSpeed: 1900, malletMaxSpeed: 2800,
   serveSpeedY: 650, serveSpeedX: 290, serveSpreadX: 150,
   wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
 });
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
-const POSTS = [[C.goalLeft, C.top], [C.goalRight, C.top],
-  [C.goalLeft, C.bottom], [C.goalRight, C.bottom]];
+const board=m=>m.board||Modes.geometry();
+const keys=m=>Modes.slots(m.size||2);
+const posts=m=>{const c=board(m);return [[c.goalLeft,c.top],[c.goalRight,c.top],[c.goalLeft,c.bottom],[c.goalRight,c.bottom]];};
+function resetMallets(m){const c=board(m);for(const [i,key] of keys(m).entries()){const x=m.size===4?c.width*(i<2?.32:.68):c.width/2,y=Modes.team(key)==='blue'?c.height-330:330;m[key]={...mallet(x,y),seq:m[key]?.seq||0};}}
 
 function createMatch(options = {}) {
   const id = String(options.id || 'match');
   const seed = Number.isFinite(options.seed) ? options.seed >>> 0 : 1;
   const initialCountdown = Number.isFinite(options.countdown) ? clamp(options.countdown, 0, 10) : 2;
-  return {
+  const rule=Modes.get(options.mode),c=Modes.geometry(options.map||rule.map);
+  const match = {
+    mode:rule.id,map:c.id,board:c,size:rule.size,
     id, seed: seed || 1, phase: initialCountdown ? 'countdown' : 'playing',
     tick: 0, score: { blue: 0, red: 0 }, winner: '', reason: '',
     elapsed: 0, playingTicks: 0, clockTicks: 0, clockDuringReset: options.clockDuringReset === true, accumulator: 0,
@@ -33,26 +38,27 @@ function createMatch(options = {}) {
     goalLimit: options.noGoalLimit === true ? Infinity : Number.isSafeInteger(options.goalLimit) ? clamp(options.goalLimit, 1, 99) : 5,
     countdownTicks: Math.round(initialCountdown * C.tickRate),
     blue: mallet(500, 1270), red: mallet(500, 330),
-    puck: { x: 500, y: 800, vx: 0, vy: 0 },
+    puck: { x: c.width/2, y: c.height/2, vx: 0, vy: 0 },
     serveSide: seed % 2 ? 'red' : 'blue', serveNeeded: true,
     impactSeq: 0, impactX: 0, impactY: 0, impactIntensity: 0,
     slowTicks: 0, horizontalTicks: 0, goalSequence: 0, constraintRecoveries: 0
   };
+  resetMallets(match);return match;
 }
 
 function mallet(x, y) { return { x, y, vx: 0, vy: 0, targetX: x, targetY: y, seq: 0 }; }
 
 function input(m, side, message) {
-  if (!m || m.phase === 'ended' || !['blue', 'red'].includes(side) || !message ||
+  if (!m || m.phase === 'ended' || !keys(m).includes(side) || !message ||
     !Number.isSafeInteger(message.seq) || message.seq <= 0 ||
     !Number.isFinite(message.x) || !Number.isFinite(message.y)) return false;
-  const p = m[side];
+  const p = m[side],c=board(m);
   if (message.seq <= p.seq) return false;
   p.seq = message.seq;
-  p.targetX = clamp(message.x, C.left + C.malletRadius, C.right - C.malletRadius);
-  p.targetY = side === 'blue'
-    ? clamp(message.y, C.height / 2 + C.malletRadius, C.bottom - C.malletRadius)
-    : clamp(message.y, C.top + C.malletRadius, C.height / 2 - C.malletRadius);
+  p.targetX = clamp(message.x, c.left + C.malletRadius, c.right - C.malletRadius);
+  p.targetY = Modes.team(side) === 'blue'
+    ? clamp(message.y, c.height / 2 + C.malletRadius, c.bottom - C.malletRadius)
+    : clamp(message.y, c.top + C.malletRadius, c.height / 2 - C.malletRadius);
   return true;
 }
 
@@ -66,7 +72,7 @@ function random(m) {
 
 function serve(m) {
   const x = (random(m) < 0.5 ? -1 : 1) * (C.serveSpeedX + random(m) * C.serveSpreadX);
-  m.puck = { x: 500, y: 800, vx: x, vy: m.serveSide === 'blue' ? C.serveSpeedY : -C.serveSpeedY };
+  m.puck = { x: board(m).width/2, y: board(m).height/2, vx: x, vy: m.serveSide === 'blue' ? C.serveSpeedY : -C.serveSpeedY };
   m.serveNeeded = false; m.slowTicks = 0; m.horizontalTicks = 0;
 }
 
@@ -87,6 +93,20 @@ function moveMallet(p, dt) {
   const k = distance > 0 ? Math.min(1, C.malletMaxSpeed * dt / distance) : 0;
   p.vx = dx * k / dt; p.vy = dy * k / dt;
   p.x += dx * k; p.y += dy * k;
+}
+
+function movePlayers(m,dt){
+  const before={};for(const key of keys(m)){before[key]={x:m[key].x,y:m[key].y};moveMallet(m[key],dt);}
+  if(m.size!==4)return;
+  const c=board(m),r=C.malletRadius;
+  for(const side of ['blue','red']){const a=m[side],b=m[side+'2'];
+    for(let pass=0;pass<3;pass++){
+      const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=r*2)break;
+      const nx=d>1e-8?dx/d:1,ny=d>1e-8?dy/d:0,push=(r*2-d)/2+.001;
+      for(const [p,sign] of [[a,-1],[b,1]]){p.x=clamp(p.x+nx*push*sign,c.left+r,c.right-r);p.y=clamp(p.y+ny*push*sign,side==='blue'?c.height/2+r:c.top+r,side==='blue'?c.bottom-r:c.height/2-r);}
+    }
+  }
+  for(const key of keys(m)){const p=m[key];p.vx=(p.x-before[key].x)/dt;p.vy=(p.y-before[key].y)/dt;}
 }
 
 function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution) {
@@ -110,19 +130,20 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
 }
 
 function walls(m) {
-  const p = m.puck, r = C.puckRadius;
-  if (p.x < C.left + r) { p.x = C.left + r; if (p.vx < 0) { impact(m, C.left, p.y, p.vx); p.vx = -p.vx * C.wallRestitution; } }
-  if (p.x > C.right - r) { p.x = C.right - r; if (p.vx > 0) { impact(m, C.right, p.y, p.vx); p.vx = -p.vx * C.wallRestitution; } }
+  const c=board(m),p = m.puck, r = C.puckRadius;
+  if (p.x < c.left + r) { p.x = c.left + r; if (p.vx < 0) { impact(m, c.left, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
+  if (p.x > c.right - r) { p.x = c.right - r; if (p.vx > 0) { impact(m, c.right, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
   // Solid board ends flank the mouth. The circular posts below cover their
   // rounded ends, including diagonal approaches to the opening.
-  if (p.x <= C.goalLeft || p.x >= C.goalRight) {
-    if (p.y < C.top + r) { p.y = C.top + r; if (p.vy < 0) { impact(m, p.x, C.top, p.vy); p.vy = -p.vy * C.wallRestitution; } }
-    if (p.y > C.bottom - r) { p.y = C.bottom - r; if (p.vy > 0) { impact(m, p.x, C.bottom, p.vy); p.vy = -p.vy * C.wallRestitution; } }
+  if (p.x <= c.goalLeft || p.x >= c.goalRight) {
+    if (p.y < c.top + r) { p.y = c.top + r; if (p.vy < 0) { impact(m, p.x, c.top, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
+    if (p.y > c.bottom - r) { p.y = c.bottom - r; if (p.vy > 0) { impact(m, p.x, c.bottom, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
   }
-  for (const [x, y] of POSTS) collideCircle(m, x, y, C.postRadius);
+  for (const [x, y] of posts(m)) collideCircle(m, x, y, C.postRadius);
+  for(const o of c.obstacles)collideCircle(m,o.x,o.y,o.r);
   // The next substep always begins in bounds, even if a mallet squeezed the
   // puck against a side rail. Resolving a wall must never add kinetic energy.
-  p.x = clamp(p.x, C.left + r, C.right - r);
+  p.x = clamp(p.x, c.left + r, c.right - r);
 }
 
 function resolvePin(m, previous) {
@@ -130,19 +151,18 @@ function resolvePin(m, previous) {
   // right back inside a paddle forever (notably in all four corners). Find the
   // closest point satisfying ALL contact constraints, rather than fighting the
   // rail with the same correction each substep. This path runs only on overlap.
-  const p = m.puck, hitRadius = C.malletRadius + C.puckRadius;
-  if (Math.hypot(p.x - m.blue.x, p.y - m.blue.y) >= hitRadius - 1e-6 &&
-      Math.hypot(p.x - m.red.x, p.y - m.red.y) >= hitRadius - 1e-6) return;
+  const c=board(m),p = m.puck, hitRadius = C.malletRadius + C.puckRadius;
+  if (keys(m).every(key=>Math.hypot(p.x-m[key].x,p.y-m[key].y)>=hitRadius-1e-6)) return;
   const circles = [
-    { x: m.blue.x, y: m.blue.y, r: hitRadius + 0.02 },
-    { x: m.red.x, y: m.red.y, r: hitRadius + 0.02 },
-    ...POSTS.map(([x, y]) => ({ x, y, r: C.postRadius + C.puckRadius + 0.02 }))
+    ...keys(m).map(key=>({x:m[key].x,y:m[key].y,r:hitRadius+.02})),
+    ...posts(m).map(([x,y])=>({x,y,r:C.postRadius+C.puckRadius+.02})),
+    ...c.obstacles.map(o=>({x:o.x,y:o.y,r:o.r+C.puckRadius+.02}))
   ];
-  const x0 = C.left + C.puckRadius, x1 = C.right - C.puckRadius;
-  const y0 = C.top + C.puckRadius, y1 = C.bottom - C.puckRadius;
+  const x0 = c.left + C.puckRadius, x1 = c.right - C.puckRadius;
+  const y0 = c.top + C.puckRadius, y1 = c.bottom - C.puckRadius;
   const candidates = [{ x: previous.x, y: previous.y }];
   const valid = q => q.x >= x0 - 1e-7 && q.x <= x1 + 1e-7 &&
-    ((q.x > C.goalLeft && q.x < C.goalRight) || (q.y >= y0 - 1e-7 && q.y <= y1 + 1e-7)) &&
+    ((q.x > c.goalLeft && q.x < c.goalRight) || (q.y >= y0 - 1e-7 && q.y <= y1 + 1e-7)) &&
     circles.every(c => Math.hypot(q.x - c.x, q.y - c.y) >= c.r - 1e-5);
   for (const c of circles) {
     const angle = Math.atan2(p.y - c.y, p.x - c.x);
@@ -197,6 +217,7 @@ function finish(m, reason, events) {
 }
 
 function goal(m, side, events) {
+  if(m.presentation){m.phase='awaiting_goal';m.puck.vx=0;m.puck.vy=0;return;}
   if (m.phase !== 'playing') return;
   m.score[side]++; m.goalSequence++;
   events.push({ type: 'goal', match_id: m.id, side, sequence: m.goalSequence, score: { ...m.score } });
@@ -204,20 +225,19 @@ function goal(m, side, events) {
   if (m.score[side] >= m.goalLimit) return finish(m, 'goals', events);
   m.phase = 'countdown'; m.countdownTicks = C.tickRate;
   m.serveSide = side === 'blue' ? 'red' : 'blue';
-  m.serveNeeded = true; m.puck = { x: 500, y: 800, vx: 0, vy: 0 };
-  m.blue = { ...mallet(500, 1270), seq: m.blue.seq };
-  m.red = { ...mallet(500, 330), seq: m.red.seq };
+  m.serveNeeded = true; m.puck = { x: board(m).width/2, y: board(m).height/2, vx: 0, vy: 0 };
+  resetMallets(m);
 }
 
 function simulateTick(m, events) {
   m.tick++;
-  const subDt = C.fixedDt / C.substeps;
+  const c=board(m),subDt = C.fixedDt / C.substeps;
   if (m.phase === 'countdown') {
     if (m.clockDuringReset && m.goalSequence > 0) {
       m.elapsed = ++m.clockTicks / C.tickRate;
       if (m.elapsed + 1e-9 >= m.duration) { finish(m, 'timeout', events); return; }
     }
-    for (let j = 0; j < C.substeps; j++) { moveMallet(m.blue, subDt); moveMallet(m.red, subDt); }
+    for (let j = 0; j < C.substeps; j++) { movePlayers(m,subDt); }
     if (--m.countdownTicks <= 0) { m.phase = 'playing'; if (m.serveNeeded) serve(m); }
     return;
   }
@@ -226,19 +246,18 @@ function simulateTick(m, events) {
   m.playingTicks++; m.clockTicks++; m.elapsed = (m.clockDuringReset ? m.clockTicks : m.playingTicks) / C.tickRate;
   limitSpeed(m.puck);
   for (let j = 0; j < C.substeps; j++) {
-    moveMallet(m.blue, subDt); moveMallet(m.red, subDt);
+    movePlayers(m,subDt);
     const p = m.puck;
     const previous = { x: p.x, y: p.y };
     p.x += p.vx * subDt; p.y += p.vy * subDt;
-    collideCircle(m, m.blue.x, m.blue.y, C.malletRadius, m.blue.vx, m.blue.vy, C.malletRestitution);
-    collideCircle(m, m.red.x, m.red.y, C.malletRadius, m.red.vx, m.red.vy, C.malletRestitution);
+    for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution);}
     walls(m);
     resolvePin(m, previous);
     // A whole puck crossing the line is a goal. The phase transition above
     // prevents a second goal in later substeps or repeated network packets.
-    if (p.x > C.goalLeft && p.x < C.goalRight) {
-      if (p.y < C.top - C.puckRadius) { goal(m, 'blue', events); break; }
-      if (p.y > C.bottom + C.puckRadius) { goal(m, 'red', events); break; }
+    if (p.x > c.goalLeft && p.x < c.goalRight) {
+      if (p.y < c.top - C.puckRadius) { goal(m, 'blue', events); break; }
+      if (p.y > c.bottom + C.puckRadius) { goal(m, 'red', events); break; }
     }
   }
   if (m.phase !== 'playing') return;
@@ -274,7 +293,9 @@ function step(m, elapsedSeconds = C.fixedDt, beforeTick) {
 
 function snapshot(m, side = 'blue') {
   return {
-    type: 'snapshot', match_id: m.id, tick: m.tick, side: side === 'red' ? 'red' : 'blue',
+    type: 'snapshot', match_id: m.id, tick: m.tick, side: Modes.team(side), slot:keys(m).includes(side)?side:'blue',
+    mode:m.mode,map:m.map,board:board(m),size:m.size,
+    paddles:Object.fromEntries(keys(m).map(key=>[key,{...m[key],team:Modes.team(key)}])),
     kind: 'human', phase: m.phase, winner: m.winner, reason: m.reason,
     puck: { ...m.puck }, blue: { x: m.blue.x, y: m.blue.y, vx: m.blue.vx, vy: m.blue.vy },
     red: { x: m.red.x, y: m.red.y, vx: m.red.vx, vy: m.red.vy }, score: { ...m.score },
@@ -282,11 +303,11 @@ function snapshot(m, side = 'blue') {
     countdown: m.phase === 'countdown' ? Math.max(0, m.countdownTicks / C.tickRate) : 0,
     countdown_remaining: m.phase === 'countdown' ? Math.max(0, m.countdownTicks / C.tickRate) : 0,
     constraint_recoveries: m.constraintRecoveries,
-    input_ack: m[side === 'red' ? 'red' : 'blue'].seq,
+    input_ack: m[keys(m).includes(side)?side:'blue'].seq,
     impact_seq: m.impactSeq, impact_x: m.impactX, impact_y: m.impactY,
     impact_intensity: m.impactIntensity
   };
 }
 
-return { createMatch, step, input, snapshot, constants: C };
+return { createMatch, step, input, snapshot, constants: C, board, keys };
 });

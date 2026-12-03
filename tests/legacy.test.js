@@ -34,7 +34,8 @@ test('legacy storage key, twelve catalog IDs, and initial free inventory stay co
   const e = economy.create(storage());
   const s = e.getState();
   assert.equal(s.balance, 600);
-  assert.equal(e.getCatalog().length, 12);
+  assert.equal(e.getCatalog().length, 36);
+  for(const id of ['paddle-ion','paddle-volt','paddle-cryo','paddle-solar','trail-clean','trail-photon','trail-plasma','trail-flare','arena-graphite','arena-dusk','arena-frost','arena-circuit'])assert(e.getCatalog().some(i=>i.id===id));
   assert.deepEqual(s.equipped, {paddle:'paddle-ion', trail:'trail-clean', arena:'arena-graphite'});
   assert.equal(s.localOnly, true);
 });

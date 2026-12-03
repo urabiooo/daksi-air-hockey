@@ -22,6 +22,7 @@ const {
   fail
 } = require('./store.js');
 const Physics = require('./physics.js');
+const Modes=require('../public/js/modes');
 const Ranks = require('../public/js/ranks.js');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
@@ -289,6 +290,8 @@ function createApp(options = {}) {
       if (route === '/api/shop' && req.method === 'GET') return json(res, 200, {
         enabled: true,
         payments_enabled: paymentsEnabled,
+        modes:Modes.publicModes,maps:Modes.maps,
+        drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
         items: CATALOG,
         boxes: BOXES,
         packs,
@@ -411,14 +414,17 @@ function createApp(options = {}) {
           if(route==='/api/profile/privacy')return json(res,200,{user:publicUser(await store.setPrivacy(u.id,b.hide_photo))});
           if(route==='/api/rooms'){
             if(limited('room:'+u.id,5))fail(429,'Слишком много комнат. Подожди минуту.');
-            const code=friendRooms.create([u.id],u.dev);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
+            const mode=b.mode==='friend_duo'?'friend_duo':'friend';const code=friendRooms.create([u.id],u.dev,mode);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
           }
-          if(route==='/api/rooms/join')return json(res,200,{code:friendRooms.join(b.code,u)});
+          if(route==='/api/rooms/join')return json(res,200,{code:friendRooms.join(b.code,u),mode:friendRooms.get(b.code)?.mode||'friend'});
           if (route === '/api/ws-ticket') {
             const ticket = randomBytes(24).toString('base64url');
             if (b.resume_match_id !== undefined && (typeof b.resume_match_id !== 'string' || b.resume_match_id.length > 80)) fail(400, 'Некорректный ID матча.');
             if(b.room_code&&!friendRooms.allowed(b.room_code,u.id))fail(403,'Сначала войди в комнату.');
+            const mode=b.room_code?friendRooms.get(b.room_code)?.mode:(b.mode||'ranked');
+            if(!Modes.modes[mode]||Modes.get(mode).friendly&&!b.room_code)fail(400,'Выбери доступный режим.');
             tickets.set(ticket, {
+              mode,
               id: u.id,
               resume: b.resume_match_id || null,
               roomCode:b.room_code||null,
@@ -432,7 +438,7 @@ function createApp(options = {}) {
           if (route === '/api/shop/purchase') return json(res, 200, await store.purchase(u.id, b.item_id, key));
           if (route === '/api/profile/title') return json(res, 200, await store.equipTitle(u.id, b.title_id, key));
           if (route === '/api/shop/equip') return json(res, 200, await store.equip(u.id, b.item_id, key));
-          if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key));
+          if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
           if (route === '/api/admin/ban') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
@@ -637,16 +643,18 @@ function createApp(options = {}) {
       tickets.delete(ticket);
       const user = await store.user(t.id);
       if (!user || user.banned) throw new Error('User');
-      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume,t.roomCode)));
+      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume,t.roomCode,t.mode)));
     } catch {
       socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
       socket.destroy();
     }
   }));
-  async function connect(ws, u, resumeId = null,roomCode=null) {
+  async function connect(ws, u, resumeId = null,roomCode=null,mode='ranked') {
     if (resumeId && !rooms.has(resumeId)) {
       const ended = await store.db.prepare('SELECT * FROM matches WHERE id=?').get(resumeId);
-      if (!ended || ![ended.blue_id, ended.red_id].includes(u.id)) {
+      const metadata=JSON.parse((await store.db.prepare('SELECT value FROM meta WHERE key=?').get('match:'+resumeId))?.value||'{}');
+      const roster=metadata.roster||(ended?{blue:ended.blue_id,red:ended.red_id}:{});
+      if (!ended || !Object.values(roster).includes(u.id)) {
         safeSend(ws, {
           type: 'error',
           code: 'match_not_found',
@@ -655,16 +663,16 @@ function createApp(options = {}) {
         ws.close(4004, 'Match not found');
         return;
       }
-      const side = ended.blue_id === u.id ? 'blue' : 'red';
+      const player=Object.keys(roster).find(key=>roster[key]===u.id),side=Modes.team(player);
       if (ended.status === 'finished') {
         const result = JSON.parse(ended.result),
-          record = result.players?.[side];
+          record = result.players?.[player];
         safeSend(ws, {
           type: 'matched',
           name: 'human',
           match_id: resumeId,
           side,
-          reconnect: true
+          reconnect: true,slot:player,mode:metadata.mode||'ranked'
         });
         safeSend(ws, {
           type: 'result',
@@ -705,8 +713,8 @@ function createApp(options = {}) {
     if (slot?.matchId && slot.disconnectedAt && Date.now() - slot.disconnectedAt + (slot.offlineUsedMs || 0) >= grace) {
       const oldMatch = slot.matchId,
         room = rooms.get(oldMatch),
-        bothMissing = room && room.ids.every(id => !slots.get(id)?.ws);
-      await endRoom(room, bothMissing ? 'draw' : slot.side === 'blue' ? 'red' : 'blue', bothMissing ? 'double_disconnect' : 'disconnect');
+        bothMissing = room && new Set(room.ids.map(id=>slots.get(id)).filter(s=>!s?.ws).map(s=>s?.side)).size>1;
+      await endRoom(room, bothMissing ? 'draw' : slot.side === 'blue' ? 'red' : 'blue', bothMissing ? 'double_disconnect' : 'disconnect',u.id);
       return await connect(ws, u, resumeId || oldMatch);
     }
     if (slot?.ws) {
@@ -724,7 +732,7 @@ function createApp(options = {}) {
         id: u.id,
         ws: null,
         queueAt: Date.now(),
-        roomCode,
+        roomCode,mode,player:null,
         matchId: null,
         side: null,
         disconnectedAt: 0,
@@ -734,7 +742,7 @@ function createApp(options = {}) {
       };
       slots.set(u.id, slot);
     }
-    if(!slot.matchId)slot.roomCode=roomCode;
+    if(!slot.matchId){slot.roomCode=roomCode;slot.mode=mode;}
     if (slot.disconnectedAt) slot.offlineUsedMs = (slot.offlineUsedMs || 0) + Date.now() - slot.disconnectedAt;
     slot.ws = ws;
     slot.disconnectedAt = 0;
@@ -767,12 +775,12 @@ function createApp(options = {}) {
         return;
       }
       if (m.type === 'leave') {
-        if (slot.matchId) await endRoom(rooms.get(slot.matchId), slot.side === 'blue' ? 'red' : 'blue', 'forfeit');else slots.delete(u.id);
+        if (slot.matchId) await endRoom(rooms.get(slot.matchId), slot.side === 'blue' ? 'red' : 'blue', 'forfeit',u.id);else slots.delete(u.id);
         ws.close(1000, 'Left queue');
         return;
       }
       const room = rooms.get(slot.matchId);
-      if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) Physics.input(room.physics, slot.side, {
+      if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) Physics.input(room.physics, slot.player||slot.side, {
         seq: m.seq,
         x: m.x,
         y: m.y
@@ -792,7 +800,7 @@ function createApp(options = {}) {
             type: 'disconnected',
             side: slot.side,
             grace_seconds: Math.max(0, Math.ceil((grace - (slot.offlineUsedMs || 0)) / 1000)),
-            message: 'Соперник потерял соединение. Матч приостановлен.'
+            player:slot.player,message: 'Игрок потерял соединение. Матч приостановлен.'
           });
         }
       } else slots.delete(u.id);
@@ -803,7 +811,7 @@ function createApp(options = {}) {
         type: 'matched',
         name: 'human',
         match_id: room.id,
-        side: slot.side,
+        side: slot.side,slot:slot.player,mode:room.mode,
         reconnect: true,
         players: playerCards(room)
       });
@@ -811,7 +819,7 @@ function createApp(options = {}) {
         type: 'reconnected',
         match_id: room.id
       });
-      safeSend(ws, clientSnapshot(room, slot.side));
+      safeSend(ws, clientSnapshot(room, slot.player||slot.side));
       if (room.ids.every(id => slots.get(id)?.ws)) {
         room.paused = false;
         for (const id of room.ids) safeSend(slots.get(id)?.ws, {
@@ -835,19 +843,13 @@ function createApp(options = {}) {
   function playerCards(room) {
     return room.cards;
   }
-  function clientSnapshot(room, side) {
-    const state = Physics.snapshot(room.physics, side),
-      opponent = room.cards[side === 'blue' ? 'red' : 'blue'];
-    return {
-      ...state,
-      kind: 'human',
-      opponent: opponent?.name || 'Игрок',
-      opponent_rating: opponent?.rating,
-      opponent_rank: opponent?.rankLabel,
-      phase: room.paused ? 'paused' : state.phase,
-      paused: room.paused,
-      connection: room.paused ? 'reconnecting' : 'connected'
-    };
+  function clientSnapshot(room, player) {
+    const side=Modes.team(player),state=Physics.snapshot(room.physics,player);
+    const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==side).map(([,v])=>v);
+    return {...state,kind:'human',opponent:opponents.map(p=>p.name).join(' + '),
+      opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),
+      opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel,
+      players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,connection:room.paused?'reconnecting':'connected'};
   }
   let matchmaking = false;
   async function matchmake() {
@@ -861,41 +863,28 @@ function createApp(options = {}) {
         if (!eligible(a)) continue;
         const ua = profiles.get(a.id),
           rangeA = Ranks.range(Date.now() - a.queueAt);
-        const b = waiting.find(b => {
-          if (b.id === a.id || !eligible(b)) return false;
-          const ub = profiles.get(b.id);
-          if(a.roomCode||b.roomCode)return a.roomCode===b.roomCode&&ua.dev===ub.dev;
-          return ua.dev === ub.dev && Math.abs(ua.rating - ub.rating) <= Math.min(rangeA, Ranks.range(Date.now() - b.queueAt));
-        });
-        if (!b) {
-          safeSend(a.ws, {
-            type: 'searching',
-            rating: ua.rating,
-            range: rangeA,
-            wait_seconds: Math.floor((Date.now() - a.queueAt) / 1000),
-            humans_only: true
-          });
-          continue;
+        const rule=Modes.get(a.mode),size=rule.size;
+        const group=[a];
+        for(const candidate of waiting){
+          if(group.length===size)break;
+          if(candidate===a||!eligible(candidate)||candidate.mode!==a.mode||candidate.roomCode!==a.roomCode)continue;
+          const ub=profiles.get(candidate.id);if(ub.dev!==ua.dev)continue;
+          if(!a.roomCode&&group.some(g=>Math.abs(profiles.get(g.id).rating-ub.rating)>Math.min(Ranks.range(Date.now()-g.queueAt),Ranks.range(Date.now()-candidate.queueAt))))continue;
+          group.push(candidate);
         }
-        const cards = Object.fromEntries([ua, profiles.get(b.id)].map((u, i) => [i === 0 ? 'blue' : 'red', {
-          name: u.name,
-          avatar_url:u.avatar_url,
-          rating: u.rating,
-          rankLabel: u.rankLabel,
-          title: u.title,
-          titleColor: u.title_color,
-          color: u.color,
-          rankId: u.rankId,
-          division: u.division
-        }]));
+        if(group.length<size){safeSend(a.ws,{type:'searching',mode:rule.id,needed:size,found:group.length,rating:ua.rating,range:rangeA,wait_seconds:Math.floor((Date.now()-a.queueAt)/1000),humans_only:true});continue;}
+        // For four independent queued players, strongest + weakest face the middle pair.
+        if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
+        const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color,color:u.color,rankId:u.rankId,division:u.division}];}));
         const id = randomUUID(),
           room = {
             id,
-            ids: [a.id, b.id],
+            ids: group.map(s=>s.id),roster,mode:rule.id,
             cards,
             friendly:!!a.roomCode,dev:ua.dev,
             physics: Physics.createMatch({
-              id,
+              id,mode:rule.id,
               seed: randomBytes(4).readUInt32LE(),
               countdown: 3.5,
               unlimited: !Number.isFinite(options.physicsOptions?.duration),
@@ -908,15 +897,13 @@ function createApp(options = {}) {
             starting: true
           };
         rooms.set(id, room);
-        a.matchId = b.matchId = id;
-        a.side = 'blue';
-        b.side = 'red';
-        room.ready = Promise.resolve().then(async () => await store.beginMatch(id, a.id, b.id));
+        group.forEach((slot,i)=>{slot.matchId=id;slot.player=playerKeys[i];slot.side=Modes.team(slot.player);slot.offlineUsedMs=0;});
+        room.ready=Promise.resolve().then(()=>store.beginMatch(id,roster.blue,roster.red,{roster,mode:rule.id}));
         try {
           await room.ready;
         } catch (e) {
           rooms.delete(id);
-          for (const slot of [a, b]) {
+          for (const slot of group) {
             slot.matchId = null;
             slot.side = null;
             safeSend(slot.ws, {
@@ -930,25 +917,26 @@ function createApp(options = {}) {
         } finally {
           room.starting = false;
         }
-        for (const slot of [a, b]) {
+        for (const slot of group) {
           safeSend(slot.ws, {
             type: 'matched',
             name: 'human',
-            side: slot.side,
+            side: slot.side,slot:slot.player,mode:rule.id,
             match_id: id,
             opponent: cards[slot.side === 'blue' ? 'red' : 'blue'].name,
             players: cards
           });
-          safeSend(slot.ws, clientSnapshot(room, slot.side));
+          safeSend(slot.ws, clientSnapshot(room, slot.player||slot.side));
         }
       }
     } finally {
       matchmaking = false;
     }
   }
-  async function endRoom(room, winner, reason) {
+  async function endRoom(room, winner, reason, leaver=null) {
     if (!room || room.finished || room.retryAt > Date.now()) return;
     room.finished = true;
+    room.leaver??=leaver;
     try {
       await room.ready;
       room.physics.phase = 'ended';
@@ -962,18 +950,18 @@ function createApp(options = {}) {
         },
         elapsed: room.physics.elapsed,
         void: reason === 'double_disconnect',
-        friendly:room.friendly
+        friendly:room.friendly,leaver:room.leaver,mode:room.mode
       });
-      room.rematchCode ||= friendRooms.create(room.ids,room.dev);
+      room.rematchCode ||= friendRooms.create(room.ids,room.dev,room.ids.length===4?'friend_duo':'friend');
       for (const [i, id] of room.ids.entries()) {
         const slot = slots.get(id),
-          side = i === 0 ? 'blue' : 'red';
+          player=Object.keys(room.roster).find(key=>room.roster[key]===id),side=Modes.team(player);
         if (slot) {
-          safeSend(slot.ws, clientSnapshot(room, side));
-          const r = settled.players?.[side];
+          safeSend(slot.ws, clientSnapshot(room, player));
+          const r = settled.players?.[player];
           safeSend(slot.ws, {
             type: 'result',
-            rematch_code:room.rematchCode,friendly:room.friendly,
+            rematch_code:room.rematchCode,friendly:room.friendly,mode:room.mode,
             match_id: room.id,
             side: winner,
             winner,
@@ -982,7 +970,7 @@ function createApp(options = {}) {
             },
             delta: r?.delta || 0,
             reward: r?.reward || 0,
-            rating: r?.ratingAfter ?? room.cards[side]?.rating,
+            rating: r?.ratingAfter ?? room.cards[player]?.rating,
             record: r,
             reason,
             void: !!settled.void
@@ -1021,7 +1009,7 @@ function createApp(options = {}) {
         room.paused = true;
         const expired = missing.filter(s => s && Date.now() - s.disconnectedAt + (s.offlineUsedMs || 0) >= grace);
         if (expired.length) {
-          if (missing.length === 2) background(endRoom(room, 'draw', 'double_disconnect'));else background(endRoom(room, expired[0].side === 'blue' ? 'red' : 'blue', 'disconnect'));
+          if(new Set(missing.map(s=>s?.side)).size>1)background(endRoom(room,'draw','double_disconnect'));else background(endRoom(room,expired[0].side==='blue'?'red':'blue','disconnect',expired[0].id));
         }
         continue;
       }
@@ -1035,7 +1023,7 @@ function createApp(options = {}) {
         room.lastSnapshot = now;
         for (const id of room.ids) {
           const slot = slots.get(id);
-          safeSend(slot?.ws, clientSnapshot(room, slot.side));
+          safeSend(slot?.ws, clientSnapshot(room, slot.player||slot.side));
         }
       }
     }

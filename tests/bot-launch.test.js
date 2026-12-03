@@ -19,7 +19,7 @@ test('Fresh bot links keep the deployed origin, friend room and screen; reject u
  for(const b of menu.reply_markup.inline_keyboard.flat()){
   const u=new URL(b.web_app.url);assert.equal(u.origin,'https://leura.example');assert.equal(u.pathname,'/game/');assert.equal(u.searchParams.get('room'),'0123456789abcdef');assert.equal(u.searchParams.get('launch'),'telegram');assert.equal(u.searchParams.get('v'),require('../package.json').version);
  }
- assert.match(menu.reply_markup.inline_keyboard[0][0].text,/LEURA 0\.14/);
+ assert.equal(menu.reply_markup.inline_keyboard[0][0].text,require('../server/bot-launch').menuButton('https://leura.example').text);
  assert.equal(menuButton(input).web_app.url,launchURL(input).href);
  for(const url of ['http://leura.example','javascript:alert(1)','https://user:password@example.test'])assert.throws(()=>launchURL(url));
 });
