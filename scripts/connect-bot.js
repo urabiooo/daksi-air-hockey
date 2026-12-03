@@ -6,6 +6,7 @@ const { diagnose, diagnosticExitCode } = require('./diagnose');
 const { productionEnvironment, safeLog } = require('./start-production');
 const { atomicJSON } = require('./telegram-bot');
 const { tunnelProbeHeaders } = require('./tunnel-probe-headers');
+const {menuButton}=require('../server/bot-launch');
 
 const COMMANDS = [
   ['start', 'Открыть LEURA'], ['play', 'Играть в аэрохоккей'], ['profile', 'Мой профиль'],
@@ -36,7 +37,7 @@ async function connectBot(input = process.env, dependencies = {}) {
   const commands = [...COMMANDS, ...previous.commands.filter(item => !known.has(item.command))];
   if (commands.length > 100) throw new Error('У бота слишком много команд. Существующее меню не изменено.');
   const launch = new URL(env.PUBLIC_URL); launch.searchParams.set('leura', 'lobby');
-  const menu = { type: 'web_app', text: 'ИГРАТЬ В LEURA', web_app: { url: launch.href } };
+  const menu = menuButton(launch);
   fs.mkdirSync(env.DATA_DIR, { recursive: true, mode: 0o700 });
   const backup = path.join(env.DATA_DIR, `bot-menu-before-${me.id}.json`);
   // Preserve the original settings even when a deployment is retried.

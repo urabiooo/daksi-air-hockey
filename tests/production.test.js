@@ -136,7 +136,7 @@ test('verified connection preserves other commands and original menu across retr
   assert.equal(first.menuConfirmed, true); assert.equal(second.deviceVerified, false);
   assert.equal(mock.state.commands.filter(item => item.command === 'start').length, 1);
   assert(mock.state.commands.some(item => item.command === 'existing'));
-  assert.equal(mock.state.menu.web_app.url, 'https://leura.example/?leura=lobby');
+  const launch=new URL(mock.state.menu.web_app.url);assert.equal(launch.origin,'https://leura.example');assert.equal(launch.searchParams.get('leura'),'lobby');assert.equal(launch.searchParams.get('launch'),'telegram');assert.equal(launch.searchParams.get('v'),require('../package.json').version);
   const backup = JSON.parse(fs.readFileSync(path.join(env.DATA_DIR, 'bot-menu-before-123456.json'), 'utf8'));
   assert.equal(backup.menu.type, 'commands'); assert.equal(backup.commands.length, 1);
   assert(!JSON.stringify(backup).includes(token));

@@ -156,7 +156,7 @@ test('Repeated delivered /start update sends once and persists offset', async ()
   const update = { update_id: 42, message: { chat: { id: 7, type: 'private' }, text: '/start' } };
   assert.equal((await processUpdate(update)).replied, true); assert.equal((await processUpdate(update)).skipped, true);
   assert.equal(calls.length, 1); assert.equal(saved[0].offset, 43); assert.equal(checkpoint.offset, 43);
-  assert.equal(calls[0].body.reply_markup.inline_keyboard[0][0].web_app.url, env.PUBLIC_URL + '/?leura=lobby');
+  const u=new URL(calls[0].body.reply_markup.inline_keyboard[0][0].web_app.url);assert.equal(u.origin,env.PUBLIC_URL);assert.equal(u.searchParams.get('leura'),'lobby');assert.equal(u.searchParams.get('launch'),'telegram');assert.equal(u.searchParams.get('v'),require('../package.json').version);
 });
 
 test('Polling neither handles another bot command nor acknowledges payments', async () => {

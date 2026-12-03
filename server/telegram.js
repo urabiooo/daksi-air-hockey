@@ -41,8 +41,12 @@ async function telegramCall(token, method, body = {}, { timeout = 12000, signal 
   if (!/^[a-z][a-z0-9]+$/i.test(method)) throw new Error('Некорректный метод Telegram');
   let response;
   try {
+    // MenuButton is a JSON-serialized parameter. Use the form encoding verified
+    // against the live Bot API, including for restoring a chat's default menu.
+    const menuForm=method==='setChatMenuButton';
+    const encoded=menuForm?new URLSearchParams(Object.entries(body).filter(([,v])=>v!==undefined).map(([k,v])=>[k,v&&typeof v==='object'?JSON.stringify(v):String(v)])):JSON.stringify(body);
     response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+      method: 'POST', headers: { 'Content-Type': menuForm?'application/x-www-form-urlencoded':'application/json' }, body: encoded,
       signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeout)]) : AbortSignal.timeout(timeout), redirect: 'error'
     });
   } catch (error) {

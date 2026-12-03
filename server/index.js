@@ -605,6 +605,8 @@ function createApp(options = {}) {
             await store.audit('telegram', 'bot_reply', key, {
               command
             });
+            if(['start','play'].includes(command))await require('./bot-launch').restoreOwnMenu(
+              (method,body,config)=>callTelegram(token,method,body,config),update.message);
           })());
           const pending = botReplies.get(key);
           try {

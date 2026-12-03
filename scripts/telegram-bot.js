@@ -4,6 +4,7 @@ const path = require('node:path');
 const { randomUUID, createHash } = require('node:crypto');
 const { telegramCall } = require('../server/telegram');
 const { publicHttpsURL } = require('./diagnose');
+const {launchURL,restoreOwnMenu,label:launchLabel}=require('../server/bot-launch');
 
 function atomicJSON(file, value) {
   const temp = `${file}.${process.pid}.tmp`;
@@ -62,7 +63,10 @@ function createUpdateProcessor({ botId, username, url, getConnection, checkpoint
           try { await call('editMessageText', { chat_id: callback.message.chat.id, message_id: callback.message.message_id, ...menu }); }
           catch (error) { if (!/message is not modified/i.test(error.message)) throw error; }
         }
-      } else await call('sendMessage', { chat_id: message.chat.id, ...menu });
+      } else {
+        await call('sendMessage', { chat_id: message.chat.id, ...menu });
+        if(connection.url&&['start','play'].includes(command))await restoreOwnMenu(call,message);
+      }
       replied = true;
     }
     const next = { ...checkpoint, offset: update.update_id + 1, handled: [...checkpoint.handled, update.update_id].slice(-128), botId: String(botId) };
@@ -86,9 +90,10 @@ function botMenu(baseURL,command='start',connection={}) {
   if (!baseURL) return { text: 'LEURA by DAKSI\n\nБот на связи. Игра пока недоступна — подключение ещё не установлено.\n\nКогда игра подключится, здесь появится кнопка входа. Нажми «Проверить подключение», чтобы обновить статус.',
     reply_markup: { inline_keyboard: [[{ text: 'Проверить подключение', callback_data: 'leura_status' }]] } };
   const route=({profile:'profile',rank:'rating',shop:'shop',roulette:'cases'})[command]||'lobby';
-  const launch=(text,screen)=>{const url=new URL(baseURL);url.searchParams.set('leura',screen);return {text,web_app:{url:url.href}};};
-  const labels={lobby:'ИГРАТЬ В LEURA ↗',profile:'Мой профиль ↗',rating:'Мой рейтинг ↗',shop:'Магазин ↗',cases:'Открыть рулетку ↗'};
+  const launch=(text,screen)=>({text,web_app:{url:launchURL(baseURL,screen).href}});
+  const labels={lobby:launchLabel,profile:'Мой профиль ↗',rating:'Мой рейтинг ↗',shop:'Магазин ↗',cases:'Открыть рулетку ↗'};
   return {text:'LEURA by DAKSI\n\n1 × 1 · до 5 голов · твой путь к вершине.\nРейтинговые матчи с людьми. Тренировка с ИИ — отдельный режим.\n\nНик берём из Telegram. Рейтинг, коллекция и лэйры сохраняются в аккаунте.'+
+    (['start','play'].includes(command)?'\n\nАктуальный вход — кнопка под этим сообщением. Старые сообщения могут содержать прежний адрес.':'')+
     (connection.browserReviewRequired ? '\n\nПеред первым входом сервис Serveo может показать предупреждение о внешнем сайте. Прочитай его; продолжай, только если согласен открыть игру.' : '')+
     (command==='help'?'\n\n/play — арена\n/rank — рейтинг\n/profile — профиль\n/shop — магазин\n/roulette — рулетка\n\nИмя меняется в настройках Telegram; затем открой Mini App заново.':''),
     reply_markup:{inline_keyboard:[[launch(labels[route],route)],[launch('Рейтинг','rating'),launch('Профиль','profile')],[launch('Магазин','shop'),launch('Рулетка','cases')]]}};

@@ -1,6 +1,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
 const {telegramCall}=require('../server/telegram');const {COMMANDS}=require('./connect-bot');
+const {menuButton}=require('../server/bot-launch');
 async function connectCloud(env=process.env,{call=(method,body)=>telegramCall(env.BOT_TOKEN,method,body),request=fetch}={}){
  const backend=new URL(env.PUBLIC_URL),frontend=new URL(env.MINI_APP_URL||env.PUBLIC_URL);
  if([backend,frontend].some(u=>u.protocol!=='https:'||u.username||u.password))throw Error('Нужны HTTPS-адреса без паролей.');
@@ -12,7 +13,7 @@ async function connectCloud(env=process.env,{call=(method,body)=>telegramCall(en
  const webhook=new URL('/api/telegram/webhook',backend).href;
  await call('setWebhook',{url:webhook,secret_token:env.TELEGRAM_WEBHOOK_SECRET,allowed_updates:['message','pre_checkout_query'],drop_pending_updates:false});
  const existing=new Set(COMMANDS.map(c=>c.command));await call('setMyCommands',{commands:[...COMMANDS,...previous.commands.filter(c=>!existing.has(c.command))].slice(0,100)});
- const menu={type:'web_app',text:'ИГРАТЬ В LEURA',web_app:{url:frontend.href}};await call('setChatMenuButton',{menu_button:menu});
+ const menu=menuButton(frontend);await call('setChatMenuButton',{menu_button:menu});
  const actual=await call('getChatMenuButton'),info=await call('getWebhookInfo');if(actual.web_app?.url!==menu.web_app.url||info.url!==webhook)throw Error('Telegram ещё не подтвердил настройки. Нужна повторная проверка.');
  return {bot:me.username,menuConfirmed:true,webhookConfigured:true,deviceVerified:false};
 }
