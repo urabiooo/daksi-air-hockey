@@ -19,8 +19,8 @@ function stub(f){const listeners=new Map(),backs=new Set();window.__tg012={backs
  async function ready(){await page.waitForFunction(()=>window.DaksiArena&&window.LeuraOnline?.getCatalog()&&window.LeuraOnline?.getProfile());}
  async function shot(name){name=name.replace('_012_', '_'+runTag+'_');await page.screenshot({path:path.join(out,'screenshots',name),animations:'disabled'});report.screenshots.push(name);}
  await page.goto(base);await ready();
- assert.equal(await page.locator('#playerName').innerText(),'@leura_qa_daksi');assert.equal(app.store.user('tg_12012').name,'@leura_qa_daksi');
- assert.equal(await page.locator('#quickMatchBtn').isEnabled(),true);pass('verified_telegram_username_overrides_unsafe_sdk_hint');
+ assert.equal(await page.locator('#playerName').innerText(),'Дакси QA');assert.equal(app.store.user('tg_12012').name,'Дакси QA');
+ assert.equal(await page.locator('#quickMatchBtn').isEnabled(),true);pass('verified_telegram_name_overrides_unsafe_sdk_hint');
  const primary=await page.locator('#quickMatchBtn').boundingBox(),nav=await page.locator('.arena-sidebar').boundingBox();assert(primary.y+primary.height<nav.y,'Play button must be above mobile navigation');
  await shot('26_lobby_012_telegram_mobile.png');pass('telegram_safe_area_lobby_play_button_above_fold_390x844');
  for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280,height:900}]){
@@ -37,7 +37,7 @@ function stub(f){const listeners=new Map(),backs=new Set();window.__tg012={backs
   if(section==='profile'){assert.match(await page.locator('#telegramIdentityNote').innerText(),/настройках Telegram/);await shot('28_profile_012_telegram_mobile.png');}
  }
  pass('all_bot_buttons_open_the_correct_authenticated_screen');
- assert.equal(await page.locator('.case-preview').count(),4);assert.deepEqual(await page.locator('.case-preview small').allTextContents(),['60%','25%','10%','5%']);
+ assert.equal(await page.locator('.case-card').count(),3);assert.deepEqual(await page.locator('.case-card').first().locator('.case-preview small').allTextContents(),['60%','25%','10%','5%']);
  assert.equal(await page.locator('[data-buy-box="club"]').isDisabled(),true);await shot('29_roulette_012_telegram_mobile.png');pass('four_real_rewards_odds_and_disabled_live_star_payment');
  await page.locator('[data-open-box="club"]').click();await page.evaluate(()=>{const b=document.querySelector('#onlinePurchaseConfirm');b.click();b.click();});await page.locator('#rewardModal').waitFor({state:'visible'});
  const start=Date.now();await page.locator('#rewardSkip').click();await page.waitForFunction(()=>!document.querySelector('#rewardClose').disabled);assert(Date.now()-start<1000);

@@ -16,7 +16,7 @@
   }
   function hint(tg){
     const user=tg?.initDataUnsafe?.user;if(!user||typeof user!=='object')return null;
-    const name=[user.first_name,user.last_name].filter(x=>typeof x==='string').join(' ').trim()||(typeof user.username==='string'?user.username:'Игрок');
+    const name=[user.first_name,user.last_name].filter(x=>typeof x==='string').join(' ').trim()||'Игрок';
     return {name:name.slice(0,80),trusted:false};
   }
   function init(win){

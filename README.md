@@ -1,6 +1,8 @@
-# LEURA by DAKSI · 0.13.0
+# LEURA by DAKSI · 0.14.0
 
 Аэрохоккей для Telegram Mini App и браузера. Node.js 22.13+ (рекомендуется 24).
+
+Актуальный запуск и изменения: [START_HERE_014_RU.md](START_HERE_014_RU.md). Проверки: [CHECK_014_RU.md](CHECK_014_RU.md).
 
 ## Локально
 

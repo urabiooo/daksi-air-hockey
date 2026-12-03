@@ -95,3 +95,11 @@ test('Cloud handover retries only a busy lease and fails closed on database erro
  assert.equal(calls,3);await app.close();calls=0;
  await assert.rejects(startCloud(env,{retryMs:1,createStore:async()=>{calls++;throw Error('database unavailable');}}),/database unavailable/);assert.equal(calls,1);
 });
+
+test('Telegram presentation never substitutes public handles for display names',()=>{
+ const {identity}=require('../public/js/telegram_identity'),{init}=require('../public/js/telegram_bridge');
+ const tg={initDataUnsafe:{user:{first_name:'Дакси',last_name:'Игрок',username:'private_handle'}}};
+ const bridge=init({Telegram:{WebApp:tg}});assert.equal(identity(tg).name,'Дакси Игрок');assert.equal(bridge.userHint.name,'Дакси Игрок');
+ tg.initDataUnsafe.user={username:'private_handle'};
+ assert.equal(identity(tg).name,'Игрок');assert.equal(bridge.userHint.name,'Игрок');bridge.destroy();
+});

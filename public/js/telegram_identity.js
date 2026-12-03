@@ -9,7 +9,7 @@
     const u=tg?.initDataUnsafe?.user||{};
     return {
       initData:tg?.initData||'',
-      name:u.username||u.first_name||'Daksi',
+      name:[u.first_name,u.last_name].filter(v=>typeof v==='string').join(' ').trim()||'Игрок',
       photoUrl:u.photo_url||''
     };
   }
