@@ -38,8 +38,8 @@ async function start(mode,resumeID=null,invitation=null,exercise=null){
  if(ownEpoch!==epoch)return;
  practiceReceipt=crypto.randomUUID?.()||String(Date.now())+Math.random();matchID=resumeID||'';side='blue';lastView=null;lastTick=-1;inputSeq=0;resultSeen=false;connectAttempt=0;practiceElapsed=0;trail=[];frames.length=0;inputFrames.length=0;renderTimes.length=0;rtt=null;window.DaksiArenaRenderer?.reset?.(ctx);
  renderPuck={x:500,y:800,vx:0,vy:0};renderLocal={x:500,y:1270};renderRemote={x:500,y:330};
- set('scoreBlue','0');set('scoreRed','0');set('gameModeLabel',selected.label);set('matchTimer','00:00');$('#matchTimer')?.classList.remove('closing-clock');
- set('hudLocalName',window.LeuraOnline?.getProfile()?.name||'ТЫ');set('matchFormat',drill?'УПРАЖНЕНИЕ':'ДО 5 ГОЛОВ');set('hudLocalDr',practice()?'ТРЕНИРОВКА':window.LeuraOnline.getProfile().rankLabel+' · '+(window.LeuraOnline.getProfile().rating??0)+' RP');set('opponentName',practice()?'DAKSI AI':'Соперник');
+ set('scoreBlue','0');set('scoreRed','0');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('matchTimer','00:00');$('#matchTimer')?.classList.remove('closing-clock');
+ set('hudLocalName',window.LeuraOnline?.getProfile()?.name||'ТЫ');set('matchFormat',drill?'УПРАЖНЕНИЕ':'ДО 5 ГОЛОВ');set('hudLocalDr',practice()?'ТРЕНИРОВКА':window.LeuraOnline.getProfile().rankLabel+' · '+(window.LeuraOnline.getProfile().rating??0)+' RP');set('opponentName',drill?'ТРЕНАЖЁР':practice()?'DAKSI AI':'Соперник');
  $('#pauseBtn').hidden=!practice();$('#matchSettingsBtn').hidden=false;$('#rematchBtn').hidden=true;$('#countdown').classList.remove('show');$('#goalCallout').classList.remove('show');
  phase='searching';show('game');searching(practice()?'ПОДГОТОВКА АРЕНЫ':'ПОИСК СОПЕРНИКА',practice()?'До 5 голов · без рейтинга':'Только игроки · диапазон рейтинга расширяется со временем');
  connection(practice()?'Локальная игра':'Подключение…');manualClose=false;connect();
@@ -66,7 +66,7 @@ function receive(m){
  if(m.type==='searching'){phase='searching';searching(selected.mode==='friend'?'ЖДЁМ ДРУГА':'ПОИСК СОПЕРНИКА',selected.mode==='friend'?'Комната '+roomCode+' · второй игрок должен присоединиться':`Только живые игроки · диапазон ±${m.range||100} RP`);connection('В очереди');return;}
  if(m.type==='matched'){
   matchID=m.match_id;side=m.side;if(!practice())saveResume(matchID);if(requestedLeave&&socket?.readyState===1)socket.send(JSON.stringify({type:'leave'}));phase='countdown';inputSeq=0;lastTick=-1;resultSeen=false;
-  set('hudOpponentKind',practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'ЖИВОЙ ИГРОК');set('gameModeLabel',selected.label);set('opponentName',m.opponent|| (practice()?'DAKSI AI':'Соперник'));
+  set('hudOpponentKind',drill?'УПРАЖНЕНИЕ':practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'ЖИВОЙ ИГРОК');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent|| (practice()?'DAKSI AI':'Соперник'));
   if(!m.reconnect)window.LeuraCompetitive?.intro(m.players,side,practice(),selected.mode==='friend');
   $('#countdown').classList.add('show');set('countdown','ГОТОВ?');endSearch();connection(practice()?'Локальная игра':'Матч найден');return;
  }
@@ -76,7 +76,7 @@ function receive(m){
   if(m.match_id!==matchID&&matchID)return;if((m.tick??0)<lastTick)return;
   matchID=m.match_id;lastTick=m.tick??0;inputSeq=Math.max(inputSeq,Number.isSafeInteger(m.input_ack)?m.input_ack:0);lastSnapshotAt=performance.now();side=m.side||side;
   const prev=lastView;lastView=C.toViewSnapshot(m,W,H);phase=lastView.phase;
-  set('scoreBlue',lastView.localScore);set('scoreRed',lastView.remoteScore);set('opponentName',m.opponent||(practice()?'DAKSI AI':'Соперник'));
+  set('scoreBlue',lastView.localScore);set('scoreRed',lastView.remoteScore);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent||(practice()?'DAKSI AI':'Соперник'));
   if(practice()&&Number.isFinite(m.elapsed))practiceElapsed=m.elapsed;
   if(!practice())set('matchTimer',time(m.elapsed||0));
   if(m.drill){set('drillReadout',m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else $('#drillReadout').hidden=true;

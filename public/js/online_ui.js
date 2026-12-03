@@ -355,7 +355,7 @@
   }
   function setSupply(name) {
     if(!['items','cases','wallet','club','gifts'].includes(name))return;
-    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Рулетка',wallet:'Лэйры',club:'LEURA CLUB',gifts:'Подарки'})[name];
+    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Кейсы',wallet:'Лэйры',club:'LEURA CLUB',gifts:'Подарки'})[name];
     for(const part of ['items','cases','wallet','club','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
     $$('[data-supply]').forEach(button=>{button.classList.toggle('active',button.dataset.supply===name);button.setAttribute('aria-pressed',String(button.dataset.supply===name));});
     if(name==='cases')loadCases();
