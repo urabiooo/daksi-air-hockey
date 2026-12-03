@@ -28,7 +28,7 @@ function translate(sql){
  for(let i=0;i<sql.length;i++){const ch=sql[i];if(ch==="'"){out+=ch;if(quoted&&sql[i+1]==="'"){out+=sql[++i];continue;}quoted=!quoted;}else out+=ch==='?'&&!quoted?'$'+(++n):ch;}
  return out;
 }
-async function createPostgresDatabase({connectionString=process.env.DATABASE_URL,pool:injectedPool,ssl,exclusive=true,initialize=true,onLeaseLost=()=>{}}={}){
+async function createPostgresDatabase({connectionString=process.env.DATABASE_URL,pool:injectedPool,ssl,exclusive=true,initialize=true,recoverMatches=true,onLeaseLost=()=>{}}={}){
  if(!injectedPool&&!connectionString)throw Error('DATABASE_URL обязателен для облачного сервера.');
  const pool=injectedPool||new Pool({connectionString,max:5,connectionTimeoutMillis:10000,idleTimeoutMillis:30000,statement_timeout:15000,...(ssl?{ssl}:{})});
  const context=new AsyncLocalStorage();let lease,closed=false,leaseLost=false;
@@ -38,7 +38,7 @@ async function createPostgresDatabase({connectionString=process.env.DATABASE_URL
  try{
   if(exclusive){lease=await pool.connect();const lock=await lease.query('SELECT pg_try_advisory_lock(17762,1) AS acquired');lease.on?.('error',lost);if(!lock.rows[0].acquired)throw Error('Другой сервер LEURA уже использует эту базу. Сначала останови его.');}
   const c=await pool.connect();try{await c.query('BEGIN');if(initialize){await c.query(SCHEMA);for(const table of ['users','sessions','receipts','matches','history','audit','boxes','invoices','meta','rating_migrations'])await c.query(`ALTER TABLE leura.${table} ENABLE ROW LEVEL SECURITY`);}
- await c.query("UPDATE leura.matches SET status='interrupted',result=$1 WHERE status='active'",[JSON.stringify({reason:'server_restart',void:true})]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+ if(recoverMatches)await c.query("UPDATE leura.matches SET status='interrupted',result=$1 WHERE status='active'",[JSON.stringify({reason:'server_restart',void:true})]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }catch(e){lease?.release(true);await pool.end();throw e;}
  async function withClient(fn){if(leaseLost)throw Error('Потеряно соединение, удерживающее игровой сервер. Требуется перезапуск.');const current=context.getStore();if(current)return fn(current);const c=await pool.connect();try{await c.query('SET search_path TO leura, pg_catalog');return await fn(c);}finally{c.release();}}
  async function query(sql,args=[]){return withClient(c=>c.query(translate(sql),args));}

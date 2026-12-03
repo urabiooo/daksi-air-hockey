@@ -1,0 +1,14 @@
+[
+  {
+    "check": "frontend",
+    "status": 403
+  },
+  {
+    "check": "config",
+    "status": 403
+  },
+  {
+    "check": "invalid-webhook",
+    "status": 403
+  }
+]

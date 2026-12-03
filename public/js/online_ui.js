@@ -74,7 +74,7 @@
     if (rankButton) rankButton.disabled = !loggedIn;
     const pill = $('#connectionPill');
     if (pill) {
-      pill.textContent = loggedIn ? me.dev ? 'ЛОКАЛЬНЫЙ ТЕСТ' : 'АККАУНТ ПОДКЛЮЧЁН' : 'СЕРВЕР НЕДОСТУПЕН';
+      pill.textContent = loggedIn ? me.dev ? 'ЛОКАЛЬНЫЙ ТЕСТ' : 'АККАУНТ ПОДКЛЮЧЁН' : connected ? 'ВОЙТИ ЧЕРЕЗ TELEGRAM' : 'СЕРВЕР НЕДОСТУПЕН';
       pill.classList.toggle('is-offline', !loggedIn); pill.classList.toggle('is-dev', !!me?.dev);
     }
     if ($('#lobbyConnection')) $('#lobbyConnection').textContent = loggedIn ? me.dev ? 'ТЕСТОВЫЙ СЕРВЕР' : 'PVP ОНЛАЙН' : 'ТРЕНИРОВКА ДОСТУПНА';
@@ -104,7 +104,8 @@
       try {
         await window.LeuraTelegramReady;
         if(retrySDK&&window.LeuraTelegramLoader?.status().expected&&window.LeuraTelegramLoader.status().state!=='ready')await window.LeuraTelegramLoader.retry();
-        health = await request('/api/health');
+        if ($('#connectionPill')) $('#connectionPill').textContent='ПОДКЛЮЧЕНИЕ…';
+        health = await request('/api/health', {timeout:90000});
         const initData = window.Telegram?.WebApp?.initData;
         const sdk=window.LeuraTelegramLoader?.status();
         if(sdk?.expected&&sdk.state!=='ready')throw new Error('Интерфейс Telegram не загрузился. Нажми «Проверить снова» или заново открой Mini App из бота.');

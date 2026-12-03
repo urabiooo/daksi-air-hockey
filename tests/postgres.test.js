@@ -34,3 +34,15 @@ test('PostgreSQL server: two WebSocket players, timed result, failed save retrie
  const [ra,rb]=await Promise.all([play(a.token),play(b.token)]);assert.equal(ra.match_id,rb.match_id);assert.equal(ra.reason,'timeout');assert.equal(writes,2);assert.equal((await api('/api/history',a.token)).matches.length,1);assert.equal((await api('/api/me',a.token)).balance,645);
  }finally{if(app)await app.close();else await s.close();}
 });
+test('SQLite migration preserves wallet and refuses nonempty target without changes',async()=>{
+ const {createStore}=require('../server/store'),{migrate}=require('../scripts/migrate-sqlite-to-postgres');
+ const dir=mkdtempSync(path.join(tmpdir(),'leura-migration-')),file=path.join(dir,'source.sqlite'),pgdir=path.join(dir,'target');
+ let local=createStore(file), target;
+ try{
+  const u=local.createUser({id:'migration-fixture',name:'Migration fixture',dev:true});local.db.prepare('UPDATE users SET balance=731 WHERE id=?').run(u.id);local.close();local=null;
+  target=await open(pgdir);await target.close();target=null;
+  const count=await migrate(file,{pool:poolFor(new PGlite(pgdir)),exclusive:false});assert.equal(count.users,1);
+  await assert.rejects(migrate(file,{pool:poolFor(new PGlite(pgdir)),exclusive:false}),/не пуста/);
+  target=await open(pgdir);assert.equal((await target.user(u.id)).balance,731);
+ }finally{local?.close();await target?.close();rmSync(dir,{recursive:true,force:true});}
+});
