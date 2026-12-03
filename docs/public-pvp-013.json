@@ -1,0 +1,146 @@
+[
+  {
+    "id": "qa-013-0",
+    "result": {
+      "type": "result",
+      "match_id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+      "side": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 4,
+        "red": 2
+      },
+      "delta": 0,
+      "reward": 30,
+      "rating": 0,
+      "record": {
+        "id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+        "at": 1796312615840,
+        "opponent": "QA 0.13 1",
+        "opponent_id": "qa-013-1",
+        "opponentRating": 0,
+        "opponentRank": "Нов 1",
+        "scoreFor": 2,
+        "scoreAgainst": 4,
+        "won": false,
+        "draw": false,
+        "delta": 0,
+        "ratingBefore": 0,
+        "ratingAfter": 0,
+        "rankBefore": "Нов 1",
+        "rankAfter": "Нов 1",
+        "reward": 30,
+        "reason": "timeout",
+        "elapsed": 180,
+        "void": false,
+        "ratingSystem": 2,
+        "ratingRule": "loss",
+        "penalty": false
+      },
+      "reason": "timeout",
+      "void": false
+    },
+    "frames": 4575,
+    "seconds": 204.3,
+    "history": {
+      "matches": [
+        {
+          "id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+          "at": 1796312615840,
+          "opponent": "QA 0.13 1",
+          "opponent_id": "qa-013-1",
+          "opponentRating": 0,
+          "opponentRank": "Нов 1",
+          "scoreFor": 2,
+          "scoreAgainst": 4,
+          "won": false,
+          "draw": false,
+          "delta": 0,
+          "ratingBefore": 0,
+          "ratingAfter": 0,
+          "rankBefore": "Нов 1",
+          "rankAfter": "Нов 1",
+          "reward": 30,
+          "reason": "timeout",
+          "elapsed": 180,
+          "void": false,
+          "ratingSystem": 2,
+          "ratingRule": "loss",
+          "penalty": false
+        }
+      ]
+    }
+  },
+  {
+    "id": "qa-013-1",
+    "result": {
+      "type": "result",
+      "match_id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+      "side": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 4,
+        "red": 2
+      },
+      "delta": 8,
+      "reward": 80,
+      "rating": 8,
+      "record": {
+        "id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+        "at": 1796312615840,
+        "opponent": "QA 0.13 0",
+        "opponent_id": "qa-013-0",
+        "opponentRating": 0,
+        "opponentRank": "Нов 1",
+        "scoreFor": 4,
+        "scoreAgainst": 2,
+        "won": true,
+        "draw": false,
+        "delta": 8,
+        "ratingBefore": 0,
+        "ratingAfter": 8,
+        "rankBefore": "Нов 1",
+        "rankAfter": "Нов 1",
+        "reward": 80,
+        "reason": "timeout",
+        "elapsed": 180,
+        "void": false,
+        "ratingSystem": 2,
+        "ratingRule": "win",
+        "penalty": false
+      },
+      "reason": "timeout",
+      "void": false
+    },
+    "frames": 4575,
+    "seconds": 204.35,
+    "history": {
+      "matches": [
+        {
+          "id": "ae96c61a-8ff9-4a06-96a7-d1fbec4c0a88",
+          "at": 1796312615840,
+          "opponent": "QA 0.13 0",
+          "opponent_id": "qa-013-0",
+          "opponentRating": 0,
+          "opponentRank": "Нов 1",
+          "scoreFor": 4,
+          "scoreAgainst": 2,
+          "won": true,
+          "draw": false,
+          "delta": 8,
+          "ratingBefore": 0,
+          "ratingAfter": 8,
+          "rankBefore": "Нов 1",
+          "rankAfter": "Нов 1",
+          "reward": 80,
+          "reason": "timeout",
+          "elapsed": 180,
+          "void": false,
+          "ratingSystem": 2,
+          "ratingRule": "win",
+          "penalty": false
+        }
+      ]
+    }
+  }
+]
