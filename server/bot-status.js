@@ -33,6 +33,11 @@ function createBotStatus({token,publicUrl,frontendUrl,call,now=Date.now,delay=ms
   }
   return {
     refresh(){if(!inFlight)inFlight=check().finally(()=>inFlight=null);return inFlight;},
+    refreshIfDue(){
+      const stamp=menu?.at??webhook?.at??api?.at;
+      if(stamp!==undefined && now()-stamp<(menu?.ok ? 240000 : 30000))return Promise.resolve();
+      return this.refresh();
+    },
     received(){lastDelivery=now();},
     apply(result){
       const fresh=x=>x&&now()-x.at<300000;

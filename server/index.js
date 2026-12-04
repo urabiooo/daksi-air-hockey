@@ -91,6 +91,7 @@ function createApp(options = {}) {
   } catch {}
   if (!packs.length) packs = PACKS;
   const callTelegram = options.telegramCall || ((...args) => require('./telegram.js').telegramCall(...args));
+  const originStatus = options.originStatus;
   const botStatus = require('./bot-status').createBotStatus({token,publicUrl,frontendUrl:env.MINI_APP_URL,call:(method,body,config)=>callTelegram(token,method,body,config)});
   const grace = options.reconnectGraceMs ?? 30000;
   const botWaitMs = options.botWaitMs ?? 10000;
@@ -273,7 +274,7 @@ function createApp(options = {}) {
         };
       }
     } catch {}
-    return botStatus.apply(result);
+    botStatus.apply(result);return originStatus ? originStatus.apply(result) : result;
   }
   async function handle(req, res) {
     try {
@@ -295,6 +296,10 @@ function createApp(options = {}) {
       const url = new URL(req.url, 'http://localhost'),
         route = url.pathname;
       if(route==='/api/ready'&&req.method==='GET'){await store.db.prepare('SELECT 1 AS ok').get();return json(res,200,{ok:!closing,storage:store.db.kind||'sqlite'});}
+      if (route === '/api/connection-status' && req.method === 'GET') {
+        if (originStatus) await Promise.all([originStatus.refresh(),botStatus.refreshIfDue()]);
+        return json(res,200,health());
+      }
       if (route === '/api/health' && req.method === 'GET') return json(res, 200, health());
       if (route === '/api/shop' && req.method === 'GET') return json(res, 200, {
         enabled: true,
@@ -1105,6 +1110,7 @@ function createApp(options = {}) {
     close,
     health,
     verifyBot: () => background(botStatus.refresh()),
+    verifyOrigin: () => originStatus && background(originStatus.refresh()),
     handle,
     address: () => server.address(),
     rooms,

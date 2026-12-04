@@ -518,7 +518,7 @@
   async function diagnostics() {
     if ($('#settingsModal')) $('#settingsModal').hidden = true;
     renderDiagnostics();openModal('networkModal');
-    try{health=await request('/api/health');}catch(error){lastError=error.message;}
+    try{health=await request('/api/connection-status',{timeout:45000});}catch(error){lastError=error.message;}
     renderDiagnostics();renderAccount();
   }
   async function loadAdmin() {
