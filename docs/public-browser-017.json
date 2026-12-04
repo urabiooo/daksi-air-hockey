@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-04",
+  "url": "https://leura-daksi.onrender.com/?v=0.17.0",
+  "client": "Remote Chrome, ordinary public browser session",
+  "displayedVersion": "LEURA HOCKEY CLUB · 0.17.0",
+  "verified": [
+    "Public HTTPS navigation rendered the game lobby",
+    "Court photograph, mode selection, branding and buttons rendered",
+    "Lobby displayed the Telegram link to t.me/test_daksi_bot",
+    "Practice button launched match introduction, then the canvas with both paddles and a moving puck",
+    "Mouse drag moved the right blue paddle from near (1135,468) to (991,585)",
+    "AI scored; HUD showed 0:1 and 00:10",
+    "Pause displayed its overlay; resume dismissed it; exit returned to the lobby"
+  ],
+  "performanceObservation": {
+    "scope": "Cloud browser during short smoke test; not a physical device benchmark. One remote pointer gesture.",
+    "observedFpsRangeDuringPlay": [14, 25],
+    "finalHudFrameP95Ms": 16.8,
+    "finalHudRenderP95Ms": 0.2,
+    "singleGestureHandlerToDrawMs": 186.6
+  },
+  "productionAccountLogin": false,
+  "paymentsOrRewardsRequested": false,
+  "telegramDeviceLaunchTested": false,
+  "success": true
+}

@@ -1,0 +1,306 @@
+{
+  "checkedAt": "2026-12-04T15:32:29.263463+00:00",
+  "origin": "https://leura-daksi.onrender.com",
+  "deployedCommit": "f2e16371c11bbf2ad607af87058af952eab3f69d",
+  "http": 200,
+  "htmlMatchesRelease": true,
+  "release": "0.17.0",
+  "database": {
+    "ok": true,
+    "storage": "postgres"
+  },
+  "bot": {
+    "configured": true,
+    "ready": true,
+    "status": "last_probe_passed",
+    "hint": "Bot API ответил на getMe. Доставка команд и открытие игры проверяются отдельно.",
+    "checked_at": "2026-12-04T15:31:16.112Z"
+  },
+  "webhook": {
+    "configured": true,
+    "ready": true,
+    "status": "webhook_configured",
+    "hint": "Telegram подтвердил адрес webhook. Получение /start на конкретном устройстве этим не подтверждено.",
+    "checked_at": "2026-12-04T15:31:16.147Z",
+    "pending_updates": 0
+  },
+  "globalBotMenu": {
+    "ready": false,
+    "status": "unconfirmed",
+    "checked_at": "2026-12-04T15:31:18.011Z",
+    "observed": {
+      "origin": "https://leura-daksi.onrender.com",
+      "version": "0.16.0"
+    },
+    "hint": "Telegram принял обновление, но повторное чтение общей кнопки возвращает другое значение."
+  },
+  "payments": {
+    "enabled": false,
+    "status": "disabled"
+  },
+  "deviceTested": false,
+  "assets": [
+    {
+      "path": "/js/runtime-config.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 183,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-1.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 5454,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-2.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 6178,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-3.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 38734,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-league.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 34506,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-match.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 13450,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-competitive.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 21711,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-telegram.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 12852,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-comfort.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 6332,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-modes.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 10592,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-arena-017.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 6769,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-sections-017.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 20221,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-case-017.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 7009,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/style-club.css",
+      "status": 200,
+      "mime": "text/css",
+      "bytes": 15633,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/telegram_loader.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 2099,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/telegram_identity.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 1599,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/camera.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 2062,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/client_helpers.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 4649,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/modes.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 3869,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/physics.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 15882,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/presentation.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 3652,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/practice_socket.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 10245,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/bootstrap.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 3069,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/economy.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 16708,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/renderer.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 17596,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/ranks.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 4720,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/competitive_ui.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 6844,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/reward_animation.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 4311,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/online_ui.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 56488,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/comfort.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 4460,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/social.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 2394,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/game.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 31486,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/telegram_bridge.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 10028,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/js/arena_ui.js",
+      "status": 200,
+      "mime": "text/javascript",
+      "bytes": 16062,
+      "identicalToRelease": true
+    },
+    {
+      "path": "/assets/club-court.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 45118,
+      "identicalToRelease": true
+    }
+  ],
+  "telegramEntryPaths": [
+    {
+      "query": "?launch=telegram&v=0.16.0",
+      "status": 200,
+      "htmlMatchesRelease": true
+    },
+    {
+      "query": "?launch=telegram&v=0.17.0",
+      "status": 200,
+      "htmlMatchesRelease": true
+    },
+    {
+      "query": "?launch=telegram&v=0.17.0&leura=cases",
+      "status": 200,
+      "htmlMatchesRelease": true
+    }
+  ]
+}

@@ -1,16 +1,18 @@
-# LEURA by DAKSI · 0.14.0
+# LEURA by DAKSI 0.17.0
 
-Аэрохоккей для Telegram Mini App и браузера. Node.js 22.13+ (рекомендуется 24).
+Для игры в Telegram открой [@test_daksi_bot](https://t.me/test_daksi_bot), отправь `/start` и нажми кнопку игры в ответе. Если окно предыдущей версии открыто, сначала закрой его.
 
-Актуальный запуск и изменения: [START_HERE_014_RU.md](START_HERE_014_RU.md). Проверки: [CHECK_014_RU.md](CHECK_014_RU.md).
+Для тренировки на компьютере открой [браузерную версию](https://leura-daksi.onrender.com/) или файл `LEURA_PLAY.html` из распакованного ZIP.
+
+[Управление, кейсы и инструкция по запуску](START_HERE_017_RU.md) · [Проверки версии 0.17.0](CHECK_017_RU.md)
 
 ## Локально
 
-`npm ci`, затем `npm start`. Открыть http://127.0.0.1:8787. Локальный тестовый аккаунт отделён от Telegram-экономики. Настройка бота: `npm run setup:telegram`; токен хранится только в `.env`.
+Установи Node.js 24. В папке с `package.json` выполни `npm ci`, затем `npm start`. Открой http://127.0.0.1:8787. Локальный тестовый аккаунт отделён от Telegram-экономики. Настройка бота: `npm run setup:telegram`; токен хранится только в `.env`.
 
 ## Облако
 
-Сервер: `npm ci --omit=dev`, `npm run start:cloud`. Нужны `DATABASE_URL`, `BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_URL` (на Render подставляется `RENDER_EXTERNAL_URL`). Для отдельного frontend указать `MINI_APP_URL` и `FRONTEND_ORIGINS`, а в `public/js/runtime-config.js` только публичный API origin.
+Сервер: `npm ci --omit=dev`, `npm run start:cloud`. Нужны `DATABASE_URL`, `BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_URL` (на Render подставляется `RENDER_EXTERNAL_URL`). Облачный процесс публикует игру и API на одном адресе и использует его для кнопки Mini App.
 
 PostgreSQL: отдельная роль `leura_server` и закрытая схема `leura`; администратор один раз применяет `deploy/schema.sql`. Runtime имеет доступ только к этой схеме, без администраторских прав. Использовать session pooler на 5432, не transaction pooler. SQLite на бесплатном Render запрещён: его диск временный.
 
