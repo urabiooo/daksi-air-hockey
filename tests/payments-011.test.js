@@ -13,17 +13,18 @@ async function setup(t){
  return{app,api,a,calls,webhook};
 }
 function payment(order,charge='fixture-charge'){return{message:{from:{id:7011},successful_payment:{currency:'XTR',total_amount:order.stars,invoice_payload:order.payload,telegram_payment_charge_id:charge}}};}
-test('1 Star roulette invoice settles once; paid client signal alone grants nothing; tampered payment rejected',async t=>{
+test('Historical 1 Star case invoice still settles once during free event; new paid cases are blocked',async t=>{
  const{app,api,a,calls,webhook}=await setup(t),key=randomUUID();
- const buy=()=>api('/api/shop/invoice',a.token,{box_id:'club',stars:0,chips:999999},{'Idempotency-Key':key});
- const[first,second]=await Promise.all([buy(),buy()]);assert.equal(first.status,200);assert.equal(first.data.order_id,second.data.order_id);
- const order=app.store.db.prepare('SELECT * FROM invoices').get();assert.equal(order.stars,1);assert.equal(order.chips,0);assert.equal(calls[0].payload.currency,'XTR');assert.equal(calls[0].payload.prices[0].amount,1);
+ const refused=await api('/api/shop/invoice',a.token,{box_id:'club'},{'Idempotency-Key':key});assert.equal(refused.status,409);assert.equal(refused.data.code,'case_is_free');assert.equal(calls.length,0);
+ const oldBox={...require('../server/store').BOXES[0],price:250,stars:1,free:false};
+ app.store.createInvoice(a.user,key,{action:'invoice_box',box_id:'club'},{kind:'box',box:oldBox});
+ const order=app.store.db.prepare('SELECT * FROM invoices').get();assert.equal(order.stars,1);assert.equal(order.chips,0);
  assert.equal(app.store.user(a.user.id).balance,600);assert.equal(app.store.boxHistory(a.user.id).length,0);
  const bad=payment(order);bad.message.successful_payment.total_amount=2;assert.equal((await webhook(bad)).status,400);
  const forgery=payment(order);forgery.message.from.id=999;assert.equal((await webhook(forgery)).status,400);
  const paid=payment(order);assert.equal((await webhook(paid)).status,200);const reward=app.store.boxHistory(a.user.id)[0];assert.equal(reward.currency,'XTR');assert.equal(reward.spent,1);assert.equal(reward.order_id,order.id);
  const before=app.store.user(a.user.id);assert.equal((await webhook(paid)).status,200);assert.equal(app.store.boxHistory(a.user.id).length,1);assert.deepEqual(app.store.user(a.user.id),before);
- const resumed=(await buy()).data;assert.equal(resumed.paid,true);assert.equal(resumed.fulfillment.id,reward.id);assert.equal(app.store.user(a.user.id).balance,600);
+ const resumed=(await api('/api/shop/invoice',a.token,{box_id:'club'},{'Idempotency-Key':key})).data;assert.equal(resumed.paid,true);assert.equal(resumed.fulfillment.id,reward.id);assert.equal(app.store.user(a.user.id).balance,600);
 });
 test('Stars-to-layrs credits expected pack once; a charge cannot fulfill a second order',async t=>{
  const{app,api,a,webhook}=await setup(t);
@@ -37,7 +38,7 @@ test('Stars-to-layrs credits expected pack once; a charge cannot fulfill a secon
 });
 test('checkout locks an order to one query; duplicate query can retry and wrong amount is refused',async t=>{
  const{app,api,a,calls,webhook}=await setup(t);
- await api('/api/shop/invoice',a.token,{box_id:'club'},{'Idempotency-Key':randomUUID()});const order=app.store.db.prepare('SELECT * FROM invoices').get();
+ await api('/api/shop/invoice',a.token,{pack_id:'layrs_250'},{'Idempotency-Key':randomUUID()});const order=app.store.db.prepare('SELECT * FROM invoices').get();
  const q={id:'checkout1',from:{id:7011},currency:'XTR',total_amount:1,invoice_payload:order.payload};
  await webhook({pre_checkout_query:q});assert.equal(calls.at(-1).payload.ok,true);
  await webhook({pre_checkout_query:q});assert.equal(calls.at(-1).payload.ok,true);

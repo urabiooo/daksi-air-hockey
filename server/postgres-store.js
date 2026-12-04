@@ -208,7 +208,7 @@ async function createPostgresStore(options = {}) {
     const reward = box.rewards.find(r => (total += r.probability) > roll) || box.rewards.at(-1),
       item = CATALOG.find(i => i.id === reward.item_id);
     const duplicate = u.owned.includes(item.id),
-      refund = duplicate ? Math.floor(item.price * .25) : 0;
+      refund = duplicate && currency !== 'promo' ? Math.floor(item.price * .25) : 0;
     if (!duplicate) u.owned.push(item.id);
     await db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost, refund, JSON.stringify(u.owned), id);
     const result = {
@@ -238,7 +238,7 @@ async function createPostgresStore(options = {}) {
  async function openBox(id,boxId,key,useInventory=false){return await idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},async ()=>{
   const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
   if(useInventory){const u=await user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
-  return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:undefined),user:await user(id)};
+  return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:await user(id)};
  });}
   async function gift(id, recipientId, itemId, key) {
     return await idempotent(id, key, {
@@ -277,7 +277,7 @@ async function createPostgresStore(options = {}) {
   const roster=context.roster||{blue,red};
   if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
   await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
-  await db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked'}));
+  await db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked',bots:context.bots||{}}));
  });}
  async function finishMatch(id,result){return await tx(async ()=>{
   const m=await db.prepare('SELECT * FROM matches WHERE id=?').get(id);if(!m)fail(404,'Матч не найден.');
@@ -285,8 +285,9 @@ async function createPostgresStore(options = {}) {
   const metadata=JSON.parse((await db.prepare('SELECT value FROM meta WHERE key=?').get('match:'+id))?.value||'{}');
   const roster=metadata.roster||{blue:m.blue_id,red:m.red_id},mode=Modes.get(metadata.mode||'ranked');
   const at=Date.now(),data={...result,id,at,mode:mode.id,roster,ratingSystem:Ranks.VERSION,players:{}},users={};
-  for(const [slot,uid] of Object.entries(roster))users[slot]=await user(uid);
+  for(const [slot,uid] of Object.entries(roster))users[slot]=metadata.bots?.[slot]||await user(uid);
   for(const [slot,u] of Object.entries(users)){
+   if(u.is_bot)continue;
    const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
    const previous=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});

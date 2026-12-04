@@ -27,10 +27,10 @@ function change({rating=0,opponentRating=0,won=false,draw=false,voided=false,rea
  if(voided||draw)return {delta:0,rule:voided?'void':'draw',penalty:false};
  if(won){
   const normal=Math.max(2,8-Math.floor(Math.max(0,rating-opponentRating)/80));
-  const short=['forfeit','disconnect'].includes(reason)&&Number.isFinite(elapsed)&&elapsed<60;
+  const short=['forfeit','disconnect','afk'].includes(reason)&&Number.isFinite(elapsed)&&elapsed<60;
   return {delta:short?Math.min(2,normal):normal,rule:short?'short_match_win':'win',penalty:false};
  }
- const early=reason==='forfeit'&&rating>=TIERS[6].base&&Number.isFinite(elapsed)&&elapsed>=0;
+ const early=['forfeit','afk'].includes(reason)&&rating>=TIERS[6].base&&Number.isFinite(elapsed)&&elapsed>=0;
  const penalty=early?(elapsed<=10?9:elapsed<=60?6:0):0;
  const cap=Math.min(5,rank(rating).tierIndex+2);
  const loss=penalty||Math.max(1,cap-Math.floor(Math.max(0,opponentRating-rating)/100));
@@ -46,6 +46,6 @@ const TITLES=Object.freeze([
  ...TIERS.slice(4).map(t=>({id:'rank_'+t.id,name:({astron:'Рождённый в звёздах',neroy:'За гранью реакции',nano:'Наноимпульс',hyper_nano:'Скорость света',champion:'Имя на арене',hyper_champion:'Выше легенд'})[t.id],description:'Достигни ранга '+t.name,stat:'peakRating',need:t.base,color:t.color}))
 ]);
 function titles(stats={}){return TITLES.map(t=>({...t,unlocked:(stats[t.stat]||0)>=t.need,current:Math.min(t.need,stats[t.stat]||0)}));}
-const RULE_LABELS={win:'Победа',loss:'Поражение',draw:'Ничья · рейтинг сохранён',void:'Матч отменён',short_match_win:'Раннее завершение · награда ограничена',early_exit_10:'Ранний выход до 10 секунд',early_exit_60:'Ранний выход до минуты',repeated_pair:'Лимит 3 рейтинговых матчей с этим соперником за сутки'};
+const RULE_LABELS={teammate_afk:'Союзник бездействовал · твой рейтинг сохранён',win:'Победа',loss:'Поражение',draw:'Ничья · рейтинг сохранён',void:'Матч отменён',short_match_win:'Раннее завершение · награда ограничена',early_exit_10:'Ранний выход до 10 секунд',early_exit_60:'Ранний выход до минуты',repeated_pair:'Лимит 3 рейтинговых матчей с этим соперником за сутки'};
 return Object.freeze({VERSION,TIERS,TOTAL_STAGES,rank,change,range,TITLES,titles,RULE_LABELS});
 });

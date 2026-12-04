@@ -1,4 +1,4 @@
-Актуальное обновление: **0.15.1**. Инструкция: [START_HERE_0151_RU.md](START_HERE_0151_RU.md).
+Актуальное обновление: **0.16.0**. Инструкция: [START_HERE_016_RU.md](START_HERE_016_RU.md).
 
 # LEURA 0.15 · Telegram Mini App
 

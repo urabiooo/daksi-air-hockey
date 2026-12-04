@@ -1,0 +1,160 @@
+{
+  "version": "0.16.0",
+  "scope": "Fixed-step server simulation, not device FPS or human skill study",
+  "matches": [
+    {
+      "seed": 100,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 86.88333333333334,
+      "reason": "goals"
+    },
+    {
+      "seed": 101,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "seconds": 72.74166666666666,
+      "reason": "goals"
+    },
+    {
+      "seed": 102,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 37.44166666666667,
+      "reason": "goals"
+    },
+    {
+      "seed": 103,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "seconds": 54.65,
+      "reason": "goals"
+    },
+    {
+      "seed": 104,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 59.425,
+      "reason": "goals"
+    },
+    {
+      "seed": 105,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "seconds": 67.16666666666667,
+      "reason": "goals"
+    },
+    {
+      "seed": 106,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 98.95833333333333,
+      "reason": "goals"
+    },
+    {
+      "seed": 107,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "seconds": 66.88333333333334,
+      "reason": "goals"
+    },
+    {
+      "seed": 108,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 62.141666666666666,
+      "reason": "goals"
+    },
+    {
+      "seed": 109,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 1,
+        "red": 5
+      },
+      "seconds": 42.375,
+      "reason": "goals"
+    },
+    {
+      "seed": 110,
+      "highSide": "blue",
+      "winner": "blue",
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "seconds": 99.65,
+      "reason": "goals"
+    },
+    {
+      "seed": 111,
+      "highSide": "red",
+      "winner": "red",
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "seconds": 187.23333333333332,
+      "reason": "goals"
+    }
+  ],
+  "performance": [
+    {
+      "mode": "ranked",
+      "samples": 14000,
+      "p95_ms": 0.009323999999992338,
+      "mean_ms": 0.010253997357143215
+    },
+    {
+      "mode": "duo",
+      "samples": 14000,
+      "p95_ms": 0.017305999999962296,
+      "mean_ms": 0.016572611285714262
+    },
+    {
+      "mode": "ricochet_duo",
+      "samples": 14000,
+      "p95_ms": 0.014081000000032873,
+      "mean_ms": 0.011763077571428053
+    }
+  ],
+  "highLevelWins": 12,
+  "lowLevelWins": 0
+}

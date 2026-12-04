@@ -13,6 +13,8 @@ const BOXES=[{id:'club',name:'Импульс',description:'Одна рулетк
 BOXES.push({id:'neon',name:'Неон',description:'Следы шайбы. Дубликат: 25% цены предмета.',price:350,stars:1,rewards:[{item_id:'trail-photon',probability:.55},{item_id:'trail-plasma',probability:.35},{item_id:'trail-flare',probability:.10}]},{id:'arena',name:'Арена',description:'Покрытия поля. Только оформление, без преимущества.',price:400,stars:1,rewards:[{item_id:'arena-dusk',probability:.55},{item_id:'arena-frost',probability:.35},{item_id:'arena-circuit',probability:.10}]});
 Object.assign(BOXES[0],{rarity:'Редкий',color:'#89b9e5'});Object.assign(BOXES[1],{rarity:'Эпический',color:'#bb95ef'});Object.assign(BOXES[2],{rarity:'Эпический',color:'#79cbdc'});
 BOXES.push(...[{"id": "titan", "name": "Титан", "rarity": "Редкий", "color": "#7aa9e4", "price": 300, "stars": 1, "description": "Матовые биты новой коллекции. Дубликат возвращает 25% цены.", "rewards": [{"item_id": "paddle-nova", "probability": 0.4}, {"item_id": "paddle-copper", "probability": 0.35}, {"item_id": "paddle-cobalt", "probability": 0.2}, {"item_id": "paddle-eclipse", "probability": 0.05}]}, {"id": "elite", "name": "Элита", "rarity": "Легендарный", "color": "#edc981", "price": 900, "stars": 1, "description": "Коллекции ROYAL, ECLIPSE и AURORA. Все предметы доступны и в магазине.", "rewards": [{"item_id": "paddle-eclipse", "probability": 0.35}, {"item_id": "trail-royal", "probability": 0.3}, {"item_id": "arena-royal", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.1}, {"item_id": "trail-aurora", "probability": 0.05}]}, {"id": "aurora", "name": "Аврора", "rarity": "Мифический", "color": "#b4f7de", "price": 1200, "stars": 1, "description": "Северная палитра: нефрит, прилив и редкое сияние.", "rewards": [{"item_id": "paddle-jade", "probability": 0.3}, {"item_id": "trail-tide", "probability": 0.3}, {"item_id": "arena-aurora", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.15}, {"item_id": "trail-aurora", "probability": 0.05}]}]);
+// Temporary free event. Old receipts and paid invoice products remain immutable.
+for(const box of BOXES)Object.assign(box,{regular_price:box.price,price:0,free:true,description:'Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.'});
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
 const SEASON={id:'2026-preseason',title:'Предсезон · Восхождение',endsAt:null,rewards:Ranks.TITLES.filter(t=>t.stat==='peakRating').map(t=>({title:t.name,rating:t.need})),note:'Титулы за достигнутый ранг остаются в коллекции. Сброс рейтинга и призовой фонд пока не объявлены.'};
 const league=Ranks.rank;
@@ -83,7 +85,7 @@ function createStore(filename='data/leura.sqlite'){
   if(u.balance<cost)fail(409,'Недостаточно лэйров.','insufficient_funds');
   const roll=randomInt(1000000)/1000000;let total=0;
   const reward=box.rewards.find(r=>(total+=r.probability)>roll)||box.rewards.at(-1),item=CATALOG.find(i=>i.id===reward.item_id);
-  const duplicate=u.owned.includes(item.id),refund=duplicate?Math.floor(item.price*.25):0;
+  const duplicate=u.owned.includes(item.id),refund=duplicate&&currency!=='promo'?Math.floor(item.price*.25):0;
   if(!duplicate)u.owned.push(item.id);
   db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost,refund,JSON.stringify(u.owned),id);
   const result={ok:true,id:randomUUID(),at:Date.now(),box_id:box.id,item,duplicate,refund,probability:reward.probability,currency,spent,order_id};
@@ -93,14 +95,14 @@ function createStore(filename='data/leura.sqlite'){
  function openBox(id,boxId,key,useInventory=false){return idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},()=>{
   const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
   if(useInventory){const u=user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
-  return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:undefined),user:user(id)};
+  return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:user(id)};
  });}
  function gift(id,recipientId,itemId,key){return idempotent(id,key,{action:'gift',recipientId,itemId},()=>{if(id===recipientId)fail(400,'Выбери другого получателя.');const from=user(id),to=user(recipientId),item=CATALOG.find(i=>i.id===itemId);if(!to||to.banned)fail(404,'Получатель не найден.');if(from.dev!==to.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельную экономику.');if(!item||item.price===0||!from.owned.includes(itemId))fail(409,'Можно подарить принадлежащий тебе платный косметический предмет.');if(to.owned.includes(itemId))fail(409,'У получателя уже есть этот предмет.');from.owned=from.owned.filter(x=>x!==itemId);if(from.equipped[item.type]===itemId)from.equipped[item.type]=DEFAULTS[item.type];to.owned.push(itemId);db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(from.owned),JSON.stringify(from.equipped),id);db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(to.owned),to.id);audit(id,'gift',to.id,{item_id:itemId});return {ok:true,item,recipient:{id:to.id,name:to.name},user:user(id)};});}
  function beginMatch(id,blue,red,context={}){return tx(()=>{
   const roster=context.roster||{blue,red};
   if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
   db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
-  db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked'}));
+  db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('match:'+id,JSON.stringify({roster,mode:context.mode||'ranked',bots:context.bots||{}}));
  });}
  function finishMatch(id,result){return tx(()=>{
   const m=db.prepare('SELECT * FROM matches WHERE id=?').get(id);if(!m)fail(404,'Матч не найден.');
@@ -108,8 +110,9 @@ function createStore(filename='data/leura.sqlite'){
   const metadata=JSON.parse((db.prepare('SELECT value FROM meta WHERE key=?').get('match:'+id))?.value||'{}');
   const roster=metadata.roster||{blue:m.blue_id,red:m.red_id},mode=Modes.get(metadata.mode||'ranked');
   const at=Date.now(),data={...result,id,at,mode:mode.id,roster,ratingSystem:Ranks.VERSION,players:{}},users={};
-  for(const [slot,uid] of Object.entries(roster))users[slot]=user(uid);
+  for(const [slot,uid] of Object.entries(roster))users[slot]=metadata.bots?.[slot]||user(uid);
   for(const [slot,u] of Object.entries(users)){
+   if(u.is_bot)continue;
    const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
    const previous=(db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});

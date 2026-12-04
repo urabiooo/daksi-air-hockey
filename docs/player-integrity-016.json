@@ -1,0 +1,16 @@
+{
+  "before": {
+    "players": 4,
+    "digest": "7ec1a035e213a0124ef6b539464737c1"
+  },
+  "fields": [
+    "id",
+    "rating",
+    "balance",
+    "owned",
+    "equipped",
+    "stats",
+    "title_id"
+  ],
+  "scope": "Real accounts (dev=0). Read-only baseline; no account reset."
+}

@@ -24,6 +24,8 @@ const {
 const Physics = require('./physics.js');
 const Modes=require('../public/js/modes');
 const Ranks = require('../public/js/ranks.js');
+const MatchBots = require('./match-bots');
+const Activity = require('./match-activity');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function json(res, status, data) {
@@ -88,6 +90,7 @@ function createApp(options = {}) {
   const callTelegram = options.telegramCall || ((...args) => require('./telegram.js').telegramCall(...args));
   const botStatus = require('./bot-status').createBotStatus({token,publicUrl,frontendUrl:env.MINI_APP_URL,call:(method,body,config)=>callTelegram(token,method,body,config)});
   const grace = options.reconnectGraceMs ?? 30000;
+  const botWaitMs = options.botWaitMs ?? 10000;
   const slots = new Map(),
     rooms = new Map(),
     friendRooms = new (require('./friend-rooms').FriendRooms)(),
@@ -291,7 +294,8 @@ function createApp(options = {}) {
       if (route === '/api/shop' && req.method === 'GET') return json(res, 200, {
         enabled: true,
         payments_enabled: paymentsEnabled,
-        modes:Modes.publicModes,maps:Modes.maps,
+        modes:Modes.publicModes,maps:Modes.publicMaps,
+        matchmaking:{bot_after_seconds:botWaitMs/1000,bot_rating:true,afk_seconds:Activity.LIMIT_MS/1000},
         drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
         items: CATALOG,
         boxes: BOXES,
@@ -310,22 +314,7 @@ function createApp(options = {}) {
           goal_limit: 5,
           pair_limit: 3
         },
-        subscriptions: [{
-          id: 'go',
-          name: 'GO',
-          enabled: false,
-          description: 'Клубный профиль и косметическое оформление. Подписка пока не продаётся.'
-        }, {
-          id: 'premium',
-          name: 'PREMIUM',
-          enabled: false,
-          description: 'Расширенная коллекция оформления. Подписка пока не продаётся.'
-        }, {
-          id: 'pro',
-          name: 'PRO',
-          enabled: false,
-          description: 'Титул PRO и оформление профиля. Подписка пока не продаётся.'
-        }],
+        subscriptions: [],
         economy: {
           starter: 600,
           win: 80,
@@ -422,7 +411,7 @@ function createApp(options = {}) {
             const ticket = randomBytes(24).toString('base64url');
             if (b.resume_match_id !== undefined && (typeof b.resume_match_id !== 'string' || b.resume_match_id.length > 80)) fail(400, 'Некорректный ID матча.');
             if(b.room_code&&!friendRooms.allowed(b.room_code,u.id))fail(403,'Сначала войди в комнату.');
-            const mode=b.room_code?friendRooms.get(b.room_code)?.mode:(b.mode||'ranked');
+            const mode=b.room_code?friendRooms.get(b.room_code)?.mode:Modes.canonical(b.mode||'ranked');
             if(!Modes.modes[mode]||Modes.get(mode).friendly&&!b.room_code)fail(400,'Выбери доступный режим.');
             tickets.set(ticket, {
               mode,
@@ -511,6 +500,17 @@ function createApp(options = {}) {
       action: 'invoice',
       pack_id: pack.id
     };
+    if(box?.free){
+      // A receipt created before the free event can still be recovered after
+      // its Telegram webhook settles it. Never issue a new paid case invoice.
+      const receipt=typeof key==='string'?await store.db.prepare('SELECT * FROM receipts WHERE user_id=? AND key=?').get(u.id,key):null;
+      if(receipt&&receipt.request_hash===createHash('sha256').update(JSON.stringify(signature)).digest('hex')){
+        const oldId=JSON.parse(receipt.response).id;
+        const paid=await store.db.prepare("SELECT * FROM invoices WHERE id=? AND user_id=? AND status='paid'").get(oldId,u.id);
+        if(paid)return json(res,200,{ok:true,paid:true,order_id:paid.id,fulfillment:paid.fulfillment?JSON.parse(paid.fulfillment):null,user:publicUser(await store.user(u.id))});
+      }
+      fail(409,'Сейчас все кейсы бесплатны. Открой кейс без оплаты.','case_is_free');
+    }
     const created = await store.createInvoice(u, key, signature, product);
     const order = await store.db.prepare('SELECT * FROM invoices WHERE id=?').get(created.id);
     if (order.status === 'paid') return json(res, 200, {
@@ -674,7 +674,7 @@ function createApp(options = {}) {
           name: 'human',
           match_id: resumeId,
           side,
-          reconnect: true,slot:player,mode:metadata.mode||'ranked'
+          reconnect: true,slot:player,mode:metadata.mode||'ranked',bot_count:Object.keys(metadata.bots||{}).length
         });
         safeSend(ws, {
           type: 'result',
@@ -782,11 +782,10 @@ function createApp(options = {}) {
         return;
       }
       const room = rooms.get(slot.matchId);
-      if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) Physics.input(room.physics, slot.player||slot.side, {
-        seq: m.seq,
-        x: m.x,
-        y: m.y
-      });
+      if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) {
+        const player=slot.player||slot.side;
+        if(Physics.input(room.physics,player,{seq:m.seq,x:m.x,y:m.y}))Activity.moved(room.activity,room.physics,player);
+      }
     }));
     ws.on('error', () => {});
     ws.on('close', () => {
@@ -817,7 +816,7 @@ function createApp(options = {}) {
         match_id: room.id,
         side: slot.side,slot:slot.player,mode:room.mode,
         reconnect: true,
-        players: playerCards(room)
+        players: playerCards(room),bot_count:Object.keys(room.bots).length
       });
       for (const id of room.ids) {
         const peer = slots.get(id);
@@ -832,7 +831,7 @@ function createApp(options = {}) {
         type: 'searching',
         rating: u.rating,
         range: Ranks.range(0),
-        humans_only: true
+        humans_only: !!roomCode,bot_after_ms:roomCode?null:botWaitMs
       });
       await matchmake();
     }
@@ -856,6 +855,7 @@ function createApp(options = {}) {
       opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),
       opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel,
       players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
+      bot_count:Object.keys(room.bots).length,activity:{limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)},
       ...(room.paused?{pause:pauseState(room)}:{}),connection:room.paused?'reconnecting':'connected'};
   }
   let matchmaking = false;
@@ -879,15 +879,19 @@ function createApp(options = {}) {
           if(!a.roomCode&&group.some(g=>Math.abs(profiles.get(g.id).rating-ub.rating)>Math.min(Ranks.range(Date.now()-g.queueAt),Ranks.range(Date.now()-candidate.queueAt))))continue;
           group.push(candidate);
         }
-        if(group.length<size){safeSend(a.ws,{type:'searching',mode:rule.id,needed:size,found:group.length,rating:ua.rating,range:rangeA,wait_seconds:Math.floor((Date.now()-a.queueAt)/1000),humans_only:true});continue;}
+        if(group.length<size&&(a.roomCode||Date.now()-a.queueAt<botWaitMs)){
+          safeSend(a.ws,{type:'searching',mode:rule.id,needed:size,found:group.length,rating:ua.rating,range:rangeA,wait_seconds:Math.floor((Date.now()-a.queueAt)/1000),humans_only:!!a.roomCode,bot_after_ms:a.roomCode?null:Math.max(0,botWaitMs-(Date.now()-a.queueAt))});continue;
+        }
+        const id=randomUUID(),bots={};
+        const average=Math.round(group.reduce((n,s)=>n+profiles.get(s.id).rating,0)/group.length);
+        while(group.length<size){const key=Modes.slots(size)[group.length],bot=MatchBots.profile(id,key,average);profiles.set(bot.id,bot);group.push({id:bot.id,isBot:true});}
         // For four independent queued players, strongest + weakest face the middle pair.
         if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
-        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color,color:u.color,rankId:u.rankId,division:u.division}];}));
-        const id = randomUUID(),
-          room = {
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level}];}));
+        const room = {
             id,
-            ids: group.map(s=>s.id),roster,mode:rule.id,
+            ids: group.filter(s=>!s.isBot).map(s=>s.id),roster,mode:rule.id,bots,think:MatchBots.controller(bots),
             cards,
             friendly:!!a.roomCode,dev:ua.dev,
             physics: Physics.createMatch({
@@ -903,14 +907,16 @@ function createApp(options = {}) {
             lastSnapshot: 0,
             starting: true
           };
+        room.activity=Activity.create(room.physics,playerKeys.filter(key=>!bots[key]),options.afkMs??Activity.LIMIT_MS);
         rooms.set(id, room);
-        group.forEach((slot,i)=>{slot.matchId=id;slot.player=playerKeys[i];slot.side=Modes.team(slot.player);slot.offlineUsedMs=0;});
-        room.ready=Promise.resolve().then(()=>store.beginMatch(id,roster.blue,roster.red,{roster,mode:rule.id}));
+        group.forEach((slot,i)=>{if(!slot.isBot){slot.matchId=id;slot.player=playerKeys[i];slot.side=Modes.team(slot.player);slot.offlineUsedMs=0;}});
+        room.ready=Promise.resolve().then(()=>store.beginMatch(id,roster.blue,roster.red,{roster,mode:rule.id,bots}));
         try {
           await room.ready;
         } catch (e) {
           rooms.delete(id);
           for (const slot of group) {
+            if(slot.isBot)continue;
             slot.matchId = null;
             slot.side = null;
             safeSend(slot.ws, {
@@ -925,13 +931,14 @@ function createApp(options = {}) {
           room.starting = false;
         }
         for (const slot of group) {
+          if(slot.isBot)continue;
           safeSend(slot.ws, {
             type: 'matched',
             name: 'human',
             side: slot.side,slot:slot.player,mode:rule.id,
             match_id: id,
             opponent: cards[slot.side === 'blue' ? 'red' : 'blue'].name,
-            players: cards
+            players: cards,bot_count:Object.keys(bots).length
           });
           safeSend(slot.ws, clientSnapshot(room, slot.player||slot.side));
         }
@@ -956,10 +963,10 @@ function createApp(options = {}) {
           ...room.physics.score
         },
         elapsed: room.physics.elapsed,
-        void: reason === 'double_disconnect',
-        friendly:room.friendly,leaver:room.leaver,mode:room.mode
+        void: ['double_disconnect','double_afk'].includes(reason),
+        friendly:room.friendly,leaver:room.leaver,afk_ids:room.afkIds||[],mode:room.mode
       });
-      room.rematchCode ||= friendRooms.create(room.ids,room.dev,room.ids.length===4?'friend_duo':'friend');
+      if(!Object.keys(room.bots).length)room.rematchCode ||= friendRooms.create(room.ids,room.dev,room.ids.length===4?'friend_duo':'friend');
       for (const [i, id] of room.ids.entries()) {
         const slot = slots.get(id),
           player=Object.keys(room.roster).find(key=>room.roster[key]===id),side=Modes.team(player);
@@ -1027,10 +1034,16 @@ function createApp(options = {}) {
         continue;
       }
       room.paused = false;
-      Physics.step(room.physics, elapsed);
+      Physics.step(room.physics, elapsed,room.think);
       if (room.physics.phase === 'ended') {
         background(endRoom(room, room.physics.winner, room.physics.reason));
         continue;
+      }
+      const inactive=Activity.expired(room.activity,room.physics);
+      if(inactive.length){
+        room.afkIds=inactive.map(p=>room.roster[p.slot]);
+        const both=new Set(inactive.map(p=>p.side)).size>1;
+        background(endRoom(room,both?'draw':inactive[0].side==='blue'?'red':'blue',both?'double_afk':'afk',room.afkIds[0]));continue;
       }
       if (now - room.lastSnapshot >= 1000 / 30) {
         room.lastSnapshot = now;
