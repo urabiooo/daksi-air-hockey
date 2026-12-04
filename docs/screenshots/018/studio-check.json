@@ -1,0 +1,13 @@
+{
+  "success": true,
+  "chromium": "158.0.8127.0",
+  "nightAfterReload": true,
+  "artWidth": 119.9213638305664,
+  "artHeight": 86.39349365234375,
+  "movie": {
+    "frames": 181,
+    "duration": 6.166419982910156,
+    "item": "AURORA / Core"
+  },
+  "errors": []
+}

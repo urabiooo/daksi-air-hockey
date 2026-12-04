@@ -48,7 +48,7 @@ const path = require('node:path');
           .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
         return channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
       };
-      for(const angle of [0,90,180,270]){
+      for(const lighting of ['day','night'])for(const angle of [0,90,180,270]){
         const field=modes.geometry('stadium'), W=field.width, H=field.height;
         const size=cam.rotatedSize(W,H,angle);
         ctx.canvas.width=size.width;ctx.canvas.height=size.height;
@@ -58,13 +58,14 @@ const path = require('node:path');
           return luminance(ctx.getImageData(Math.round(at.x),Math.round(at.y),1,1).data);
         };
         for(let i=0;i<arenas.length;i++){
-          r.draw(ctx,{W,H,field,local,remote,rotation:angle,matchID:'skin-test',now:0,
+          r.draw(ctx,{W,H,field,local,remote,rotation:angle,tableLight:lighting,matchID:'skin-test',now:0,
             phase:'playing',puck:origin,paddles:[{...local,own:true,ally:true},
               {...remote,own:false,ally:false},{x:970,y:1250,ally:true},{x:970,y:500,ally:false}],
             style:{arena:arenas[i].color,paddle:paddles[i%paddles.length].color,trail:trails[i%trails.length].color}});
           // Read the actual rendered puck rim two units inside, and the ice four
           // units outside the physical contact radius, using all four camera views.
-          const ratio=(light(origin.x+42,origin.y)+.05)/(light(origin.x+48,origin.y)+.05);
+          const rim=light(origin.x+42,origin.y), ice=light(origin.x+48,origin.y);
+          const ratio=(Math.max(rim,ice)+.05)/(Math.min(rim,ice)+.05);
           contrast.push(ratio);
         }
       }
@@ -93,7 +94,7 @@ const path = require('node:path');
     assert.equal(report.paintChange.spriteBuilds,4);
     report.note='Local headless Chromium, 390 × 844, DPR 2. Frame sample is a real practice match; device/GPU/network latency remains unmeasured.';
     report.errors=errors;
-    fs.writeFileSync(path.join(__dirname,'../docs/renderer-017.json'),JSON.stringify(report,null,2)+'\n');
+    fs.writeFileSync(path.join(__dirname,'../docs/renderer-018.json'),JSON.stringify(report,null,2)+'\n');
     console.log(JSON.stringify(report));
   } finally {
     await browser?.close();

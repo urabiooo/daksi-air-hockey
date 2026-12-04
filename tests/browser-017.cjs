@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 
 const desktop = { width: 1440, height: 900 };
 const mobile = { width: 390, height: 844 };
-const output = process.env.LEURA_BROWSER_QA_DIR || path.join(__dirname, '../docs/screenshots/017');
+const output = process.env.LEURA_BROWSER_QA_DIR || path.join(__dirname, '../docs/screenshots/018');
 const evidence = { version: require('../package.json').version, checks: [], screenshots: [], errors: [], startedAt: new Date().toISOString() };
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -243,7 +243,7 @@ async function run() {
   } finally {
     await browser?.close();
     await app.close();
-    await fs.writeFile(path.join(output,'browser-017.json'),JSON.stringify(evidence,null,2)+'\n');
+    await fs.writeFile(path.join(output,'browser-018.json'),JSON.stringify(evidence,null,2)+'\n');
   }
 }
 

@@ -1,0 +1,61 @@
+{
+  "version": "0.18.0",
+  "at": "2026-12-04T18:15:49.481Z",
+  "checks": [
+    {
+      "freeCases": 6,
+      "threeConcurrentOpensOneReceipt": true,
+      "balanceUnchanged": true,
+      "earnedCasesPreserved": true,
+      "equipAndReload": true
+    },
+    {
+      "idleHumanLoses": true,
+      "afkElapsed": 10,
+      "scenarioWallMs": 13536,
+      "winnerDelta": 2,
+      "loserDelta": -3,
+      "warningReceived": true
+    },
+    {
+      "bothIdleVoid": true,
+      "noRatingChange": true
+    },
+    {
+      "mode": "ranked",
+      "connectToSnapshotMs": 10794,
+      "bots": 1,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "delta": 8,
+      "wallSeconds": 60,
+      "reconnected": true,
+      "resultRecoveredOnce": true
+    },
+    {
+      "mode": "duo",
+      "connectToSnapshotMs": 10877,
+      "bots": 3,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "delta": 8,
+      "wallSeconds": 102,
+      "reconnected": true,
+      "resultRecoveredOnce": true
+    },
+    {
+      "orbitFourHumanClients": true,
+      "obstacles": 2,
+      "noRating": true
+    }
+  ],
+  "scope": "Local isolated in-memory server; real HTTP and WebSocket, default production timers",
+  "origin": "http://127.0.0.1:40175",
+  "ok": true
+}

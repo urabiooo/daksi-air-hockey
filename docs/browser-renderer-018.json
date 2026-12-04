@@ -1,0 +1,94 @@
+{
+  "version": "0.18.0",
+  "sampleCounts": [
+    {
+      "hz": 30,
+      "frames": 31,
+      "trailSamples": 10,
+      "activeImpacts": 0,
+      "lastImpactSeq": 0,
+      "surfaceBuilds": 1,
+      "spriteBuilds": 3,
+      "surfacePixels": 243360
+    },
+    {
+      "hz": 60,
+      "frames": 61,
+      "trailSamples": 10,
+      "activeImpacts": 0,
+      "lastImpactSeq": 0,
+      "surfaceBuilds": 1,
+      "spriteBuilds": 3,
+      "surfacePixels": 243360
+    },
+    {
+      "hz": 120,
+      "frames": 121,
+      "trailSamples": 10,
+      "activeImpacts": 0,
+      "lastImpactSeq": 0,
+      "surfaceBuilds": 1,
+      "spriteBuilds": 3,
+      "surfacePixels": 243360
+    }
+  ],
+  "firstImpact": {
+    "frames": 2,
+    "trailSamples": 1,
+    "activeImpacts": 1,
+    "lastImpactSeq": 1,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 243360
+  },
+  "repeatedImpact": {
+    "frames": 11,
+    "trailSamples": 10,
+    "activeImpacts": 1,
+    "lastImpactSeq": 1,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 243360
+  },
+  "reduced": {
+    "frames": 12,
+    "trailSamples": 0,
+    "activeImpacts": 0,
+    "lastImpactSeq": 2,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 243360
+  },
+  "restarted": {
+    "frames": 13,
+    "trailSamples": 0,
+    "activeImpacts": 0,
+    "lastImpactSeq": 2,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 243360
+  },
+  "benchmark": {
+    "frames": 600,
+    "meanCpuSubmitMs": 0.03183333333271245,
+    "p95CpuSubmitMs": 0.10000000009313226,
+    "trailSamples": 10,
+    "activeImpacts": 0,
+    "lastImpactSeq": 9,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 243360
+  },
+  "realCanvas": {
+    "frames": 161,
+    "trailSamples": 10,
+    "activeImpacts": 0,
+    "lastImpactSeq": 0,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 531072
+  },
+  "errors": [],
+  "passed": true,
+  "note": "Actual headless Chromium; benchmark measures Canvas command submission CPU time, not GPU completion or device frame latency."
+}

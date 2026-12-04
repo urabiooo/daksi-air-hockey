@@ -86,3 +86,22 @@ test('Both sides idle voids instead of farming rating; countdown and offline pau
  sb.ws.terminate();await until(()=>room.paused);const activity=Activity.status(room.activity,room.physics);await wait(350);assert.deepEqual(Activity.status(room.activity,room.physics),activity);
  await connect(b,'ranked',{resume_match_id:m.match_id});const r=await sa.next('result');assert.equal(r.reason,'double_afk');assert.equal(r.void,true);assert.equal(r.delta,0);assert.equal(app.store.user(a.user.id).stats.matches,0);
 });
+test('ranked clocks start at three minutes in both formats and settle one draw on expiry',async t=>{
+ const {app,user,connect}=await setup(t);
+ for(const mode of ['ranked','duo']){
+  const size=M.get(mode).size;
+  const users=await Promise.all(Array.from({length:size},(_,i)=>user(mode+i)));
+  const clients=await Promise.all(users.map(u=>connect(u,mode)));
+  const initial=await clients[0].next('snapshot',s=>s.phase==='playing');
+  assert(initial.remaining>178 && initial.remaining<=180);
+  const room=app.rooms.get(initial.match_id);
+  assert.equal(room.physics.duration,180);
+  // Jump the authoritative counter to the last tick, keeping the clock in sync.
+  room.physics.clockTicks=180*120-1;
+  room.physics.elapsed=room.physics.clockTicks/120;
+  const results=await Promise.all(clients.map(c=>c.next('result')));
+  assert(results.every(r=>r.reason==='timeout'&&r.winner==='draw'));
+  for(const u of users)assert.equal((await app.store.history(u.user.id)).filter(m=>m.id===room.id).length,1);
+  clients.forEach(c=>c.ws.terminate());
+ }
+});

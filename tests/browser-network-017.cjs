@@ -69,10 +69,10 @@ async function run() {
       mixedSides: true, newWireFormat: clients.map(c => c.frames), mouseMovementConfirmed: true,
       reconnectSameMatch: true, resultOnBothScreens: true, errors: []
     };
-    const output = path.resolve(process.env.LEURA_NETWORK_QA_DIR || 'docs/screenshots/017');
+    const output = path.resolve(process.env.LEURA_NETWORK_QA_DIR || 'docs/screenshots/018');
     await fs.mkdir(output, {recursive: true});
     await first.page.screenshot({path: path.join(output,'result-network-mobile.jpg'), quality: 88});
-    await fs.writeFile(path.join(output, 'network-browser-017.json'), JSON.stringify(result, null, 2));
+    await fs.writeFile(path.join(output, 'network-browser-018.json'), JSON.stringify(result, null, 2));
     console.log(JSON.stringify(result));
   } finally {
     await browser?.close();

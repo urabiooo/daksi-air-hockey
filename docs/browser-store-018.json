@@ -1,0 +1,48 @@
+{
+  "checks": [
+    {
+      "name": "server_purchase_doubleclick_one_debit",
+      "data": "400"
+    },
+    {
+      "name": "server_equipment_persists_after_reload",
+      "data": true
+    },
+    {
+      "name": "published_case_odds",
+      "data": [
+        "PHOTON / Blue60%",
+        "DUSK / Violet25%",
+        "CRYO / Ice10%",
+        "SOLAR / Ember5%"
+      ]
+    },
+    {
+      "name": "server_reward_revealed",
+      "data": "DUSK / Violet\n\nПредмет уже в твоей коллекции. Надень его и выходи на арену."
+    },
+    {
+      "name": "case_receipt_history_once",
+      "data": true
+    },
+    {
+      "name": "gift_transferred_once_and_equipment_reset",
+      "data": "trail-clean"
+    },
+    {
+      "name": "removed_subscription_section",
+      "data": true
+    },
+    {
+      "name": "independent_bot_https_payment_readiness",
+      "data": "Игровой сервер · готов\nСоединение с API установлено. Сетевая физика рассчитывается на сервере.\nТокен бота · Bot API · не настроено\nBOT_TOKEN не задан.\nБот · приём команд · не настроено\nПроцесс получения команд бота ещё не подтверждён.\nПубличный HTTPS · не настроено\nЛокальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно.\nРеальные платежи · выключено\nСписания и платные подписки выключены."
+    },
+    {
+      "name": "no_page_exceptions",
+      "data": true
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.0",
+  "testedAt": "2026-12-04T18:12:47.904Z"
+}

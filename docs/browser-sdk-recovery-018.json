@@ -1,0 +1,94 @@
+{
+  "testedAt": "2026-12-04T18:04:59.602Z",
+  "scope": "Real Chromium and real local HMAC backend; official SDK URL intercepted with synthetic responses. No real Telegram client, external SDK connection, bot, charge or public HTTPS verification.",
+  "checks": [
+    {
+      "name": "Failed expected Telegram SDK never creates a local dev identity; practice stays available",
+      "passed": true,
+      "devSessionRequests": 0
+    },
+    {
+      "name": "Retry button reloads intercepted SDK and authenticates real server account",
+      "passed": true,
+      "attempts": 2,
+      "user": "tg_7001",
+      "dev": false
+    },
+    {
+      "name": "Telegram main shop and wallet use server account despite different local practice balance",
+      "passed": true,
+      "serverBalance": 600,
+      "practiceBalance": 200
+    },
+    {
+      "name": "SDK timeout keeps browser practice usable and never enters dev fallback",
+      "passed": true,
+      "devSessionRequests": 0
+    },
+    {
+      "name": "Late SDK event authenticates and attaches Telegram bridge during active practice",
+      "passed": true,
+      "user": "tg_7002",
+      "practiceRetained": true
+    },
+    {
+      "name": "Native fullscreen UNSUPPORTED is visible and does not disable a successful retry",
+      "passed": true,
+      "nativeStubOnly": true
+    },
+    {
+      "name": "Captured mobile Telegram-fixture lobby and primary server store",
+      "passed": true,
+      "syntheticShell": true,
+      "realTelegramDevice": false
+    },
+    {
+      "name": "Expected Telegram launch with SDK but missing initData cannot fall back to a dev identity",
+      "passed": true
+    },
+    {
+      "name": "No uncaught browser errors; only the deliberately failed SDK request logged",
+      "passed": true,
+      "expectedSDKFailureConsoleErrors": 1
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "label": "retry",
+      "stage": "sdk_initial_failure",
+      "message": "Failed to load resource: net::ERR_FAILED"
+    }
+  ],
+  "sdkRequests": [
+    {
+      "scenario": "retry",
+      "attempt": 1,
+      "intercepted": true
+    },
+    {
+      "scenario": "retry",
+      "attempt": 2,
+      "intercepted": true
+    },
+    {
+      "scenario": "late",
+      "attempt": 1,
+      "intercepted": true
+    }
+  ],
+  "unexpectedExternalRequests": [],
+  "success": true,
+  "screenshots": [
+    {
+      "path": "docs/screenshots/12_telegram_lobby_fixture.png",
+      "viewport": "390x844",
+      "scope": "Synthetic Telegram.WebApp UI fixture in Chromium after real local HMAC authentication; no real Telegram client."
+    },
+    {
+      "path": "docs/screenshots/13_telegram_store_fixture.png",
+      "viewport": "390x844",
+      "scope": "Synthetic Telegram.WebApp UI fixture; primary server store and account wallet; no real purchases."
+    }
+  ]
+}

@@ -114,8 +114,8 @@ function telegramStub(fixture){
   await admin.screenshot({path:path.join(__dirname,'../docs/screenshots/10_admin_desktop.png'),animations:'disabled'});
 
   stage='payment_default_off';
-  await admin.locator('.arena-nav [data-view="shop"]').click();await admin.locator('#arenaOnline').waitFor({state:'visible'});await admin.locator('[data-supply="club"]').click();
-  assert.equal(await admin.locator('#paymentPacks').isVisible(),false);assert.equal(await admin.locator('[data-buy-pack]:enabled').count(),0);assert.equal(app.health().payments.enabled,false);
+  await admin.locator('.arena-nav [data-view="shop"]').click();await admin.locator('#arenaOnline').waitFor({state:'visible'});await admin.locator('button[data-supply="wallet"]').click();
+  assert.equal(await admin.locator('#paymentPacks').isVisible(),true);assert.equal(await admin.locator('[data-buy-pack]:enabled').count(),0);assert.equal(app.health().payments.enabled,false);
   ok('Real-payment UI and backend remain off by default even with Telegram shell fixture');
 
   stage='payment_mock_invoice';
@@ -127,7 +127,7 @@ function telegramStub(fixture){
    const req=route.request();invoiceRequests.push({key:req.headers()['idempotency-key'],body:req.postDataJSON()});
    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(verifiedInvoice?{ok:true,paid:true,order_id:'synthetic_order'}:{ok:true,url:'https://t.me/$syntheticInvoice',order_id:'synthetic_order'})});
   });
-  await admin.locator('#arenaOnline .store-switch [data-view="online"]').click();await admin.locator('[data-supply="wallet"]').click();await admin.locator('[data-buy-pack="synthetic_pack"]').waitFor({state:'visible'});
+  await admin.locator('.arena-nav [data-view="lobby"]').click();await admin.locator('.arena-nav [data-view="shop"]').click();await admin.locator('button[data-supply="wallet"]').click();await admin.locator('[data-buy-pack="synthetic_pack"]').waitFor({state:'visible'});
   await admin.evaluate(()=>{document.querySelector('[data-buy-pack="synthetic_pack"]').click();document.querySelector('[data-buy-pack="synthetic_pack"]').click()});
   await eventually(async()=>await admin.evaluate(()=>window.__telegramFixture.state.invoiceUrls.length)===1,'synthetic openInvoice');
   assert.equal(invoiceRequests.length,1);assert.equal(invoiceRequests[0].body.pack_id,'synthetic_pack');assert.match(invoiceRequests[0].key,/^[a-zA-Z0-9_.:-]{8,128}$/);

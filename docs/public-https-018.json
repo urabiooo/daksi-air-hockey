@@ -1,0 +1,383 @@
+{
+  "checkedAt": "2026-12-04T18:16:06.861681+00:00",
+  "origin": "https://leura-daksi.onrender.com",
+  "commit": "eda32238f046750e99ac77e6d731b324b5d987b6",
+  "version": "0.18.0",
+  "bot": {
+    "configured": true,
+    "ready": true,
+    "status": "last_probe_passed",
+    "hint": "Bot API ответил на getMe. Доставка команд и открытие игры проверяются отдельно.",
+    "checked_at": "2026-12-04T18:14:34.051Z"
+  },
+  "webhook": {
+    "configured": true,
+    "ready": true,
+    "status": "webhook_configured",
+    "hint": "Telegram подтвердил адрес webhook. Получение /start на конкретном устройстве этим не подтверждено.",
+    "checked_at": "2026-12-04T18:14:34.250Z",
+    "pending_updates": 0
+  },
+  "menu": {
+    "ready": true,
+    "status": "confirmed",
+    "checked_at": "2026-12-04T18:14:34.552Z",
+    "hint": "Кнопка игры указывает на текущую версию LEURA."
+  },
+  "reportedHttps": {
+    "configured": true,
+    "url": "https://leura-daksi.onrender.com",
+    "ready": true,
+    "status": "last_probe_passed",
+    "api_reachable": true,
+    "application_ready": true,
+    "device_verified": false,
+    "hint": "Страница и файлы игры загружены через публичный адрес. WebSocket проверен до входа в матч. Запуск на телефоне проверяется отдельно.",
+    "websocket_auth_boundary": "unauthorized_expected",
+    "checked_at": "2026-12-04T18:14:33.761Z",
+    "authenticated_websocket_verified": false
+  },
+  "ready": {
+    "ok": true,
+    "storage": "postgres"
+  },
+  "payments": {
+    "enabled": false,
+    "status": "disabled"
+  },
+  "unauthenticatedProfile": 401,
+  "catalogItems": 36,
+  "freeCases": 6,
+  "resources": [
+    {
+      "path": "/",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 41349,
+      "matchesRelease": true
+    },
+    {
+      "path": "/?launch=telegram&v=0.18.0",
+      "status": 200,
+      "mime": "text/html; charset=utf-8",
+      "bytes": 41349,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/rubik-cyr.woff2",
+      "status": 200,
+      "mime": "font/woff2",
+      "bytes": 58180,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/arena-poster.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 87456,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/striker.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 32900,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-club.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 16772,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-neon.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 19468,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-arena.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 20134,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-titan.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 18614,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-elite.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 18902,
+      "matchesRelease": true
+    },
+    {
+      "path": "/assets/studio/case-aurora.webp",
+      "status": 200,
+      "mime": "image/webp",
+      "bytes": 17740,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/runtime-config.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 183,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-1.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 5454,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-2.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 6178,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-3.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 38734,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-league.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 34506,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-match.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 13450,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-competitive.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 21711,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-telegram.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 12852,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-comfort.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 6332,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-modes.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 10592,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-arena-017.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 6769,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-sections-017.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 20221,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-case-017.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 7009,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-club.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 17758,
+      "matchesRelease": true
+    },
+    {
+      "path": "/style-studio.css",
+      "status": 200,
+      "mime": "text/css; charset=utf-8",
+      "bytes": 27087,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/telegram_loader.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 2099,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/telegram_identity.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 1599,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/camera.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 2062,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/client_helpers.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 4649,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/modes.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 3869,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/physics.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 15882,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/presentation.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 3652,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/practice_socket.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 10245,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/bootstrap.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 3069,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/economy.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 16708,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/renderer.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 21093,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/ranks.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 4720,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/competitive_ui.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 6844,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/studio.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 1290,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/reward_animation.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 4311,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/online_ui.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 59661,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/comfort.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 4549,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/social.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 2394,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/game.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 32359,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/telegram_bridge.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 10124,
+      "matchesRelease": true
+    },
+    {
+      "path": "/js/arena_ui.js",
+      "status": 200,
+      "mime": "text/javascript; charset=utf-8",
+      "bytes": 15860,
+      "matchesRelease": true
+    }
+  ],
+  "deviceVerified": false
+}

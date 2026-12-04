@@ -1,0 +1,89 @@
+{
+  "testedAt": "2026-12-04T18:16:43.230Z",
+  "browser": "Chromium headless",
+  "scope": "Synthetic Telegram.WebApp fixture in real Chromium with real HMAC HTTP authorization on localhost. Payment UI uses intercepted synthetic invoice responses only. No real Telegram device, public HTTPS, bot, or charges were used.",
+  "checks": [
+    {
+      "name": "Signed synthetic Telegram initData accepted by real backend; both accounts are non-dev",
+      "passed": true,
+      "identities": [
+        "tg_1001",
+        "tg_1002"
+      ],
+      "adminOnly": "tg_1001"
+    },
+    {
+      "name": "Telegram shell fixture ready/expand/lobby swipe and additive safe-area hooks work",
+      "passed": true,
+      "initialSafeTop": "76px",
+      "initialSafeBottom": "54px",
+      "updatedSafeTop": "88px"
+    },
+    {
+      "name": "Synthetic native Back closes diagnostics and keeps lobby",
+      "passed": true
+    },
+    {
+      "name": "Synthetic native Back closes purchase without stale navigation or debit",
+      "passed": true
+    },
+    {
+      "name": "Non-admin account has no admin button and server rejects API access",
+      "passed": true,
+      "status": 403
+    },
+    {
+      "name": "Admin navigation and live search show real account rows",
+      "passed": true,
+      "rows": 2,
+      "filteredRows": 1
+    },
+    {
+      "name": "Admin ban dialog requires reason; filter, persistent reason and access block agree",
+      "passed": true,
+      "bannedFilterRows": 1,
+      "blockedStatus": 403
+    },
+    {
+      "name": "Admin unban restores access and filters/search empty state remain consistent",
+      "passed": true,
+      "restoredStatus": 200
+    },
+    {
+      "name": "Real-payment UI and backend remain off by default even with Telegram shell fixture",
+      "passed": true
+    },
+    {
+      "name": "Mock invoice double tap creates one request and opens Telegram confirmation once",
+      "passed": true,
+      "externalContact": false,
+      "realCharges": false
+    },
+    {
+      "name": "Mock cancelled invoice retries the same idempotency key without balance change",
+      "passed": true
+    },
+    {
+      "name": "Mock Telegram paid callback alone never grants client or server currency",
+      "passed": true
+    },
+    {
+      "name": "Mock confirmed order polls with original key and refreshes authoritative balance",
+      "passed": true,
+      "pollRequests": 2,
+      "balanceBefore": 600,
+      "balanceAfterSyntheticServerSettlement": 900,
+      "productionPaymentsStillDisabled": true
+    },
+    {
+      "name": "No uncaught browser errors and no external requests",
+      "passed": true,
+      "screenshot": "docs/screenshots/10_admin_desktop.png"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "externalRequests": [],
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+  "success": true
+}

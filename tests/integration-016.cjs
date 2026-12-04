@@ -4,7 +4,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),{randomUUID}=require('node:crypto'),{WebSocket}=require('ws');
 const {createApp}=require('../server');
 let app,origin,accounts,agent;const sockets=[],pause=ms=>new Promise(r=>setTimeout(r,ms));
-const report={version:'0.16.0',at:new Date().toISOString(),checks:[]};
+const report={version:require('../package.json').version,at:new Date().toISOString(),checks:[]};
 async function until(fn,ms=20000){const end=Date.now()+ms;while(Date.now()<end){const value=fn();if(value)return value;await pause(20);}throw Error('Condition timed out');}
 async function api(user,path,body,key){const r=await fetch(origin+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(user?{Authorization:'Bearer '+user.token}:{}),...(key?{'Idempotency-Key':key}:{})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(35000)});const d=await r.json();assert(r.ok,path+': '+r.status+' '+d.error);return d;}
 async function connect(user,mode='ranked',extra={},s={seq:0,messages:[]}){

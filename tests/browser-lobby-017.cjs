@@ -8,7 +8,7 @@ const {chromium} = require('playwright');
 const {createApp} = require('../server');
 
 async function main() {
-  const output = process.env.LEURA_QA_OUTPUT || path.resolve(__dirname, '../docs/screenshots/017');
+  const output = process.env.LEURA_QA_OUTPUT || path.resolve(__dirname, '../docs/screenshots/018');
   const app = createApp({port: 0, dbPath: ':memory:', env: {}, logger: false});
   await app.listen();
   const browser = await chromium.launch({

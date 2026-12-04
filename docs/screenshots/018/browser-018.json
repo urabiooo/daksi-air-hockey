@@ -1,0 +1,156 @@
+{
+  "version": "0.18.0",
+  "checks": [
+    {
+      "name": "Lobby desktop",
+      "width": 1440,
+      "sectionWidth": 1187.0625,
+      "pageWidth": 1440,
+      "outside": []
+    },
+    {
+      "name": "Practice paddle and pause desktop",
+      "field": {
+        "x": 592,
+        "y": 18,
+        "width": 540,
+        "height": 864
+      },
+      "movement": 93.33333333333219,
+      "metrics": {
+        "samples": 153,
+        "fps": 60.00235303345231,
+        "frameP95": 16.700000000000273,
+        "renderP95": 0.30000000004656613,
+        "frameWorkP95": 0.6000000000931323,
+        "inputToRenderP95": 14.200000000186265,
+        "maxFrame": 16.800000000000182,
+        "rtt": null,
+        "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+      }
+    },
+    {
+      "name": "Lobby mobile",
+      "width": 390,
+      "sectionWidth": 366,
+      "pageWidth": 390,
+      "outside": []
+    },
+    {
+      "name": "Practice paddle and pause mobile",
+      "field": {
+        "x": 3,
+        "y": 113.796875,
+        "width": 384,
+        "height": 614.390625
+      },
+      "movement": 296.8164758657555,
+      "metrics": {
+        "samples": 176,
+        "fps": 60.00068182592984,
+        "frameP95": 16.700000000000728,
+        "renderP95": 0.30000000004656613,
+        "frameWorkP95": 0.6000000000931323,
+        "inputToRenderP95": 16.199999999953434,
+        "maxFrame": 16.800000000000182,
+        "rtt": null,
+        "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+      }
+    },
+    {
+      "name": "rating",
+      "width": 390,
+      "sectionWidth": 366,
+      "pageWidth": 390,
+      "outside": []
+    },
+    {
+      "name": "profile",
+      "width": 390,
+      "sectionWidth": 366,
+      "pageWidth": 390,
+      "outside": []
+    },
+    {
+      "name": "collection",
+      "width": 390,
+      "sectionWidth": 366,
+      "pageWidth": 390,
+      "outside": []
+    },
+    {
+      "name": "shop",
+      "width": 390,
+      "sectionWidth": 366,
+      "pageWidth": 390,
+      "outside": []
+    },
+    {
+      "name": "Free case through visible UI; waiting chamber, real receipt, moving reel, selected item, persistent history",
+      "simulatedResponseDelayMs": 900,
+      "item": "SOLAR / Ember",
+      "initialX": 29,
+      "midX": 6.037824630737305,
+      "centeringErrorPx": 0.25,
+      "price": 0,
+      "oddsRows": 4
+    },
+    {
+      "name": "Lobby 320x640",
+      "width": 320,
+      "sectionWidth": 296,
+      "pageWidth": 320,
+      "outside": []
+    },
+    {
+      "name": "Field and pause controls 320x640",
+      "board": {
+        "x": 11.5625,
+        "y": 81.5,
+        "width": 296.875,
+        "height": 475
+      }
+    },
+    {
+      "name": "Lobby 844x390",
+      "width": 844,
+      "sectionWidth": 734.3125,
+      "pageWidth": 844,
+      "outside": []
+    },
+    {
+      "name": "Field and pause controls 844x390",
+      "board": {
+        "x": 124.03125,
+        "y": 8,
+        "width": 233.75,
+        "height": 374
+      }
+    },
+    {
+      "name": "Two real clients matched, one reloaded and resumed the same live match, active player earned RP for AFK win",
+      "firstTick": 424,
+      "resumedTick": 426,
+      "win": "+2 RP · 10 секунд без движения · Раннее завершение · награда ограничена"
+    }
+  ],
+  "screenshots": [
+    "lobby-desktop.jpg",
+    "arena-desktop.jpg",
+    "lobby-mobile.jpg",
+    "arena-mobile.jpg",
+    "rating-mobile.jpg",
+    "profile-mobile.jpg",
+    "collection-mobile.jpg",
+    "shop-mobile.jpg",
+    "cases-mobile.jpg",
+    "case-waiting-mobile.jpg",
+    "case-opening-mobile.jpg",
+    "case-reward-mobile.jpg",
+    "result-mobile.jpg"
+  ],
+  "errors": [],
+  "startedAt": "2026-12-04T18:03:56.167Z",
+  "chromium": "158.0.8127.0",
+  "success": true
+}

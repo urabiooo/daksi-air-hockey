@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-04",
+  "url": "https://leura-daksi.onrender.com/?v=0.18.0",
+  "client": "Remote Chrome on the public origin, ordinary guest session, no Telegram identity",
+  "versionShown": "LEURA HOCKEY CLUB · 0.18.0",
+  "checks": [
+    "Lobby rendered the selected ranked duel, 3-minute and 5-goal rules, six mode choices and the link to t.me/test_daksi_bot",
+    "Selected the Aurora case, viewed five probabilities and played its preview to JADE / Core without an award",
+    "Started an AI training game, saw both pre-match cards and a goal updating the score to 0:1",
+    "Moved the paddle, paused the local training and returned to the lobby",
+    "Rotated board preference in this browser survived the update"
+  ],
+  "observedPerformance": {"fpsReadings":[19,30,23,20,22], "canvasDrawP95ms": [0.2,0.3], "inputEventToDrawP95ms": 41.4},
+  "physicalPhone": false,
+  "telegramDesktopNative": false
+}
