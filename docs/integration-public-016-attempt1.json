@@ -1,0 +1,17 @@
+{
+  "version": "0.16.0",
+  "at": "2026-12-04T14:53:08.171Z",
+  "checks": [
+    {
+      "freeCases": 6,
+      "threeConcurrentOpensOneReceipt": true,
+      "balanceUnchanged": true,
+      "earnedCasesPreserved": true,
+      "equipAndReload": true
+    }
+  ],
+  "scope": "Approved isolated dev fixtures over public HTTPS/WSS",
+  "origin": "https://leura-daksi.onrender.com",
+  "ok": false,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 0\n\n    at /workspace/scratch/87b4cdf19e5c/leura/tests/integration-016.cjs:37:106"
+}

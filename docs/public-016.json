@@ -1,0 +1,945 @@
+{
+  "version": "0.16.0",
+  "at": "2026-12-04T14:48:53.026Z",
+  "origin": "https://leura-daksi.onrender.com",
+  "scope": "External HTTPS GET checks. Not Telegram device or authenticated public match verification.",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "ms": 4648,
+      "versionMarker": true,
+      "blockedPage": false
+    },
+    {
+      "path": "/api/ready",
+      "status": 200,
+      "ms": 226,
+      "body": {
+        "ok": true,
+        "storage": "postgres"
+      }
+    },
+    {
+      "path": "/api/health",
+      "status": 200,
+      "ms": 350,
+      "body": {
+        "service": "LEURA",
+        "ok": true,
+        "version": "0.16.0",
+        "server": {
+          "ready": true,
+          "status": "ready",
+          "physics": "authoritative-120hz",
+          "active_matches": 0,
+          "queue": 0
+        },
+        "bot": {
+          "configured": true,
+          "ready": false,
+          "status": "stale_probe",
+          "hint": "Bot API ответил на getMe. Доставка команд и открытие игры проверяются отдельно.",
+          "checked_at": "2026-12-04T14:39:12.388Z"
+        },
+        "bot_runtime": {
+          "configured": true,
+          "ready": false,
+          "status": "stale_probe",
+          "hint": "Telegram подтвердил адрес webhook. Получение /start на конкретном устройстве этим не подтверждено.",
+          "checked_at": "2026-12-04T14:39:12.442Z",
+          "pending_updates": 0
+        },
+        "public_https": {
+          "configured": true,
+          "url": "https://leura-daksi.onrender.com",
+          "ready": false,
+          "status": "unchecked",
+          "api_reachable": false,
+          "application_ready": false,
+          "device_verified": false,
+          "hint": "Локальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно."
+        },
+        "payments": {
+          "enabled": false,
+          "status": "disabled"
+        },
+        "dev_auth": false,
+        "bot_menu": {
+          "ready": false,
+          "status": "stale_probe",
+          "checked_at": "2026-12-04T14:39:14.269Z",
+          "observed": {
+            "origin": "https://leura-daksi.onrender.com",
+            "version": "0.15.1"
+          },
+          "hint": "Telegram принял обновление, но повторное чтение общей кнопки возвращает другое значение."
+        }
+      }
+    },
+    {
+      "path": "/api/shop",
+      "status": 200,
+      "ms": 133,
+      "body": {
+        "enabled": true,
+        "payments_enabled": false,
+        "modes": [
+          {
+            "id": "ranked",
+            "name": "Дуэль",
+            "tag": "РЕЙТИНГ · 1 × 1",
+            "size": 2,
+            "ranked": true,
+            "map": "classic",
+            "description": "Один на один. Поиск 10 секунд, затем соперник-бот по твоему рейтингу."
+          },
+          {
+            "id": "duo",
+            "name": "Командный",
+            "tag": "РЕЙТИНГ · 2 × 2",
+            "size": 4,
+            "ranked": true,
+            "map": "stadium",
+            "description": "Два на два. Через 10 секунд свободные места займут боты твоего уровня."
+          },
+          {
+            "id": "casual",
+            "name": "Свободная игра",
+            "tag": "БЕЗ RP · 1 × 1",
+            "size": 2,
+            "ranked": false,
+            "map": "classic",
+            "description": "Экспериментируй без риска для рейтинга."
+          },
+          {
+            "id": "casual_duo",
+            "name": "Командная разминка",
+            "tag": "БЕЗ RP · 2 × 2",
+            "size": 4,
+            "ranked": false,
+            "map": "stadium",
+            "description": "Командная игра и награды без изменения RP."
+          },
+          {
+            "id": "ricochet",
+            "name": "Рикошет",
+            "tag": "АРКАДА · 1 × 1",
+            "size": 2,
+            "ranked": false,
+            "map": "orbit",
+            "description": "Обходи отбойники и забивай неожиданным ударом."
+          },
+          {
+            "id": "ricochet_duo",
+            "name": "Орбита команд",
+            "tag": "АРКАДА · 2 × 2",
+            "size": 4,
+            "ranked": false,
+            "map": "orbit_duo",
+            "description": "Два на два с отбойниками. Комбинируй удары и прикрывай напарника."
+          }
+        ],
+        "maps": {
+          "classic": {
+            "id": "classic",
+            "name": "Центральный корт",
+            "width": 1000,
+            "height": 1600,
+            "goalWidth": 330,
+            "color": "#182b3b",
+            "obstacles": [],
+            "description": "Чистая геометрия. Ворота немного шире."
+          },
+          "stadium": {
+            "id": "stadium",
+            "name": "Большая арена",
+            "width": 1400,
+            "height": 1800,
+            "goalWidth": 520,
+            "color": "#17342f",
+            "obstacles": [],
+            "description": "На 40% шире. Два игрока защищают одни ворота."
+          },
+          "orbit": {
+            "id": "orbit",
+            "name": "Орбита",
+            "width": 1000,
+            "height": 1600,
+            "goalWidth": 330,
+            "color": "#29223f",
+            "obstacles": [
+              {
+                "x": 280,
+                "y": 800,
+                "r": 58
+              },
+              {
+                "x": 720,
+                "y": 800,
+                "r": 58
+              }
+            ],
+            "description": "Два отбойника меняют траекторию. Ищи угол для рикошета."
+          },
+          "orbit_duo": {
+            "id": "orbit_duo",
+            "name": "Орбита команд",
+            "width": 1400,
+            "height": 1800,
+            "goalWidth": 520,
+            "color": "#29223f",
+            "obstacles": [
+              {
+                "x": 400,
+                "y": 900,
+                "r": 65
+              },
+              {
+                "x": 1000,
+                "y": 900,
+                "r": 65
+              }
+            ],
+            "description": "Командная арена с двумя отбойниками."
+          }
+        },
+        "matchmaking": {
+          "bot_after_seconds": 10,
+          "bot_rating": true,
+          "afk_seconds": 10
+        },
+        "drops": {
+          "chance": 0.2,
+          "guaranteed_at": 5,
+          "min_seconds": 45,
+          "tiers": [
+            {
+              "box_id": "club",
+              "probability": 0.7
+            },
+            {
+              "box_id": "neon",
+              "probability": 0.25
+            },
+            {
+              "box_id": "elite",
+              "probability": 0.05
+            }
+          ]
+        },
+        "items": [
+          {
+            "id": "paddle-ion",
+            "type": "paddle",
+            "name": "ION / Original",
+            "description": "Твой первый удар. Чистый электрический синий.",
+            "price": 0,
+            "color": "#58c9ff",
+            "rarity": "Базовая"
+          },
+          {
+            "id": "paddle-volt",
+            "type": "paddle",
+            "name": "VOLT / Acid",
+            "description": "Кислотный лайм. Заметен с любого края арены.",
+            "price": 400,
+            "color": "#d4ff44",
+            "rarity": "Редкая"
+          },
+          {
+            "id": "paddle-cryo",
+            "type": "paddle",
+            "name": "CRYO / Ice",
+            "description": "Холодный белый корпус с ледяным свечением.",
+            "price": 650,
+            "color": "#defaff",
+            "rarity": "Эпическая"
+          },
+          {
+            "id": "paddle-solar",
+            "type": "paddle",
+            "name": "SOLAR / Ember",
+            "description": "Раскалённый оранжевый. Стиль для смелой игры.",
+            "price": 900,
+            "color": "#ff8759",
+            "rarity": "Легендарная"
+          },
+          {
+            "id": "trail-clean",
+            "type": "trail",
+            "name": "CLEAR / Clean",
+            "description": "Минимальный след. Ничего лишнего на поле.",
+            "price": 0,
+            "color": "#90a1b5",
+            "rarity": "Базовая"
+          },
+          {
+            "id": "trail-photon",
+            "type": "trail",
+            "name": "PHOTON / Blue",
+            "description": "Световой шлейф за движением шайбы.",
+            "price": 200,
+            "color": "#63d9ff",
+            "rarity": "Редкая"
+          },
+          {
+            "id": "trail-plasma",
+            "type": "trail",
+            "name": "PLASMA / Violet",
+            "description": "Фиолетовая дуга каждого ускорения.",
+            "price": 450,
+            "color": "#bd90ff",
+            "rarity": "Эпическая"
+          },
+          {
+            "id": "trail-flare",
+            "type": "trail",
+            "name": "FLARE / Neon",
+            "description": "Яркий лаймовый след. Удары с характером.",
+            "price": 700,
+            "color": "#d4ff44",
+            "rarity": "Легендарная"
+          },
+          {
+            "id": "arena-graphite",
+            "type": "arena",
+            "name": "GRAPHITE / Home",
+            "description": "Оригинальная тёмная арена DAKSI.",
+            "price": 0,
+            "color": "#182b3b",
+            "rarity": "Базовая"
+          },
+          {
+            "id": "arena-dusk",
+            "type": "arena",
+            "name": "DUSK / Violet",
+            "description": "Глубокая фиолетовая площадка вечерней серии.",
+            "price": 350,
+            "color": "#302447",
+            "rarity": "Редкая"
+          },
+          {
+            "id": "arena-frost",
+            "type": "arena",
+            "name": "FROST / Blue",
+            "description": "Холодная синяя поверхность и ледяное настроение.",
+            "price": 600,
+            "color": "#143a50",
+            "rarity": "Эпическая"
+          },
+          {
+            "id": "arena-circuit",
+            "type": "arena",
+            "name": "CIRCUIT / Green",
+            "description": "Тёмный зелёный корт для собственной коллекции.",
+            "price": 850,
+            "color": "#183b31",
+            "rarity": "Легендарная"
+          },
+          {
+            "id": "paddle-nova",
+            "type": "paddle",
+            "name": "NOVA / Core",
+            "description": "Розовый титан. Контрастный обод и матовый корпус.",
+            "price": 550,
+            "color": "#fa8fae",
+            "rarity": "Редкая",
+            "collection": "NOVA"
+          },
+          {
+            "id": "trail-nova",
+            "type": "trail",
+            "name": "NOVA / Flow",
+            "description": "Розовый титан. Короткий аккуратный след без вспышек.",
+            "price": 380,
+            "color": "#fa91cf",
+            "rarity": "Редкая",
+            "collection": "NOVA"
+          },
+          {
+            "id": "arena-nova",
+            "type": "arena",
+            "name": "NOVA / Court",
+            "description": "Розовый титан. Спокойное покрытие с читаемой разметкой.",
+            "price": 460,
+            "color": "#38253b",
+            "rarity": "Редкая",
+            "collection": "NOVA"
+          },
+          {
+            "id": "paddle-cobalt",
+            "type": "paddle",
+            "name": "COBALT / Core",
+            "description": "Кобальт. Контрастный обод и матовый корпус.",
+            "price": 700,
+            "color": "#7b9fff",
+            "rarity": "Эпическая",
+            "collection": "COBALT"
+          },
+          {
+            "id": "trail-cobalt",
+            "type": "trail",
+            "name": "COBALT / Flow",
+            "description": "Кобальт. Короткий аккуратный след без вспышек.",
+            "price": 480,
+            "color": "#6aa6ff",
+            "rarity": "Эпическая",
+            "collection": "COBALT"
+          },
+          {
+            "id": "arena-cobalt",
+            "type": "arena",
+            "name": "COBALT / Court",
+            "description": "Кобальт. Спокойное покрытие с читаемой разметкой.",
+            "price": 590,
+            "color": "#1b2945",
+            "rarity": "Эпическая",
+            "collection": "COBALT"
+          },
+          {
+            "id": "paddle-jade",
+            "type": "paddle",
+            "name": "JADE / Core",
+            "description": "Нефрит. Контрастный обод и матовый корпус.",
+            "price": 800,
+            "color": "#75dcb0",
+            "rarity": "Эпическая",
+            "collection": "JADE"
+          },
+          {
+            "id": "trail-jade",
+            "type": "trail",
+            "name": "JADE / Flow",
+            "description": "Нефрит. Короткий аккуратный след без вспышек.",
+            "price": 560,
+            "color": "#79e2ba",
+            "rarity": "Эпическая",
+            "collection": "JADE"
+          },
+          {
+            "id": "arena-jade",
+            "type": "arena",
+            "name": "JADE / Court",
+            "description": "Нефрит. Спокойное покрытие с читаемой разметкой.",
+            "price": 680,
+            "color": "#18392f",
+            "rarity": "Эпическая",
+            "collection": "JADE"
+          },
+          {
+            "id": "paddle-copper",
+            "type": "paddle",
+            "name": "COPPER / Core",
+            "description": "Медная серия. Контрастный обод и матовый корпус.",
+            "price": 600,
+            "color": "#dbac78",
+            "rarity": "Редкая",
+            "collection": "COPPER"
+          },
+          {
+            "id": "trail-copper",
+            "type": "trail",
+            "name": "COPPER / Flow",
+            "description": "Медная серия. Короткий аккуратный след без вспышек.",
+            "price": 420,
+            "color": "#f6be75",
+            "rarity": "Редкая",
+            "collection": "COPPER"
+          },
+          {
+            "id": "arena-copper",
+            "type": "arena",
+            "name": "COPPER / Court",
+            "description": "Медная серия. Спокойное покрытие с читаемой разметкой.",
+            "price": 510,
+            "color": "#392c22",
+            "rarity": "Редкая",
+            "collection": "COPPER"
+          },
+          {
+            "id": "paddle-eclipse",
+            "type": "paddle",
+            "name": "ECLIPSE / Core",
+            "description": "Затмение. Контрастный обод и матовый корпус.",
+            "price": 1100,
+            "color": "#ae98eb",
+            "rarity": "Легендарная",
+            "collection": "ECLIPSE"
+          },
+          {
+            "id": "trail-eclipse",
+            "type": "trail",
+            "name": "ECLIPSE / Flow",
+            "description": "Затмение. Короткий аккуратный след без вспышек.",
+            "price": 770,
+            "color": "#baa1fc",
+            "rarity": "Легендарная",
+            "collection": "ECLIPSE"
+          },
+          {
+            "id": "arena-eclipse",
+            "type": "arena",
+            "name": "ECLIPSE / Court",
+            "description": "Затмение. Спокойное покрытие с читаемой разметкой.",
+            "price": 930,
+            "color": "#25213b",
+            "rarity": "Легендарная",
+            "collection": "ECLIPSE"
+          },
+          {
+            "id": "paddle-tide",
+            "type": "paddle",
+            "name": "TIDE / Core",
+            "description": "Прилив. Контрастный обод и матовый корпус.",
+            "price": 650,
+            "color": "#79e1ed",
+            "rarity": "Редкая",
+            "collection": "TIDE"
+          },
+          {
+            "id": "trail-tide",
+            "type": "trail",
+            "name": "TIDE / Flow",
+            "description": "Прилив. Короткий аккуратный след без вспышек.",
+            "price": 450,
+            "color": "#8aeaf0",
+            "rarity": "Редкая",
+            "collection": "TIDE"
+          },
+          {
+            "id": "arena-tide",
+            "type": "arena",
+            "name": "TIDE / Court",
+            "description": "Прилив. Спокойное покрытие с читаемой разметкой.",
+            "price": 550,
+            "color": "#153a3d",
+            "rarity": "Редкая",
+            "collection": "TIDE"
+          },
+          {
+            "id": "paddle-royal",
+            "type": "paddle",
+            "name": "ROYAL / Core",
+            "description": "Королевская серия. Контрастный обод и матовый корпус.",
+            "price": 1500,
+            "color": "#e4c678",
+            "rarity": "Легендарная",
+            "collection": "ROYAL"
+          },
+          {
+            "id": "trail-royal",
+            "type": "trail",
+            "name": "ROYAL / Flow",
+            "description": "Королевская серия. Короткий аккуратный след без вспышек.",
+            "price": 1050,
+            "color": "#f5da8f",
+            "rarity": "Легендарная",
+            "collection": "ROYAL"
+          },
+          {
+            "id": "arena-royal",
+            "type": "arena",
+            "name": "ROYAL / Court",
+            "description": "Королевская серия. Спокойное покрытие с читаемой разметкой.",
+            "price": 1270,
+            "color": "#343025",
+            "rarity": "Легендарная",
+            "collection": "ROYAL"
+          },
+          {
+            "id": "paddle-aurora",
+            "type": "paddle",
+            "name": "AURORA / Core",
+            "description": "Северное сияние. Контрастный обод и матовый корпус.",
+            "price": 1800,
+            "color": "#b4f7de",
+            "rarity": "Мифическая",
+            "collection": "AURORA"
+          },
+          {
+            "id": "trail-aurora",
+            "type": "trail",
+            "name": "AURORA / Flow",
+            "description": "Северное сияние. Короткий аккуратный след без вспышек.",
+            "price": 1260,
+            "color": "#b7fae7",
+            "rarity": "Мифическая",
+            "collection": "AURORA"
+          },
+          {
+            "id": "arena-aurora",
+            "type": "arena",
+            "name": "AURORA / Court",
+            "description": "Северное сияние. Спокойное покрытие с читаемой разметкой.",
+            "price": 1530,
+            "color": "#193236",
+            "rarity": "Мифическая",
+            "collection": "AURORA"
+          }
+        ],
+        "boxes": [
+          {
+            "id": "club",
+            "name": "Импульс",
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "price": 0,
+            "stars": 1,
+            "rewards": [
+              {
+                "item_id": "trail-photon",
+                "probability": 0.6
+              },
+              {
+                "item_id": "arena-dusk",
+                "probability": 0.25
+              },
+              {
+                "item_id": "paddle-cryo",
+                "probability": 0.1
+              },
+              {
+                "item_id": "paddle-solar",
+                "probability": 0.05
+              }
+            ],
+            "rarity": "Редкий",
+            "color": "#89b9e5",
+            "regular_price": 250,
+            "free": true
+          },
+          {
+            "id": "neon",
+            "name": "Неон",
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "price": 0,
+            "stars": 1,
+            "rewards": [
+              {
+                "item_id": "trail-photon",
+                "probability": 0.55
+              },
+              {
+                "item_id": "trail-plasma",
+                "probability": 0.35
+              },
+              {
+                "item_id": "trail-flare",
+                "probability": 0.1
+              }
+            ],
+            "rarity": "Эпический",
+            "color": "#bb95ef",
+            "regular_price": 350,
+            "free": true
+          },
+          {
+            "id": "arena",
+            "name": "Арена",
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "price": 0,
+            "stars": 1,
+            "rewards": [
+              {
+                "item_id": "arena-dusk",
+                "probability": 0.55
+              },
+              {
+                "item_id": "arena-frost",
+                "probability": 0.35
+              },
+              {
+                "item_id": "arena-circuit",
+                "probability": 0.1
+              }
+            ],
+            "rarity": "Эпический",
+            "color": "#79cbdc",
+            "regular_price": 400,
+            "free": true
+          },
+          {
+            "id": "titan",
+            "name": "Титан",
+            "rarity": "Редкий",
+            "color": "#7aa9e4",
+            "price": 0,
+            "stars": 1,
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "rewards": [
+              {
+                "item_id": "paddle-nova",
+                "probability": 0.4
+              },
+              {
+                "item_id": "paddle-copper",
+                "probability": 0.35
+              },
+              {
+                "item_id": "paddle-cobalt",
+                "probability": 0.2
+              },
+              {
+                "item_id": "paddle-eclipse",
+                "probability": 0.05
+              }
+            ],
+            "regular_price": 300,
+            "free": true
+          },
+          {
+            "id": "elite",
+            "name": "Элита",
+            "rarity": "Легендарный",
+            "color": "#edc981",
+            "price": 0,
+            "stars": 1,
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "rewards": [
+              {
+                "item_id": "paddle-eclipse",
+                "probability": 0.35
+              },
+              {
+                "item_id": "trail-royal",
+                "probability": 0.3
+              },
+              {
+                "item_id": "arena-royal",
+                "probability": 0.2
+              },
+              {
+                "item_id": "paddle-aurora",
+                "probability": 0.1
+              },
+              {
+                "item_id": "trail-aurora",
+                "probability": 0.05
+              }
+            ],
+            "regular_price": 900,
+            "free": true
+          },
+          {
+            "id": "aurora",
+            "name": "Аврора",
+            "rarity": "Мифический",
+            "color": "#b4f7de",
+            "price": 0,
+            "stars": 1,
+            "description": "Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.",
+            "rewards": [
+              {
+                "item_id": "paddle-jade",
+                "probability": 0.3
+              },
+              {
+                "item_id": "trail-tide",
+                "probability": 0.3
+              },
+              {
+                "item_id": "arena-aurora",
+                "probability": 0.2
+              },
+              {
+                "item_id": "paddle-aurora",
+                "probability": 0.15
+              },
+              {
+                "item_id": "trail-aurora",
+                "probability": 0.05
+              }
+            ],
+            "regular_price": 1200,
+            "free": true
+          }
+        ],
+        "packs": [
+          {
+            "id": "layrs_250",
+            "stars": 1,
+            "chips": 250
+          },
+          {
+            "id": "layrs_1250",
+            "stars": 5,
+            "chips": 1250
+          },
+          {
+            "id": "layrs_2500",
+            "stars": 10,
+            "chips": 2500
+          }
+        ],
+        "ranks": [
+          {
+            "id": "nov",
+            "name": "Нов",
+            "stages": 3,
+            "step": 24,
+            "color": "#a8b7cc",
+            "index": 0,
+            "base": 0,
+            "end": 72,
+            "firstOrdinal": 1
+          },
+          {
+            "id": "venti",
+            "name": "Вэнти",
+            "stages": 4,
+            "step": 32,
+            "color": "#59d9bc",
+            "index": 1,
+            "base": 72,
+            "end": 200,
+            "firstOrdinal": 4
+          },
+          {
+            "id": "lirou",
+            "name": "Лироу",
+            "stages": 5,
+            "step": 48,
+            "color": "#5ebdff",
+            "index": 2,
+            "base": 200,
+            "end": 440,
+            "firstOrdinal": 8
+          },
+          {
+            "id": "venus",
+            "name": "Венус",
+            "stages": 6,
+            "step": 64,
+            "color": "#ac8dff",
+            "index": 3,
+            "base": 440,
+            "end": 824,
+            "firstOrdinal": 13
+          },
+          {
+            "id": "astron",
+            "name": "Астрон",
+            "stages": 7,
+            "step": 80,
+            "color": "#f08ada",
+            "index": 4,
+            "base": 824,
+            "end": 1384,
+            "firstOrdinal": 19
+          },
+          {
+            "id": "neroy",
+            "name": "Нерой",
+            "stages": 8,
+            "step": 104,
+            "color": "#ff9870",
+            "index": 5,
+            "base": 1384,
+            "end": 2216,
+            "firstOrdinal": 26
+          },
+          {
+            "id": "nano",
+            "name": "Нано",
+            "stages": 10,
+            "step": 144,
+            "color": "#f3d16b",
+            "index": 6,
+            "base": 2216,
+            "end": 3656,
+            "firstOrdinal": 34
+          },
+          {
+            "id": "hyper_nano",
+            "name": "Гипер Нано",
+            "stages": 15,
+            "step": 200,
+            "color": "#adf16b",
+            "index": 7,
+            "base": 3656,
+            "end": 6656,
+            "firstOrdinal": 44
+          },
+          {
+            "id": "champion",
+            "name": "Чемпион",
+            "stages": 30,
+            "step": 280,
+            "color": "#78e6ff",
+            "index": 8,
+            "base": 6656,
+            "end": 15056,
+            "firstOrdinal": 59
+          },
+          {
+            "id": "hyper_champion",
+            "name": "Гипер Чемпион",
+            "stages": 50,
+            "step": 400,
+            "color": "#ffe9a8",
+            "index": 9,
+            "base": 15056,
+            "end": 35056,
+            "firstOrdinal": 89
+          }
+        ],
+        "rating_rules": {
+          "version": 2,
+          "initial": 0,
+          "win_max": 8,
+          "loss_max": 5,
+          "draw": 0,
+          "high_rank_from": 2216,
+          "early_exit_10": -9,
+          "early_exit_60": -6,
+          "match_seconds": null,
+          "goal_limit": 5,
+          "pair_limit": 3
+        },
+        "subscriptions": [],
+        "economy": {
+          "starter": 600,
+          "win": 80,
+          "loss": 30,
+          "draw": 45,
+          "daily_rewarded_matches": 20,
+          "paid_currency_import": false,
+          "currency": "лэйры",
+          "short_match_rewards": false
+        },
+        "season": {
+          "id": "2026-preseason",
+          "title": "Предсезон · Восхождение",
+          "endsAt": null,
+          "rewards": [
+            {
+              "title": "Рождённый в звёздах",
+              "rating": 824
+            },
+            {
+              "title": "За гранью реакции",
+              "rating": 1384
+            },
+            {
+              "title": "Наноимпульс",
+              "rating": 2216
+            },
+            {
+              "title": "Скорость света",
+              "rating": 3656
+            },
+            {
+              "title": "Имя на арене",
+              "rating": 6656
+            },
+            {
+              "title": "Выше легенд",
+              "rating": 15056
+            }
+          ],
+          "note": "Титулы за достигнутый ранг остаются в коллекции. Сброс рейтинга и призовой фонд пока не объявлены."
+        }
+      }
+    }
+  ]
+}

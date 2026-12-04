@@ -1,0 +1,8 @@
+{
+  "version": "0.16.0",
+  "scope": "Only four approved qa-016 dev fixtures",
+  "disabled_test_accounts": 4,
+  "active_test_sessions": 0,
+  "real_players_updated": false,
+  "verified_by": "Supabase UPDATE plus scoped count in one transaction"
+}

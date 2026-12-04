@@ -1,0 +1,16 @@
+{
+  "version": "0.16.0",
+  "origin": "https://leura-daksi.onrender.com",
+  "at": "2026-12-04T15:01:58.813Z",
+  "scope": "One public connection timing sample, approved dev fixture",
+  "events": {
+    "ticket_ms": 5585.9466170000005,
+    "socket_open_ms": 10968.970546,
+    "searching_ms": 10969.624148,
+    "matched_ms": 21586.054301,
+    "snapshot_ms": 21586.250726,
+    "result_ms": 21733.807118
+  },
+  "left": true,
+  "search_to_match_ms": 10616.430153
+}

@@ -1,0 +1,62 @@
+{
+  "version": "0.16.0",
+  "at": "2026-12-04T14:48:36.027Z",
+  "checks": [
+    {
+      "freeCases": 6,
+      "threeConcurrentOpensOneReceipt": true,
+      "balanceUnchanged": true,
+      "earnedCasesPreserved": true,
+      "equipAndReload": true
+    },
+    {
+      "idleHumanLoses": true,
+      "afkElapsed": 11,
+      "winnerDelta": 2,
+      "loserDelta": -3,
+      "warningReceived": true,
+      "scenarioWallMsIncludingRecovery": 14545
+    },
+    {
+      "bothIdleVoid": true,
+      "noRatingChange": true
+    },
+    {
+      "mode": "ranked",
+      "bots": 1,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 2
+      },
+      "delta": 8,
+      "wallSeconds": 88,
+      "reconnected": true,
+      "resultRecoveredOnce": true,
+      "connectToSnapshotMs": 10871
+    },
+    {
+      "mode": "duo",
+      "bots": 3,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "delta": 8,
+      "wallSeconds": 107,
+      "reconnected": true,
+      "resultRecoveredOnce": true,
+      "connectToSnapshotMs": 10551
+    },
+    {
+      "orbitFourHumanClients": true,
+      "obstacles": 2,
+      "noRating": true
+    }
+  ],
+  "scope": "Local isolated in-memory server; real HTTP and WebSocket, default production timers",
+  "origin": "http://127.0.0.1:36741",
+  "ok": true,
+  "timing_note": "Connect timing includes ticket request, WebSocket handshake, matchmaking and first snapshot. AFK scenario wall time includes recovery of the saved result; afkElapsed is simulation elapsed, including any goal reset."
+}

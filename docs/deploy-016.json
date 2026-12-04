@@ -1,0 +1,10 @@
+{
+  "version": "0.16.0",
+  "commit": "0e2f04c04e930fc807c26bc3fee9f9e66cddfea1",
+  "deploy": "dep-dc9d0qnavr4c73cpfseg",
+  "status": "live",
+  "finishedAt": "2026-12-04T14:39:11.525781Z",
+  "publicUrl": "https://leura-daksi.onrender.com",
+  "planChanged": false,
+  "realPayments": false
+}

@@ -1,0 +1,22 @@
+✔ Historical 1 Star case invoice still settles once during free event; new paid cases are blocked (60.973525ms)
+✔ Stars-to-layrs credits expected pack once; a charge cannot fulfill a second order (21.835412ms)
+✔ checkout locks an order to one query; duplicate query can retry and wrong amount is refused (18.171456ms)
+✔ title selection endpoint denies locked titles and accepts earned title with idempotent retry (11.670544ms)
+✔ Four camera rotations invert every corner, both player sides, touch offset and canvas matrix (2.186983ms)
+✔ AFK is exactly ten seconds of active simulation; identical targets and automatic movement do not reset it (1.526793ms)
+✔ Bots scale with rank, obey the same half and speed, and run deterministically at different frame rates (122.192499ms)
+✔ SQLite: free cases preserve wallets and earned cases; bots settle once without account rows (11.665718ms)
+✔ PostgreSQL: free cases preserve wallets and earned cases; bots settle once without account rows (3609.787036ms)
+✔ AFK teammate preserves rating; active opponents gain capped RP; duplicate settlement changes nothing (5.060002ms)
+✔ Human arrives within timeout: human match wins priority; private room never auto-fills (1298.175281ms)
+✔ Empty queue fills 2v2 with labeled bots; reconnect retains slot and bot roster; no paid GO section or wide-goal mode (1160.441828ms)
+✔ Connected but idle opponent loses after timeout, with warning; repeated stationary input cannot evade it (526.051355ms)
+✔ Both sides idle voids instead of farming rating; countdown and offline pause consume no AFK time (1638.909182ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8588.968881

@@ -1,7 +1,8 @@
 {
   "before": {
+    "captured": true,
     "players": 4,
-    "digest": "7ec1a035e213a0124ef6b539464737c1"
+    "private_digest_included": false
   },
   "fields": [
     "id",
@@ -12,5 +13,10 @@
     "stats",
     "title_id"
   ],
-  "scope": "Real accounts (dev=0). Read-only baseline; no account reset."
+  "scope": "Real accounts (dev=0). Read-only baseline; no account reset.",
+  "after": {
+    "verified": false,
+    "reason": "Automatic approval review rejected read-only production aggregate progress digest; no alternate route attempted."
+  },
+  "changes_to_live_player_rows_by_this_update": "none directly; no migration, reset or import was executed"
 }

@@ -1,0 +1,55 @@
+{
+  "version": "0.16.0",
+  "at": "2026-12-04T14:55:54.519Z",
+  "checks": [
+    {
+      "idleHumanLoses": true,
+      "afkElapsed": 10,
+      "winnerDelta": 2,
+      "loserDelta": -3,
+      "warningReceived": true,
+      "scenarioWallMsIncludingRecovery": 24296
+    },
+    {
+      "bothIdleVoid": true,
+      "noRatingChange": true
+    },
+    {
+      "mode": "ranked",
+      "bots": 1,
+      "fullMatch": true,
+      "score": {
+        "blue": 1,
+        "red": 5
+      },
+      "delta": -3,
+      "wallSeconds": 77,
+      "reconnected": true,
+      "resultRecoveredOnce": true,
+      "connectToSnapshotMs": 20369
+    },
+    {
+      "mode": "duo",
+      "bots": 3,
+      "fullMatch": true,
+      "score": {
+        "blue": 0,
+        "red": 5
+      },
+      "delta": -3,
+      "wallSeconds": 54,
+      "reconnected": true,
+      "resultRecoveredOnce": true,
+      "connectToSnapshotMs": 21564
+    },
+    {
+      "orbitFourHumanClients": true,
+      "obstacles": 2,
+      "noRating": true
+    }
+  ],
+  "scope": "Approved isolated dev fixtures over public HTTPS/WSS",
+  "origin": "https://leura-daksi.onrender.com",
+  "ok": true,
+  "timing_note": "Connect timing includes ticket request, WebSocket handshake, matchmaking and first snapshot. AFK scenario wall time includes recovery of the saved result; afkElapsed is simulation elapsed, including any goal reset."
+}

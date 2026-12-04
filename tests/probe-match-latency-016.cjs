@@ -1,0 +1,10 @@
+'use strict';
+// Requires explicitly approved qa-016 fixture sessions. No real player access.
+const fs=require('node:fs'),{WebSocket}=require('ws'),assert=require('node:assert/strict');
+const users=JSON.parse(fs.readFileSync(process.env.LEURA_QA_SESSIONS,'utf8')),u=users.find(u=>u.id==='qa-016-3');assert(u);
+const origin=process.env.LEURA_QA_ORIGIN;assert(origin?.startsWith('https://'));
+const t=performance.now(),report={version:'0.16.0',origin,at:new Date().toISOString(),scope:'One public connection timing sample, approved dev fixture',events:{}};
+(async()=>{const r=await fetch(origin+'/api/ws-ticket',{method:'POST',headers:{Authorization:'Bearer '+u.token,'Content-Type':'application/json'},body:JSON.stringify({mode:'ranked'}),signal:AbortSignal.timeout(45000)});assert(r.ok);const {ticket}=await r.json();report.events.ticket_ms=performance.now()-t;
+ const proxy=process.env.WSS_PROXY||process.env.wss_proxy,agent=new(require('node:https').Agent)({proxyEnv:proxy?{...process.env,HTTPS_PROXY:proxy,https_proxy:proxy}:process.env});const ws=new WebSocket(origin.replace('https:','wss:')+'/ws?ticket='+ticket,{agent,handshakeTimeout:25000});
+ const timer=setTimeout(()=>{report.timeout=true;ws.terminate();},60000);ws.on('open',()=>report.events.socket_open_ms=performance.now()-t);ws.on('error',e=>report.error=e.message);ws.on('message',raw=>{const m=JSON.parse(raw);if(['searching','matched','snapshot','result'].includes(m.type)&&report.events[m.type+'_ms']===undefined)report.events[m.type+'_ms']=performance.now()-t;if(m.type==='snapshot'&&!report.left){report.left=true;ws.send(JSON.stringify({type:'leave'}));}});ws.on('close',()=>{clearTimeout(timer);if(report.events.searching_ms!==undefined&&report.events.matched_ms!==undefined)report.search_to_match_ms=report.events.matched_ms-report.events.searching_ms;fs.writeFileSync('docs/public-latency-016.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));});
+})().catch(e=>{console.error(e.message);process.exitCode=1;});

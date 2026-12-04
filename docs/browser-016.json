@@ -1,0 +1,55 @@
+{
+  "version": "0.16.0",
+  "date": "2026-12-04",
+  "browser": "Cloud Chrome, public HTTPS",
+  "viewport": {
+    "width": 1363,
+    "height": 936
+  },
+  "checks": {
+    "version_visible": true,
+    "go_subscription_tab_removed": true,
+    "wide_goal_mode_removed": true,
+    "orbit_duo_visible": true,
+    "rotations_selected": [
+      90,
+      180,
+      270
+    ],
+    "rotation_persists_after_reload": 270,
+    "score_and_menus_stay_upright": true,
+    "direct_mouse_input_rotated_field": true,
+    "practice_pause_and_resume": true,
+    "six_free_case_cards_visible": true,
+    "preview_animation_completes": true,
+    "preview_explicitly_does_not_grant_item": true,
+    "authentication_required_for_network_rewards": true
+  },
+  "performance_observation": {
+    "fps_observed_range": [
+      14,
+      60
+    ],
+    "render_p95_ms": 0.2,
+    "frame_p95_ms_observed": [
+      16.8,
+      449.9
+    ],
+    "input_to_frame_ms_observed": 311.7,
+    "limitation": "Interactive cloud session; tool pauses and remote input affect timing. Not a reproducible device benchmark, and not hardware input latency."
+  },
+  "not_tested": [
+    "Physical phone touch and thermal performance",
+    "Telegram Desktop runtime",
+    "Telegram Mini App initData from an actual device",
+    "UI at narrow viewport in this release"
+  ],
+  "screenshots": [
+    "LEURA_0_16_cases.jpg",
+    "LEURA_0_16_lobby.jpg",
+    "LEURA_0_16_reward_preview.jpg",
+    "LEURA_0_16_rotated.jpg",
+    "LEURA_0_16_settings.jpg"
+  ],
+  "authenticated_public_verification": "Separate HTTP/WSS test run, not browser UI; see integration-public-016.json"
+}
