@@ -1,20 +1,31 @@
-from pathlib import Path
+"""Build the same UI and local assets into a single offline practice HTML."""
 import base64
+import functools
 import re
-root=Path(__file__).resolve().parent
-pub=root/'public'
-s=(pub/'index.html').read_text()
-s=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>\n'+(pub/m[1]).read_text()+'\n</style>',s)
-def image_source(match):
-    asset = pub / match[1]
-    encoded = base64.b64encode(asset.read_bytes()).decode('ascii')
-    return 'src="data:image/webp;base64,' + encoded + '"'
+from pathlib import Path
 
-s = re.sub(r'src="(assets/[a-z0-9-]+\.webp)"', image_source, s)
+root = Path(__file__).resolve().parent
+public = root / 'public'
+html = (public / 'index.html').read_text()
 
-def script(m):
-    code=(pub/m[1]).read_text()
-    return '<script>\n'+code.replace('</script','<\\/script')+'\n</script>'
-s=re.sub(r'<script src="([^"]+)"></script>',script,s)
-(root/'LEURA_PLAY.html').write_text(s)
-print('Built LEURA_PLAY.html:',(root/'LEURA_PLAY.html').stat().st_size,'bytes')
+@functools.lru_cache()
+def asset_uri(path):
+    mime = {'.webp': 'image/webp', '.woff2': 'font/woff2'}[Path(path).suffix]
+    encoded = base64.b64encode((public / path).read_bytes()).decode('ascii')
+    return f'data:{mime};base64,{encoded}'
+
+def stylesheet(match):
+    css = (public / match[1]).read_text()
+    css = re.sub(r"url\(['\"]?(assets/[\w./-]+\.(?:webp|woff2))['\"]?\)",
+                 lambda m: "url('" + asset_uri(m[1]) + "')", css)
+    return '<style>\n' + css + '\n</style>'
+
+def script(match):
+    code = (public / match[1]).read_text().replace('</script', '<\\/script')
+    return '<script>\n' + code + '\n</script>'
+
+html = re.sub(r'<link rel="stylesheet" href="([^"]+)">', stylesheet, html)
+html = re.sub(r'src="(assets/[\w./-]+\.webp)"', lambda m: 'src="' + asset_uri(m[1]) + '"', html)
+html = re.sub(r'<script src="([^"]+)"></script>', script, html)
+(root / 'LEURA_PLAY.html').write_text(html)
+print('Built LEURA_PLAY.html:', (root / 'LEURA_PLAY.html').stat().st_size, 'bytes')

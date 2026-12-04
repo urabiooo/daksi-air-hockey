@@ -26,7 +26,7 @@ function settlePlayer({id,at,result,mode,slot,user,opponents,previous,roll}){
   stats.goalsFor+=result.score[side];stats.goalsAgainst+=result.score[side==='blue'?'red':'blue'];
   stats.xp+=reward;stats.level=Math.floor(stats.xp/300)+1;stats.peakRating=Math.max(stats.peakRating||0,rating);
   stats.byMode={...(stats.byMode||{})};const old=stats.byMode[mode.id]||{matches:0,wins:0};stats.byMode[mode.id]={matches:old.matches+1,wins:old.wins+(+won)};
-  if(eligible&&result.reason==='goals'&&result.elapsed>=45){
+  if(eligible&&['goals','timeout'].includes(result.reason)&&result.elapsed>=45){
    const pity=Math.max(0,Math.min(4,stats.dropPity||0));
    // 20% per eligible full match; the fifth guarantees a case. Tier draw is independent.
    if(pity===4||roll.chance<.2){const box=roll.tier<.7?'club':roll.tier<.95?'neon':'elite';

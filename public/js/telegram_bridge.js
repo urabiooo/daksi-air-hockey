@@ -50,9 +50,9 @@
     }
     function applyColors(){
       if(!tg||destroyed)return;
-      if(supports('setHeaderColor','6.1'))safe(()=>tg.setHeaderColor(versionAtLeast(tg,'6.9')?'#101211':'bg_color'));
-      if(supports('setBackgroundColor','6.1'))safe(()=>tg.setBackgroundColor('#101211'));
-      if(supports('setBottomBarColor','7.10'))safe(()=>tg.setBottomBarColor('#101211'));
+      if(supports('setHeaderColor','6.1'))safe(()=>tg.setHeaderColor(versionAtLeast(tg,'6.9')?(playing?'#192221':'#efece5'):'bg_color'));
+      if(supports('setBackgroundColor','6.1'))safe(()=>tg.setBackgroundColor(playing?'#192221':'#efece5'));
+      if(supports('setBottomBarColor','7.10'))safe(()=>tg.setBottomBarColor('#161b1a'));
     }
     function invokeBack(){if(!destroyed&&back)safe(back);}
     function setBack(callback){
@@ -60,7 +60,7 @@
       if(versionAtLeast(tg,'6.1'))safe(()=>back?tg?.BackButton?.show?.():tg?.BackButton?.hide?.());
     }
     function setPlaying(active){
-      if(destroyed)return;playing=!!active;state.playing=playing;
+      if(destroyed)return;const changed=playing!==!!active;playing=!!active;state.playing=playing;if(changed)applyColors();
       const swipe=playing?'disableVerticalSwipes':'enableVerticalSwipes';if(supports(swipe,'7.7'))safe(()=>tg[swipe]());
       const closing=playing?'enableClosingConfirmation':'disableClosingConfirmation';if(supports(closing,'6.2'))safe(()=>tg[closing]());
     }

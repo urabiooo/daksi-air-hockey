@@ -46,6 +46,9 @@ async function validateLayout(page, screen, name) {
 
 async function validateCase(page) {
   await page.locator('[data-open-section="cases"]:visible').first().click();
+  const picker = page.locator('[data-pick-case]');
+  for(const chip of await picker.all()){const id=await chip.getAttribute('data-pick-case');await chip.click();await page.locator('[data-case="'+id+'"] .case-photograph').waitFor();}
+  await page.locator('[data-pick-case="club"]').click();
   const box = page.locator('[data-case="club"]');
   await box.locator('[data-open-box]:enabled').waitFor();
   await box.locator('summary').click();
@@ -54,18 +57,20 @@ async function validateCase(page) {
   await shot(page, 'cases-mobile');
   await box.locator('[data-open-box]').click();
   // Introduce network latency but keep the real server, transaction and response.
-  const networkDelay = 350;
+  const networkDelay = 900;
   await page.route('**/api/boxes/open', async route => {
     const answer = await route.fetch();
     await delay(networkDelay);
     await route.fulfill({ response: answer });
   }, { times: 1 });
   const receive = page.waitForResponse(r => r.url().endsWith('/api/boxes/open') && r.request().method() === 'POST');
+  receive.catch(()=>{}); // Page teardown must preserve the first assertion failure.
   await page.locator('#onlinePurchaseConfirm').click();
   const waitingStage = page.locator('#rewardModal[data-phase="waiting"] #caseOpeningStage');
   await waitingStage.waitFor({ timeout: networkDelay });
   assert.equal(await page.locator('#rewardClose').isDisabled(), true);
-  assert.equal(await waitingStage.locator('.crate-seal').isVisible(), true);
+  assert.equal(await waitingStage.locator('.case-lid').isVisible(), true);
+  assert.equal(await page.locator('#rewardProduct').isVisible(), false);
   await shot(page, 'case-waiting-mobile');
   const response = await receive;
   assert.equal(response.status(), 200);
@@ -84,6 +89,7 @@ async function validateCase(page) {
   await page.locator('#rewardClose:enabled').waitFor({ timeout: 12000 });
   const resultName = await page.locator('#rewardTitle').innerText();
   assert.equal(resultName, receipt.item.name);
+  await page.locator('#rewardProduct .studio-art').waitFor();
   await shot(page, 'case-reward-mobile');
   const errorPx = await page.locator('#rewardReel').evaluate(el => {
     const reel = el.getBoundingClientRect(), item = el.querySelector('.chosen').getBoundingClientRect();
@@ -219,7 +225,7 @@ async function run() {
           const section=page.locator('#'+id);
           await section.waitFor();
           await validateLayout(page,section,view);
-          if(view==='rating'||view==='shop')await shot(page,view+'-mobile');
+          await shot(page,view+'-mobile');
         }
         await page.locator('.arena-nav [data-view="lobby"]').click();
         await validateCase(page);

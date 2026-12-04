@@ -45,7 +45,7 @@ async function main() {
       const picker = page.locator('#clubModePicker');
       if (await picker.getAttribute('open') === null) await picker.locator('summary').tap();
       await page.locator('[data-arena-mode="ricochet_duo"]').tap();
-      assert.equal(await page.locator('#clubModeTitle').innerText(), 'Орбита команд');
+      assert.equal(await page.locator('#clubModeTitle').textContent(), 'Орбита команд');
       assert.equal(await page.locator('[data-arena-mode="ricochet_duo"]').getAttribute('aria-pressed'), 'true');
       if (width < 700) assert.equal(await picker.getAttribute('open'), null);
       await page.locator('#friendOpen').tap();

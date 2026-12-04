@@ -23,7 +23,7 @@ let lastImpactSound=0;
 function impactSound(intensity){const now=performance.now();if(now-lastImpactSound<75||intensity<.12)return;lastImpactSound=now;tone(180+Math.min(1,intensity)*160,.025);}
 function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
-function itemArt(item){return `<div class="item-art ${item.type}-preview" style="--item-color:${item.color}"><div class="${item.type}-art"><i></i><b></b></div><span class="art-mark">L / ${item.type==='arena'?'SURFACE':'EQUIPMENT'}</span></div>`}
+const itemArt = window.LeuraStudio.itemArt;
 function card(item,state){const owned=state.inventory.includes(item.id),equipped=state.equipped[item.type]===item.id;return `<article class="shop-card ${equipped?'is-equipped':''}" style="--item-color:${item.color}">${itemArt(item)}<div class="item-meta"><span class="item-type">${types[item.type]}</span><span class="item-rarity">${item.rarity}</span></div><h3 class="item-name">${item.name}</h3><p class="item-description">${item.description}</p><div class="item-bottom"><span class="item-price">${owned?'В коллекции':'◈ '+number(item.price)}</span><button class="item-buy" data-item="${item.id}" ${equipped?'disabled':''}>${equipped?'Надето ✓':owned?'Надеть':'Купить ↗'}</button></div></article>`}
 function render(){const s=economy.getState();$$('[data-balance]').forEach(e=>e.textContent=number(s.balance));if($('#balanceValue'))$('#balanceValue').textContent=number(s.balance);
  if($('#shopGrid'))$('#shopGrid').innerHTML=catalog.filter(i=>filter==='all'||i.type===filter).map(i=>card(i,s)).join('');

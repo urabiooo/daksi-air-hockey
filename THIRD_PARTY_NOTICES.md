@@ -7,3 +7,9 @@
 - cloudflared не включён в 0.12.2. Текст Apache License 2.0 прежнего компонента сохранён в tools/cloudflared/LICENSE для справки.
 
 SSH transport: ssh2 1.17.0, MIT, https://github.com/mscdex/ssh2. See node_modules/ssh2/LICENSE and dependency licenses.
+
+## Rubik
+
+The Cyrillic and Latin subset in `public/assets/studio/rubik-cyr.woff2` is distributed under the SIL Open Font License 1.1. The original notice is included at `public/assets/studio/Rubik-LICENSE.txt`.
+
+The studio photographs used as illustrations of the court equipment and cases were generated for LEURA. Gameplay screenshots were captured from the application.

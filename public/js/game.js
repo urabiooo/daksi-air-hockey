@@ -20,13 +20,15 @@ let renderPuck={x:500,y:800,vx:0,vy:0},renderLocal={x:500,y:1270},renderRemote={
 let reconnectTimer=0,pingTimer=0,searchTimer=0,connectAttempt=0,searchStart=0,practiceElapsed=0,resultSeen=false,hidden=false;
 const timers=new Set(),practice=()=>selected.mode==='practice';
 const frames=[],inputFrames=[],renderTimes=[],workTimes=[];let pendingInputAt=0,metricAt=0,rtt=null;
+let activeFrameMs=0, activeFrameCount=0, slowWindows=0;
+function resetFrameWindow(){activeFrameMs=0;activeFrameCount=0;slowWindows=0;}
 const p95=items=>{if(!items.length)return null;const sorted=[...items].sort((a,b)=>a-b);return sorted[Math.floor((sorted.length-1)*.95)];};
 function metrics(){const mean=frames.reduce((a,b)=>a+b,0)/(frames.length||1);return{samples:frames.length,fps:mean?1000/mean:null,frameP95:p95(frames),renderP95:p95(renderTimes),frameWorkP95:p95(workTimes),inputToRenderP95:p95(inputFrames),maxFrame:frames.length?Math.max(...frames):null,rtt,scope:'Event handler to completed Canvas draw, not hardware touch latency'};}
 const set=(id,text)=>{const e=$('#'+id);if(e&&e.textContent!==String(text))e.textContent=text;};
 function after(ms,fn){const e=epoch;const t=setTimeout(()=>{timers.delete(t);if(epoch===e)fn();},ms);timers.add(t);}
 function notify(t){window.LeuraOnline?.notify?.(t);if(!window.LeuraOnline){set('toast',t);$('#toast').classList.add('show');after(2600,()=>$('#toast').classList.remove('show'));}}
 function stopInput(){pointerAnchor=null;const id=activePointer;activePointer=null;pendingInput=null;pendingInputAt=0;controlTarget=null;try{if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
-function clear(){$('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();epoch++;for(const t of timers)clearTimeout(t);timers.clear();clearTimeout(reconnectTimer);clearInterval(searchTimer);clearInterval(pingTimer);stopInput();}
+function clear(){resetFrameWindow();$('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();epoch++;for(const t of timers)clearTimeout(t);timers.clear();clearTimeout(reconnectTimer);clearInterval(searchTimer);clearInterval(pingTimer);stopInput();}
 function disconnect(){manualClose=true;socket=C.retireSocket(socket);clearInterval(pingTimer);}
 function show(which){
  $('#home').classList.toggle('active',which==='home');
@@ -58,7 +60,7 @@ async function start(mode,resumeID=null,invitation=null,exercise=null){
  if(ownEpoch!==epoch)return;
  practiceReceipt=crypto.randomUUID?.()||String(Date.now())+Math.random();matchID=resumeID||'';side='blue';lastView=null;lastTick=-1;inputSeq=0;resultSeen=false;connectAttempt=0;practiceElapsed=0;trail=[];frames.length=0;inputFrames.length=0;renderTimes.length=0;workTimes.length=0;rtt=null;window.DaksiArenaRenderer?.reset?.(ctx);
  renderPuck={x:500,y:800,vx:0,vy:0};renderLocal={x:500,y:1270};renderRemote={x:500,y:330};
- set('scoreBlue','0');set('scoreRed','0');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('matchTimer','00:00');$('#matchTimer')?.classList.remove('closing-clock');
+ set('scoreBlue','0');set('scoreRed','0');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('matchTimer',selected.ranked?'03:00':'00:00');$('#matchTimer')?.classList.remove('closing-clock');
  set('hudLocalName',window.LeuraOnline?.getProfile()?.name||'ТЫ');set('matchFormat',drill?'УПРАЖНЕНИЕ':'ДО 5 ГОЛОВ');set('hudLocalDr',practice()?'ТРЕНИРОВКА':window.LeuraOnline.getProfile().rankLabel+' · '+(window.LeuraOnline.getProfile().rating??0)+' RP');set('opponentName',drill?'ТРЕНАЖЁР':practice()?'DAKSI AI':'Соперник');
  $('#pauseBtn').hidden=!practice();$('#matchSettingsBtn').hidden=false;$('#rematchBtn').hidden=true;$('#countdown').classList.remove('show');$('#goalCallout').classList.remove('show');
  phase='searching';show('game');searching(practice()?'ПОДГОТОВКА АРЕНЫ':'ПОИСК СОПЕРНИКА',practice()?'До 5 голов · без рейтинга':'Ищем игрока 10 секунд, затем подберём бота по твоему рейтингу');
@@ -115,7 +117,11 @@ function receive(m){
   const previousPhase=phase,prev=lastView;lastView=C.toViewSnapshot(m,W,H);phase=lastView.phase;
   set('scoreBlue',lastView.localScore);set('scoreRed',lastView.remoteScore);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent||(practice()?'DAKSI AI':'Соперник'));
   if(practice()&&Number.isFinite(m.elapsed))practiceElapsed=m.elapsed;
-  if(!practice())set('matchTimer',time(m.elapsed||0));
+  if(!practice()){
+   const limited=selected.ranked&&Number.isFinite(m.remaining);
+   set('matchTimer',time(limited?Math.ceil(m.remaining):m.elapsed||0));
+   $('#matchTimer').classList.toggle('closing-clock',limited&&m.remaining<=20);
+  }
   if(m.drill){set('drillReadout',m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else $('#drillReadout').hidden=true;
   if(!practice()&&m.opponent_rank)set('hudOpponentKind',(m.bot_count?'С БОТАМИ · ':'')+m.opponent_rank+' · '+(m.opponent_rating??0)+' RP');
   showActivity(m);
@@ -198,6 +204,7 @@ canvas.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){sendInpu
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===activePointer)stopInput();});
 window.addEventListener('blur',stopInput);
 function visibility(isHidden){
+ resetFrameWindow();
  if(hidden===isHidden)return;hidden=isHidden;last=performance.now();scheduleDraw();stopInput();if(practice()){if(hidden)B.setPaused(true);return;}
  if(!['idle','ended','loading'].includes(phase)){if(hidden){clearTimeout(reconnectTimer);socket?.close();}else if(!socket||socket.readyState>1){manualClose=false;connect();}}
 }
@@ -207,7 +214,7 @@ window.addEventListener('offline',()=>{if(!practice()&&phase!=='idle'){connectio
 window.addEventListener('pagehide',()=>{if(practice())B.setPaused(true);else socket?.close();});
 // Telegram lifecycle events are normalized by the shared bridge; DOM visibility works in browsers.
 function resize(){const r=canvas.getBoundingClientRect();if(!r.width)return;const pref=window.LeuraPreferences?.get().quality||'auto';const cap=pref==='performance'||adaptiveLow?1:pref==='quality'?2:1.5;const scale=Math.min(devicePixelRatio||1,cap,900/r.width);const width=Math.round(r.width*scale),height=Math.round(r.height*scale);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}ctx.setTransform(...Camera.matrix(width,height,W,H,rotation()));}
-new ResizeObserver(resize).observe(canvas);window.addEventListener('leura:settings',()=>{adaptiveLow=false;document.documentElement.classList.remove('adaptive-performance');stopInput();boardLayout();drawKey='';});
+new ResizeObserver(resize).observe(canvas);window.addEventListener('leura:settings',()=>{resetFrameWindow();adaptiveLow=false;document.documentElement.classList.remove('adaptive-performance');stopInput();boardLayout();drawKey='';});
 function update(now){
  if(!lastView)return;
  let visible=lastView;
@@ -239,16 +246,19 @@ function loop(now){
  frameHandle = null;
  const elapsed=Math.max(0,(now-last)/1000);last=now;
  if($('#game').classList.contains('active')&&!document.hidden){
-  if(phase==='playing'&&!B.paused){frames.push(elapsed*1000);if(frames.length>600)frames.shift();if(practice()){set('matchTimer',time(practiceElapsed));}}
+  if(phase==='playing'&&!B.paused){activeFrameMs+=elapsed*1000;activeFrameCount++;frames.push(elapsed*1000);if(frames.length>600)frames.shift();if(practice()){set('matchTimer',time(practiceElapsed));}}
   const workStart=performance.now();
   sendInput(now);if(practice())B.advanceFrame(now);update(now);
   const renderStart=performance.now();
+  const preferences=window.LeuraPreferences.get();
   const nextKey=[canvas.width,canvas.height,rotation(),lastView?.tick,B.paused,phase].join(':');
-  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,rotation:rotation(),paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,style:style(),reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||window.LeuraPreferences.get().quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
+  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,rotation:rotation(),tableLight:preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,style:style(),reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
   drawKey=nextKey;
   if(phase==='playing'&&!B.paused){renderTimes.push(performance.now()-renderStart);if(renderTimes.length>600)renderTimes.shift();workTimes.push(performance.now()-workStart);if(workTimes.length>600)workTimes.shift();}
   if(pendingInputAt){inputFrames.push(Math.max(0,performance.now()-pendingInputAt));if(inputFrames.length>300)inputFrames.shift();pendingInputAt=0;}
-  if(now-metricAt>1000){metricAt=now;const m=metrics();if(!adaptiveLow&&window.LeuraPreferences.get().quality==='auto'&&m.samples>=90&&m.frameWorkP95>8){adaptiveLow=true;document.documentElement.classList.add('adaptive-performance');resize();}
+  if(now-metricAt>1000){metricAt=now;const m=metrics();slowWindows=activeFrameMs>=700&&activeFrameCount>0&&activeFrameMs/activeFrameCount>28?slowWindows+1:0;
+   activeFrameCount=0;activeFrameMs=0;
+   if(!adaptiveLow&&preferences.quality==='auto'&&((m.samples>=90&&m.frameWorkP95>8)||slowWindows>=2)){adaptiveLow=true;document.documentElement.classList.add('adaptive-performance');resize();}
    set('perfReadout',m.samples?`${Math.round(m.fps)} FPS · отрисовка ${m.renderP95?.toFixed(1)||'—'} мс · кадр P95 ${m.frameP95.toFixed(1)} мс · ввод→кадр ${m.inputToRenderP95===null?'—':m.inputToRenderP95.toFixed(1)} мс`:'Измеряем частоту кадров…');
   }
  }
@@ -280,8 +290,11 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
     $('#chosenModeName').textContent = mode.tag;
     $('#clubModeTitle').textContent = mode.name;
     $('#clubPickerValue').textContent = mode.name;
-    $('#quickMatchBtn small').textContent = mode.ranked ? 'Игроки / боты · до +8 RP' : 'Игроки / боты · без RP';
-    $('#chosenMap').textContent = window.LeuraModes.maps[mode.map].name + '. ' + mode.description;
+    $('#quickMatchBtn small').textContent = mode.ranked ? 'До +8 RP за победу' : 'Без изменения рейтинга';
+    $('#chosenMap').textContent = window.LeuraModes.maps[mode.map].name;
+    $('#modeRules').textContent = mode.description;
+    $('.poster-rule').textContent = mode.ranked ? 'До 5 голов · 3 минуты' : 'До 5 голов';
+    $('.club-feature').classList.toggle('long-mode', mode.name.length > 9);
     if (compactPicker.matches) {
       modePicker.open = false;
       modePicker.querySelector('summary').focus({preventScroll: true});
@@ -289,7 +302,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.17.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.18.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

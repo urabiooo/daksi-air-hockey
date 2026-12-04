@@ -18,7 +18,6 @@ const {
   CATALOG,
   BOXES,
   PACKS,
-  SEASON,
   fail
 } = require('./store.js');
 const Physics = require('./physics.js');
@@ -27,6 +26,7 @@ const Ranks = require('../public/js/ranks.js');
 const MatchBots = require('./match-bots');
 const Activity = require('./match-activity');
 const {snapshotEncoder} = require('../public/js/client_helpers');
+const Cup = require('./cup');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function json(res, status, data) {
@@ -121,6 +121,7 @@ function createApp(options = {}) {
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
     '.webp': 'image/webp',
+    '.woff2': 'font/woff2',
     '.ico': 'image/x-icon',
     '.json': 'application/json'
   };
@@ -329,7 +330,7 @@ function createApp(options = {}) {
           currency: 'лэйры',
           short_match_rewards: false
         },
-        season: SEASON
+        season: Cup.season()
       });
       if (route === '/api/dev/session' && req.method === 'POST') {
         if (!devEnabled || !LOOPBACK.has(req.socket.remoteAddress) || !['localhost', '127.0.0.1', '[::1]'].includes(new URL('http://' + req.headers.host).hostname) || req.headers['x-forwarded-for'] || req.headers.forwarded) fail(403, 'Тестовый вход доступен только на localhost.', 'dev_auth_disabled');
@@ -375,9 +376,10 @@ function createApp(options = {}) {
           if (route === '/api/me' || route === '/api/profile' || route === '/api/shop/wallet') return json(res, 200, publicUser(u));
           if (route === '/api/leaderboard') return json(res, 200, {
             players: await store.leaderboard(u.dev),
-            season: SEASON,
+            season: Cup.season(),
             dev: u.dev
           });
+          if (route === '/api/cup') return json(res, 200, await store.cup(u));
           if (route === '/api/history') return json(res, 200, {
             matches: await store.history(u.id)
           });
@@ -905,7 +907,7 @@ function createApp(options = {}) {
               id,mode:rule.id,
               seed: randomBytes(4).readUInt32LE(),
               countdown: 3.5,
-              unlimited: !Number.isFinite(options.physicsOptions?.duration),
+              unlimited: !rule.ranked && !Number.isFinite(options.physicsOptions?.duration),
               goalLimit: 5,
               clockDuringReset: true,
               ...(options.physicsOptions || {})

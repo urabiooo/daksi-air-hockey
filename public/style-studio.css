@@ -1,0 +1,275 @@
+/* Equipment catalogue, club records and the match broadcast use the shell typography. */
+body.circuit {--sec-gold:#895d1d;--sec-coral:#b83b2c;--sec-ice:#235990}
+.circuit #home .page-heading {margin:0 0 16px;align-items:center}
+.circuit #home .page-heading h1,.circuit :is(#settingsTitle,#onlinePurchaseTitle,#networkTitle,#friendTitle) {
+  color:var(--ink);font:italic 850 clamp(32px,4.3vw,64px)/1 var(--headline);letter-spacing:-.065em;text-transform:none
+}
+.circuit #home .section-heading h2 {font-weight:780;font-size:clamp(20px,1.8vw,29px);letter-spacing:-.045em;color:var(--ink)}
+.circuit #home .section-heading>span,.circuit .shop-disclaimer,.circuit .journey-help,.circuit .form-help,.circuit .telegram-identity-note {color:var(--secondary)}
+.circuit .arena-view .text-link,.circuit .arena-view .subtle-button,.circuit .arena-view .outline-badge {color:#3d4841}
+.circuit .arena-view .outline-badge,.circuit .outline-button,.circuit .purchase-actions>button,.circuit #resetControls {
+  background:var(--white);color:var(--ink);border-color:var(--seam);border-radius:7px;min-height:44px;box-shadow:none;
+}
+.circuit .solid-button,.circuit .gift-form .solid-button,.circuit #onlinePurchaseConfirm {background:var(--ink);color:var(--white);border:1px solid var(--ink);border-radius:7px;min-height:44px}
+.circuit .arena-dialog :is(.network-dialog,.purchase-dialog,.settings-card),.circuit #settingsModal .settings-card {
+  background:var(--chalk);color:var(--ink);border:1px solid var(--seam);border-radius:15px;box-shadow:0 18px 70px #030b1740
+}
+.circuit .arena-dialog .eyebrow {color:#6d5741}
+.circuit .arena-dialog :is(.section-heading button,.icon-button,.settings-online-note),.circuit #settingsModal .section-heading button {color:var(--ink)}
+.circuit .arena-dialog .settings-group {color:var(--ink);background:var(--white);border:1px solid var(--seam);border-radius:8px}
+.circuit .settings-group summary,.circuit .settings-group h3 {color:var(--ink);font-weight:680}
+.circuit .settings-card .comfort-settings label,.circuit .settings-card label,.circuit .purchase-dialog p,.circuit .settings-card small {color:#454b43}
+.circuit .settings-card .comfort-settings,.circuit .settings-card .setting-row {background:transparent;border-color:#dedfd3}
+.circuit .settings-card .setting-row b,.circuit .settings-card output {color:var(--ink)}
+.circuit :is(.settings-card,.purchase-dialog,.catalog-toolbar,.gift-form,.admin-toolbar) :is(select,input:not([type=checkbox]):not([type=range])) {
+  border:1px solid #aeb2a6;background:#fffdf9;color:var(--ink);min-height:44px;color-scheme:light;border-radius:6px
+}
+.circuit .settings-card input {accent-color:#bc3c25}
+.circuit .settings-card input[type=range] {min-height:31px}
+.circuit .settings-card input[type=checkbox] {width:21px;height:21px}
+.circuit #home :is(.store-switch,.supply-tabs,.shop-filters) {border-radius:8px;background:#e0e0d6;border:1px solid #c5c8ba;gap:3px;padding:3px}
+.circuit #home :is(.store-switch,.supply-tabs,.shop-filters) button {background:transparent;color:#495046;box-shadow:none;border:0;border-radius:5px;min-height:42px;font-weight:620}
+.circuit #home :is(.store-switch,.supply-tabs,.shop-filters) .active {background:var(--ink);color:#faf9ed}
+.circuit #home .shop-filters {display:inline-flex;width:auto}
+.circuit #home .shop-filters button {padding-inline:14px}
+.circuit :is(.catalog-toolbar,.wallet-intro,.gift-intro,.gift-form,.online-callout,.empty-state,.empty-history,.account-notice) {color:var(--ink);background:var(--white);border:1px solid var(--seam);border-radius:9px}
+.circuit :is(.catalog-toolbar,.gift-form) label,.circuit :is(.empty-state,.account-notice,.gift-intro,.wallet-intro,.online-callout) p {color:var(--secondary)}
+.circuit #home .account-notice {padding:8px 12px;font-size:12px;line-height:1.4}
+.circuit #home .account-error {background:#ffe5cb;color:#65391a}
+.circuit #home .account-balance {background:var(--ink);color:var(--white);border:0;border-radius:7px;padding:8px 12px}
+.circuit #home .account-balance :is(b,span) {color:var(--white)}
+.circuit #home .account-balance b {color:#ffcd78}
+.circuit #home :is(.shop-banner,.online-shop-intro) {
+  position:relative;isolation:isolate;overflow:hidden;min-height:clamp(115px,12vw,170px);padding:clamp(15px,2vw,29px);display:flex;align-items:center;
+  border:1px solid #a4c2cd;background:linear-gradient(105deg,#bddfea,#d8eff1 67%,#a4cfd7);border-radius:12px;color:#193c43
+}
+.circuit #home :is(.shop-banner,.online-shop-intro) h2 {font:italic 850 clamp(27px,3.1vw,49px)/1 var(--headline);color:#193c43;letter-spacing:-.06em;margin-bottom:7px}
+.circuit #home :is(.shop-banner,.online-shop-intro) p {color:#38565a;max-width:37ch;line-height:1.35}
+.circuit #home :is(.shop-banner,.online-shop-intro)>div:first-child {max-width:68%;z-index:1}
+.circuit #home :is(.shop-banner-art,.online-art-paddle) {position:absolute;inset:-16% 1% -15% auto;width:37%;height:auto;transform:none;scale:1;background:var(--gear-model) center/contain no-repeat;filter:hue-rotate(-20deg);border:0;box-shadow:none}
+.circuit #home :is(.shop-banner-art,.online-art-paddle)>*,.circuit #home :is(.shop-banner-art,.online-art-paddle):after,.circuit #home :is(.shop-banner-art,.online-art-paddle):before {display:none}
+.circuit #arenaOnline:not([data-supply="items"]) :is(.online-shop-intro,.store-switch) {display:none}
+.circuit #arenaOnline:not([data-supply="items"]) .account-notice:not(.account-error) {display:none}
+.circuit #home .shop-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr));align-items:stretch;gap:12px}
+.circuit #home .shop-grid .shop-card {--card-gutter:12px;background:var(--white);color:var(--ink);border:1px solid #c4c8ba;border-radius:10px;padding:0 0 10px;overflow:hidden;box-shadow:none}
+.circuit #home .shop-grid .shop-card.is-equipped {border-color:#75917f}
+.circuit #home .shop-grid .item-art {height:clamp(100px,12vw,175px);margin:0 0 11px;border:0;border-bottom:1px solid #d4d7c9;border-radius:0}
+.circuit #home .shop-grid :is(.item-name,.item-price) {color:var(--ink)}
+.circuit #home .shop-grid .item-name {font-weight:780;text-transform:none;font-size:clamp(15px,1.45vw,23px);letter-spacing:-.045em}
+.circuit #home .shop-grid .item-meta {display:flex;justify-content:space-between;gap:4px;align-items:center}
+.circuit #home .shop-grid .item-type {color:#526052;font-size:9px}
+.circuit #home .shop-grid .item-rarity {color:#475347;background:#e9ece1;border:0;padding:3px 5px;border-radius:3px;font-size:10px}
+.circuit #home .shop-grid .item-description,.circuit #home .shop-grid article>p {color:#545d51;font-size:12px}
+.circuit #home .shop-grid .item-bottom {border-top:1px solid #d8dacd}
+.circuit #home .shop-grid .item-buy,.circuit #onlineCollectionGrid [data-server-item] {background:var(--ink)!important;color:var(--white)!important;min-height:39px;border-radius:6px}
+.circuit #home .shop-grid .item-buy:disabled,.circuit #onlineCollectionGrid [data-server-item]:disabled {background:#e4e9dc!important;color:#4a5e48!important;opacity:1}
+.circuit .studio-art {
+  display:grid;grid-template:100% / 100%;place-items:center;position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 45% 25%,#fff9,transparent 68%),color-mix(in srgb,var(--item-color) 18%,#e2e2d7)!important
+}
+.circuit .studio-art:before,.circuit .studio-art:after {display:none!important}
+.studio-art .model-paddle {width:84%;height:94%;background:var(--gear-model) center/contain no-repeat;filter:var(--finish);transform:rotate(-7deg)}
+.studio-art .model-trail {width:75%;height:72%;position:relative;transform:rotate(-15deg)}
+.model-trail:before,.model-trail:after {content:'';position:absolute;right:18%;top:43%;width:84%;height:21%;border-radius:100% 25% 50% 100%;background:linear-gradient(90deg,transparent,var(--item-color) 65%,#fff);transform:skew(-20deg);box-shadow:1px 1px 0 #70737842}
+.model-trail:after {right:20%;top:61%;width:62%;height:7%}
+.model-trail i {position:absolute;right:0;top:32%;height:49%;aspect-ratio:1.5;border-radius:50%;background:#252a2b;border:2px solid #555d5f;box-shadow:0 4px #101315,0 7px 7px #20231c40;z-index:1}
+.model-trail i:before {content:'';position:absolute;inset:15%;border-radius:50%;border:2px solid var(--item-color)}
+.studio-art .model-arena {position:relative;width:66%;height:64%;max-width:170px;background:linear-gradient(90deg,transparent 49%,#f6f7fa89 49% 51%,transparent 51%),linear-gradient(140deg,color-mix(in srgb,var(--item-color) 75%,white),var(--item-color));border-radius:6px;border:3px solid #243330;transform:perspective(260px) rotateX(42deg) rotateZ(-19deg);box-shadow:2px 6px #3a4849,2px 13px 11px #202c2a40}
+.model-arena:before {content:'';position:absolute;left:40%;top:25%;width:20%;height:50%;border:1px solid #fff9;border-radius:50%}
+.model-arena :is(i,b) {position:absolute;left:0;top:35%;width:5%;height:30%;background:#d9f6ff}
+.model-arena b {left:auto;right:0;background:#ffaa8a}
+
+/* A single selected case keeps the open button next to its contents on mobile. */
+[data-case-model="club"] {--case-photo:url('assets/studio/case-club.webp');--case-paper:#b1dff8}
+[data-case-model="titan"] {--case-photo:url('assets/studio/case-titan.webp');--case-paper:#f8c8b6}
+[data-case-model="neon"] {--case-photo:url('assets/studio/case-neon.webp');--case-paper:#d8c1f1}
+[data-case-model="elite"] {--case-photo:url('assets/studio/case-elite.webp');--case-paper:#ecdeb5}
+[data-case-model="arena"] {--case-photo:url('assets/studio/case-arena.webp');--case-paper:#c2e5d6}
+[data-case-model="aurora"] {--case-photo:url('assets/studio/case-aurora.webp');--case-paper:#d3d4e2}
+#caseSelector {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:11px 0}
+#caseSelector .case-chip {display:flex;align-items:center;gap:7px;min-width:0;min-height:46px;background:var(--white);border:1px solid #c2c3b7;border-radius:7px;color:var(--ink);padding:3px 7px;font:650 13px/1 var(--headline);text-align:left}
+#caseSelector .case-chip[aria-pressed=true] {border:2px solid var(--ink);padding:2px 6px;background:#e6e6dc}
+.case-chip i {flex:none;width:39px;height:36px;border-radius:4px;background:var(--case-photo) center/cover}
+.circuit #caseGrid {display:block;margin:0}
+.circuit #caseGrid .studio-case {display:grid;grid-template-columns:1.05fr 1fr;min-width:0;gap:0;padding:0;border:1px solid #bcc0b1;border-radius:13px;background:var(--white);color:var(--ink);overflow:hidden}
+.studio-case .case-poster {position:relative;isolation:isolate;overflow:hidden;min-height:235px;display:flex;align-items:flex-start;background:var(--case-paper)}
+.studio-case .case-photograph {position:absolute;inset:0;z-index:-1;background:var(--case-photo) center 75%/contain no-repeat}
+.case-caption {position:relative;padding:18px 23px;background:linear-gradient(180deg,var(--case-paper) 80%,transparent);align-self:flex-start}
+.case-caption>span,.case-heading small {font:650 10px/1.2 var(--headline);color:#404b48;letter-spacing:.06em;text-transform:uppercase}
+.circuit #caseGrid .case-caption h3 {font:italic 850 clamp(34px,4.2vw,68px)/.98 var(--headline);letter-spacing:-.07em;color:#232426;margin:4px 0 0;padding:0;text-transform:uppercase}
+.case-equipment {padding:clamp(14px,2vw,28px);min-width:0;display:flex;flex-direction:column;gap:12px}
+.case-heading {display:flex;align-items:center;justify-content:space-between;gap:5px}
+.case-heading h4 {font:730 21px/1 var(--headline);letter-spacing:-.045em;margin:0}
+.circuit #caseGrid .case-contents {display:grid;grid-template-columns:repeat(auto-fit,minmax(57px,1fr));padding:0;gap:5px;margin:0}
+.circuit #caseGrid .case-preview {color:var(--ink);background:#efefe6;border:1px solid #d0d4c4;border-radius:6px;padding:0 0 6px;overflow:hidden;font-size:11px}
+.circuit #caseGrid .case-preview .item-art {height:54px;width:100%;border:0;margin:0 0 6px;border-radius:0}
+.circuit #caseGrid .case-preview b {font:680 10px/1.2 var(--headline);color:var(--ink);letter-spacing:0}
+.circuit #caseGrid .case-preview small {color:#56624f;font-size:11px}
+.circuit #caseGrid .case-actions {position:static;display:flex;flex-wrap:wrap;margin:2px 0 0;gap:6px;background:transparent;box-shadow:none;padding:0;border:0}
+.circuit #caseGrid .case-actions button {min-height:44px;border:1px solid var(--ink);border-radius:7px;background:var(--ink);color:var(--white);font:670 14px/1.1 var(--headline);text-transform:none;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;flex:1.3}
+.circuit #caseGrid .case-actions .case-demo {background:var(--white);color:var(--ink);border-color:#adb2a3;flex:1;margin:0}
+.circuit #caseGrid .case-actions button svg {width:16px}
+.circuit #caseGrid .case-actions button:disabled {background:#667165}
+.circuit #caseGrid .owned-case-count {color:#4b5849;font:450 12px/1.23 var(--headline);margin:0}
+.circuit #caseGrid .case-odds {margin:0;border-top:1px solid #d5d7cb;color:var(--ink)}
+.circuit #caseGrid .case-odds summary,.circuit .case-reward-note summary,.circuit .rating-rules summary {min-height:40px;cursor:pointer;padding-block:10px;font-weight:650;color:#37463b}
+.circuit #caseGrid .odds-row {color:#414b40;border-color:#d7dbce}
+.circuit .case-reward-note {background:transparent;color:var(--secondary);border:0;border-bottom:1px solid var(--seam);border-radius:0;padding:4px 0;margin:9px 0 18px}
+.circuit .case-reward-note p,.circuit .case-reward-note #caseProgress {color:#505a4f}
+.circuit #rewardModal .reward-dialog {position:relative;isolation:isolate;overflow:auto;max-height:calc(100dvh - 28px);width:min(540px,100%);border-radius:14px;padding:16px;border:1px solid #989e97;background:var(--white);color:var(--ink)}
+.circuit #rewardModal #rewardRarity {color:var(--ink)!important;font:750 11px/1.4 var(--headline);text-transform:uppercase;letter-spacing:.09em}
+.circuit #rewardModal #rewardTitle {color:var(--ink);font:italic 820 clamp(25px,3vw,40px)/1.03 var(--headline);letter-spacing:-.055em}
+.circuit #rewardModal :is(#rewardCopy,#rewardReceipt) {color:#515a51}
+.circuit #rewardModal .reward-reel,.circuit #rewardModal .case-opening-stage {grid-area:2/1;height:clamp(160px,25vh,225px);margin:12px 0;border:1px solid #b9c1af;border-radius:8px}
+.circuit #rewardModal .case-opening-stage {display:grid;grid-template:100% / 100%;place-items:center;background:radial-gradient(ellipse at center,#fff9,transparent 72%),var(--case-paper)}
+.circuit #rewardModal .case-opening-stage:before {display:none}
+.circuit .stage-model {width:min(75%,215px);aspect-ratio:1;position:relative;align-self:center}
+.stage-model i {position:absolute;inset:0;background:var(--case-photo) center/cover}
+.stage-model .case-body {clip-path:polygon(2% 49%,18% 57%,98% 44%,97% 76%,16% 88%,2% 73%)}
+.stage-model .case-lid {clip-path:polygon(2% 49%,5% 34%,17% 27%,76% 21%,91% 24%,98% 35%,98% 44.2%,18% 57.2%);transform-origin:50% 43%}
+.stage-model .case-light {inset:40% 4% 42%;transform:skewY(-7deg);background:radial-gradient(ellipse,#fffae3,#f8c375 40%,transparent 72%);opacity:0}
+.opened .case-lid {animation:case-lift .9s cubic-bezier(.2,.78,.25,1) both}
+.opened .case-light {animation:case-flash .85s ease both}
+@keyframes case-lift {0%,12%{transform:translateY(0) rotate(0)}85%,100%{transform:translate(-2%,-16%) rotate(-7deg)}}
+@keyframes case-flash {0%,16%{opacity:0}65%,100%{opacity:.95}}
+.circuit #rewardModal .reward-reel {background:#252a27;border:0}
+.circuit #rewardModal .reward-tile {background:#fffdf7;color:var(--ink);border-radius:7px;border:1px solid #bbc0af}
+.circuit #rewardModal .reward-tile .item-art {height:55%;width:100%;margin:0 auto 4px;border-radius:5px}
+.circuit #rewardModal .reward-tile b,.circuit #rewardModal .reward-tile small {color:var(--ink)}
+.circuit #rewardModal .reward-pointer {border-top-color:#ff6d46;filter:drop-shadow(0 1px 1px #151918)}
+.circuit #rewardModal .reward-progress span {background:var(--ink)}
+.circuit #rewardModal .reward-actions button {border:1px solid #989f92;min-height:44px}
+.circuit #rewardModal #rewardEquip {color:white;background:#202720}
+.circuit #rewardModal .reward-product {grid-area:2/1;z-index:3;height:clamp(160px,25vh,225px);margin:12px 0;overflow:hidden;border-radius:8px}
+.circuit #rewardModal .reward-product .item-art {width:100%;height:100%;border:0;border-radius:0}
+.circuit #rewardModal .reward-product .model-paddle {width:74%;height:88%}
+.circuit #rewardModal .reward-product .model-trail {width:min(74%,232px);height:70%}
+.circuit #rewardModal .reward-product .model-arena {max-width:220px}
+.circuit #rewardModal[data-phase=revealed] #rewardProduct {animation:prize-focus .32s ease-out both;animation-delay:.32s}
+@keyframes prize-focus {from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+.circuit #rewardModal [hidden] {display:none!important}
+
+/* A player's record is a club licence. Point totals and leaders stay in the foreground. */
+.circuit #home :is(.rating-hero,.profile-cover) {
+  overflow:hidden;isolation:isolate;border:0;border-radius:12px;min-height:145px;
+  background:repeating-linear-gradient(118deg,transparent 0 32px,#f9ede617 32px 35px,transparent 35px 56px),#203b47;
+  color:#fff9e7;
+}
+.circuit #home .rating-hero {background:repeating-linear-gradient(118deg,transparent 0 30px,#fff8db20 30px 32px,transparent 32px 64px),#473b84}
+.circuit #home .rating-hero .rank-mark {width:clamp(64px,8vw,105px)}
+.circuit #home .rating-hero :is(h2,.rank-value strong) {color:#fff9e7!important;font-family:var(--headline);font-style:italic;font-weight:850;letter-spacing:-.065em}
+.circuit #home .rating-hero :is(p,small,.eyebrow,.rank-value span) {color:#dfd8f3}
+.circuit #home .rank-progress {background:#74689c;height:5px}.circuit #rankProgressFill {background:#fff0ac}
+.circuit .profile-cover .profile-emblem {width:60px;height:65px;background:#ff7a52;display:grid;place-items:center;border:0;clip-path:polygon(7% 0,100% 0,85% 71%,47% 100%,0 80%);border-radius:0}
+.profile-emblem i {width:28px;height:30px;background:#202925;clip-path:polygon(24% 0,62% 0,45% 68%,100% 68%,90% 100%,0 100%)}
+.circuit #home :is(.profile-account,.stat-cell,.online-stat,.title-card,.rank-stop,.leaderboard-table,.rating-history-row,.history-row,.audit-row,.season-panel,.trophy-shelf) {color:var(--ink);background:var(--white);border:1px solid var(--seam);border-radius:8px}
+.circuit #home :is(.profile-account,.title-card,.rank-stop,.online-stat,.stat-cell) :is(strong,h3,b) {color:var(--ink)}
+.circuit #home :is(.profile-account,.title-card,.rank-stop,.online-stat,.stat-cell) :is(p,small,span:not(.title-sign)) {color:var(--secondary)}
+.circuit #home :is(.online-stat,.stat-cell) {border:0;border-top:3px solid #222922;border-radius:0;background:transparent}
+.circuit #home :is(.online-stat,.stat-cell) strong {font:750 clamp(26px,3vw,42px)/1 var(--headline);letter-spacing:-.055em}
+.circuit #home .title-card.locked {background:#e5e6dc}
+.circuit #home .title-card.selected {border-color:#3e5b42}
+.circuit #home .rank-stop.current {border:2px solid #3c4940}
+.circuit #home .rank-stop .stage-step {background:#e5e6dc;color:var(--ink)}
+.circuit #home .rank-stop .stage-step.reached {background:#c1dec9}
+.circuit #home .leader-row {background:var(--white);color:var(--ink);border-color:#d5d9cb}
+.circuit #home .leader-row.header {background:#282e27;color:#e3e9de}
+.circuit #home .leader-row.self {background:#e1ebdb;box-shadow:inset 3px 0 #557657}
+.circuit #home .leader-row strong {color:#214f45}
+.circuit #home .leader-name small,.circuit #home .history-opponent small,.circuit #home .match-history small {color:#566150}
+.circuit #home .season-panel {padding:14px;color:var(--ink);align-self:start}
+.circuit #home .season-rewards {padding:12px 15px;margin:0 0 6px;border:0;border-radius:6px;background:#f1e3b9;color:#45351e;display:block}
+.circuit #home .season-rewards h2 {color:#433220;font-weight:820;letter-spacing:-.04em}
+.circuit #home .season-panel :is(p,small) {color:#585345}
+.circuit #home .season-rule {border-color:#d5d4c6}
+.circuit .trophy-shelf {padding:15px 18px;margin:12px 0}
+.circuit .trophy-shelf ul,.circuit .season-rewards ol {list-style:none;padding:0;margin:8px 0 0}
+.circuit .trophy-shelf li,.circuit .season-rewards li {border-top:1px solid #b6b398;display:flex;gap:6px;justify-content:space-between;padding:5px 0;font-size:13px}
+.circuit #home :is(.admin-toolbar,.table-scroll,.stars-pack,.wallet-intro) {background:var(--white);color:var(--ink);border:1px solid var(--seam)}
+.circuit #home :is(.stars-pack,.gift-intro,.online-callout) :is(h2,h3) {color:var(--ink)}
+.circuit #home .admin-table th {background:#293027;color:white}
+.circuit #home .admin-table td {background:var(--white);color:var(--ink);border-color:var(--seam)}
+.circuit #home :is(.admin-table td small,.audit-row small,.table-scroll small) {color:#5b6358}
+.circuit #home .settings-card,.circuit .arena-dialog .service-list>div {color:var(--ink)}
+@media(max-width:700px) {
+  .circuit #home .page-heading {margin-bottom:12px}
+  .circuit #home .shop-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .circuit #home .shop-grid .shop-card {--card-gutter:8px}
+  .circuit #home .shop-grid .item-art {height:105px}
+  .circuit #home .shop-grid .item-bottom {gap:4px;flex-wrap:wrap}
+  .circuit #home .shop-grid .item-bottom button {min-height:42px;flex:1}
+  .circuit #home .shop-filters button {padding-inline:8px}
+  #caseSelector {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .circuit #caseGrid .studio-case {grid-template-columns:minmax(0,1fr)}
+  .studio-case .case-poster {min-height:clamp(138px,40vw,215px)}
+  .studio-case .case-photograph {inset:0 0 0 32%;background-size:cover;background-position:center 49%;mask-image:linear-gradient(90deg,transparent,#000 18%)}
+  .case-caption {padding:14px;max-width:49%;background:none}
+  .circuit #caseGrid .case-caption h3 {font-size:clamp(29px,8vw,49px)}
+  .case-equipment {gap:9px;padding:11px}
+  .case-heading h4 {font-size:19px}
+  #caseSelector .case-chip {font-size:12px;min-height:42px}
+  .case-chip i {width:29px;height:28px}
+  .circuit #caseGrid .case-preview .item-art {height:44px}
+  .circuit #home .supply-tabs button {font-size:12px}
+  .circuit #home .rating-hero {padding:14px;gap:11px}
+}
+@media (max-height:500px) {
+  .circuit #rewardModal .reward-dialog {padding:10px}
+  .circuit #rewardModal .reward-reel,.circuit #rewardModal .case-opening-stage,.circuit #rewardModal .reward-product {height:100px;min-height:100px;margin:6px 0}
+  .circuit .stage-model {width:126px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .circuit #rewardModal .stage-model i,.circuit #rewardModal #rewardProduct {animation:none!important}
+}
+/* Score, players and controls occupy their own lanes outside the playable surface. */
+.circuit #game {--rink-home:#71bcf1;--rink-away:#ff8c67;--rink-muted:#c4cbc2;--rink-panel:#252e2a;--rink-border:#4a554e;background:radial-gradient(ellipse at 65% 50%,#35423c,#18211f 70%);color:#fcf7e8}
+.circuit #game .board-wrap {border-radius:8px;box-shadow:0 0 0 1px #6a746a,0 10px 25px #060a0740}
+.circuit #game .game-hud {border:1px solid #565d50;background:#f1eee2;color:#202722;border-radius:7px;box-shadow:none}
+.circuit #game .hud-side.local {border-color:#407c9b}
+.circuit #game .hud-side.remote {border-color:#c3543c}
+.circuit #game .hud-side b {font:720 clamp(11px,1vw,17px)/1.1 var(--headline);color:#1c2521;letter-spacing:-.03em}
+.circuit #game .hud-side small,.circuit #game .score-stack :is(small,em),.circuit #game #matchTimer {color:#4b574c}
+.circuit #game .score {font:italic 850 clamp(29px,3vw,50px)/.95 var(--headline);letter-spacing:-.07em}
+.circuit #game .score i {color:#8a9386}
+.circuit #scoreBlue {color:#285f83}.circuit #scoreRed {color:#b5462f}
+.circuit #game .game-toolbar button {color:#f0f1e2;border:1px solid #677267;background:#2a342e;border-radius:6px;font:620 11px/1 var(--headline)}
+.circuit #game .game-toolbar #leaveBtn {color:#d9e0d2;background:#1c241f}
+.circuit #game .game-toolbar #pauseBtn[aria-pressed=true] {color:#211d1a;background:#ff956e}
+.circuit #game .match-connection {color:#c9d1c5}
+.circuit #game .matchmaking-overlay,.circuit #game .browser-pause {background:#1a241eee}
+.circuit #game .matchmaking-card,.circuit #game .pause-card {background:#f0ecdf;color:var(--ink);border:0;border-top:6px solid #ff6042;border-radius:9px}
+.circuit #game .matchmaking-card :is(b,strong),.circuit #game .pause-card h2 {font-family:var(--headline);color:#202721}
+.circuit #game .matchmaking-card strong {font-style:italic}
+.circuit #game .matchmaking-card small,.circuit #game .pause-card p {color:#586052}
+.circuit #game .pause-card button {background:#212922;color:#fffbea}
+.circuit #game .goal-callout {color:#fff8e2;background:#212a26;border:2px solid #e6d6b9;border-radius:5px;font-style:italic;letter-spacing:-.035em}
+.circuit #game .match-intro {background:linear-gradient(160deg,#bcdbea 0 49.7%,#222c27 49.8% 50.1%,#f0bc9f 50.2% 100%);color:#212824}
+.circuit #game .intro-brand {font:italic 900 clamp(24px,5vw,48px)/1 var(--headline);letter-spacing:-.08em;color:#242c26}
+.circuit #game .versus-player,.circuit #game .versus-player.rival {color:#1d2928;background:#f4f1e8;border:0;border-top:6px solid #467e9a;border-radius:7px;box-shadow:0 5px 0 #18241f22}
+.circuit #game .versus-player.rival {border-top-color:#ca5f43}
+.circuit #game .versus-player :is(h2,strong) {color:#192421}
+.circuit #game .versus-player :is(.versus-side,.versus-title,small) {color:#53584c!important}
+.circuit #game .versus-divider {color:#1b2420;font-style:italic;font-weight:900}
+.circuit #game .intro-mode {padding:5px 9px;background:#1c2623;color:#fff7e6;border-radius:3px}
+.circuit #resultModal .result-card {background:var(--white);color:var(--ink);border:1px solid #8e998b;border-top:7px solid var(--signal);border-radius:13px;padding:22px}
+.circuit #resultModal .eyebrow {color:#5c6257}
+.circuit #resultModal #resultTitle {font:italic 850 clamp(32px,6vw,51px)/1 var(--headline);color:var(--ink);letter-spacing:-.06em}
+.circuit #resultModal .result-score {font-weight:850;letter-spacing:-.08em}
+.circuit #resultModal #finalBlue {color:#2d6787}.circuit #resultModal #finalRed {color:#b94932}
+.circuit #resultModal :is(#drDelta,.result-rank,.result-reward) {color:#3a533d}
+.circuit #resultModal .result-rank {background:#e4eadb;border-color:#b5c1ab}
+.circuit #resultModal button {background:#eceee3;color:var(--ink);border-color:#bac3b1;border-radius:7px}
+.circuit #resultModal #playAgainBtn {background:var(--ink);color:var(--white)}
+@media(min-width:850px) and (min-height:521px) {
+  .circuit #game .game-hud {padding:18px 15px;border-top:5px solid #f26c4b}
+  .circuit #game .score {font-size:68px}
+}
+
+.circuit .studio-art>div {scale:1}
+.circuit #home .case-preview .studio-art>div {scale:1}
+.circuit #home .case-preview .model-paddle {transform:rotate(-7deg)}
+.circuit #home .case-preview .model-trail {transform:rotate(-15deg)}
+
+.circuit #rewardModal[data-phase=waiting] .case-body {clip-path:none;mask-image:radial-gradient(ellipse at 50% 52%,#000 47%,transparent 73%)}
+.circuit #rewardModal[data-phase=waiting] .case-lid {opacity:0}
+.circuit #rewardModal .stage-model {max-height:100%}

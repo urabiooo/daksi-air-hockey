@@ -1,4 +1,5 @@
 'use strict';
+const Cup = require('./cup');
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
@@ -116,6 +117,8 @@ function createStore(filename='data/leura.sqlite'){
    const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
    const previous=(db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
+   const cupRow=Cup.entry(u,planned,Object.keys(metadata.bots||{}).length>0);
+   if(cupRow)db.prepare(Cup.saveSQL).run(...cupRow);
    db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(planned.rating,planned.reward,JSON.stringify(planned.stats),u.id);
    db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(planned.record),at);
    data.players[slot]=planned.record;
@@ -154,6 +157,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};

@@ -1,4 +1,5 @@
 'use strict';
+const Cup = require('./cup');
 
 // PostgreSQL implementation of the same LEURA economy rules as store.js.
 const {
@@ -291,6 +292,8 @@ async function createPostgresStore(options = {}) {
    const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
    const previous=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
+   const cupRow=Cup.entry(u,planned,Object.keys(metadata.bots||{}).length>0);
+   if(cupRow)await db.prepare(Cup.saveSQL).run(...cupRow);
    await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(planned.rating,planned.reward,JSON.stringify(planned.stats),u.id);
    await db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(planned.record),at);
    data.players[slot]=planned.record;
@@ -442,6 +445,7 @@ async function createPostgresStore(options = {}) {
     awardBox,
     gift,
     beginMatch,
+    cup:(u,at)=>Cup.forUser(db,u,at),
     finishMatch,
     history,
     boxHistory,
