@@ -23,11 +23,12 @@
     function view() {
       if (!match) return null;
       const s = physics.snapshot(match, 'blue');
+      if (!Number.isFinite(s.remaining)) s.remaining = null;
       s.kind = 'practice';if(drill)s.drill={...drill}; s.opponent = 'DAKSI AI';
       return s;
     }
     function frame() {
-      return JSON.stringify({ snapshot: view(), ...(result ? { result: { ...result, delta: 0 } } : {}) });
+      return { snapshot: view(), ...(result ? { result: { ...result, delta: 0 } } : {}) };
     }
     function predictRailX(x) {
       const lo = C.left + C.puckRadius, span = C.right - C.puckRadius - lo;
@@ -60,25 +61,28 @@
       const k = distance > maxTravel ? maxTravel / distance : 1;
       physics.input(m, 'red', { seq: ++botSequence, x: b.x + dx * k, y: b.y + dy * k });
     }
+    function startFrame(seed, level = 'normal') {
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
+      botTarget = { x: 500, y: 330 };
+      difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
+      const id = options.idFactory?.(seed, generation) ||
+        ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
+      match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
+      if(drill)resetShot();
+      return frame();
+    }
+    function advanceFrame(dt) {
+      if (!match) throw new Error('Тренировка не запущена.');
+      if (!result) {
+        for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
+        if(drill)drillFrame();
+      }
+      return frame();
+    }
     return {
-      start(seed, level = 'normal') {
-        generation++;drill=['drill-accuracy','drill-banks','drill-defense'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
-        botTarget = { x: 500, y: 330 };
-        difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
-        const id = options.idFactory?.(seed, generation) ||
-          ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
-        match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
-        if(drill)resetShot();
-        return frame();
-      },
-      advance(dt) {
-        if (!match) throw new Error('Тренировка не запущена.');
-        if (!result) {
-          for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
-          if(drill)drillFrame();
-        }
-        return frame();
-      },
+      startFrame, advanceFrame,
+      start: (seed, level) => JSON.stringify(startFrame(seed, level)),
+      advance: dt => JSON.stringify(advanceFrame(dt)),
       input(seq, x, y) {
         // Targets accepted during countdown persist when play begins, including
         // a finger held stationary after pointerdown.
@@ -112,7 +116,8 @@
         defer(() => {
           if (this.readyState !== 0 || active !== this) return;
           try {
-            const frame = JSON.parse(engine.start(seed(), options.level?.()||'normal'));
+            const level = options.level?.() || 'normal';
+            const frame = engine.startFrame ? engine.startFrame(seed(), level) : JSON.parse(engine.start(seed(), level));
             if (!frame?.snapshot?.match_id) throw new Error('Не удалось начать матч.');
             this.started = true;
             this.matchID = frame.snapshot.match_id;
@@ -125,7 +130,9 @@
       }
 
       deliver(message) {
-        if (active === this && this.readyState === 1) this.onmessage?.({ data: JSON.stringify(message) });
+        if (active !== this || this.readyState !== 1) return;
+        if (this.onpacket) this.onpacket(message);
+        else this.onmessage?.({ data: JSON.stringify(message) });
       }
 
       deliverFrame(frame) {
@@ -153,7 +160,10 @@
         if (this.paused) { this.previousTime = null; return; }
         const elapsed = this.previousTime === null ? 0 : Math.max(0, Math.min(0.1, (now - this.previousTime) / 1000));
         this.previousTime = now;
-        try { this.deliverFrame(JSON.parse(engine.advance(elapsed))); }
+        try {
+          const frame = engine.advanceFrame ? engine.advanceFrame(elapsed) : JSON.parse(engine.advance(elapsed));
+          this.deliverFrame(frame);
+        }
         catch (error) { this.fail(error); }
       }
 

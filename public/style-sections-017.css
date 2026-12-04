@@ -1,0 +1,276 @@
+/* Equipment, competition, player records and dialogs. */
+.arena-edition {
+  --sec-ice: #8feaff;
+  --sec-mist: #b8cbdd;
+  --sec-line: #30475e;
+  --sec-panel: #122437;
+  --sec-floor: #091827;
+  --sec-gold: #ffd289;
+  --sec-coral: #ff9d98;
+}
+.arena-edition .arena-view:not(#arenaLobby) .page-heading { align-items: center; }
+.arena-edition .arena-view:not(#arenaLobby) .section-heading { gap: 12px; align-items: center; }
+.arena-edition .arena-view:not(#arenaLobby) .section-heading h2 { line-height: 1.15; text-wrap: balance; }
+.arena-edition .arena-view:not(#arenaLobby) .text-link,
+.arena-edition .arena-view:not(#arenaLobby) button.outline-badge { min-height: 44px; }
+
+.arena-edition :is(#arenaShop, #arenaOnline) .store-switch {
+  background: var(--sec-floor); border: 1px solid var(--sec-line); padding: 4px; border-radius: 13px; gap: 4px;
+}
+.arena-edition .store-switch button { min-height: 44px; color: var(--sec-mist); font-size: 13px; }
+.arena-edition .store-switch button.active { background: #25435b; color: #e8f8ff; box-shadow: inset 0 0 0 1px #4d6d83; }
+.arena-edition .supply-tabs {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px;
+  border: 1px solid var(--sec-line); background: var(--sec-floor); border-radius: 12px;
+}
+.arena-edition .supply-tabs button { min-height: 44px; padding: 6px 3px; color: var(--sec-mist); font-size: 13px; }
+.arena-edition .supply-tabs button.active { color: #082334; background: var(--sec-ice); }
+.arena-edition .shop-filters { gap: 4px; flex-wrap: wrap; }
+.arena-edition .shop-filters button { background: var(--sec-panel); color: #c6d9e6; border: 1px solid var(--sec-line); min-height: 44px; }
+.arena-edition .shop-filters button.active { background: #244657; color: var(--sec-ice); border-color: #51869a; }
+
+.arena-edition :is(.shop-banner, .online-shop-intro) {
+  display: flex; align-items: center; isolation: isolate; min-height: 150px; padding: 25px clamp(18px, 4vw, 42px);
+  margin-bottom: 22px; border: 1px solid #3a5a70; border-radius: 17px;
+  background: radial-gradient(ellipse at 86% 100%, #2c637050, transparent 49%),
+    repeating-linear-gradient(135deg, transparent 0 52px, #77bfd909 53px 54px),
+    linear-gradient(110deg, #18334b, #0e1d2d 75%);
+}
+.arena-edition :is(.shop-banner, .online-shop-intro) h2 {
+  color: #eff9ff; font-size: clamp(23px, 3.5vw, 42px); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 9px; max-width: 17em;
+}
+.arena-edition :is(.shop-banner, .online-shop-intro) p { color: var(--sec-mist); font-size: 13px; line-height: 1.55; margin: 0; max-width: 42ch; }
+.arena-edition :is(.shop-banner, .online-shop-intro) > div:first-child { width: 72%; position: relative; z-index: 1; }
+.arena-edition .shop-banner-art { right: 0; top: 0; height: 100%; width: 200px; }
+.arena-edition .display-orbit { opacity: .25; border-color: var(--sec-ice); }
+.arena-edition .display-paddle {
+  left: 28px; top: 22px; scale: .75;
+  background: radial-gradient(ellipse at 38% 25%, #e7fbff, #83deeb 32%, #2d859b 47%, #082c42 50%, #8be0e9 55%, #4d98b7 74%, #18344c 91%);
+  box-shadow: 0 7px 0 #346371, 0 15px 0 #102637, 0 25px 19px #0007;
+}
+.arena-edition .display-paddle::after { background: linear-gradient(100deg,#184857,#a7e5ec 43%,#32788b); box-shadow: 0 12px 0 #234f61; }
+.arena-edition .online-art-paddle { top: 10%; right: 5%; scale: .82; }
+.arena-edition .account-notice {
+  color: #bdcfdf; background: #112438; border: 1px solid #2d495f; border-left: 3px solid #72b4ca;
+  padding: 11px 14px; border-radius: 7px; line-height: 1.55;
+}
+.arena-edition .catalog-toolbar { gap: 10px; }
+.arena-edition :is(.catalog-toolbar, .gift-form, .admin-toolbar) :is(input, select),
+.arena-edition :is(.settings-card, .purchase-dialog) :is(input:not([type]), select) {
+  color: #ecf5fc; background-color: var(--sec-floor); border: 1px solid #415970; border-radius: 9px; min-height: 44px; max-width: 100%;
+}
+.arena-edition #catalogCount { color: var(--sec-mist); font-variant-numeric: tabular-nums; }
+.arena-edition .gear-groups { display: grid; gap: 24px; }
+.arena-edition .gear-group { min-width: 0; }
+.arena-edition .gear-group .section-heading { margin-block: 6px 14px; }
+.arena-edition .shop-grid { grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr)); align-items: stretch; gap: 14px; }
+.arena-edition .shop-grid .shop-card {
+  display: flex; flex-direction: column; background: linear-gradient(161deg, #172d42, #0d1d2d 86%);
+  border: 1px solid var(--sec-line); border-radius: 15px; box-shadow: inset 0 1px #d6edff0b; --card-gutter: 15px; min-width: 0;
+}
+.arena-edition .shop-grid .shop-card.is-equipped,
+.arena-edition #onlineCollectionGrid .shop-card:has([data-server-item]:disabled) { border-color: #6cabb8; }
+.arena-edition .shop-grid .item-art {
+  flex-shrink: 0; border-bottom: 1px solid #354a5a; height: clamp(110px, 15vw, 160px); isolation: isolate;
+  background: radial-gradient(ellipse at 50% 67%, color-mix(in srgb, var(--item-color) 21%, transparent), transparent 55%),
+    repeating-linear-gradient(0deg, transparent 0 22px, #9cbbd208 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 22px, #9cbbd208 23px 24px), #0b1827;
+}
+.arena-edition .shop-grid .item-art::before { border-color: color-mix(in srgb, var(--item-color) 23%, transparent); }
+.arena-edition .shop-grid .art-mark { display: none; }
+.arena-edition .shop-grid .item-meta {
+  position: static; display: flex; gap: 5px 7px; flex-wrap: wrap; align-items: center;
+  justify-content: space-between; padding: 12px var(--card-gutter) 0;
+}
+.arena-edition .shop-grid .item-rarity {
+  position: static; max-width: 100%; color: #e3f0f8; font-size: 10px; line-height: 1.4; letter-spacing: .01em;
+  text-transform: none; border-color: #4b6177; background: #14273a; padding: 1px 6px; border-radius: 5px;
+}
+.arena-edition .shop-grid .item-type { color: #b4c9dc; font-size: 10px; letter-spacing: .06em; }
+.arena-edition .shop-grid .item-name {
+  font-size: clamp(16px, 1.65vw, 21px); line-height: 1.2; font-weight: 750; letter-spacing: -.02em;
+  margin: 10px var(--card-gutter) 7px; padding: 0; color: #eff8ff; overflow-wrap: anywhere;
+}
+.arena-edition .shop-grid :is(.item-description, .server-card > p) { margin: 0 var(--card-gutter) 8px; color: var(--sec-mist); font-size: 12px; line-height: 1.45; }
+.arena-edition .shop-grid .item-bottom { margin: auto 0 0; padding: 10px var(--card-gutter) var(--card-gutter); gap: 8px; align-items: center; }
+.arena-edition .shop-grid .item-price { color: #f4deab; font-size: 12px; }
+.arena-edition .shop-grid .item-buy {
+  min-height: 44px !important; color: var(--sec-ice) !important; background: #18384b !important;
+  border-color: #3d697b !important; font-size: 12px !important; border-radius: 8px !important;
+}
+.arena-edition .shop-grid .item-buy:disabled { color: #a0b6c7 !important; opacity: .85; background: #162534 !important; }
+.arena-edition #onlineCollectionGrid .outline-button { margin: auto var(--card-gutter) var(--card-gutter); min-height: 44px; }
+.arena-edition :is(.gift-form, .gift-intro, .online-callout) {
+  border: 1px solid var(--sec-line); background: linear-gradient(130deg, #1b3449, #102032 80%); color: #e5f3fc;
+}
+.arena-edition .gift-form label, .arena-edition .gift-intro p { color: var(--sec-mist); }
+.arena-edition .gift-form #giftStatus { color: var(--sec-ice); }
+
+.arena-edition :is(.rating-hero, .profile-cover) {
+  position: relative; border: 1px solid #40617b; border-radius: 18px; isolation: isolate; min-height: 145px; padding: clamp(18px, 3.2vw, 34px);
+  background: repeating-linear-gradient(125deg, transparent 0 74px, #6cbed610 75px 76px), linear-gradient(104deg, #1b374b 0%, #112638 50%, #0e1e31);
+}
+.arena-edition .rating-hero::after { content: none; }
+.arena-edition .profile-cover::after {
+  content: ''; pointer-events: none; position: absolute; z-index: -1; right: -45px; top: -40px; width: 220px; height: 220px;
+  border-radius: 50%; border: 13px double #65bcd31c; box-shadow: 0 0 0 27px #62abc60b;
+}
+.arena-edition .profile-cover h2 { color: #eff9ff; overflow-wrap: anywhere; }
+.arena-edition .rating-hero .rank-mark { width: clamp(58px, 8vw, 98px); height: auto; aspect-ratio: 100/112; }
+.arena-edition .rank-progress { background: #081726; }
+.arena-edition .profile-stats, .arena-edition .online-stats { gap: 9px; }
+.arena-edition :is(.profile-stats > div, .online-stat, .profile-account, .title-card, .rank-stop, .leaderboard-table, .rating-history-row, .history-row, .audit-row) {
+  background: var(--sec-panel); border-color: var(--sec-line);
+}
+.arena-edition :is(.profile-stats > div, .online-stat) { border-radius: 11px; border-top: 2px solid #476f84; }
+.arena-edition :is(.stat-cell small, .online-stat span, .profile-account p) { color: var(--sec-mist); }
+.arena-edition .title-card.selected { border-color: var(--title-color); }
+.arena-edition .title-card.locked { background: #102033; }
+.arena-edition .rank-stop.current { border-color: var(--rank-color); }
+.arena-edition .rank-stop summary { min-height: 76px; }
+.arena-edition .leader-row.header { color: var(--sec-mist); background: #1d3448; }
+.arena-edition .leader-row.self { background: #203f50; box-shadow: inset 3px 0 #89d9e9; }
+.arena-edition .season-panel { background: #142a3d; border-color: var(--sec-line); }
+.arena-edition .season-panel h2 { font-size: 23px; line-height: 1.15; }
+.arena-edition :is(.season-rule, .season-rewards) { border-color: var(--sec-line); }
+.arena-edition .season-rule span, .arena-edition .season-rewards svg { color: var(--sec-gold); }
+.arena-edition :is(.outcome-win, .history-outcome.win) { color: var(--sec-ice); }
+.arena-edition :is(.outcome-loss, .history-outcome:not(.win)) { color: var(--sec-coral); }
+.arena-edition :is(.history-row, .rating-history-row) { font-variant-numeric: tabular-nums; }
+.arena-edition :is(.empty-state, .empty-history) { color: #c5d6e4; background: #102236; border-color: #354e64; }
+.arena-edition #resultModal .result-card {
+  border: 1px solid #426478; border-top: 3px solid var(--sec-ice); border-radius: 18px;
+  background: radial-gradient(ellipse at top, #24516a6b, transparent 55%), #102135; width: min(420px, 100%); color: #f1f9fd;
+}
+.arena-edition #resultModal .result-score { font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+.arena-edition #finalBlue { color: var(--sec-ice); }
+.arena-edition #finalRed { color: var(--sec-coral); }
+.arena-edition #resultModal button { background: #23415a; color: #e5f4fc; border: 1px solid #3b5a70; min-height: 44px; }
+.arena-edition #resultModal #playAgainBtn { background: var(--sec-ice); color: #082537; border-color: transparent; }
+.arena-edition #resultModal #homeBtn { background: transparent; }
+.arena-edition #resultModal .result-rank { background: #0c1b2c; border-color: var(--sec-line); }
+.arena-edition #resultModal .result-rank strong { color: var(--sec-ice); }
+
+/* Each group is a native disclosure. The control group is open on first visit. */
+.arena-edition #settingsModal .settings-card {
+  padding: clamp(16px, 3vw, 26px); width: min(520px, 100%); max-height: min(90dvh, calc(var(--arena-viewport-height,100dvh) - 30px));
+  background: #0f2134; border: 1px solid #3b586e; border-radius: 18px; overscroll-behavior: contain; scrollbar-color: #496377 #112133;
+}
+.arena-edition #settingsModal .section-heading { margin: 0 0 15px; align-items: center; }
+.arena-edition #settingsModal .section-heading button { min-width: 44px; min-height: 44px; color: #dbedfa; }
+.arena-edition .settings-group { border: 1px solid var(--sec-line); background: #15293b; border-radius: 12px; margin-bottom: 9px; }
+.arena-edition .settings-group[open] { border-color: #426478; }
+.arena-edition .settings-group summary {
+  display: flex; align-items: center; justify-content: space-between; min-height: 47px; gap: 12px; padding: 8px 14px;
+  color: #e2f4fc; list-style: none; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.arena-edition .settings-group summary::-webkit-details-marker { display: none; }
+.arena-edition .settings-group summary::after {
+  content: ''; width: 7px; height: 7px; margin-right: 3px; border-right: 2px solid #8fcbde; border-bottom: 2px solid #8fcbde; transform: rotate(45deg);
+}
+.arena-edition .settings-group[open] summary::after { transform: rotate(225deg); }
+.arena-edition .settings-group .comfort-settings { display: grid; gap: 10px; margin: 0; padding: 12px 14px 16px; border: 0; border-top: 1px solid var(--sec-line); border-radius: 0; }
+.arena-edition .comfort-settings label { display: flex; align-items: center; justify-content: space-between; min-height: 40px; color: #d7e7f2; font-size: 13px; line-height: 1.4; }
+.arena-edition .comfort-settings label.setting-row { padding: 0; border: 0; }
+.arena-edition .comfort-settings :is(select,input[type="range"],input[type="checkbox"]) { accent-color: var(--sec-ice); }
+.arena-edition .comfort-settings select { min-width: 0; line-height: 1.35; }
+.arena-edition .comfort-settings small, .arena-edition .settings-online-note { color: var(--sec-mist); font-size: 12px; line-height: 1.55; }
+.arena-edition .settings-online-note { margin: 12px 2px; }
+.arena-edition #settingsModal :is(#resetControls,.diagnostics-link,.solid-button) { width: 100%; min-height: 44px; }
+.arena-edition #settingsModal .solid-button { background: var(--sec-ice); color: #082534; margin-top: 12px; }
+.arena-edition #settingsModal .progress-controls p { margin-top: 12px; }
+.arena-edition .arena-dialog :is(summary, button, input, select):focus-visible { outline: 2px solid var(--sec-ice); outline-offset: 2px; }
+
+.arena-edition .admin-table { background: var(--sec-panel); }
+.arena-edition .admin-table th { background: #1d3448; color: #c6d9e7; letter-spacing: .04em; }
+.arena-edition .admin-table :is(th, td) { border-color: var(--sec-line); }
+.arena-edition .admin-table td small { color: var(--sec-mist); overflow-wrap: anywhere; }
+.arena-edition .admin-table button { min-height: 44px; }
+.arena-edition .admin-table [data-banned="0"]:enabled { color: var(--sec-coral); border-color: #744853; }
+.arena-edition #adminUsers { scrollbar-color: #53748b var(--sec-floor); }
+
+@media (max-width: 640px) {
+  .arena-edition :is(.shop-banner, .online-shop-intro) { padding: 18px 15px; min-height: 113px; margin-bottom: 12px; border-radius: 13px; }
+  .arena-edition :is(.shop-banner, .online-shop-intro) h2 { font-size: 23px; margin-bottom: 6px; }
+  .arena-edition :is(.shop-banner, .online-shop-intro) p { font-size: 12px; }
+  .arena-edition .shop-banner-art { right: -50px; top: -18px; scale: .74; }
+  .arena-edition .online-art-paddle { right: -46px; top: -24px; scale: .62; }
+  .arena-edition .shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .arena-edition .shop-grid .shop-card { --card-gutter: 10px; }
+  .arena-edition .shop-grid .item-art { height: 106px; }
+  .arena-edition .shop-grid .item-art > div { scale: .75; }
+  .arena-edition .shop-grid .item-bottom { flex-direction: column; align-items: stretch; }
+  .arena-edition .shop-grid .item-description { font-size: 11px; }
+  .arena-edition .shop-grid .item-buy { width: 100%; }
+  .arena-edition .shop-grid .item-name { font-size: 15px; }
+  .arena-edition .catalog-toolbar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  .arena-edition .catalog-toolbar label, .arena-edition .catalog-toolbar input { min-width: 0; }
+  .arena-edition .catalog-toolbar label:nth-child(3) { grid-column: 1 / -1; }
+  .arena-edition #catalogCount { grid-column: 1 / -1; padding: 0; }
+  .arena-edition .rating-hero { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 8px 16px; }
+  .arena-edition .rating-hero .rank-mark { grid-column: 1; grid-row: 1; width: 64px; }
+  .arena-edition .rating-hero .rank-copy { grid-column: 2; grid-row: 1 / 3; min-width: 0; }
+  .arena-edition .rating-hero .rank-value { grid-column: 1; grid-row: 2; margin: 0; text-align: center; padding: 0; }
+  .arena-edition .rating-hero .rank-value strong { font-size: 25px; }
+  .arena-edition .rating-hero .rank-value span { font-size: 10px; letter-spacing: .06em; }
+  .arena-edition .rating-hero .rank-copy h2 { font-size: clamp(21px, 6vw, 29px); }
+  .arena-edition .settings-group label:has(select) { display: grid; grid-template-columns: minmax(0,1fr); gap: 4px; }
+  .arena-edition .settings-group select { width: 100%; }
+  .arena-edition .settings-group summary { min-height: 46px; }
+  .arena-edition #settingsModal .settings-card { max-height: calc(var(--arena-viewport-height,100dvh) - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)); }
+  .arena-edition .admin-table { min-width: 0; }
+  .arena-edition .admin-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .arena-edition .admin-table tbody { display: grid; gap: 9px; background: var(--sec-floor); }
+  .arena-edition .admin-table tbody tr {
+    display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; padding: 12px;
+    border: 1px solid var(--sec-line); border-radius: 10px; background: var(--sec-panel);
+  }
+  .arena-edition .admin-table tbody td { min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+  .arena-edition .admin-table tbody td:first-child, .arena-edition .admin-table tbody td:last-child { grid-column: 1/-1; }
+  .arena-edition .admin-table tbody td:first-child { font-size: 16px; font-weight: 700; }
+  .arena-edition .admin-table tbody td:first-child small { color: var(--sec-mist); font-weight: 400; }
+  .arena-edition .admin-table tbody td:nth-child(2)::before { content: 'Рейтинг'; }
+  .arena-edition .admin-table tbody td:nth-child(3)::before { content: 'Лэйры'; }
+  .arena-edition .admin-table tbody td:nth-child(4)::before { content: 'Статус'; }
+  .arena-edition .admin-table tbody td::before { display: block; font-size: 10px; color: var(--sec-mist); margin-bottom: 3px; }
+}
+
+/* The same three inventory families are recognisable before reading the item title. */
+.arena-edition .shop-grid .paddle-art {
+  background:
+    radial-gradient(ellipse at center, transparent 47%, #0e1d29 48% 55%, transparent 56%),
+    conic-gradient(from 35deg, var(--item-color), #172431 32%, var(--item-color) 51%, #eff8ff 61%, var(--item-color) 80%, #375369);
+  border: 2px solid color-mix(in srgb, var(--item-color) 64%, #eaf5ff);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--item-color) 43%, #152332), 0 10px 0 #0b1726, 6px 20px 12px #0008;
+}
+.arena-edition .shop-grid .paddle-art::after {
+  background: radial-gradient(ellipse at 40% 14%, #ffffffa8, transparent 37%), linear-gradient(100deg, #142b39, var(--item-color) 52%, #315269);
+  box-shadow: 0 5px 0 color-mix(in srgb, var(--item-color) 43%, #102031);
+}
+.arena-edition .shop-grid .trail-art {
+  background: linear-gradient(90deg, transparent, var(--item-color) 82%, #f3fcff);
+  height: 5px;
+}
+.arena-edition .shop-grid .trail-art i, .arena-edition .shop-grid .trail-art b {
+  position: absolute; right: 2px; width: 71%; height: 2px; top: -5px; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--item-color));
+}
+.arena-edition .shop-grid .trail-art b { width: 52%; top: 9px; }
+.arena-edition .shop-grid .trail-art::after {
+  background: radial-gradient(ellipse at 36% 28%, #ffffff, #dcebf4 49%, #a4c2d4 58%, #f1fbff 63%);
+  border-color: #c4d7e1; box-shadow: 0 4px 0 #5b7484;
+}
+.arena-edition .shop-grid .arena-art {
+  height: 108px; width: 70px; transform: perspective(320px) rotateX(48deg) rotateZ(-29deg);
+  background: linear-gradient(transparent 49%, var(--item-color) 49.5% 50.5%, transparent 51%),
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--item-color) 32%, #0d2031), #152a3b 80%);
+  border: 3px solid color-mix(in srgb, var(--item-color) 52%, #52697a);
+  box-shadow: 0 4px 0 #122131, 0 9px 12px #0007;
+}
+.arena-edition .shop-grid .arena-art::after {
+  width: 28px; height: 28px; top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.arena-edition .shop-grid .arena-art i, .arena-edition .shop-grid .arena-art b {
+  position: absolute; width: 23px; height: 3px; top: 0; left: calc(50% - 11.5px); background: var(--sec-coral);
+}
+.arena-edition .shop-grid .arena-art b { top: auto; bottom: 0; background: var(--sec-ice); }

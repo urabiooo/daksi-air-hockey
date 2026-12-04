@@ -38,6 +38,38 @@
       hint:'Матч на паузе. '+(names?'Ждём: '+names+'. ':'')+'Время на возвращение суммарное за матч.',
       timer:remaining>0?Math.ceil(remaining/1000)+' с':'Подтверждаем результат…'};
   }
-  return {clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
+  // WebSocket delivers messages in order. A fresh connection always begins
+  // with a complete snapshot, even when it resumes an existing match.
+  const matchFields = ['board', 'players', 'size', 'map', 'mode', 'side', 'slot',
+    'kind', 'opponent', 'opponent_rating', 'opponent_rank', 'bot_count'];
+
+  function snapshotEncoder() {
+    let matchId = null;
+    return snapshot => {
+      if (matchId !== snapshot.match_id) {
+        matchId = snapshot.match_id;
+        return snapshot;
+      }
+      const update = {type: 'frame'};
+      for (const key of Object.keys(snapshot)) {
+        if (key !== 'type' && !matchFields.includes(key)) update[key] = snapshot[key];
+      }
+      return update;
+    };
+  }
+
+  function snapshotDecoder() {
+    let context = null;
+    return packet => {
+      if (packet.type === 'snapshot') {
+        context = {match_id: packet.match_id};
+        for (const key of matchFields) if (key in packet) context[key] = packet[key];
+      }
+      if (packet.type !== 'frame') return packet;
+      if (context?.match_id !== packet.match_id) throw Error('Отсутствует начальное состояние матча.');
+      return {...context, ...packet, type: 'snapshot'};
+    };
+  }
+  return {snapshotEncoder,snapshotDecoder,clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
 });
 

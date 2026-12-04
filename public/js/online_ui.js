@@ -19,6 +19,7 @@
   const activeInvoices=new Set();
   const caseReceipts=new Map();
   let casesRequest=0,rewardFinish=null,rewardAnimation=null,shownReward=null;
+  let rewardRequestPending=false, skipUnlockAt=0;
   let previousFocus = null, giftBusy = false, activeSupply = 'items', booting = null;
   let pendingKeys = Object.create(null);
   try { const saved = JSON.parse(sessionStorage.getItem('leura.pending.operations') || '{}');
@@ -168,6 +169,34 @@
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   function art(item) { return `<div class="item-art ${escape(item.type)}-preview" style="--item-color:${safeColor(item.color)}"><div class="${escape(item.type)}-art"><i></i><b></b></div><span class="art-mark">L / ACCOUNT COLLECTION</span></div>`; }
   function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>(type==='all'||i.type===type)&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
+  // The same physical case appears on the shelf and in the opening chamber.
+  function caseArt() {
+    return '<div class="leura-crate" aria-hidden="true"><i class="crate-halo"></i>' +
+      '<i class="crate-base"></i><i class="crate-lid"></i><i class="crate-seal"></i></div>';
+  }
+
+  function showCaseStage(box, pending) {
+    const modal=$('#rewardModal'), stage=$('#caseOpeningStage');
+    modal.dataset.phase=pending?'waiting':'rolling';
+    modal.style.setProperty('--case-color',safeColor(box?.color));
+    stage.innerHTML=caseArt();
+    stage.hidden=false;
+    stage.classList.remove('opened');
+    $('#rewardProgress').style.width='0%';
+    $('#rewardRarity').textContent=box?.name||'Кейс';
+    $('#rewardRarity').style.color='';
+    $('#rewardEquip').hidden=true;
+    $('#rewardSkip').hidden=pending;
+    $('#rewardClose').disabled=true;
+    $('#rewardReceipt').textContent='';
+    if(pending){
+      $('#rewardReel').replaceChildren();
+      $('#rewardTitle').textContent='Открываем кейс…';
+      $('#rewardCopy').textContent='Ждём подтверждение награды с сервера.';
+    }
+    if(modal.hidden)openModal('rewardModal');
+  }
+
   function renderShop() {
     if (!catalog) return;
     const owned = me?.owned || me?.inventory || [];
@@ -181,7 +210,7 @@
       $('#onlineCollectionGrid').replaceChildren(...cards.map(card=>card.cloneNode(true)));
       if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
     }
-    $('#caseGrid').innerHTML = (catalog.boxes || []).map(box => `<article class="case-card" data-case="${escape(box.id)}" style="--accent:${safeColor(box.color)}"><div class="case-visual" aria-hidden="true"><svg><use href="#i-case"/></svg></div><span class="eyebrow">${escape(box.rarity||'Редкий')} / КЕЙС</span><h3>${escape(box.name)}</h3><p>${escape(box.description || 'Косметический предмет за лэйры.')}</p><div class="case-contents">${(box.rewards||[]).map(reward=>{const item=catalog.items.find(i=>i.id===reward.item_id);return item?`<div class="case-preview" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${Math.round(reward.probability*10000)/100}%</small></div>`:'';}).join('')}</div><div class="owned-case-count">В коллекции: ${num(me?.stats?.cases?.[box.id]||0)}</div><div class="case-actions"><b>${box.free||me?.stats?.cases?.[box.id]>0?'БЕСПЛАТНО':'◈ '+num(box.price)}</b><button class="outline-button" data-open-box="${escape(box.id)}" ${!me?'disabled':''}>${box.free?'ОТКРЫТЬ БЕСПЛАТНО':me?.stats?.cases?.[box.id]>0?'ОТКРЫТЬ СВОЙ':'ОТКРЫТЬ'} <svg><use href="#i-arrow"/></svg></button></div>${box.free?'':`<button class="stars-box-button" data-buy-box="${escape(box.id)}" ${!catalog.payments_enabled||!me||me.dev||typeof window.Telegram?.WebApp?.openInvoice!=='function'||activeInvoices.has('box:'+box.id)?'disabled':''}>★ ${num(box.stars)} Star · ${catalog.payments_enabled?'через Telegram':'оплата пока выключена'}</button>`}<button class="outline-button case-demo" data-preview-box="${escape(box.id)}">Посмотреть анимацию</button><details class="case-odds"><summary>Вероятности выпадения</summary>${(box.rewards || []).map(reward => `<div class="odds-row"><span>${escape(catalog.items.find(i=>i.id===reward.item_id)?.name || reward.item_id)}</span><b>${Math.round(reward.probability * 10000)/100}%</b></div>`).join('')}<p class="form-help">Результат определяется на сервере до анимации. Повтор запроса возвращает ту же награду.</p></details></article>`).join('') || '<div class="empty-state">Ящики пока недоступны.</div>';
+    $('#caseGrid').innerHTML = (catalog.boxes || []).map(box => `<article class="case-card" data-case="${escape(box.id)}" style="--accent:${safeColor(box.color)}"><div class="case-visual" aria-hidden="true">${caseArt()}</div><span class="eyebrow">${escape(box.rarity||'Редкий')} / КЕЙС</span><h3>${escape(box.name)}</h3><p>${escape(box.description || 'Косметический предмет за лэйры.')}</p><div class="case-contents">${(box.rewards||[]).map(reward=>{const item=catalog.items.find(i=>i.id===reward.item_id);return item?`<div class="case-preview" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${Math.round(reward.probability*10000)/100}%</small></div>`:'';}).join('')}</div><div class="owned-case-count">В коллекции: ${num(me?.stats?.cases?.[box.id]||0)}</div><div class="case-actions"><b>${box.free||me?.stats?.cases?.[box.id]>0?'БЕСПЛАТНО':'◈ '+num(box.price)}</b><button class="outline-button" data-open-box="${escape(box.id)}" ${!me?'disabled':''}>${box.free?'ОТКРЫТЬ БЕСПЛАТНО':me?.stats?.cases?.[box.id]>0?'ОТКРЫТЬ СВОЙ':'ОТКРЫТЬ'} <svg><use href="#i-arrow"/></svg></button></div>${box.free?'':`<button class="stars-box-button" data-buy-box="${escape(box.id)}" ${!catalog.payments_enabled||!me||me.dev||typeof window.Telegram?.WebApp?.openInvoice!=='function'||activeInvoices.has('box:'+box.id)?'disabled':''}>★ ${num(box.stars)} Star · ${catalog.payments_enabled?'через Telegram':'оплата пока выключена'}</button>`}<button class="outline-button case-demo" data-preview-box="${escape(box.id)}">Посмотреть анимацию</button><details class="case-odds"><summary>Вероятности выпадения</summary>${(box.rewards || []).map(reward => `<div class="odds-row"><span>${escape(catalog.items.find(i=>i.id===reward.item_id)?.name || reward.item_id)}</span><b>${Math.round(reward.probability * 10000)/100}%</b></div>`).join('')}<p class="form-help">Результат определяется на сервере до анимации. Повтор запроса возвращает ту же награду.</p></details></article>`).join('') || '<div class="empty-state">Ящики пока недоступны.</div>';
     const packHost=$('#paymentPacks');
     if(packHost){
       const enabled=!!catalog.payments_enabled && !!me && !me.dev && typeof window.Telegram?.WebApp?.openInvoice==='function';
@@ -260,10 +289,10 @@
     previousFocus = document.activeElement;
     const modal = $('#'+id); modal.hidden=false;
     setTimeout(()=>[...modal.querySelectorAll('button:not(:disabled),input,select')].find(el=>!el.hidden&&el.getClientRects().length)?.focus(),0);
-    window.DaksiArena?.setBack?.(() => { if(id==='rewardModal'&&rewardBusy){rewardFinish?.();return;}if(id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(id); });
+    window.DaksiArena?.setBack?.(() => { if(id==='rewardModal'&&(rewardBusy||rewardRequestPending)){if(!rewardRequestPending)rewardFinish?.();return;}if(id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(id); });
   }
   function closeModal(id) {
-    if(id==='rewardModal'){rewardFinish?.();rewardAnimation?.dispose();rewardAnimation=null;shownReward=null;try{sessionStorage.removeItem('leura.reward.pending.'+me.id);}catch{}}
+    if(id==='rewardModal'){if(rewardRequestPending)return;rewardFinish?.();rewardAnimation?.dispose();rewardAnimation=null;shownReward=null;try{sessionStorage.removeItem('leura.reward.pending.'+me.id);}catch{}}
     const modal=$('#'+id); modal.hidden=true; previousFocus?.focus?.(); previousFocus=null; window.DaksiArena?.restoreBack?.();
   }
   function showPurchase({title,copy,signature,path,body,button='Подтвердить',onSuccess,requireReason=false}) {
@@ -279,6 +308,12 @@
     try {
       const result=await request(path,{method:'POST',headers:{'Idempotency-Key':key},body});
       clearOperation(signature);
+      // A fresh case receipt carries the committed account. Start its opening
+      // immediately, even when the subsequent inventory read is slow.
+      if(path==='/api/boxes/open'){
+        if(result.user?.id===me?.id&&!result.duplicate_request)setAccount(result.user);
+        return result;
+      }
       if(result.user?.id === me?.id)setAccount(result.user);
       // Receipt replay may contain an older wallet snapshot; read the current account.
       try { const current = await request('/api/me'); setAccount(current); } catch { /* The mutation is already committed; don't repeat it because a refresh failed. */ }
@@ -294,11 +329,28 @@
       operation.body.reason=reason; operation.signature+=':'+reason; $('#onlineReason').readOnly=true;
     }
     purchaseBusy=true; $('#onlinePurchaseConfirm').disabled=true; $('#onlinePurchaseError').textContent='';
+    const isCase=operation.path==='/api/boxes/open';
+    if(isCase){
+      rewardRequestPending=true;
+      closeModal('onlinePurchaseModal');
+      showCaseStage(catalog?.boxes.find(box=>box.id===operation.body.box_id),true);
+    }
     try {
       const result=await mutate(operation.signature,operation.path,operation.body);
-      closeModal('onlinePurchaseModal');pendingPurchase=null;
+      rewardRequestPending=false;
+      if(!isCase)closeModal('onlinePurchaseModal');
+      pendingPurchase=null;
       await operation.onSuccess?.(result);
-    } catch(error) { $('#onlinePurchaseError').textContent=error.message; $('#onlinePurchaseConfirm').textContent='Повторить'; }
+    } catch(error) {
+      rewardRequestPending=false;
+      if(isCase){
+        closeModal('rewardModal');
+        if(!pendingPurchase){notify('Награда сохранена. Открой историю кейсов.');return;}
+        openModal('onlinePurchaseModal');
+      }
+      $('#onlinePurchaseError').textContent=error.message;
+      $('#onlinePurchaseConfirm').textContent='Повторить';
+    }
     finally { purchaseBusy=false; $('#onlinePurchaseConfirm').disabled=false; }
   }
   function selectServerItem(id, sourceButton) {
@@ -325,29 +377,39 @@
     if(!preview)try{sessionStorage.setItem('leura.reward.pending.'+me.id,result.id);}catch{}
     const reel=$('#rewardReel'),box=catalog?.boxes.find(b=>b.id===result.box_id);
     const items=(box?.rewards||[]).map(r=>catalog.items.find(i=>i.id===r.item_id)).filter(Boolean);
-    const pool=items.length?items:[result.item],target=24;
-    const sequence=Array.from({length:31},(_,i)=>i===target?result.item:pool[i%pool.length]);
+    const pool=items.length?items:[result.item],target=18;
+    const sequence=Array.from({length:24},(_,i)=>i===target?result.item:pool[i%pool.length]);
     reel.innerHTML='<span class="reward-pointer" aria-hidden="true"></span><div class="reward-track">'+sequence.map((item,i)=>`<div class="reward-tile ${i===target?'chosen':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${escape(item.rarity)}</small></div>`).join('')+'</div>';
-    $('#caseOpeningStage').hidden=false;$('#caseOpeningStage').classList.remove('opened');$('#rewardProgress').style.width='0%';$('#rewardRarity').style.color='';reel.className='reward-reel rolling';$('#rewardTitle').textContent='Твой следующий стиль';$('#rewardCopy').textContent=preview?'ПРИМЕР АНИМАЦИИ · Без покупки и выдачи предмета.':'Награда уже сохранена. Можно пропустить анимацию.';
-    $('#rewardRarity').textContent='SUPPLY DROP / '+(box?.name||'ИМПУЛЬС');$('#rewardReceipt').textContent='';openModal('rewardModal');
-    const prefs=window.LeuraPreferences?.get()||{},reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
+    showCaseStage(box,false);
+    reel.className='reward-reel rolling';
+    $('#rewardTitle').textContent=preview?'Предпросмотр открытия':'Кейс открыт';
+    $('#rewardCopy').textContent=preview?'Пример без выдачи предмета.':'Награда сохранена в коллекции.';
+    const prefs=window.LeuraPreferences?.get()||{};
+    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
     const duration=reduced||prefs.caseAnimation==='instant'?0:prefs.caseAnimation==='quick'?2000:5000;
+    // A second tap on the old confirm position must not skip the opening.
+    skipUnlockAt=performance.now()+500;
     const track=reel.querySelector('.reward-track'),tile=track.children[target];
     await new Promise(resolve=>{
       function finish(){rewardFinish=null;
+        $('#rewardModal').dataset.phase='revealed';
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
         reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
         $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Уже в коллекции. Бесплатный дубликат не начисляет лэйры.':`Уже в коллекции. Компенсация: +${num(result.refund)} лэйров.`):'Предмет уже в твоей коллекции. Надень его и выходи на арену.';
         if(recovered||result.duplicate_request)$('#rewardCopy').textContent+=' Награда восстановлена из истории, повторного списания нет.';
-        $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${result.id.slice(0,8)}`;
+        $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${String(result.id).slice(0,8)}`;
         const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=!preview&&(me?.owned||[]).includes(result.item.id);
-        if(preview){$('#rewardCopy').textContent='Пример открытия. Предмет не выдан, покупка не совершалась. При покупке награду выбирает сервер по указанным вероятностям.';$('#rewardReceipt').textContent='ПРЕДПРОСМОТР · '+(box?.name||'LEURA');}
+        if(preview){$('#rewardCopy').textContent='Предпросмотр. Открой кейс в аккаунте, чтобы добавить выпавший предмет в коллекцию.';$('#rewardReceipt').textContent='ПРЕДПРОСМОТР · '+(box?.name||'LEURA');}
         $('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
         if(!replay)window.DaksiArena?.onReward?.();$('#rewardClose').focus();resolve();}
       rewardAnimation=window.LeuraRewardAnimation.create({reel,track,tile,progress:$('#rewardProgress'),stage:$('#caseOpeningStage'),duration,onFinish:finish});
       rewardFinish=rewardBusy?()=>rewardAnimation?.finish():null;
     });
-    if(!preview)void loadCases();
+    if(!preview){
+      if(result.duplicate_request)await refresh().catch(()=>{});
+      renderShop();
+      void loadCases();
+    }
   }
   async function equipReward(){
     const result=shownReward,button=$('#rewardEquip');if(!result||rewardBusy||button.disabled)return;
@@ -450,7 +512,7 @@
       case'refresh-cases':loadCases();break;
       case'cancel-purchase':if(!purchaseBusy){closeModal('onlinePurchaseModal');pendingPurchase=null;}break;
       case'close-reward':if(!rewardBusy)closeModal('rewardModal');break;
-      case'skip-reward':rewardFinish?.();break;
+      case'skip-reward':if(performance.now()>=skipUnlockAt)rewardFinish?.();break;
       case'equip-reward':equipReward();break;
       case'plan-info':notify(button.dataset.plan+': продажа выключена. Цена, срок и окончательный набор оформления будут опубликованы перед запуском.');break;
       case'admin-refresh':loadAdmin();break;
@@ -463,7 +525,7 @@
   for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
   document.addEventListener('keydown',event=>{
     const modal=['networkModal','onlinePurchaseModal','rewardModal'].map(id=>$('#'+id)).find(node=>node&&!node.hidden);if(!modal)return;
-    if(event.key==='Escape'){event.stopImmediatePropagation();if(modal.id==='rewardModal'&&rewardBusy){rewardFinish?.();return;}if(modal.id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(modal.id);}
+    if(event.key==='Escape'){event.stopImmediatePropagation();if(modal.id==='rewardModal'&&(rewardBusy||rewardRequestPending)){if(!rewardRequestPending)rewardFinish?.();return;}if(modal.id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(modal.id);}
     if(event.key==='Tab'){
       const list=[...modal.querySelectorAll('button:not(:disabled),input,select,[tabindex="0"]')].filter(node=>!node.hidden);
       if(!list.length)return;const first=list[0],last=list.at(-1);

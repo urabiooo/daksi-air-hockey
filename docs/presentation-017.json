@@ -1,0 +1,44 @@
+{
+  "scope": "Node CPU practice adapter and synthetic ordered network jitter. Device FPS, rendering and network RTT are outside this benchmark.",
+  "practice_legacy_json": {
+    "samples": 5000,
+    "p95_ms": 0.0519779999999912,
+    "mean_ms": 0.027887461800000176,
+    "checksum": 8598996.543698212
+  },
+  "practice_direct": {
+    "samples": 5000,
+    "p95_ms": 0.006960999999989781,
+    "mean_ms": 0.00541917760000058,
+    "checksum": 8598996.543698212
+  },
+  "network": [
+    {
+      "hz": 60,
+      "baseline_rewinds": 5,
+      "current_rewinds": 0,
+      "baseline_max_backstep_world_units": 11,
+      "current_max_backstep_world_units": 0,
+      "baseline_unchanged_frames": 0,
+      "current_unchanged_frames": 0
+    },
+    {
+      "hz": 90,
+      "baseline_rewinds": 5,
+      "current_rewinds": 0,
+      "baseline_max_backstep_world_units": 11,
+      "current_max_backstep_world_units": 0,
+      "baseline_unchanged_frames": 0,
+      "current_unchanged_frames": 0
+    },
+    {
+      "hz": 144,
+      "baseline_rewinds": 7,
+      "current_rewinds": 0,
+      "baseline_max_backstep_world_units": 16.5,
+      "current_max_backstep_world_units": 0,
+      "baseline_unchanged_frames": 22,
+      "current_unchanged_frames": 21
+    }
+  ]
+}

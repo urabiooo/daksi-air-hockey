@@ -39,3 +39,43 @@ test('void matches never consume daily reward allowance',async t=>{const {app,de
 test('repeated reconnects share a cumulative offline budget',async t=>{const {dev,connect}=await launch(t,{reconnectGraceMs:180,physicsOptions:{countdown:0}});const a=await dev('Budget A'),b=await dev('Budget B');const sa=await connect(a.token),sb=await connect(b.token);const ma=await sa.next('matched');await sb.next('matched');sa.ws.terminate();await pause(85);const resumed=await connect(a.token,ma.match_id);await resumed.next('matched');resumed.ws.terminate();const result=await sb.next('result',m=>m.reason==='disconnect',240);assert.equal(result.reason,'disconnect');});
 
 test('health exposes only matching, timestamped diagnostic state and hides bot identity',async t=>{const fs=require('node:fs'),{createHash}=require('node:crypto');const dir=mkdtempSync(path.join(os.tmpdir(),'leura-diagnostics-'));t.after(()=>rmSync(dir,{recursive:true,force:true}));const env={DATA_DIR:dir,BOT_TOKEN:BOT,PUBLIC_URL:'https://leura.example'};const {api}=await launch(t,{env});const fingerprint=createHash('sha256').update(BOT+'\0'+env.PUBLIC_URL).digest('hex');const file=path.join(dir,'diagnostics.json');const report={configFingerprint:fingerprint,checkedAt:new Date().toISOString(),bot:{state:'ready',username:'PRIVATE_BOT_NAME'},miniApp:{state:'reachable',applicationReady:true},device:{state:'not_tested'}};fs.writeFileSync(file,JSON.stringify(report));let h=(await api('/api/health')).data;assert.equal(h.bot.ready,true);assert.equal(h.public_https.ready,true);assert.equal(h.last_diagnostic.device_tested,false);assert(!JSON.stringify(h).includes('PRIVATE_BOT_NAME'));assert(!JSON.stringify(h).includes(BOT));report.checkedAt=new Date(Date.now()-600000).toISOString();fs.writeFileSync(file,JSON.stringify(report));h=(await api('/api/health')).data;assert.equal(h.bot.ready,false);assert.equal(h.bot.status,'stale_probe');report.configFingerprint='different';fs.writeFileSync(file,JSON.stringify(report));h=(await api('/api/health')).data;assert.equal(h.bot.status,'unchecked');assert.equal(h.last_diagnostic,undefined);});
+
+test('Compact stream restores complete snapshots on mixed clients and reconnect', async t => {
+  const {base, api, dev, connect} = await launch(t);
+  const {snapshotDecoder} = require('../public/js/client_helpers');
+  const alice = await dev('Алиса'), bob = await dev('Боб');
+  async function compact(resume) {
+    const body = resume ? {resume_match_id: resume} : {};
+    const ticket = (await api('/api/ws-ticket', alice.token, body)).data.ticket;
+    return socket(base.replace('http', 'ws') + '/ws?ticket=' + ticket + '&stream=2');
+  }
+  const first = await compact(), legacy = await connect(bob.token);
+  const match = await first.next('matched');
+  async function verify(client) {
+    const decode = snapshotDecoder();
+    const full = await client.next('snapshot');
+    assert.equal(decode(full).match_id, match.match_id);
+    const frame = await client.next('frame');
+    assert.equal(frame.players, undefined);
+    assert.equal(frame.board, undefined);
+    const restored = decode(frame);
+    assert.deepEqual(restored.players, full.players);
+    assert.deepEqual(restored.board, full.board);
+    assert.equal(restored.tick, frame.tick);
+    assert.deepEqual(restored.puck, frame.puck);
+    assert.equal(restored.slot, full.slot);
+    const fullBytes = Buffer.byteLength(JSON.stringify(restored));
+    const frameBytes = Buffer.byteLength(JSON.stringify(frame));
+    assert(frameBytes < fullBytes * .8);
+    t.diagnostic('1v1 snapshot ' + fullBytes + ' bytes, compact frame ' + frameBytes + ' bytes');
+  }
+  await verify(first);
+  const traditional = await legacy.next('snapshot', m => m.tick > 0);
+  assert.equal(Object.keys(traditional.players).length, 2);
+  first.ws.terminate();
+  await legacy.next('disconnected');
+  const back = await compact(match.match_id);
+  await verify(back);
+  back.ws.send(JSON.stringify({type:'leave'}));
+  assert.equal((await legacy.next('result')).reason, 'forfeit');
+});

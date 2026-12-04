@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-04T14:35:48.641Z",
+  "checkedAt": "2026-12-04T15:29:06.175Z",
   "scope": "Local API/assets and offline configuration only; no Bot API or public network probes",
   "health": {
     "service": "LEURA",
     "ok": true,
-    "version": "0.16.0",
+    "version": "0.17.0",
     "server": {
       "ready": true,
       "status": "ready",
@@ -113,6 +113,22 @@
     },
     {
       "path": "style-modes.css",
+      "status": 200
+    },
+    {
+      "path": "style-arena-017.css",
+      "status": 200
+    },
+    {
+      "path": "style-sections-017.css",
+      "status": 200
+    },
+    {
+      "path": "style-case-017.css",
+      "status": 200
+    },
+    {
+      "path": "style-club.css",
       "status": 200
     },
     {

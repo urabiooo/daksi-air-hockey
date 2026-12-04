@@ -26,6 +26,7 @@ const Modes=require('../public/js/modes');
 const Ranks = require('../public/js/ranks.js');
 const MatchBots = require('./match-bots');
 const Activity = require('./match-activity');
+const {snapshotEncoder} = require('../public/js/client_helpers');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function json(res, status, data) {
@@ -67,7 +68,9 @@ function readBody(req) {
   });
 }
 function safeSend(ws, data) {
-  if (ws?.readyState === WebSocket.OPEN && ws.bufferedAmount < 128 * 1024) ws.send(JSON.stringify(data));
+  if (ws?.readyState !== WebSocket.OPEN || ws.bufferedAmount >= 128 * 1024) return;
+  const packet = data.type === 'snapshot' && ws.encodeSnapshot ? ws.encodeSnapshot(data) : data;
+  ws.send(JSON.stringify(packet));
 }
 function createApp(options = {}) {
   const env = options.env || process.env;
@@ -117,6 +120,7 @@ function createApp(options = {}) {
     '.svg': 'image/svg+xml',
     '.png': 'image/png',
     '.jpg': 'image/jpeg',
+    '.webp': 'image/webp',
     '.ico': 'image/x-icon',
     '.json': 'application/json'
   };
@@ -645,7 +649,10 @@ function createApp(options = {}) {
       tickets.delete(ticket);
       const user = await store.user(t.id);
       if (!user || user.banned) throw new Error('User');
-      wss.handleUpgrade(req, socket, head, ws => background(connect(ws, user, t.resume,t.roomCode,t.mode)));
+      wss.handleUpgrade(req, socket, head, ws => {
+        if (url.searchParams.get('stream') === '2') ws.encodeSnapshot = snapshotEncoder();
+        background(connect(ws, user, t.resume, t.roomCode, t.mode));
+      });
     } catch {
       socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
       socket.destroy();

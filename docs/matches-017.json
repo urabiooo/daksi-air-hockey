@@ -1,0 +1,62 @@
+{
+  "version": "0.17.0",
+  "at": "2026-12-04T15:23:34.555Z",
+  "checks": [
+    {
+      "freeCases": 6,
+      "threeConcurrentOpensOneReceipt": true,
+      "balanceUnchanged": true,
+      "earnedCasesPreserved": true,
+      "equipAndReload": true
+    },
+    {
+      "idleHumanLoses": true,
+      "afkElapsed": 11,
+      "scenarioWallMs": 14538,
+      "winnerDelta": 2,
+      "loserDelta": -3,
+      "warningReceived": true
+    },
+    {
+      "bothIdleVoid": true,
+      "noRatingChange": true
+    },
+    {
+      "mode": "ranked",
+      "connectToSnapshotMs": 10839,
+      "bots": 1,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 0
+      },
+      "delta": 8,
+      "wallSeconds": 79,
+      "reconnected": true,
+      "resultRecoveredOnce": true
+    },
+    {
+      "mode": "duo",
+      "connectToSnapshotMs": 10445,
+      "bots": 3,
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 1
+      },
+      "delta": 8,
+      "wallSeconds": 87,
+      "reconnected": true,
+      "resultRecoveredOnce": true
+    },
+    {
+      "orbitFourHumanClients": true,
+      "obstacles": 2,
+      "noRating": true
+    }
+  ],
+  "scope": "Local isolated in-memory server; real HTTP and WebSocket, default production timers",
+  "origin": "http://127.0.0.1:41425",
+  "ok": true,
+  "harness": "tests/integration-016.cjs"
+}

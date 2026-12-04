@@ -1,0 +1,106 @@
+/* A machined equipment case. The lid and lock are independent layers. */
+.leura-crate {
+  --metal: var(--case-color, var(--accent, #93ddcd));
+  position: relative; width: 136px; height: 96px;
+  transform: rotate(-6deg); isolation: isolate;
+}
+.leura-crate i { position: absolute; display: block; }
+.crate-base, .crate-lid {
+  left: 6%; width: 88%; box-sizing: border-box; border: 2px solid #28313c;
+  border-left-color: #65717a; border-top-color: #a3b0b6;
+}
+.crate-base {
+  top: 30%; height: 59%; border-radius: 5px 6px 13px 11px;
+  background:
+    linear-gradient(90deg, transparent 9%, #0d1821 9% 12%, #46515b 12% 14%, transparent 14% 83%, #111e27 83% 86%, #425059 86% 88%, transparent 88%),
+    repeating-linear-gradient(0deg, transparent 0 6px, #070f1844 6px 8px), linear-gradient(115deg,#505b64,#25313d 70%,#202a33);
+  box-shadow: inset 0 -6px 0 #111c26, 4px 7px 0 #0a131bbd, 5px 14px 17px #050b1140;
+}
+.crate-base::after {
+  content: ''; position: absolute; right: 17%; bottom: 17%; width: 19%; height: 12%;
+  background: repeating-linear-gradient(90deg,#b8c7ca 0 1px,transparent 1px 3px);
+}
+.crate-lid {
+  top: 17%; height: 28%; border-radius: 8px 9px 3px 4px;
+  background: linear-gradient(90deg, #c7d2d2 0 3%, transparent 3% 14%, #1a252c 14% 18%, transparent 18% 82%, #1a252c 82% 86%, transparent 86%),
+    linear-gradient(160deg, #69757e, #3a4651 65%);
+  box-shadow: inset 0 -3px var(--metal), 0 4px 0 #0c1820;
+}
+.crate-lid::before {
+  content: ''; position: absolute; width: 33%; height: 33%; bottom: 100%; left: 33%;
+  border: 3px solid #8c999e; border-bottom: 0; border-radius: 5px 5px 0 0;
+}
+.crate-seal {
+  top: 35%; width: 16%; height: 24%; left: 42%; box-sizing: border-box;
+  border: 2px solid #233039; border-radius: 4px; background: var(--metal);
+  box-shadow: inset 0 -5px 0 #0003, 1px 2px 2px #06101a91;
+}
+.crate-halo { inset: 23% 4% 15%; background: radial-gradient(ellipse, var(--metal),transparent 68%); opacity: .15; }
+.arena-edition .case-card .case-visual { overflow: visible; width: 78px; height: 62px; opacity: 1; }
+.arena-edition .case-visual .leura-crate { width: 80px; height: 56px; }
+.arena-edition .case-card h3 { padding-right: 78px; }
+
+/* Grid overlap keeps the crate centered over the reel at every viewport size. */
+.arena-edition #rewardModal .reward-dialog {
+  display: grid; grid-template-columns: minmax(0,1fr);
+  width: min(570px,100%); padding: clamp(16px,3vw,28px); gap: 0;
+  background: #101923; border: 1px solid #425564; border-radius: 18px;
+  box-shadow: 0 20px 65px #03071090;
+}
+#rewardModal .reward-dialog > .eyebrow { grid-row: 1; font-size: 12px; color: var(--case-color); letter-spacing: .08em; }
+#rewardModal .reward-reel, #rewardModal .case-opening-stage { grid-area: 2 / 1; margin: 16px 0; border-radius: 10px; }
+.arena-edition #rewardModal .case-opening-stage {
+  position: relative; inset: auto; width: auto; height: auto; min-height: 132px; overflow: hidden;
+  border: 1px solid #50606a; background: radial-gradient(ellipse at center,#354652 0,#15232e 45%,#101921 100%);
+}
+#rewardModal .case-opening-stage[hidden] { display: none; }
+#rewardModal .case-opening-stage::before {
+  content: ''; position: absolute; inset: 0; opacity: .13;
+  background: repeating-linear-gradient(0deg, transparent 0 22px, #9caeb8 22px 23px),
+              repeating-linear-gradient(90deg, transparent 0 22px, #9caeb8 22px 23px);
+}
+#rewardModal[data-phase="waiting"] .crate-seal { animation: crate-wait 1.3s ease-in-out infinite alternate; }
+@keyframes crate-wait { to { opacity: .55; } }
+#rewardModal .case-opening-stage.opened { animation: chamber-open .96s ease both; }
+#rewardModal .case-opening-stage.opened .crate-lid { animation: lid-open .85s cubic-bezier(.24,.5,.2,1) both; }
+#rewardModal .case-opening-stage.opened .crate-seal { animation: seal-open .4s ease-out both; }
+#rewardModal .case-opening-stage.opened .crate-halo { animation: crate-light .8s ease-out both; }
+@keyframes chamber-open { 0%,68% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lid-open { 0%,22% { transform: none; } 80%,100% { transform: translate(1%,-130%) rotate(-9deg); } }
+@keyframes seal-open { 0%,20% { transform: none; } 95%,100% { transform: translateY(-56%) rotate(-18deg); opacity: 0; } }
+@keyframes crate-light { 0%,20% { opacity: .1; } 85%,100% { opacity: .8; transform: scale(1.35); } }
+.arena-edition #rewardModal .reward-reel {
+  position: relative; display: block; height: clamp(152px,24vh,190px);
+  min-height: 0; overflow: hidden; background: #0a1118; border: 1px solid #334954;
+}
+#rewardModal .reward-reel::before, #rewardModal .reward-reel::after {
+  width: 6%; pointer-events: none; background: linear-gradient(90deg,#081119c9,transparent);
+}
+#rewardModal .reward-reel::after { transform: scaleX(-1); }
+#rewardModal .reward-track { position: absolute; left: 0; top: 0; height: 100%; display: flex; box-sizing: border-box; align-items: center; padding: 0; gap: 9px; }
+#rewardModal .reward-tile { flex: 0 0 clamp(94px,25vw,124px); height: 84%; gap: 4px; background: #192633; border-color: #344555; border-bottom: 2px solid var(--rarity-color); }
+#rewardModal .reward-tile .item-art { height: 62%; min-height: 0; flex: 1 1 auto; }
+#rewardModal .reward-tile b { font-size: 11px; letter-spacing: .02em; line-height: 1; }
+#rewardModal .reward-pointer { top: 0; color: var(--case-color); border-top-color: var(--case-color); }
+#rewardModal .reward-reel.settled .chosen { border-color: var(--rarity-color); box-shadow: inset 0 0 14px #d4edff12; }
+#rewardModal .reward-result h2 { font-size: clamp(22px,4vw,32px); margin: 0 0 7px; }
+#rewardModal .reward-result p { min-height: 0; margin: 0; color: #becbd1; font-size: 13px; }
+#rewardModal .reward-progress { height: 3px; margin: 13px 0 0; }
+#rewardModal .reward-progress span { background: var(--case-color); }
+#rewardModal .reward-skip { width: auto; margin: 14px 0 0; justify-self: end; }
+#rewardModal .reward-receipt { margin: 10px 0 0; }
+#rewardModal .reward-actions { position: static; margin-top: 16px; padding: 0; background: none; }
+#rewardModal:not([data-phase="revealed"]) .reward-actions, #rewardModal .reward-receipt:empty { display: none; }
+#rewardModal .reward-actions [hidden], #rewardModal .reward-skip[hidden] { display: none; }
+#rewardModal[data-phase="revealed"] .reward-result h2 { animation: chamber-caption .24s ease-out both; }
+@keyframes chamber-caption { from { opacity: .3; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+@media (max-height: 500px) {
+  .arena-edition #rewardModal .reward-dialog { padding: 14px; }
+  .arena-edition #rewardModal .reward-reel { height: 115px; }
+  .arena-edition #rewardModal .case-opening-stage { min-height: 100px; }
+  #rewardModal .reward-reel, #rewardModal .case-opening-stage { margin: 8px 0; }
+  #rewardModal .reward-skip, #rewardModal .reward-actions { margin-top: 7px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #rewardModal *, #rewardModal *::before { animation-duration: 0s !important; animation-iteration-count: 1 !important; }
+}

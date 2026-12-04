@@ -1,10 +1,10 @@
-/* LEURA 0.10 — presentation only. Geometry, hit radii and outcomes are authoritative.
+/* LEURA 0.17 — presentation only. Geometry, hit radii and outcomes are authoritative.
  * Static table and material sprites are rasterized once per size/style. Effects use
  * elapsed time and confirmed impact sequence numbers; they never modify physics.
  */
 (function(root){
 'use strict';
-const TAU=Math.PI*2,REMOTE='#b99bd8',states=new WeakMap();
+const TAU=Math.PI*2,HOME='#62e4f0',REMOTE='#ff816f',states=new WeakMap();
 const TRAIL_MS=110,SAMPLE_MS=1000/90,MAX_TRAIL=14,MAX_IMPACTS=6;
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function color(value,fallback){return typeof value==='string'&&/^#[\da-f]{6}$/i.test(value)?value:fallback;}
@@ -37,107 +37,199 @@ function railPath(c,f){
  c.moveTo(f.goalLeft-3,f.top-8);c.lineTo(f.left-8,f.top-8);c.lineTo(f.left-8,f.bottom+8);c.lineTo(f.goalLeft-3,f.bottom+8);
  c.moveTo(f.goalRight+3,f.top-8);c.lineTo(f.right+8,f.top-8);c.lineTo(f.right+8,f.bottom+8);c.lineTo(f.goalRight+3,f.bottom+8);
 }
-function goal(c,f,y,bottom,tint){
- const top=bottom?y:y-65,height=65,width=f.goalRight-f.goalLeft;
- const depth=c.createLinearGradient(0,top,0,top+height);
- depth.addColorStop(0,bottom?'#182227':'#080d11');depth.addColorStop(1,bottom?'#080d11':'#182227');
- c.fillStyle=depth;c.fillRect(f.goalLeft,top,width,height);
- c.save();c.beginPath();c.rect(f.goalLeft+4,top+3,width-8,height-6);c.clip();
- c.strokeStyle=alpha(tint,.12);c.lineWidth=1;
- for(let x=f.goalLeft+9;x<f.goalRight;x+=20){c.beginPath();c.moveTo(x,top);c.lineTo(x+12,top+height);c.stroke();}
- for(let row=top+10;row<top+height;row+=15)line(c,f.goalLeft,row,f.goalRight,row,'#c8e0d514',1);
- c.restore();
- // A fine light marks the goal opening; there is no painted solid crossbar.
- line(c,f.goalLeft+21,y,f.goalRight-21,y,alpha(tint,.48),2.5);
- const halo=c.createLinearGradient(0,bottom?y-30:y,0,bottom?y:y+30);
- halo.addColorStop(0,alpha(tint,bottom?0:.08));halo.addColorStop(1,alpha(tint,bottom?.08:0));
- c.fillStyle=halo;c.fillRect(f.goalLeft+20,bottom?y-30:y,width-40,30);
- for(const x of [f.goalLeft,f.goalRight]){
-  softShadow(c,x+2,y+5,f.post+7,f.post+5,.35);
-  disk(c,x,y,f.post,'#111a1f',alpha(tint,.7),2.5);
-  const cap=c.createLinearGradient(x-10,y-16,x+10,y+16);cap.addColorStop(0,mix(tint,'#f1f7ef',.65));cap.addColorStop(1,mix(tint,'#20303a',.6));
-  disk(c,x,y-1,f.post-4,cap,'#e3f0e938',1);
+function pathStroke(c, points, stroke, width) {
+ c.beginPath();
+ points.forEach(([x,y], i) => i ? c.lineTo(x,y) : c.moveTo(x,y));
+ c.strokeStyle=stroke;
+ c.lineWidth=width;
+ c.stroke();
+}
+function goal(c,f,y,bottom,tint) {
+ const side=bottom?1:-1;
+ const {goalLeft:left,goalRight:right}=f;
+ const depth=Math.min(48,bottom?f.height-y:y);
+ const end=y+side*depth;
+ const bed=c.createLinearGradient(0,y,0,end);
+ bed.addColorStop(0,mix(tint,'#101b2d',.78));
+ bed.addColorStop(1,'#071221');
+ c.fillStyle=bed;
+ c.fillRect(left,Math.min(y,end),right-left,depth);
+ c.save();
+ c.beginPath();c.rect(left,Math.min(y,end),right-left,depth);c.clip();
+ c.beginPath();
+ for(let x=left-depth;x<right+depth;x+=24){
+  c.moveTo(x,y);c.lineTo(x+depth,end);
+  c.moveTo(x,y);c.lineTo(x-depth,end);
  }
+ c.strokeStyle=alpha(tint,.28);c.lineWidth=1.4;c.stroke();
+ c.restore();
+ pathStroke(c,[[left,y],[left,end],[right,end],[right,y]],alpha(tint,.7),3);
+ for(const x of [left,right]){
+  disk(c,x,y,f.post,'#0a1526');
+  disk(c,x,y,f.post-2,tint);
+  disk(c,x,y,f.post-7,'#e4edf2');
+ }
+}
+function centerMark(c,x,y,r){
+ disk(c,x,y,r,null,'#7fa7b461',2);
+ disk(c,x,y,r-9,null,'#7fa7b42f',1.5);
+ // The club monogram is etched into the paint at the face-off spot.
+ c.save();c.translate(x,y);
+ c.beginPath();c.moveTo(-31,-38);c.lineTo(-9,-38);c.lineTo(-26,19);
+ c.lineTo(9,19);c.lineTo(3,38);c.lineTo(-52,38);c.closePath();
+ c.moveTo(8,-38);c.lineTo(29,-38);c.lineTo(13,11);c.lineTo(-7,11);c.closePath();
+ c.fillStyle='#a5c8dc35';c.fill();c.restore();
+}
+function paintEnd(c,f,y,bottom,tint) {
+ const direction=bottom?-1:1;
+ const width=f.right-f.left;
+ const middle=(f.right+f.left)/2;
+ const goalHalf=(f.goalRight-f.goalLeft)/2;
+ const depth=goalHalf*.8;
+ const gradient=c.createLinearGradient(0,y,0,y+direction*depth);
+ gradient.addColorStop(0,alpha(tint,.14));
+ gradient.addColorStop(1,alpha(tint,.015));
+ c.beginPath();c.moveTo(middle-goalHalf,y);
+ c.bezierCurveTo(middle-goalHalf,y+direction*depth*1.35,
+                 middle+goalHalf,y+direction*depth*1.35,middle+goalHalf,y);
+ c.fillStyle=gradient;c.fill();c.strokeStyle=alpha(tint,.45);c.lineWidth=2.75;c.stroke();
+ // Marks on the goal line face the scoring zone while leaving its mouth open.
+ for(const handed of [-1,1]){
+  const x=middle+handed*(goalHalf+46);
+  for(let i=0;i<3;i++){
+   const step=handed*i*13;
+   line(c,x+step,y+direction*13,x+step+handed*7,y+direction*5,alpha(tint,.66),4);
+  }
+ }
+ const zone=y+direction*((f.bottom-f.top)*.27);
+ line(c,f.left,zone,f.right,zone,alpha(tint,.17),2);
+ for(const x of [f.left+width*.27,f.right-width*.27]){
+  c.beginPath();c.arc(x,zone,32,0,TAU);c.strokeStyle=alpha(tint,.19);c.lineWidth=2;c.stroke();
+  line(c,x-8,zone,x+8,zone,alpha(tint,.47),2);
+  line(c,x,zone-8,x,zone+8,alpha(tint,.47),2);
+ }
+}
+function bumper(c,o) {
+ disk(c,o.x,o.y,o.r,'#c2b390');
+ disk(c,o.x,o.y,o.r-4,'#112230');
+ disk(c,o.x,o.y,o.r-10,'#514733');
+ c.save();c.translate(o.x,o.y);
+ for(let i=0;i<6;i++){
+  c.rotate(TAU/6);
+  line(c,-9,-o.r+16,6,-o.r+16,'#f4c679',4.5);
+ }
+ c.restore();
+ disk(c,o.x,o.y,11,'#253341','#c3b498',2);
 }
 function drawSurface(c,s,colors){
  const {W,H,field:f}=s;
- c.fillStyle='#0a1014';c.fillRect(0,0,W,H);
- // Gunmetal frame; the inner edge remains exactly at the physical boundaries.
- const frame=c.createLinearGradient(20,40,W-20,H-40);frame.addColorStop(0,'#38464b');frame.addColorStop(.35,'#18252b');frame.addColorStop(.7,'#1d2c32');frame.addColorStop(1,'#3e4b4c');
- rounded(c,25,44,W-50,H-88,30);c.fillStyle=frame;c.fill();c.strokeStyle='#b3c4c629';c.lineWidth=1.5;c.stroke();
- rounded(c,36,56,W-72,H-112,19);c.fillStyle='#0c161d';c.fill();
- const surface=c.createLinearGradient(f.left,f.top,f.right,f.bottom);
- surface.addColorStop(0,mix(colors.arena,'#42545b',.4));surface.addColorStop(.38,mix(colors.arena,'#1b2c33',.4));surface.addColorStop(1,mix(colors.arena,'#142529',.5));
- c.fillStyle=surface;c.fillRect(f.left,f.top,f.right-f.left,f.bottom-f.top);
+ c.fillStyle='#091322';c.fillRect(0,0,W,H);
+ const frame=c.createLinearGradient(0,0,W,H);
+ frame.addColorStop(0,'#527182');frame.addColorStop(.25,'#273b4c');
+ frame.addColorStop(.72,'#172b3e');frame.addColorStop(1,'#527183');
+ rounded(c,f.left-24,f.top-22,f.right-f.left+48,f.bottom-f.top+44,22);
+ c.fillStyle=frame;c.fill();
  c.save();c.beginPath();c.rect(f.left,f.top,f.right-f.left,f.bottom-f.top);c.clip();
- // One broad reflection and a shallow end tint provide depth without pulsing light.
- const reflection=c.createLinearGradient(f.left,0,f.right,0);reflection.addColorStop(0,'#e5f5ed02');reflection.addColorStop(.22,'#e5f5ed08');reflection.addColorStop(.6,'#e5f5ed00');reflection.addColorStop(1,'#03090e18');
- c.fillStyle=reflection;c.fillRect(f.left,f.top,f.right-f.left,f.bottom-f.top);
- const endTint=c.createLinearGradient(0,f.top,0,f.bottom);endTint.addColorStop(0,alpha(REMOTE,.05));endTint.addColorStop(.35,'#ffffff00');endTint.addColorStop(.65,'#ffffff00');endTint.addColorStop(1,alpha(colors.paddle,.06));
- c.fillStyle=endTint;c.fillRect(f.left,f.top,f.right-f.left,f.bottom-f.top);
- // Air holes are intentionally sparse and below the contrast of every game object.
- c.fillStyle='#d8ece215';
- for(let y=f.top+23;y<f.bottom;y+=30)for(let x=f.left+23;x<f.right;x+=30){c.beginPath();c.arc(x,y,1.15,0,TAU);c.fill();}
- const marking='#c4ded14d',secondary='#c4ded125';
- line(c,f.left,H/2,f.right,H/2,marking,2.2);
- disk(c,W/2,H/2,142,null,marking,2.2);disk(c,W/2,H/2,7,'#bfd8cf99');
- for(const yy of [330,H-330]){
-  disk(c,W/2,yy,174,null,secondary,1.5);
-  line(c,W/2-12,yy,W/2+12,yy,secondary,1.5);line(c,W/2,yy-12,W/2,yy+12,secondary,1.5);
+ // The equipped paint remains visible under a fixed matte topcoat.
+ const ice=c.createLinearGradient(f.left,f.top,f.right,f.bottom);
+ ice.addColorStop(0,mix(colors.arena,'#3a4c6c',.40));
+ ice.addColorStop(.49,mix(colors.arena,'#1c344a',.36));
+ ice.addColorStop(1,mix(colors.arena,'#0c263b',.44));
+ c.fillStyle=ice;c.fillRect(f.left,f.top,f.right-f.left,f.bottom-f.top);
+ c.fillStyle='#d7ecff16';
+ for(let y=f.top+15;y<f.bottom;y+=25){
+  for(let x=f.left+14;x<f.right;x+=25)c.fillRect(x,y,1.9,1.9);
  }
- c.font='600 18px Arial,sans-serif';c.textAlign='center';c.fillStyle='#c4ded12a';
- c.fillText('L E U R A',W/2,H/2-184);
- for(const o of f.obstacles||[]){disk(c,o.x,o.y,o.r,'#322b45','#bda3e2',3);disk(c,o.x,o.y,o.r-12,null,'#d0b8ff50',2);disk(c,o.x,o.y,6,'#d5bcff');}
- // Small mechanical index marks, outside the main flight path.
- for(const x of [f.left+13,f.right-13])for(const yy of [H/2-14,H/2,H/2+14])line(c,x-3,yy,x+3,yy,'#c4ded158',1.5);
+ paintEnd(c,f,f.top,false,REMOTE);
+ paintEnd(c,f,f.bottom,true,HOME);
+ const cy=H/2,cr=(f.right-f.left)*.145;
+ line(c,f.left,cy,W/2-cr,cy,'#96bace63',2.5);
+ line(c,W/2+cr,cy,f.right,cy,'#96bace63',2.5);
+ centerMark(c,W/2,cy,cr);
+ for(const o of f.obstacles||[])bumper(c,o);
  c.restore();
- railPath(c,f);c.lineJoin='round';c.lineWidth=18;c.strokeStyle='#111e25';c.stroke();
- railPath(c,f);c.lineWidth=9;c.strokeStyle='#34444b';c.stroke();
- // Inner rail face is the collision boundary; goal mouths stay open.
- line(c,f.left,f.top,f.left,f.bottom,'#a4bcc65c',2.2);line(c,f.right,f.top,f.right,f.bottom,'#78929b55',2.2);
- for(const y of [f.top,f.bottom]){line(c,f.left,y,f.goalLeft,y,'#a4bcc660',2.2);line(c,f.goalRight,y,f.right,y,'#a4bcc660',2.2);}
- goal(c,f,f.top,false,REMOTE);goal(c,f,f.bottom,true,colors.paddle);
- // Recessed fasteners belong to the frame, never to the playable surface.
- for(const x of [42,W-42])for(const y of [61,H-61]){disk(c,x,y,3.6,'#0d171b','#a6bec23d',.8);line(c,x-1.5,y,x+1.5,y,'#90a6ad55',.6);}
- c.fillStyle='#9db0b675';c.font='600 11px Arial,sans-serif';c.textAlign='center';
- c.fillText('L E U R A   /   P R E C I S I O N   S E R I E S',W/2,28);
- c.fillText('B Y   D A K S I',W/2,H-18);
+ railPath(c,f);c.lineJoin='round';c.lineWidth=16;c.strokeStyle='#101e2e';c.stroke();
+ railPath(c,f);c.lineWidth=5;c.strokeStyle='#6b8595';c.stroke();
+ for(const x of [f.left,f.right]){
+  line(c,x,f.top,x,f.bottom,'#b4d6e2aa',2.8);
+  for(const [start,end,tint] of [[f.top,cy,REMOTE],[cy,f.bottom,HOME]]){
+   const light=x===f.left?x-15:x+15;
+   line(c,light,start+33,light,end-33,alpha(tint,.75),3);
+   for(let i=1;i<6;i++){
+    const y=start+(end-start)*i/6;
+    line(c,light-3,y,light+3,y,'#7894a3',2.5);
+   }
+  }
+ }
+ for(const y of [f.top,f.bottom]){
+  line(c,f.left,y,f.goalLeft,y,'#aec8d5a3',2.8);
+  line(c,f.goalRight,y,f.right,y,'#aec8d5a3',2.8);
+ }
+ goal(c,{...f,height:H},f.top,false,REMOTE);
+ goal(c,{...f,height:H},f.bottom,true,HOME);
 }
-function drawMalletMaterial(c,tint){
+// Cosmetic families are identified by their existing catalog paint. Geometry
+// and the team-identifying rim are shared by every edition.
+const gripInlay = new Map([
+ ['#defaff','crystal'],['#7b9fff','crystal'],['#b4f7de','crystal'],
+ ['#ff8759','radial'],['#fa8fae','radial'],['#d4ff44','radial']
+]);
+function paintInlay(c,x,y,tint) {
+ const pattern=gripInlay.get(tint.toLowerCase());
+ c.save();c.translate(x,y);
+ if(pattern==='crystal'){
+  for(let i=0;i<6;i++){
+   c.rotate(TAU/6);
+   pathStroke(c,[[-12,-51],[-4,-58],[9,-51]],'#effbff8c',2.8);
+  }
+ }else if(pattern==='radial'){
+  for(let i=0;i<15;i++){
+   c.rotate(TAU/15);
+   line(c,-3,-58,3,-50,'#18253577',2.4);
+  }
+ }else{
+  for(let i=0;i<3;i++){
+   const angle=i*TAU/3-Math.PI*.87;
+   c.beginPath();c.arc(0,0,54,angle,angle+.63);
+   c.lineWidth=3.8;c.strokeStyle='#10202b8c';c.stroke();
+  }
+ }
+ c.restore();
+}
+function drawMalletMaterial(c,tint,teamColor){
  const x=96,y=90;
- softShadow(c,x+4,y+15,88,78,.7);
- disk(c,x,y,74,'#13252a',alpha(tint,.9),2);
- const bevel=c.createLinearGradient(x-55,y-70,x+48,y+65);
- bevel.addColorStop(0,mix(tint,'#eff8ee',.72));bevel.addColorStop(.2,tint);bevel.addColorStop(.62,mix(tint,'#23333c',.25));bevel.addColorStop(1,mix(tint,'#071317',.62));
- disk(c,x,y-3,69,bevel,'#e0f1e835',1.4);
- disk(c,x,y-5,61,null,alpha(mix(tint,'#071317',.65),.7),1.4);
- const face=c.createRadialGradient(x-18,y-32,2,x,y-7,61);
- face.addColorStop(0,mix(tint,'#eaf5e9',.2));face.addColorStop(.55,mix(tint,'#283b3d',.2));face.addColorStop(1,mix(tint,'#11212a',.58));
- disk(c,x,y-6,57,face);
- // Low raised handle, with a chamfered metal foot and a matte grip.
- disk(c,x+1,y-7,43,'#111d24',alpha(tint,.65),1.2);
- const grip=c.createLinearGradient(x-25,y-49,x+20,y+19);
- grip.addColorStop(0,mix(tint,'#ecf7ec',.55));grip.addColorStop(.45,mix(tint,'#364b4d',.15));grip.addColorStop(1,mix(tint,'#10252b',.63));
- disk(c,x,y-14,36,grip,'#e1f2e842',1.2);
- disk(c,x,y-16,28,null,'#10252b2c',1);
- c.beginPath();c.arc(x,y-14,31,Math.PI*1.1,Math.PI*1.73);c.strokeStyle='#f0fbf25b';c.lineWidth=1.8;c.stroke();
- // A restrained embossed LEURA mark replaces glowing bullseyes.
- c.beginPath();c.moveTo(x-5,y-26);c.lineTo(x-5,y-11);c.lineTo(x+6,y-11);c.strokeStyle='#132a2c73';c.lineWidth=3;c.lineCap='square';c.stroke();
- c.beginPath();c.arc(x,y-3,67,Math.PI*1.07,Math.PI*1.65);c.strokeStyle='#f0fff179';c.lineWidth=1.4;c.stroke();
+ softShadow(c,x+2,y+9,80,73,.45);
+ // Rim is drawn inside the physical 74-unit disc.
+ disk(c,x,y,74,teamColor);
+ disk(c,x,y,70,'#091522');
+ const ceramic=c.createLinearGradient(x-52,y-66,x+51,y+63);
+ ceramic.addColorStop(0,mix(tint,'#ffffff',.46));
+ ceramic.addColorStop(.4,tint);
+ ceramic.addColorStop(1,mix(tint,'#102332',.55));
+ disk(c,x,y-1,65,ceramic);
+ paintInlay(c,x,y-1,tint);
+ disk(c,x,y,43,'#162634');disk(c,x,y-3,39,'#527081');
+ const handle=c.createLinearGradient(x-25,y-40,x+19,y+25);
+ handle.addColorStop(0,'#536d80');handle.addColorStop(.42,'#293f50');handle.addColorStop(1,'#122232');
+ disk(c,x,y-6,35,handle);
+ c.save();c.translate(x,y-5);
+ pathStroke(c,[[-8,-11],[-12,8],[6,8]],mix(tint,'#ffffff',.55),4);
+ pathStroke(c,[[3,-11],[0,1]],mix(tint,'#ffffff',.55),4);
+ c.restore();
 }
 function drawPuckMaterial(c){
  const x=64,y=60;
- softShadow(c,x+3,y+10,45,35,.8);
- disk(c,x,y,36,'#101b22','#a7bcc27a',1.8);
- const bevel=c.createLinearGradient(x-22,y-32,x+20,y+32);
- bevel.addColorStop(0,'#f8fff4');bevel.addColorStop(.43,'#c4d6ce');bevel.addColorStop(1,'#738d96');
- disk(c,x,y-2,32,bevel,'#ecf9ee82',1.1);
- const face=c.createRadialGradient(x-11,y-15,1,x,y-4,29);
- face.addColorStop(0,'#f5faed');face.addColorStop(.65,'#dbe5d8');face.addColorStop(1,'#b8cdc5');
- disk(c,x,y-4,27.5,face);
- disk(c,x,y-4,23.5,null,'#ffffff68',.8);
- c.beginPath();c.moveTo(x-5,y-13);c.lineTo(x-5,y+5);c.lineTo(x+7,y+5);c.strokeStyle='#354e57';c.lineWidth=4;c.lineCap='square';c.stroke();
- c.beginPath();c.arc(x,y-2,31,Math.PI*1.05,Math.PI*1.72);c.strokeStyle='#ffffffbd';c.lineWidth=1.1;c.stroke();
+ softShadow(c,x+2,y+6,39,35,.51);
+ // The contact edge is ivory at the full puck radius on every skin.
+ disk(c,x,y,36,'#fff3d7');
+ disk(c,x,y,33,'#222d38');
+ const face=c.createLinearGradient(x-23,y-30,x+19,y+27);
+ face.addColorStop(0,'#fff8e4');face.addColorStop(.52,'#ffedbb');face.addColorStop(1,'#f2bb64');
+ disk(c,x,y-1,28.5,face);
+ c.save();c.translate(x,y-1);
+ pathStroke(c,[[-8,-10],[-10,8],[6,8]],'#455060',3.6);
+ pathStroke(c,[[3,-10],[1,1]],'#455060',3.6);
+ c.restore();
 }
 function sprite(size,paint){
  const canvas=layer(Math.round(size*1.5),Math.round(size*1.5));if(!canvas)return null;
@@ -150,13 +242,13 @@ function getState(c){
 }
 function buildCache(c,s,state,colors){
  const width=Math.max(240,Math.min(1000,c.canvas?.width||s.W)),height=Math.round(width*s.H/s.W);
- const f=s.field,key=[width,height,s.W,s.H,colors.arena,colors.paddle,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post].join('|');
+ const f=s.field,key=[width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
   const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);drawSurface(ctx,s,colors);}else state.surface=null;
  }
- if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle));state.spriteBuilds++;}
- if(!state.remoteSprite){state.remoteSprite=sprite(192,ctx=>drawMalletMaterial(ctx,REMOTE));state.spriteBuilds++;}
+ if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle,HOME));state.spriteBuilds++;}
+ if(!state.remoteSprite){state.remoteSprite=sprite(192,ctx=>drawMalletMaterial(ctx,REMOTE,REMOTE));state.spriteBuilds++;}
  if(!state.puckSprite){state.puckSprite=sprite(128,drawPuckMaterial);state.spriteBuilds++;}
 }
 function updateEffects(state,s,now){
@@ -185,31 +277,34 @@ function updateEffects(state,s,now){
   }
   state.lastImpact=seq;
  }
- state.impacts=state.impacts.filter(event=>now-event.born<220).slice(-MAX_IMPACTS);
+ while(state.impacts.length && (now-state.impacts[0].born>=220 || state.impacts.length>MAX_IMPACTS)) state.impacts.shift();
  state.last={x:p.x,y:p.y,now};
 }
 function drawTrail(c,state,s,colors,now){
  if(state.points.length<2)return;
- const points=state.points.concat({x:s.puck.x,y:s.puck.y,t:now});
- // A single tapered ribbon, sampled in milliseconds, is stable at 30/60/120 Hz.
+ const points=state.points;
+ // Temporarily append the interpolated head so both edges share one point buffer.
+ points.push(s.puck);
  c.save();c.beginPath();
  for(let side=0;side<2;side++){
-  const order=side?points.map((_,i)=>points.length-i-1):points.map((_,i)=>i);
-  for(let j=0;j<order.length;j++){
-   const i=order[j],point=points[i],before=points[Math.max(0,i-1)],after=points[Math.min(points.length-1,i+1)];
+  for(let j=0;j<points.length;j++){
+   const i=side?points.length-j-1:j;
+   const point=points[i],before=points[Math.max(0,i-1)],after=points[Math.min(points.length-1,i+1)];
    const dx=after.x-before.x,dy=after.y-before.y,length=Math.hypot(dx,dy)||1;
-   const age=clamp(1-(now-point.t)/TRAIL_MS,0,1),width=(2+10*age)*age*(side?-1:1);
+   const age=i===points.length-1?1:clamp(1-(now-point.t)/TRAIL_MS,0,1);
+   const width=(2+10*age)*age*(side?-1:1);
    const x=point.x-dy/length*width,y=point.y+dx/length*width;
    if(side===0&&j===0)c.moveTo(x,y);else c.lineTo(x,y);
   }
  }
  c.closePath();
- const first=points[0],last=points.at(-1);
+ const first=points[0],last=points.pop();
  const gradient=c.createLinearGradient(first.x,first.y,last.x+.01,last.y+.01);
- gradient.addColorStop(0,alpha(colors.trail,0));gradient.addColorStop(.55,alpha(colors.trail,.09));gradient.addColorStop(1,alpha(colors.trail,.25));
+ gradient.addColorStop(0,alpha(colors.trail,0));gradient.addColorStop(.55,alpha(colors.trail,.20));gradient.addColorStop(1,alpha(colors.trail,.42));
  c.fillStyle=gradient;c.fill();c.restore();
 }
 function drawImpacts(c,state,colors,now){
+ if(!state.impacts.length)return;
  c.save();c.lineCap='round';
  for(const event of state.impacts){
   const t=clamp((now-event.born)/220,0,1),fade=(1-t)*(1-t),strength=.5+event.intensity*.5;
@@ -227,15 +322,29 @@ function drawImpacts(c,state,colors,now){
  }
  c.restore();
 }
-function drawMallet(c,position,spriteImage,tint){
+function drawMallet(c,position,spriteImage,tint,teamColor){
  if(spriteImage)c.drawImage(spriteImage,position.x-96,position.y-90,192,192);
- else{c.save();c.translate(position.x-96,position.y-90);drawMalletMaterial(c,tint);c.restore();}
+ else{c.save();c.translate(position.x-96,position.y-90);drawMalletMaterial(c,tint,teamColor);c.restore();}
+}
+function drawTeamLabel(c,paddle,s){
+ c.save();
+ c.translate(paddle.x,paddle.y);
+ c.rotate(-(s.rotation||0)*Math.PI/180);
+ // A short label inside the grip remains visible even at the rail.
+ const radius=paddle.own?29:35;
+ rounded(c,-radius,-14,radius*2,28,9);
+ c.fillStyle='#0b1e2e';c.fill();
+ c.textAlign='center';c.textBaseline='middle';
+ c.font=paddle.own?'bold 20px Arial':'bold 14px Arial';
+ c.fillStyle=paddle.own?'#f3fbff':HOME;
+ c.fillText(paddle.own?'ТЫ':'СОЮЗНИК',0,1);
+ c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.14.0',
+ version:'0.17.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
-  const colors={paddle:color(s.style?.paddle,'#c8ff43'),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
+  const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
   const state=getState(c),now=Number.isFinite(s.now)?s.now:(root.performance?.now?.()||Date.now());
   buildCache(c,s,state,colors);updateEffects(state,s,now);state.frames++;
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
@@ -243,9 +352,16 @@ root.DaksiArenaRenderer={
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
   if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();
-  if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,'#c8ff43',5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
-  if(s.paddles?.length>2){for(const p of s.paddles){drawMallet(c,p,p.ally?state.localSprite:state.remoteSprite,p.ally?colors.paddle:REMOTE);if(p.own){disk(c,p.x,p.y,76,null,'#f1fff0',2);c.fillStyle='#f1fff0';c.font='bold 18px Arial';c.textAlign='center';c.fillText('ТЫ',p.x,p.y+106);}else if(p.ally){c.fillStyle='#c8ff43';c.font='bold 16px Arial';c.textAlign='center';c.fillText('СОЮЗНИК',p.x,p.y+106);}}}
-  else {drawMallet(c,s.remote,state.remoteSprite,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle);}
+  if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,HOME,5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
+  if(s.paddles?.length>2){
+   for(const paddle of s.paddles){
+    const teamColor=paddle.ally?HOME:REMOTE;
+    const tint=paddle.ally?colors.paddle:REMOTE;
+    drawMallet(c,paddle,paddle.ally?state.localSprite:state.remoteSprite,tint,teamColor);
+    if(paddle.ally)drawTeamLabel(c,paddle,s);
+   }
+  }
+  else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
   if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*44/36,s.puck.y-60*44/36,128*44/36,128*44/36);
   else{c.save();c.translate(s.puck.x-64*44/36,s.puck.y-60*44/36);c.scale(44/36,44/36);drawPuckMaterial(c);c.restore();}
   c.restore();

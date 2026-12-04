@@ -1,0 +1,54 @@
+{
+  "version": "0.17.0",
+  "angles": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "skinAngleCombinations": 48,
+  "minPuckRimContrast": 11.078215601230763,
+  "cached": {
+    "frames": 120,
+    "trailSamples": 10,
+    "activeImpacts": 0,
+    "lastImpactSeq": 0,
+    "surfaceBuilds": 1,
+    "spriteBuilds": 3,
+    "surfacePixels": 1600000
+  },
+  "mapChange": {
+    "frames": 121,
+    "trailSamples": 0,
+    "activeImpacts": 0,
+    "lastImpactSeq": 0,
+    "surfaceBuilds": 2,
+    "spriteBuilds": 3,
+    "surfacePixels": 1600000
+  },
+  "paintChange": {
+    "frames": 122,
+    "trailSamples": 1,
+    "activeImpacts": 0,
+    "lastImpactSeq": 0,
+    "surfaceBuilds": 2,
+    "spriteBuilds": 4,
+    "surfacePixels": 1600000
+  },
+  "realMatch": {
+    "samples": 181,
+    "fps": 59.67295265725965,
+    "frameP95": 16.700000000000728,
+    "renderP95": 0.599999999627471,
+    "frameWorkP95": 1.2999999998137355,
+    "inputToRenderP95": null,
+    "maxFrame": 33.399999999999636,
+    "rtt": null,
+    "scope": "Event handler to completed Canvas draw, not hardware touch latency",
+    "observedIntervals": 180,
+    "p95FrameMs": 16.700000000000728,
+    "medianFrameMs": 16.699999999999818
+  },
+  "note": "Local headless Chromium, 390 × 844, DPR 2. Frame sample is a real practice match; device/GPU/network latency remains unmeasured.",
+  "errors": []
+}

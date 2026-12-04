@@ -1,0 +1,754 @@
+{
+  "version": "0.17.0",
+  "scope": "Headless Chromium, local game, actual DOM rectangles after settings changes",
+  "viewportBoundsAndNoOverlapPassed": 20,
+  "rectanglesColumns": [
+    "element",
+    "left",
+    "top",
+    "right",
+    "bottom"
+  ],
+  "samples": [
+    {
+      "w": 320,
+      "h": 568,
+      "angle": 0,
+      "rotation": "0",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          17,
+          317,
+          77
+        ],
+        [
+          "board-wrap",
+          34,
+          81,
+          285,
+          484
+        ],
+        [
+          "match-connection",
+          110,
+          488,
+          209,
+          502
+        ],
+        [
+          "game-toolbar",
+          3,
+          506,
+          317,
+          550
+        ]
+      ],
+      "scroll": 320
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "angle": 90,
+      "rotation": "90",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          120,
+          317,
+          180
+        ],
+        [
+          "board-wrap",
+          3,
+          184,
+          317,
+          381
+        ],
+        [
+          "match-connection",
+          110,
+          385,
+          209,
+          399
+        ],
+        [
+          "game-toolbar",
+          3,
+          403,
+          317,
+          447
+        ]
+      ],
+      "scroll": 320
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "angle": 180,
+      "rotation": "180",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          17,
+          317,
+          77
+        ],
+        [
+          "board-wrap",
+          34,
+          81,
+          285,
+          484
+        ],
+        [
+          "match-connection",
+          110,
+          488,
+          209,
+          502
+        ],
+        [
+          "game-toolbar",
+          3,
+          506,
+          317,
+          550
+        ]
+      ],
+      "scroll": 320
+    },
+    {
+      "w": 320,
+      "h": 568,
+      "angle": 270,
+      "rotation": "270",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          120,
+          317,
+          180
+        ],
+        [
+          "board-wrap",
+          3,
+          184,
+          317,
+          381
+        ],
+        [
+          "match-connection",
+          110,
+          385,
+          209,
+          399
+        ],
+        [
+          "game-toolbar",
+          3,
+          403,
+          317,
+          447
+        ]
+      ],
+      "scroll": 320
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "angle": 0,
+      "rotation": "0",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          49,
+          387,
+          109
+        ],
+        [
+          "board-wrap",
+          3,
+          113,
+          387,
+          728
+        ],
+        [
+          "match-connection",
+          145,
+          732,
+          244,
+          746
+        ],
+        [
+          "game-toolbar",
+          3,
+          750,
+          387,
+          794
+        ]
+      ],
+      "scroll": 390
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "angle": 90,
+      "rotation": "90",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          237,
+          387,
+          297
+        ],
+        [
+          "board-wrap",
+          3,
+          301,
+          387,
+          541
+        ],
+        [
+          "match-connection",
+          145,
+          545,
+          244,
+          559
+        ],
+        [
+          "game-toolbar",
+          3,
+          563,
+          387,
+          607
+        ]
+      ],
+      "scroll": 390
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "angle": 180,
+      "rotation": "180",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          49,
+          387,
+          109
+        ],
+        [
+          "board-wrap",
+          3,
+          113,
+          387,
+          728
+        ],
+        [
+          "match-connection",
+          145,
+          732,
+          244,
+          746
+        ],
+        [
+          "game-toolbar",
+          3,
+          750,
+          387,
+          794
+        ]
+      ],
+      "scroll": 390
+    },
+    {
+      "w": 390,
+      "h": 844,
+      "angle": 270,
+      "rotation": "270",
+      "areas": [
+        [
+          "game-hud",
+          3,
+          237,
+          387,
+          297
+        ],
+        [
+          "board-wrap",
+          3,
+          301,
+          387,
+          541
+        ],
+        [
+          "match-connection",
+          145,
+          545,
+          244,
+          559
+        ],
+        [
+          "game-toolbar",
+          3,
+          563,
+          387,
+          607
+        ]
+      ],
+      "scroll": 390
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "angle": 0,
+      "rotation": "0",
+      "areas": [
+        [
+          "game-hud",
+          399,
+          152,
+          719,
+          230
+        ],
+        [
+          "board-wrap",
+          124,
+          8,
+          357,
+          382
+        ],
+        [
+          "match-connection",
+          510,
+          240,
+          609,
+          254
+        ],
+        [
+          "game-toolbar",
+          399,
+          264,
+          719,
+          360
+        ]
+      ],
+      "scroll": 844
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "angle": 90,
+      "rotation": "90",
+      "areas": [
+        [
+          "game-hud",
+          611,
+          152,
+          841,
+          230
+        ],
+        [
+          "board-wrap",
+          26,
+          23,
+          575,
+          366
+        ],
+        [
+          "match-connection",
+          676,
+          240,
+          775,
+          254
+        ],
+        [
+          "game-toolbar",
+          611,
+          264,
+          841,
+          360
+        ]
+      ],
+      "scroll": 844
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "angle": 180,
+      "rotation": "180",
+      "areas": [
+        [
+          "game-hud",
+          399,
+          152,
+          719,
+          230
+        ],
+        [
+          "board-wrap",
+          124,
+          8,
+          357,
+          382
+        ],
+        [
+          "match-connection",
+          510,
+          240,
+          609,
+          254
+        ],
+        [
+          "game-toolbar",
+          399,
+          264,
+          719,
+          360
+        ]
+      ],
+      "scroll": 844
+    },
+    {
+      "w": 844,
+      "h": 390,
+      "angle": 270,
+      "rotation": "270",
+      "areas": [
+        [
+          "game-hud",
+          611,
+          152,
+          841,
+          230
+        ],
+        [
+          "board-wrap",
+          26,
+          23,
+          575,
+          366
+        ],
+        [
+          "match-connection",
+          676,
+          240,
+          775,
+          254
+        ],
+        [
+          "game-toolbar",
+          611,
+          264,
+          841,
+          360
+        ]
+      ],
+      "scroll": 844
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "angle": 0,
+      "rotation": "0",
+      "areas": [
+        [
+          "game-hud",
+          146,
+          231,
+          394,
+          408
+        ],
+        [
+          "board-wrap",
+          420,
+          18,
+          877,
+          750
+        ],
+        [
+          "match-connection",
+          146,
+          522,
+          394,
+          536
+        ],
+        [
+          "game-toolbar",
+          146,
+          418,
+          394,
+          512
+        ]
+      ],
+      "scroll": 1024
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "angle": 90,
+      "rotation": "90",
+      "areas": [
+        [
+          "game-hud",
+          13,
+          231,
+          261,
+          408
+        ],
+        [
+          "board-wrap",
+          286,
+          157,
+          1010,
+          610
+        ],
+        [
+          "match-connection",
+          13,
+          522,
+          261,
+          536
+        ],
+        [
+          "game-toolbar",
+          13,
+          418,
+          261,
+          512
+        ]
+      ],
+      "scroll": 1024
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "angle": 180,
+      "rotation": "180",
+      "areas": [
+        [
+          "game-hud",
+          146,
+          231,
+          394,
+          408
+        ],
+        [
+          "board-wrap",
+          420,
+          18,
+          877,
+          750
+        ],
+        [
+          "match-connection",
+          146,
+          522,
+          394,
+          536
+        ],
+        [
+          "game-toolbar",
+          146,
+          418,
+          394,
+          512
+        ]
+      ],
+      "scroll": 1024
+    },
+    {
+      "w": 1024,
+      "h": 768,
+      "angle": 270,
+      "rotation": "270",
+      "areas": [
+        [
+          "game-hud",
+          13,
+          231,
+          261,
+          408
+        ],
+        [
+          "board-wrap",
+          286,
+          157,
+          1010,
+          610
+        ],
+        [
+          "match-connection",
+          13,
+          522,
+          261,
+          536
+        ],
+        [
+          "game-toolbar",
+          13,
+          418,
+          261,
+          512
+        ]
+      ],
+      "scroll": 1024
+    },
+    {
+      "w": 1363,
+      "h": 936,
+      "angle": 0,
+      "rotation": "0",
+      "areas": [
+        [
+          "game-hud",
+          259,
+          315,
+          507,
+          492
+        ],
+        [
+          "board-wrap",
+          541,
+          18,
+          1103,
+          918
+        ],
+        [
+          "match-connection",
+          259,
+          606,
+          507,
+          620
+        ],
+        [
+          "game-toolbar",
+          259,
+          502,
+          507,
+          596
+        ]
+      ],
+      "scroll": 1363
+    },
+    {
+      "w": 1363,
+      "h": 936,
+      "angle": 90,
+      "rotation": "90",
+      "areas": [
+        [
+          "game-hud",
+          8,
+          315,
+          256,
+          492
+        ],
+        [
+          "board-wrap",
+          291,
+          135,
+          1354,
+          800
+        ],
+        [
+          "match-connection",
+          8,
+          606,
+          256,
+          620
+        ],
+        [
+          "game-toolbar",
+          8,
+          502,
+          256,
+          596
+        ]
+      ],
+      "scroll": 1363
+    },
+    {
+      "w": 1363,
+      "h": 936,
+      "angle": 180,
+      "rotation": "180",
+      "areas": [
+        [
+          "game-hud",
+          259,
+          315,
+          507,
+          492
+        ],
+        [
+          "board-wrap",
+          541,
+          18,
+          1103,
+          918
+        ],
+        [
+          "match-connection",
+          259,
+          606,
+          507,
+          620
+        ],
+        [
+          "game-toolbar",
+          259,
+          502,
+          507,
+          596
+        ]
+      ],
+      "scroll": 1363
+    },
+    {
+      "w": 1363,
+      "h": 936,
+      "angle": 270,
+      "rotation": "270",
+      "areas": [
+        [
+          "game-hud",
+          8,
+          315,
+          256,
+          492
+        ],
+        [
+          "board-wrap",
+          291,
+          135,
+          1354,
+          800
+        ],
+        [
+          "match-connection",
+          8,
+          606,
+          256,
+          620
+        ],
+        [
+          "game-toolbar",
+          8,
+          502,
+          256,
+          596
+        ]
+      ],
+      "scroll": 1363
+    }
+  ]
+}

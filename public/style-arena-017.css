@@ -1,0 +1,202 @@
+/* Match view. Team colours identify the two ends even when a cosmetic is equipped. */
+.arena-edition #game {
+  --rink-home: #70e2f2;
+  --rink-away: #ff9882;
+  --rink-border: #324c61;
+  --rink-panel: #112334;
+  --rink-muted: #aec4d6;
+  background: radial-gradient(ellipse at 62% 45%, #1b334a 0%, #101f30 45%, #091320 85%);
+  color: #edf5ff;
+}
+#game .board-wrap {
+  border: 0;
+  border-radius: 13px;
+  box-shadow: 0 1px 0 #6b8ba459, 0 9px 25px #04091470;
+}
+#game .board-wrap canvas {border-radius: inherit; display:block}
+#game .game-hud {
+  border: 1px solid var(--rink-border);
+  border-top-color: #527386;
+  background: linear-gradient(112deg, #172f42, var(--rink-panel) 48%, #233044);
+  box-shadow: none;
+  overflow: hidden;
+}
+#game .hud-side {min-width: 0; overflow: hidden; gap: 3px}
+#game .hud-side b {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.25;
+  color: #f2f8fb;
+}
+#game .hud-side.local {
+  border-inline-start: 3px solid var(--rink-home);
+  padding-inline-start: 8px;
+}
+#game .hud-side.remote {
+  border-inline-end: 3px solid var(--rink-away);
+  padding-inline-end: 8px;
+  text-align: right;
+}
+#game .hud-side small {color: var(--rink-muted); font-size: 8px}
+#game .score {color: white; font-weight: 820; letter-spacing: -.06em; font-variant-numeric: tabular-nums}
+#game .score > span {min-width: .75em}
+#game .score > i {color: #7f9aad; font-weight: 650}
+#game .score-stack small, #game .score-stack em {color: #b2cad9; letter-spacing: .03em}
+#game #matchTimer {color: #f1f9fe}
+#game .match-connection {color: #bad0df}
+#game .match-connection::before {background: #72d9db}
+#game .match-connection[data-state='waiting']::before {background: #fbd291}
+#game .match-connection[data-state='offline']::before {background: var(--rink-away)}
+#game .performance-line {color: #9db4c7}
+#game .game-toolbar {gap: 6px; align-items: center}
+#game .game-toolbar button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid #385267;
+  color: #e7f3fb;
+  background: #172b3d;
+  font-size: 11px;
+  font-weight: 680;
+  letter-spacing: .02em;
+  box-shadow: none;
+}
+#game .game-toolbar #leaveBtn {color: #bacddd; background: #102031}
+#game .game-toolbar #pauseBtn[aria-pressed='true'] {
+  color: #092532;
+  background: var(--rink-home);
+  border-color: var(--rink-home);
+}
+#game .game-toolbar kbd {display: none}
+#game .game-toolbar button:not([disabled]):active {background: #29465d}
+#game .game-toolbar button:focus-visible, #game button:focus-visible {
+  outline: 2px solid #a6f0ff;
+  outline-offset: 2px;
+}
+@media (hover:hover) {
+  #game .game-toolbar button:not([disabled]):hover {background: #263f54; border-color: #7091a8}
+}
+#game .game-toolbar #pauseBtn::before {
+  content: '';
+  width: 4px;
+  height: 12px;
+  border-left: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  box-sizing: content-box;
+}
+#game .game-toolbar #pauseBtn[aria-pressed='true']::before {
+  width: 0;
+  height: 0;
+  border: 6px solid transparent;
+  border-right: 0;
+  border-left: 9px solid currentColor;
+}
+#game .game-toolbar #fullscreenBtn::before {
+  content: '';
+  width: 12px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 2px;
+}
+#game .game-toolbar #leaveBtn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-left: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+#game .matchmaking-overlay, #game .browser-pause {background: #081724eb; backdrop-filter: none}
+#game .matchmaking-card, #game .pause-card {
+  border: 1px solid #44647b;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#1c3449,#102032);
+  color: #f0f7fb;
+}
+#game .matchmaking-card > b, #game .pause-card h2 {color: #f0f8ff}
+#game .matchmaking-card > strong {color: var(--rink-home); font-variant-numeric: tabular-nums}
+#game .matchmaking-card > small, #game .pause-card p {color: var(--rink-muted)}
+#game .pause-card button {min-height: 44px; background: var(--rink-home); color: #0b2532}
+#game .pause-card .eyebrow {display: none}
+#game .goal-callout {
+  background: #102738ed;
+  border: 1px solid #649aaa;
+  color: #ecfbff;
+  box-shadow: none;
+}
+#game .countdown {color: #fff2cc}
+#game .match-intro {
+  background: linear-gradient(130deg,#102e43f5,#102032fa 57%,#382730f2);
+}
+#game .versus-player {
+  border-color: #4c9da9;
+  background: linear-gradient(155deg,#244858,#142636);
+}
+#game .versus-player.rival {
+  border-color: #9c6c68;
+  background: linear-gradient(155deg,#443541,#231f2d);
+}
+#game .versus-divider {color: #f3d5a5}
+#game #drillReadout {background: #102537e8; color: #d6f0fb; border: 1px solid #36576c}
+
+@media (max-width: 849px) and (min-height: 521px), (max-width: 559px) {
+  #game {
+    --match-board-height: calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 149px);
+    gap: 4px;
+  }
+  #game .game-hud {flex: 0 0 60px; height: 60px; padding: 4px 8px; gap: 6px}
+  #game .game-hud .score {font-size: 29px; gap: 8px}
+  #game .score-stack {gap: 2px}
+  #game .game-toolbar {width:min(100%,550px); padding-inline: 4px}
+}
+@media (max-width: 360px) {
+  #game .game-toolbar button {font-size: 10px; padding-inline: 5px; gap: 4px}
+  #game .hud-side b {font-size: 11px}
+  #game .hud-side.local {padding-inline-start: 5px}
+  #game .hud-side.remote {padding-inline-end: 5px}
+}
+@media (min-width: 850px) and (min-height: 521px) {
+  .arena-edition #game.active {
+    grid-template-columns: minmax(190px,248px) minmax(0,auto);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    gap: 10px clamp(15px,2.5vw,36px);
+  }
+  #game .board-wrap {grid-row: 1 / -1}
+  #game .game-hud {
+    grid-row: 2;
+    padding: 22px 14px 15px;
+    row-gap: 16px;
+    height: auto;
+    border-top: 3px solid #6b91a6;
+  }
+  #game .game-hud .score {font-size: 60px}
+  #game .score-stack {min-width: 0}
+  #game .score-stack small {font-size: 11px}
+  #game .score-stack em {font-size: 9px}
+  #game .game-toolbar {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 44px;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+  }
+  #game .game-toolbar #matchSettingsBtn {display: flex; flex-basis:auto}
+  #game .game-toolbar #matchSettingsBtn span {display: inline}
+  #game .match-connection {grid-row: 4}
+  #game .performance-line {left: 12px; bottom: max(7px,var(--match-bottom))}
+  #game[data-board-rotation='90'] .board-wrap,
+  #game[data-board-rotation='270'] .board-wrap {
+    width: min(calc(100vw - 300px),calc((var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 8px)*var(--board-ratio)),1100px);
+  }
+}
