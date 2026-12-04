@@ -138,18 +138,23 @@
       }
 
       schedule() {
-        if (active !== this || this.readyState !== 1 || this.ended) return;
+        if (options.externalClock || active !== this || this.readyState !== 1 || this.ended) return;
         this.frameHandle = requestFrame(now => {
           this.frameHandle = null;
-          if (active !== this || this.readyState !== 1) return;
-          const elapsed = this.previousTime === null ? 0 : Math.max(0, Math.min(0.1, (now - this.previousTime) / 1000));
-          this.previousTime = now;
-          if (!this.paused) {
-            try { this.deliverFrame(JSON.parse(engine.advance(elapsed))); }
-            catch (error) { this.fail(error); return; }
-          }
+          this.advanceFrame(now);
           this.schedule();
         });
+      }
+
+      // The canvas can own the clock: input -> fixed physics -> snapshot -> draw
+      // in one callback. The default self-scheduled adapter remains compatible.
+      advanceFrame(now) {
+        if (active !== this || this.readyState !== 1 || this.ended || !Number.isFinite(now)) return;
+        if (this.paused) { this.previousTime = null; return; }
+        const elapsed = this.previousTime === null ? 0 : Math.max(0, Math.min(0.1, (now - this.previousTime) / 1000));
+        this.previousTime = now;
+        try { this.deliverFrame(JSON.parse(engine.advance(elapsed))); }
+        catch (error) { this.fail(error); }
       }
 
       setPaused(paused) {

@@ -13,6 +13,7 @@
       return current;
     },
     profile: async () => ({ display_name: 'Игрок', dr: 1000, league: 'Браузерная тренировка' }),
+    advanceFrame(now) { if (browser.active) current?.advanceFrame(now); },
     setPlaying(active) {
       browser.active = Boolean(active);
       browser.setPaused(false);
@@ -54,7 +55,7 @@
   browser.ready = (async () => {
     if (!window.LeuraPhysics || !window.DaksiBrowserTransport?.createPracticeEngine) throw new Error('Не удалось загрузить движок арены.');
     browser.engine = window.DaksiBrowserTransport.createPracticeEngine(window.LeuraPhysics);
-    connect = window.DaksiBrowserTransport.createSocketFactory(browser.engine,{level:()=>browser.practiceLevel||'normal'});
+    connect = window.DaksiBrowserTransport.createSocketFactory(browser.engine,{externalClock:true,level:()=>browser.practiceLevel||'normal'});
     get('botMatchBtn').disabled = false;
     get('browserLoadStatus').textContent = 'Арена готова · тренировка доступна';
     browser.setPlaying(false);

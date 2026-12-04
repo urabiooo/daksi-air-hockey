@@ -1,0 +1,70 @@
+(function(root,factory){
+  const api=factory();
+  if(typeof module==='object'&&module.exports)module.exports=api;
+  if(root)root.LeuraRewardAnimation=api;
+})(typeof window!=='undefined'?window:globalThis,function(){
+  'use strict';
+  // Presentation only. The supplied target is an already-issued server receipt.
+  function create({reel,track,tile,progress,stage,duration,onFinish},host=window,doc=document){
+    let finished=false,disposed=false,animation=null,meter=null,frame=null,previous=null,elapsed=0;
+    const total=duration+350;
+    const finalX=()=>reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;
+    const place=(fraction=1)=>{track.style.transform=`translateX(${finalX()*fraction}px)`;};
+    const keyframes=()=>[{transform:'translateX(0px)'},{transform:`translateX(${finalX()}px)`}];
+    function resize(){
+      if(disposed)return;
+      if(finished)place();
+      else if(animation)animation.effect?.setKeyframes(keyframes());
+      else if(elapsed)place(1-Math.pow(1-Math.min(1,Math.max(0,elapsed-350)/duration),5));
+    }
+    function finish(){
+      if(finished||disposed)return;
+      finished=true;
+      if(frame!==null)host.cancelAnimationFrame(frame);
+      frame=null;animation?.cancel();meter?.cancel();
+      doc.removeEventListener('visibilitychange',visibility);
+      stage.style.animationPlayState='';track.style.transition='none';place();progress.style.width='100%';
+      onFinish();
+    }
+    function fallback(now){
+      frame=null;if(finished||disposed)return;
+      if(!doc.hidden){
+        if(previous!==null)elapsed+=Math.max(0,now-previous);
+        previous=now;
+        const fraction=Math.min(1,Math.max(0,elapsed-350)/duration);
+        place(1-Math.pow(1-fraction,5));progress.style.width=Math.min(100,elapsed/total*100)+'%';
+        if(elapsed>=total){finish();return;}
+      }else previous=null;
+      frame=host.requestAnimationFrame(fallback);
+    }
+    function visibility(){
+      previous=null;
+      stage.style.animationPlayState=doc.hidden?'paused':'running';
+      for(const a of [animation,meter])if(a)doc.hidden?a.pause():a.play();
+    }
+    const observer=host.ResizeObserver?new host.ResizeObserver(resize):null;
+    observer?.observe(reel);observer?.observe(tile);
+    host.addEventListener('resize',resize);doc.addEventListener('visibilitychange',visibility);
+    if(!duration)finish();
+    else frame=host.requestAnimationFrame(()=>{
+      if(finished||disposed)return;
+      frame=host.requestAnimationFrame(()=>{
+        frame=null;if(finished||disposed)return;
+        stage.classList.add('opened');
+        if(track.animate&&progress.animate){
+          animation=track.animate(keyframes(),{duration,delay:350,easing:'cubic-bezier(.09,.62,.12,1)',fill:'forwards'});
+          meter=progress.animate([{width:'0%'},{width:'100%'}],{duration:total,fill:'forwards'});
+          animation.onfinish=finish;
+        }else frame=host.requestAnimationFrame(fallback);
+        visibility();
+      });
+    });
+    return {finish,dispose(){
+      if(disposed)return;
+      disposed=true;if(frame!==null)host.cancelAnimationFrame(frame);
+      animation?.cancel();meter?.cancel();observer?.disconnect();
+      host.removeEventListener('resize',resize);doc.removeEventListener('visibilitychange',visibility);
+    }};
+  }
+  return {create};
+});

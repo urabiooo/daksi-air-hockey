@@ -86,6 +86,7 @@ function createApp(options = {}) {
   } catch {}
   if (!packs.length) packs = PACKS;
   const callTelegram = options.telegramCall || ((...args) => require('./telegram.js').telegramCall(...args));
+  const botStatus = require('./bot-status').createBotStatus({token,publicUrl,frontendUrl:env.MINI_APP_URL,call:(method,body,config)=>callTelegram(token,method,body,config)});
   const grace = options.reconnectGraceMs ?? 30000;
   const slots = new Map(),
     rooms = new Map(),
@@ -264,7 +265,7 @@ function createApp(options = {}) {
         };
       }
     } catch {}
-    return result;
+    return botStatus.apply(result);
   }
   async function handle(req, res) {
     try {
@@ -551,6 +552,7 @@ function createApp(options = {}) {
     const tg = require('./telegram.js');
     if (!token || !env.TELEGRAM_WEBHOOK_SECRET || env.TELEGRAM_WEBHOOK_SECRET.length < 24) fail(403, 'Webhook не настроен.', 'webhook_disabled');
     if (!tg.verifyWebhookSecret(req.headers['x-telegram-bot-api-secret-token'], env.TELEGRAM_WEBHOOK_SECRET)) fail(403, 'Неверный webhook secret.');
+    botStatus.received();
     const update = await readBody(req);
     if (!paymentsEnabled && (update.pre_checkout_query || update.message?.successful_payment)) fail(403, 'Платежи выключены.', 'payments_disabled');
     if (update.pre_checkout_query) {
@@ -800,6 +802,7 @@ function createApp(options = {}) {
             type: 'disconnected',
             side: slot.side,
             grace_seconds: Math.max(0, Math.ceil((grace - (slot.offlineUsedMs || 0)) / 1000)),
+            pause: pauseState(room),
             player:slot.player,message: 'Игрок потерял соединение. Матч приостановлен.'
           });
         }
@@ -807,6 +810,7 @@ function createApp(options = {}) {
     });
     if (slot.matchId && rooms.has(slot.matchId)) {
       const room = rooms.get(slot.matchId);
+      room.paused = !room.ids.every(id => slots.get(id)?.ws);
       safeSend(ws, {
         type: 'matched',
         name: 'human',
@@ -815,17 +819,10 @@ function createApp(options = {}) {
         reconnect: true,
         players: playerCards(room)
       });
-      safeSend(ws, {
-        type: 'reconnected',
-        match_id: room.id
-      });
-      safeSend(ws, clientSnapshot(room, slot.player||slot.side));
-      if (room.ids.every(id => slots.get(id)?.ws)) {
-        room.paused = false;
-        for (const id of room.ids) safeSend(slots.get(id)?.ws, {
-          type: 'reconnected',
-          match_id: room.id
-        });
+      for (const id of room.ids) {
+        const peer = slots.get(id);
+        safeSend(peer?.ws, {type:'reconnected', match_id:room.id, player:slot.player, resumed:!room.paused});
+        if (peer?.ws) safeSend(peer.ws, clientSnapshot(room, peer.player||peer.side));
       }
     } else {
       slot.matchId = null;
@@ -843,13 +840,23 @@ function createApp(options = {}) {
   function playerCards(room) {
     return room.cards;
   }
+  function pauseState(room) {
+    const now = Date.now();
+    const missing = room.ids.map(id => slots.get(id)).filter(slot => slot && !slot.ws).map(slot => ({
+      slot: slot.player || slot.side, side: slot.side,
+      name: room.cards[slot.player || slot.side]?.name || 'Игрок',
+      remaining_ms: Math.max(0, grace - (slot.offlineUsedMs || 0) - (slot.disconnectedAt ? now - slot.disconnectedAt : 0))
+    }));
+    return {missing, remaining_ms: missing.length ? Math.min(...missing.map(p => p.remaining_ms)) : 0};
+  }
   function clientSnapshot(room, player) {
     const side=Modes.team(player),state=Physics.snapshot(room.physics,player);
     const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==side).map(([,v])=>v);
     return {...state,kind:'human',opponent:opponents.map(p=>p.name).join(' + '),
       opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),
       opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel,
-      players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,connection:room.paused?'reconnecting':'connected'};
+      players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
+      ...(room.paused?{pause:pauseState(room)}:{}),connection:room.paused?'reconnecting':'connected'};
   }
   let matchmaking = false;
   async function matchmake() {
@@ -1010,6 +1017,12 @@ function createApp(options = {}) {
         const expired = missing.filter(s => s && Date.now() - s.disconnectedAt + (s.offlineUsedMs || 0) >= grace);
         if (expired.length) {
           if(new Set(missing.map(s=>s?.side)).size>1)background(endRoom(room,'draw','double_disconnect'));else background(endRoom(room,expired[0].side==='blue'?'red':'blue','disconnect',expired[0].id));
+        } else if (now - (room.lastPauseSnapshot || 0) >= 1000) {
+          room.lastPauseSnapshot = now;
+          for (const id of room.ids) {
+            const peer = slots.get(id);
+            if (peer?.ws) safeSend(peer.ws, clientSnapshot(room, peer.player||peer.side));
+          }
         }
         continue;
       }
@@ -1069,6 +1082,7 @@ function createApp(options = {}) {
     listen,
     close,
     health,
+    verifyBot: () => background(botStatus.refresh()),
     handle,
     address: () => server.address(),
     rooms,

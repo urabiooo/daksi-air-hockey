@@ -27,6 +27,12 @@ function show(which){$('#home').classList.toggle('active',which==='home');$('#ga
 function connection(text){set('matchConnection',text);set('connectionLabel',text);const label=$('#matchConnection');if(label)label.dataset.state=/недоступ|прерван|Нет |Ошибка|Переподключ|ВОССТАН/.test(text)?'offline':/Подключение|Ожидание|очереди|Подтверждаем/.test(text)?'waiting':'online';}
 function searching(title,hint){if($('#matchmakingOverlay').classList.contains('show')&&$('#matchmakingStatus').textContent===title){set('matchmakingHint',hint);return;}$('#matchmakingOverlay').classList.add('show');set('matchmakingStatus',title);set('matchmakingHint',hint);clearInterval(searchTimer);searchStart=performance.now();searchTimer=setInterval(()=>set('searchTimer',Math.floor((performance.now()-searchStart)/1000)+' с'),1000);}
 function endSearch(){clearInterval(searchTimer);$('#matchmakingOverlay').classList.remove('show');}
+function showReconnecting(pause){
+ window.LeuraCompetitive?.hideIntro();phase='paused';stopInput();$('#countdown').classList.remove('show');
+ const arrived=performance.now(),state=pause||{remaining_ms:30000};
+ const updatePause=()=>{const view=C.reconnectView(state,side,performance.now()-arrived);set('matchmakingStatus',view.title);set('matchmakingHint',view.hint);set('searchTimer',view.timer);};
+ $('#matchmakingOverlay').classList.add('show');clearInterval(searchTimer);updatePause();searchTimer=setInterval(updatePause,250);connection('Ожидание игроков');
+}
 function saveResume(id){try{if(id)sessionStorage.setItem('leura.activeMatch',JSON.stringify({id,mode:selected.mode,user:window.LeuraOnline?.getProfile()?.id}));else sessionStorage.removeItem('leura.activeMatch');}catch{}}
 async function start(mode,resumeID=null,invitation=null,exercise=null){
  if(!modes[mode])return;
@@ -72,8 +78,8 @@ function receive(m){
   if(!m.reconnect)window.LeuraCompetitive?.intro(m.players,side,practice(),selected.friendly||!selected.ranked,m.slot);
   $('#countdown').classList.add('show');set('countdown','ГОТОВ?');endSearch();connection(practice()?'Локальная игра':'Матч найден');return;
  }
- if(m.type==='disconnected'){window.LeuraCompetitive?.hideIntro();phase='paused';stopInput();searching('ИГРОК ВНЕ СЕТИ','Матч приостановлен. Ждём возвращения до 30 секунд.');connection('Ожидание соперника');return;}
- if(m.type==='reconnected'){connection('Соединение восстановлено');notify('Ты снова на арене');return;}
+ if(m.type==='disconnected'){showReconnecting(m.pause||{remaining_ms:(m.grace_seconds??30)*1000});return;}
+ if(m.type==='reconnected'){if(m.resumed)notify('Все игроки на связи · продолжаем');return;}
  if(m.type==='snapshot'){
   if(m.match_id!==matchID&&matchID)return;if((m.tick??0)<lastTick)return;
   matchID=m.match_id;lastTick=m.tick??0;inputSeq=Math.max(inputSeq,Number.isSafeInteger(m.input_ack)?m.input_ack:0);lastSnapshotAt=performance.now();side=m.side||side;
@@ -87,6 +93,7 @@ function receive(m){
   if(!practice()&&m.opponent_rank)set('hudOpponentKind',m.opponent_rank+' · '+(m.opponent_rating??0)+' RP');
   if(phase==='playing'){window.LeuraCompetitive?.hideIntro();endSearch();$('#countdown').classList.remove('show');connection(practice()?'Локальная игра':rtt===null?'В сети':rtt+' мс RTT');}
   else if(phase==='countdown'){endSearch();$('#countdown').classList.add('show');const count=m.countdown_remaining??m.countdown;set('countdown',Number.isFinite(count)?(count>3?'VS':String(Math.max(1,Math.ceil(count)))):'ГОТОВ?');}
+  else if(phase==='paused'&&!practice())showReconnecting(m.pause);
   if(lastView.impactSeq>(prev?.impactSeq||0)&&phase==='playing'&&!B.paused)window.DaksiArena?.onImpact?.(lastView.impactIntensity);
   if(prev&&prev.matchID===lastView.matchID&&(prev.localScore!==lastView.localScore||prev.remoteScore!==lastView.remoteScore)){
    const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);set('goalCallout',local?'ГОЛ!':'ГОЛ СОПЕРНИКА');$('#goalCallout').classList.add('show');after(650,()=>$('#goalCallout').classList.remove('show'));
@@ -178,7 +185,7 @@ function loop(now){
  const elapsed=Math.max(0,(now-last)/1000);last=now;
  if($('#game').classList.contains('active')&&!document.hidden){
   if(phase==='playing'&&!B.paused){frames.push(elapsed*1000);if(frames.length>600)frames.shift();if(practice()){set('matchTimer',time(practiceElapsed));}}
-  sendInput(now);update(Math.min(elapsed,.05));
+  sendInput(now);if(practice())B.advanceFrame(now);update(Math.min(elapsed,.05));
   const renderStart=performance.now();
   const nextKey=[canvas.width,canvas.height,lastView?.tick,B.paused,phase].join(':');
   if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,style:style(),reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||window.LeuraPreferences.get().quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
@@ -200,7 +207,7 @@ $('#rematchBtn').onclick=async()=>{if(!rematchCode)return;const b=$('#rematchBtn
 for(const b of document.querySelectorAll('[data-drill]'))b.onclick=()=>start('practice',null,b.dataset.drill?'':null,'drill-'+b.dataset.drill);
 $('#quickMatchBtn').onclick=()=>start(selectedArena);
 for(const button of document.querySelectorAll('[data-arena-mode]'))button.onclick=()=>{selectedArena=button.dataset.arenaMode;for(const b of document.querySelectorAll('[data-arena-mode]')){const active=b===button;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));}const mode=modes[selectedArena];$('#chosenModeName').textContent=mode.label;$('#quickMatchBtn .play-title').textContent='НАЧАТЬ МАТЧ';$('#quickMatchBtn small').textContent=mode.ranked?'PvP · до +8 RP за победу':'PvP · без изменения рейтинга';$('#chosenMap').textContent=window.LeuraModes.maps[mode.map].name+' · '+mode.description;};$('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.15.0',mode:selected.mode,phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.15.1',mode:selected.mode,phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 requestAnimationFrame(loop);

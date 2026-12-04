@@ -81,3 +81,21 @@ test('Drop tier bounds, pity guarantee and teammate exit protection are explicit
  for(const box of BOXES){assert(Math.abs(box.rewards.reduce((n,x)=>n+x.probability,0)-1)<1e-9);assert(box.rewards.every(r=>CATALOG.some(i=>i.id===r.item_id)));}
  assert.equal(new Set(CATALOG.map(i=>i.id)).size,36);
 });
+
+test('2v2 partial reconnect keeps everyone informed, freezes physics and preserves cumulative offline allowance',async t=>{
+ const {app,user,connect}=await fixture(t,{reconnectGraceMs:6000});const us=await Promise.all(['Один','Два','Три','Четыре'].map(user)),ss=[];
+ for(const u of us)ss.push(await connect(u,'duo'));
+ const matched=await Promise.all(ss.map(s=>s.next('matched'))),id=matched[0].match_id;
+ ss[0].ws.terminate();ss[1].ws.terminate();
+ const paused=await ss[2].next('snapshot',m=>m.phase==='paused'&&m.pause?.missing.length===2);
+ assert.equal(new Set(paused.pause.missing.map(p=>p.name)).size,2);assert(paused.pause.remaining_ms<=6000);
+ const frozen=JSON.stringify(app.rooms.get(id).physics.puck),tick=app.rooms.get(id).physics.tick;
+ const update=await ss[2].next('snapshot',m=>m.phase==='paused'&&m.pause.remaining_ms<paused.pause.remaining_ms-700);
+ assert.equal(update.tick,tick);assert.equal(JSON.stringify(app.rooms.get(id).physics.puck),frozen);
+ const back=await connect(us[0],'duo',{resume_match_id:id});const still=await back.next('snapshot');assert.equal(still.phase,'paused');assert.deepEqual(still.pause.missing.map(p=>p.slot),[matched[1].slot]);assert(still.pause.remaining_ms<5500);assert.equal(still.tick,tick);
+ back.ws.terminate();const again=await ss[2].next('disconnected',m=>m.pause?.missing.length===2&&m.pause.remaining_ms<5500);
+ assert(again.pause.missing.find(p=>p.slot===matched[0].slot).remaining_ms<5500,'repeated disconnect must not replenish grace');
+ const a=await connect(us[0],'duo',{resume_match_id:id}),b=await connect(us[1],'duo',{resume_match_id:id});
+ for(const peer of [a,b,ss[2],ss[3]])await peer.next('snapshot',m=>m.phase!=='paused'&&m.tick>tick);
+ a.ws.send(JSON.stringify({type:'leave'}));await b.next('result');
+});

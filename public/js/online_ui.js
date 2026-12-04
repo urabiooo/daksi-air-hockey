@@ -18,7 +18,7 @@
   let ratingRequest = 0, shopRequest = 0, adminRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
   const activeInvoices=new Set();
   const caseReceipts=new Map();
-  let casesRequest=0,rewardFinish=null,shownReward=null;
+  let casesRequest=0,rewardFinish=null,rewardAnimation=null,shownReward=null;
   let previousFocus = null, giftBusy = false, activeSupply = 'items', booting = null;
   let pendingKeys = Object.create(null);
   try { const saved = JSON.parse(sessionStorage.getItem('leura.pending.operations') || '{}');
@@ -264,7 +264,7 @@
     window.DaksiArena?.setBack?.(() => { if(id==='rewardModal'&&rewardBusy){rewardFinish?.();return;}if(id==='onlinePurchaseModal'&&purchaseBusy)return;closeModal(id); });
   }
   function closeModal(id) {
-    if(id==='rewardModal'){rewardFinish?.();shownReward=null;try{sessionStorage.removeItem('leura.reward.pending.'+me.id);}catch{}}
+    if(id==='rewardModal'){rewardFinish?.();rewardAnimation?.dispose();rewardAnimation=null;shownReward=null;try{sessionStorage.removeItem('leura.reward.pending.'+me.id);}catch{}}
     const modal=$('#'+id); modal.hidden=true; previousFocus?.focus?.(); previousFocus=null; window.DaksiArena?.restoreBack?.();
   }
   function showPurchase({title,copy,signature,path,body,button='Подтвердить',onSuccess,requireReason=false}) {
@@ -321,6 +321,7 @@
   }
   async function revealReward(result,{replay=false,recovered=false,preview=false}={}) {
     if(rewardBusy)return;
+    rewardAnimation?.dispose();rewardAnimation=null;
     rewardBusy=true;shownReward=result;$('#rewardClose').disabled=true;$('#rewardEquip').hidden=true;$('#rewardSkip').hidden=false;
     if(!preview)try{sessionStorage.setItem('leura.reward.pending.'+me.id,result.id);}catch{}
     const reel=$('#rewardReel'),box=catalog?.boxes.find(b=>b.id===result.box_id);
@@ -333,10 +334,8 @@
     const prefs=window.LeuraPreferences?.get()||{},reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
     const duration=reduced||prefs.caseAnimation==='instant'?0:prefs.caseAnimation==='quick'?2000:5000;
     const track=reel.querySelector('.reward-track'),tile=track.children[target];
-    const finalX=()=>-(tile.offsetLeft+tile.offsetWidth/2-reel.clientWidth/2);
     await new Promise(resolve=>{
-      let timer,finished=false,animation=null,progress=null;
-      function finish(){if(finished)return;finished=true;clearTimeout(timer);animation?.cancel();progress?.cancel();rewardFinish=null;track.style.transition='none';track.style.transform=`translateX(${finalX()}px)`;window.removeEventListener('resize',onResize);document.removeEventListener('visibilitychange',onVisibility);
+      function finish(){rewardFinish=null;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
         reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
         $('#rewardCopy').textContent=result.duplicate?`Уже в коллекции. Компенсация: +${num(result.refund)} лэйров.`:'Предмет уже в твоей коллекции. Надень его и выходи на арену.';
@@ -346,18 +345,8 @@
         if(preview){$('#rewardCopy').textContent='Пример открытия. Предмет не выдан, покупка не совершалась. При покупке награду выбирает сервер по указанным вероятностям.';$('#rewardReceipt').textContent='ПРЕДПРОСМОТР · '+(box?.name||'LEURA');}
         $('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
         if(!replay)window.DaksiArena?.onReward?.();$('#rewardClose').focus();resolve();}
-      const frames=()=>[{transform:'translateX(0px)'},{transform:`translateX(${finalX()}px)`}];
-      function onResize(){animation?.effect?.setKeyframes(frames());}
-      function onVisibility(){if(document.hidden){animation?.pause();progress?.pause();}else{animation?.play();progress?.play();}}
-      rewardFinish=finish;
-      if(!duration){finish();return;}
-      // Start only after the dialog has a painted layout. Backgrounding pauses the
-      // visible opening; it never rerolls or purchases a second item.
-      requestAnimationFrame(()=>requestAnimationFrame(()=>{if(finished)return;$('#caseOpeningStage').classList.add('opened');
-        if(track.animate){animation=track.animate(frames(),{duration,delay:350,easing:'cubic-bezier(.09,.62,.12,1)',fill:'forwards'});progress=$('#rewardProgress').animate([{width:'0%'},{width:'100%'}],{duration:duration+350,fill:'forwards'});animation.onfinish=finish;onVisibility();}
-        else{track.style.transition=`transform ${duration}ms cubic-bezier(.09,.62,.12,1)`;track.style.transform=`translateX(${finalX()}px)`;timer=setTimeout(finish,duration+100);}
-      }));
-      window.addEventListener('resize',onResize);document.addEventListener('visibilitychange',onVisibility);
+      rewardAnimation=window.LeuraRewardAnimation.create({reel,track,tile,progress:$('#rewardProgress'),stage:$('#caseOpeningStage'),duration,onFinish:finish});
+      rewardFinish=rewardBusy?()=>rewardAnimation?.finish():null;
     });
     if(!preview)void loadCases();
   }

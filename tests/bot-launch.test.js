@@ -51,3 +51,20 @@ test('Authenticated webhook repair failure does not duplicate greeting or create
  assert.deepEqual(calls.map(x=>x.method),['sendMessage','setChatMenuButton']);
  assert.equal(app.store.db.prepare('SELECT COUNT(*) AS n FROM users').get().n,0);
 });
+
+test('Cloud startup repairs only the global menu, verifies it, and keeps device readiness separate',async()=>{
+ const {createBotStatus}=require('../server/bot-status'),calls=[];let now=1000,menu={type:'web_app',text:'old',web_app:{url:'https://old.example'}};
+ const status=createBotStatus({token:'123:synthetic',publicUrl:'https://leura.example',now:()=>now,call:async(method,body)=>{
+  calls.push({method,body});if(method==='getMe')return {id:123};if(method==='getWebhookInfo')return {url:'https://leura.example/api/telegram/webhook',pending_update_count:0};if(method==='getChatMenuButton')return menu;if(method==='setChatMenuButton'){menu=body.menu_button;return true;}throw Error(method);
+ }});
+ await Promise.all([status.refresh(),status.refresh()]);assert.deepEqual(calls.map(c=>c.method),['getMe','getWebhookInfo','getChatMenuButton','setChatMenuButton','getChatMenuButton']);assert(calls.every(c=>!('chat_id' in c.body)));
+ const health=()=>status.apply({bot:{},bot_runtime:{},public_https:{ready:false,device_verified:false}});
+ assert.equal(health().bot.ready,true);assert.equal(health().bot_menu.ready,true);assert.equal(health().bot_runtime.status,'webhook_configured');assert.equal(health().bot_runtime.delivery_observed,undefined);assert.equal(health().public_https.ready,false);
+ status.received();assert.equal(health().bot_runtime.delivery_observed,true);now+=300001;assert.equal(health().bot.ready,false);assert.equal(health().bot_runtime.ready,false);
+});
+test('Bot check does not overwrite another webhook, tolerates API failure and redacts credentials',async()=>{
+ const {createBotStatus}=require('../server/bot-status');
+ for(const failure of [false,true]){const calls=[],token='123:synthetic',status=createBotStatus({token,publicUrl:'https://leura.example',call:async method=>{calls.push(method);if(failure)throw Error('failure '+token);return method==='getMe'?{}:{url:'https://another.example/hook'};}});await status.refresh();
+  const h=status.apply({bot:{},bot_runtime:{}});assert(!calls.includes('setChatMenuButton'));assert(!JSON.stringify(h).includes(token));if(!failure)assert.equal(h.bot_runtime.status,'webhook_mismatch');else assert.equal(h.bot.ready,false);
+ }
+});

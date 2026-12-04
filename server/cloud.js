@@ -35,5 +35,5 @@ async function startCloud(input=process.env,deps={}){
   return app;
  }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await store?.close();throw e;}
 }
-if(require.main===module){let app;const controller=new AbortController();startCloud(process.env,{signal:controller.signal}).then(a=>{app=a;console.log('LEURA: сервер готов, PostgreSQL подключён, платежи OFF.');}).catch(e=>{console.error('LEURA cloud:',String(e.message).replaceAll(process.env.DATABASE_URL||'__NONE__','[database]').replaceAll(process.env.BOT_TOKEN||'__NONE__','[token]'));process.exitCode=1;});for(const signal of ['SIGTERM','SIGINT'])process.on(signal,async()=>{controller.abort();await app?.close();process.exit();});}
+if(require.main===module){let app;const controller=new AbortController();startCloud(process.env,{signal:controller.signal}).then(a=>{app=a;console.log('LEURA: сервер готов, PostgreSQL подключён, платежи OFF.');void app.verifyBot();}).catch(e=>{console.error('LEURA cloud:',String(e.message).replaceAll(process.env.DATABASE_URL||'__NONE__','[database]').replaceAll(process.env.BOT_TOKEN||'__NONE__','[token]'));process.exitCode=1;});for(const signal of ['SIGTERM','SIGINT'])process.on(signal,async()=>{controller.abort();await app?.close();process.exit();});}
 module.exports={startCloud};

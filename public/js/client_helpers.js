@@ -30,6 +30,14 @@
   function authQuery(initData,sid,name){const q=new URLSearchParams();if(initData)q.set('init_data',initData);else{q.set('sid',sid);if(name)q.set('name',name)}return q}
   function retireSocket(socket){if(!socket)return null;socket.onclose=null;try{socket.close()}catch{}return null}
   function modeCTA(mode){return mode==='practice'?'PRACTICE VS AI':mode==='friend'?'FRIEND MATCH':mode==='pro'?'PRO DUEL':'1 VS 1 RANKED'}
-  return {clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA};
+  function reconnectView(pause,side,elapsedMs=0){
+    const missing=Array.isArray(pause?.missing)?pause.missing:[];
+    const remaining=Math.max(0,Number(pause?.remaining_ms)||0)-Math.max(0,elapsedMs);
+    const names=missing.map(p=>(p.name||'Игрок')+' · '+(p.side===side?'твоя команда':'соперник')).join('; ');
+    return {title:missing.length>1?'ИГРОКИ ВНЕ СЕТИ':'ИГРОК ВНЕ СЕТИ',
+      hint:'Матч на паузе. '+(names?'Ждём: '+names+'. ':'')+'Время на возвращение суммарное за матч.',
+      timer:remaining>0?Math.ceil(remaining/1000)+' с':'Подтверждаем результат…'};
+  }
+  return {clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
 });
 

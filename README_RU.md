@@ -1,3 +1,5 @@
+Актуальное обновление: **0.15.1**. Инструкция: [START_HERE_0151_RU.md](START_HERE_0151_RU.md).
+
 # LEURA 0.15 · Telegram Mini App
 
 Игра уже опубликована: https://t.me/test_daksi_bot
