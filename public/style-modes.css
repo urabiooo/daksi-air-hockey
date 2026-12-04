@@ -7,3 +7,5 @@
 /* Settings remain reachable from the phone lobby, before a match starts. */
 .arena-edition .settings-card{background:#192335;border-color:#435269}
 @media(max-width:900px){.arena-edition .topbar-right .profile-button{display:none}.arena-edition .topbar-settings{display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:1px solid #3a465b;border-radius:10px;background:#1a2333;color:#d9edb5}.arena-edition .topbar-settings svg{width:19px;height:19px;fill:none;stroke:currentColor}}
+/* Keep compositor reel overflow inside the dialog during its transition. */
+.arena-edition .reward-dialog{overflow-x:hidden;overflow-y:auto}

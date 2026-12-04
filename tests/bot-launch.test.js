@@ -68,3 +68,18 @@ test('Bot check does not overwrite another webhook, tolerates API failure and re
   const h=status.apply({bot:{},bot_runtime:{}});assert(!calls.includes('setChatMenuButton'));assert(!JSON.stringify(h).includes(token));if(!failure)assert.equal(h.bot_runtime.status,'webhook_mismatch');else assert.equal(h.bot.ready,false);
  }
 });
+
+test('Menu verification allows bounded propagation delay and reports the observed version on mismatch',async()=>{
+ const {createBotStatus}=require('../server/bot-status');
+ for(const settles of [true,false]){let read=0,set=0;const delays=[],old={type:'web_app',text:'LEURA',web_app:{url:'https://leura.example/?v=0.15.0'}};
+  const status=createBotStatus({token:'123:synthetic',publicUrl:'https://leura.example',delay:async ms=>delays.push(ms),call:async(method)=>{
+   if(method==='getMe')return {};if(method==='getWebhookInfo')return {url:'https://leura.example/api/telegram/webhook'};if(method==='setChatMenuButton'){set++;return true;}if(method==='getChatMenuButton')return ++read===4&&settles?menuButton('https://leura.example'):old;
+  }});await status.refresh();const h=status.apply({bot:{},bot_runtime:{}});assert.equal(set,1);assert.deepEqual(delays,[300,1200]);assert.equal(h.bot_menu.ready,settles);if(!settles)assert.deepEqual(h.bot_menu.observed,{origin:'https://leura.example',version:'0.15.0'});
+ }
+});
+
+test('Full-stack cloud start ignores stale preview frontend in bot launch links',async t=>{
+ const {startCloud}=require('../server/cloud'),{createStore}=require('../server/store');let storedMenu={type:'default'};
+ const app=await startCloud({PORT:'0',DATABASE_URL:'synthetic',BOT_TOKEN:'123:synthetic',TELEGRAM_WEBHOOK_SECRET:'x'.repeat(30),PUBLIC_URL:'https://leura.example',MINI_APP_URL:'https://obsolete-preview.example'}, {createStore:async()=>createStore(':memory:'),telegramCall:async(_,method,body)=>{if(method==='getMe')return {};if(method==='getWebhookInfo')return {url:'https://leura.example/api/telegram/webhook'};if(method==='getChatMenuButton')return storedMenu;if(method==='setChatMenuButton'){storedMenu=body.menu_button;return true;}throw Error(method);}});
+ t.after(()=>app.close());await app.verifyBot();assert.equal(new URL(storedMenu.web_app.url).origin,'https://leura.example');assert.equal(app.health().bot_menu.ready,true);
+});

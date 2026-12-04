@@ -1,0 +1,112 @@
+{
+  "version": "0.15.1",
+  "at": "2026-12-04T13:50:16.356Z",
+  "origin": "https://leura-daksi.onrender.com",
+  "scope": "real public HTTPS and WSS; four isolated dev accounts; automated input, not a device touch test",
+  "checks": [
+    {
+      "catalog": 36,
+      "cases": 6,
+      "publicModes": 6,
+      "payments": false
+    },
+    {
+      "case": "club",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "case": "neon",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "case": "arena",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "case": "titan",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "case": "elite",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "case": "aurora",
+      "idempotent": true,
+      "equipped": true
+    },
+    {
+      "earnedCaseOpened": true,
+      "duplicateReceipt": true
+    },
+    {
+      "twoDisconnected": true,
+      "partialReconnect": true,
+      "sameFrozenTick": true,
+      "remainingGraceDecreased": true,
+      "allFourResumed": true
+    },
+    {
+      "mode": "duo",
+      "fullMatch": true,
+      "score": {
+        "blue": 4,
+        "red": 5
+      },
+      "wallSeconds": 87,
+      "reconnected": true,
+      "oneRecordPerPlayer": true,
+      "recoveredResult": true,
+      "drops": [
+        {
+          "box_id": "club",
+          "source": "match",
+          "guaranteed": false
+        },
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "ranked",
+      "fullMatch": true,
+      "score": {
+        "blue": 5,
+        "red": 1
+      },
+      "wallSeconds": 62,
+      "reconnected": true,
+      "oneRecordPerPlayer": true,
+      "recoveredResult": true,
+      "drops": [
+        null,
+        null
+      ]
+    },
+    {
+      "mode": "ricochet",
+      "serverMapVerified": true,
+      "zeroRP": true,
+      "forfeitDelivered": 2
+    },
+    {
+      "mode": "open_ice",
+      "serverMapVerified": true,
+      "zeroRP": true,
+      "forfeitDelivered": 2
+    },
+    {
+      "mode": "casual_duo",
+      "serverMapVerified": true,
+      "zeroRP": true,
+      "forfeitDelivered": 4
+    }
+  ],
+  "ok": true
+}

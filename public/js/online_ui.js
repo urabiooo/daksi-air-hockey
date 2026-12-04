@@ -364,7 +364,7 @@
     if(name==='cases')loadCases();
   }
   function serviceRow(title,ready,status,copy) {
-    const labels={ready:'готов',polling:'получает команды',last_probe_passed:'проверка пройдена',disabled:'выключено',not_configured:'не настроено',error:'нет связи',retrying:'восстанавливает связь',stale_runtime:'нет свежего сигнала',stale_probe:'проверка устарела',assets_error:'ошибка файлов',api_only:'проверен только API',websocket_error:'ошибка WebSocket',unchecked:'не проверено',stopped:'остановлен',conflict:'конфликт запуска'};
+    const labels={webhook_configured:'адрес подтверждён',webhook_mismatch:'неверный адрес',confirmed:'подтверждена',unconfirmed:'не подтверждена',ready:'готов',polling:'получает команды',last_probe_passed:'проверка пройдена',disabled:'выключено',not_configured:'не настроено',error:'нет связи',retrying:'восстанавливает связь',stale_runtime:'нет свежего сигнала',stale_probe:'проверка устарела',assets_error:'ошибка файлов',api_only:'проверен только API',websocket_error:'ошибка WebSocket',unchecked:'не проверено',stopped:'остановлен',conflict:'конфликт запуска'};
     const failed=['error','assets_error','websocket_error','conflict'].includes(status);
     return `<div class="service-row"><span class="service-dot ${ready?'ready':failed?'error':'pending'}"></span><div><strong>${title} · ${labels[status]||'не проверено'}</strong><small>${escape(copy)}</small></div></div>`;
   }
@@ -374,6 +374,7 @@
     list.innerHTML=(sdk?.expected||sdkReady?serviceRow('Интерфейс Telegram',sdkReady,sdkReady?'ready':'error',sdkReady?'SDK загружен. Авторизацию и покупки подтверждает сервер.':'Не удалось загрузить SDK Telegram. Повтори подключение.'):'')+serviceRow('Игровой сервер',connected,connected?'ready':'error',connected?'Соединение с API установлено. Сетевая физика рассчитывается на сервере.':lastError||'Ожидаем ответ сервера.')+
       serviceRow('Токен бота · Bot API',health?.bot?.ready,health?.bot?.status||'not_configured',health?.bot?.hint||'Токен бота не подключён.')+
       serviceRow('Бот · приём команд',health?.bot_runtime?.ready,health?.bot_runtime?.status||'not_configured',health?.bot_runtime?.hint||'Процесс приёма команд не запущен.')+
+      (health?.bot_menu?serviceRow('Кнопка входа в игру',health.bot_menu.ready,health.bot_menu.status,health.bot_menu.hint):'')+
       serviceRow('Публичный HTTPS',health?.public_https?.ready,health?.public_https?.status||'not_configured',health?.public_https?.hint||'Публичный адрес не настроен. Локальная страница не подтверждает доступ с телефона.')+
       serviceRow('Реальные платежи',false,health?.payments?.enabled?'unchecked':'disabled',health?.payments?.enabled?'Конфигурация включена. Подтверждение покупки выполняется Telegram и сервером.':'Списания и платные подписки выключены.');
     $('#networkHelp').textContent=health?.public_https?.url?'Публичный адрес: '+health.public_https.url:'Локальный запуск подходит для проверки на компьютере. Доступ с телефона и открытие в Telegram проверяются отдельно после настройки HTTPS.';

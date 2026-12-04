@@ -1,5 +1,6 @@
 'use strict';
-const { Client, utils } = require('ssh2');
+const { Client } = require('ssh2');
+const {generateEphemeralKey}=require('./ssh-ephemeral-key');
 const net = require('node:net');
 const { createHash } = require('node:crypto');
 const { PROVIDERS, tunnelAddress } = require('./ssh-tunnel');
@@ -39,7 +40,7 @@ function startNodeTunnel(_unused, target, options = {}) {
     offered = methods;
     if (firstRejection && provider.id === 'serveo' && methods.includes('publickey')) {
       log('Анонимный вход отклонён. Предлагаем временный ключ LEURA.');
-      return { type: 'publickey', username: provider.user, key: utils.generateKeyPairSync('ed25519').private };
+      return { type: 'publickey', username: provider.user, key: generateEphemeralKey().private };
     }
     return false;
   }

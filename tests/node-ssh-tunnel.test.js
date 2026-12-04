@@ -1,8 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {Server,utils}=require('ssh2'),http=require('node:http'),{createHash}=require('node:crypto');
 const {startNodeTunnel}=require('../scripts/node-ssh-tunnel');
+const {generateEphemeralKey}=require('../scripts/ssh-ephemeral-key');
 async function fixture(t,wrong=false,mode="anonymous"){
- const keys=utils.generateKeyPairSync('ed25519');
+ const keys=generateEphemeralKey();
  const fingerprint='SHA256:'+createHash('sha256').update(Buffer.from(keys.public.split(' ')[1],'base64')).digest('base64').replace(/=+$/,'');
  let connection,authenticated=0;
  const server=new Server({hostKeys:[keys.private]},c=>{connection=c;c.on('error',()=>{});c.on('authentication',ctx=>{authenticated++;
@@ -56,4 +57,12 @@ test('localhost.run uses the keyless account and reads its JSON address', async 
  const f = await fixture(t, false, 'localhost');
  assert.equal(await f.tunnel.url, 'https://fixture.lhr.life');
  assert.equal(f.tunnel.browserReviewRequired, false);
+});
+
+test('Ephemeral key rejects malformed library output and fails closed after bounded attempts',()=>{
+ const valid=generateEphemeralKey();let attempts=0;
+ const result=generateEphemeralKey({generateKeyPairSync(){return ++attempts<3?{private:'invalid'}:valid;},parseKey:utils.parseKey});assert.equal(attempts,3);assert.equal(result,valid);
+ attempts=0;assert.throws(()=>generateEphemeralKey({generateKeyPairSync(){attempts++;return {private:'invalid'};},parseKey:utils.parseKey}),{code:'SSH_KEYGEN'});assert.equal(attempts,8);
+ // Verify real signatures rather than accepting an object with the right shape.
+ for(let i=0;i<64;i++){const key=utils.parseKey(generateEphemeralKey().private),data=Buffer.from('LEURA ephemeral fixture');assert.equal(key.verify(data,key.sign(data)),true);}
 });

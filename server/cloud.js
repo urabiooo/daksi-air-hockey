@@ -9,7 +9,9 @@ async function startCloud(input=process.env,deps={}){
  if(!input.TELEGRAM_WEBHOOK_SECRET||input.TELEGRAM_WEBHOOK_SECRET.length<24)throw Error('Добавь TELEGRAM_WEBHOOK_SECRET длиной не менее 24 символов.');
  const publicUrl=input.PUBLIC_URL||input.RENDER_EXTERNAL_URL;
  const url=new URL(publicUrl);if(url.protocol!=='https:')throw Error('PUBLIC_URL должен быть HTTPS.');
- const env={...input,PUBLIC_URL:publicUrl,NODE_ENV:'production',ALLOW_DEV_AUTH:'false',HOST:'0.0.0.0',ENABLE_REAL_PAYMENTS:'false',PAYMENTS_OWNER_APPROVED:'false'};
+ // This entry point serves both the game and API. Do not let a stale preview
+ // MINI_APP_URL send bot users back to an obsolete or blocked frontend.
+ const env={...input,PUBLIC_URL:publicUrl,MINI_APP_URL:publicUrl,NODE_ENV:'production',ALLOW_DEV_AUTH:'false',HOST:'0.0.0.0',ENABLE_REAL_PAYMENTS:'false',PAYMENTS_OWNER_APPROVED:'false'};
  let app,store,server;
  // On a free single-instance host with TCP checks, bind while the old process
  // drains. HTTP readiness stays 503; no simulation or database recovery starts
@@ -30,7 +32,7 @@ async function startCloud(input=process.env,deps={}){
    catch(e){if(!server||e.code!=='LEURA_LEASE_BUSY'||Date.now()>=deadline)throw e;await delay(deps.retryMs??1500,undefined,{signal:deps.signal});}
   }
   server?.removeListener('request',pending);
-  app=createApp({env,store,...(server?{server}:{})});
+  app=createApp({env,store,...(server?{server}:{}),...(deps.telegramCall?{telegramCall:deps.telegramCall}:{})});
   if(!server)await app.listen();
   return app;
  }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await store?.close();throw e;}
