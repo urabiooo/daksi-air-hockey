@@ -1,0 +1,92 @@
+{
+  "at": "2026-12-04T13:59:40.198Z",
+  "version": "0.15.1",
+  "commit": "954e24a9f010f245ebaa99e45b7eff6f263b35c0",
+  "deploy": "dep-dc9cdhtg1s2s73b1g6h0",
+  "origin": "https://leura-daksi.onrender.com",
+  "assetsIdentical": [
+    "js/arena_ui.js",
+    "js/bootstrap.js",
+    "js/camera.js",
+    "js/client_helpers.js",
+    "js/comfort.js",
+    "js/competitive_ui.js",
+    "js/economy.js",
+    "js/game.js",
+    "js/modes.js",
+    "js/online_ui.js",
+    "js/physics.js",
+    "js/practice_socket.js",
+    "js/presentation.js",
+    "js/ranks.js",
+    "js/renderer.js",
+    "js/reward_animation.js",
+    "js/runtime-config.js",
+    "js/social.js",
+    "js/telegram_bridge.js",
+    "js/telegram_identity.js",
+    "js/telegram_loader.js",
+    "style-1.css",
+    "style-2.css",
+    "style-3.css",
+    "style-comfort.css",
+    "style-competitive.css",
+    "style-league.css",
+    "style-match.css",
+    "style-modes.css",
+    "style-telegram.css"
+  ],
+  "ready": {
+    "ok": true,
+    "storage": "postgres"
+  },
+  "health": {
+    "service": "LEURA",
+    "ok": true,
+    "version": "0.15.1",
+    "server": {
+      "ready": true,
+      "status": "ready",
+      "physics": "authoritative-120hz",
+      "active_matches": 0,
+      "queue": 0
+    },
+    "bot": {
+      "configured": true,
+      "ready": true,
+      "status": "last_probe_passed",
+      "hint": "Bot API ответил на getMe. Доставка команд и открытие игры проверяются отдельно.",
+      "checked_at": "2026-12-04T13:58:04.712Z"
+    },
+    "bot_runtime": {
+      "configured": true,
+      "ready": true,
+      "status": "webhook_configured",
+      "hint": "Telegram подтвердил адрес webhook. Получение /start на конкретном устройстве этим не подтверждено.",
+      "checked_at": "2026-12-04T13:58:04.754Z",
+      "pending_updates": 0
+    },
+    "public_https": {
+      "configured": true,
+      "url": "https://leura-daksi.onrender.com",
+      "ready": false,
+      "status": "unchecked",
+      "api_reachable": false,
+      "application_ready": false,
+      "device_verified": false,
+      "hint": "Локальный запуск не подтверждает доступ с телефона. Проверка HTTPS выполняется отдельно."
+    },
+    "payments": {
+      "enabled": false,
+      "status": "disabled"
+    },
+    "dev_auth": false,
+    "bot_menu": {
+      "ready": true,
+      "status": "confirmed",
+      "checked_at": "2026-12-04T13:58:04.814Z",
+      "hint": "Кнопка игры указывает на текущую версию LEURA."
+    }
+  },
+  "deviceVerified": false
+}

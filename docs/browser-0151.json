@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-04",
+  "version": "0.15.1",
+  "browser": "Cloud Chrome",
+  "viewport": {
+    "width": 1363,
+    "height": 936
+  },
+  "checks": [
+    "public page 0.15.1 loaded",
+    "practice start and visible goal",
+    "practice pause at 00:20 then resume at 00:21",
+    "return to lobby",
+    "settings persist after reload",
+    "full example case animation finishes",
+    "instant example finishes",
+    "skip example finishes with same target",
+    "reward centered with zero CSS pixel error",
+    "reward dialog fits with horizontal overflow hidden"
+  ],
+  "performance": {
+    "fpsObserved": [
+      1,
+      6
+    ],
+    "frameP95Ms": 1016.5,
+    "drawMsObserved": [
+      0.2,
+      0.5
+    ],
+    "hardwareInputLatencyVerified": false,
+    "stable60FpsVerified": false
+  },
+  "limits": [
+    "no physical phone",
+    "no Telegram Desktop",
+    "public match and economy tests used WebSockets/API, not browser Telegram authorization",
+    "responsive file harness blocked by browser file URL policy"
+  ]
+}
