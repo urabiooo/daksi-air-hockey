@@ -54,10 +54,8 @@
       previous=null;
       stage.style.animationPlayState=doc.hidden?'paused':'running';
       for(const a of [animation,meter])if(a)doc.hidden?a.pause():a.play();
-      if(animation){
-        if(doc.hidden)stopWatchdog();
-        else startWatchdog();
-      }
+      if(doc.hidden)stopWatchdog();
+      else startWatchdog();
     }
     const observer=host.ResizeObserver?new host.ResizeObserver(resize):null;
     observer?.observe(reel);observer?.observe(tile);

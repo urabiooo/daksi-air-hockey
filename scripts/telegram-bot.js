@@ -55,7 +55,7 @@ function createUpdateProcessor({ botId, username, url, getConnection, checkpoint
     let replied = false;
     if (command) {
       const connection = getConnection ? getConnection() : { url };
-      const room=/^\/start(?:@[a-z0-9_]+)?\s+room_([a-f0-9]{16})$/i.exec(message?.text||'');const target=connection.url?new URL(connection.url):null;if(target&&room)target.searchParams.set('room',room[1]);const menu=botMenu(target?.href||connection.url,command,connection);
+      const room=/^\/start(?:@[a-z0-9_]+)?\s+room_([0-9]{5}|[a-f0-9]{16})$/i.exec(message?.text||'');const target=connection.url?new URL(connection.url):null;if(target&&room)target.searchParams.set('room',room[1]);const menu=botMenu(target?.href||connection.url,command,connection);
       if (statusButton) {
         try { await call('answerCallbackQuery', { callback_query_id: callback.id, text: connection.url ? 'Ссылка на игру готова' : 'Игра ещё подключается' }); }
         catch (error) { if (!(error.telegramCode === 400 && /query is too old|query id is invalid/i.test(error.message))) throw error; }

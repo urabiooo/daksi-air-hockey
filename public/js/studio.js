@@ -1,10 +1,11 @@
 /* The same catalogue swatch is used on the shelf, in the reel and on the receipt. */
 (function (root) {
   'use strict';
-  const models = new Set(['club', 'titan', 'neon', 'elite', 'arena', 'aurora']);
+  const models = new Set(['club', 'titan', 'neon', 'elite', 'arena', 'aurora', 'winter']);
   function model(id) { return models.has(id) ? id : 'club'; }
 
   function itemArt(item) {
+    if(item.type==='surround'){const key=['surround-pines','surround-auroralake','surround-gala'].includes(item.id)?item.id:'surround-club';return '<div class="item-art scene-preview" data-scene="'+key+'" aria-hidden="true"></div>';}
     const type = ['paddle', 'trail', 'arena'].includes(item.type) ? item.type : 'paddle';
     const color = /^#[0-9a-f]{6}$/i.test(item.color) ? item.color : '#81b6ed';
     const rgb = [1,3,5].map(i => parseInt(color.slice(i, i + 2), 16) / 255);

@@ -9,8 +9,8 @@
  };
  maps.orbit_duo={...maps.stadium,id:'orbit_duo',name:'Орбита команд',color:'#29223f',obstacles:[{x:400,y:900,r:65},{x:1000,y:900,r:65}],description:'Командная арена с двумя отбойниками.'};
  const modes={
-  ranked:{id:'ranked',name:'Дуэль',tag:'РЕЙТИНГ · 1 × 1',size:2,ranked:true,map:'classic',description:'Один на один. Поиск 10 секунд, затем соперник-бот по твоему рейтингу.'},
-  duo:{id:'duo',name:'Командный',tag:'РЕЙТИНГ · 2 × 2',size:4,ranked:true,map:'stadium',description:'Два на два. Через 10 секунд свободные места займут боты твоего уровня.'},
+  ranked:{id:'ranked',name:'Дуэль',tag:'РЕЙТИНГ · 1 × 1',size:2,ranked:true,map:'classic',description:'Два игрока. Первый до пяти голов забирает победу.'},
+  duo:{id:'duo',name:'Командный',tag:'РЕЙТИНГ · 2 × 2',size:4,ranked:true,map:'stadium',description:'Две команды. Один держит ворота, второй открывается под передачу.'},
   casual:{id:'casual',name:'Свободная игра',tag:'БЕЗ RP · 1 × 1',size:2,ranked:false,map:'classic',description:'Экспериментируй без риска для рейтинга.'},
   casual_duo:{id:'casual_duo',name:'Командная разминка',tag:'БЕЗ RP · 2 × 2',size:4,ranked:false,map:'stadium',description:'Командная игра и награды без изменения RP.'},
   ricochet:{id:'ricochet',name:'Рикошет',tag:'АРКАДА · 1 × 1',size:2,ranked:false,map:'orbit',description:'Обходи отбойники и забивай неожиданным ударом.'},

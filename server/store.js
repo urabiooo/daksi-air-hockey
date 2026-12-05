@@ -1,5 +1,6 @@
 'use strict';
 const Cup = require('./cup');
+const Season = require('./season-control');
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
@@ -9,11 +10,15 @@ const Modes=require('../public/js/modes');
 const {settlePlayer}=require('./match-rewards');
 const Ranks=require('../public/js/ranks.js');
 const CATALOG=require('../public/js/economy.js').getCatalog();
-const DEFAULTS={paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite'};
+const DEFAULTS={paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite',surround:'surround-club'};
 const BOXES=[{id:'club',name:'Импульс',description:'Одна рулетка — один предмет. Дубликат возвращает 25% цены предмета в лэйрах. Все награды — косметика.',price:250,stars:1,rewards:[{item_id:'trail-photon',probability:.60},{item_id:'arena-dusk',probability:.25},{item_id:'paddle-cryo',probability:.10},{item_id:'paddle-solar',probability:.05}]}];
 BOXES.push({id:'neon',name:'Неон',description:'Следы шайбы. Дубликат: 25% цены предмета.',price:350,stars:1,rewards:[{item_id:'trail-photon',probability:.55},{item_id:'trail-plasma',probability:.35},{item_id:'trail-flare',probability:.10}]},{id:'arena',name:'Арена',description:'Покрытия поля. Только оформление, без преимущества.',price:400,stars:1,rewards:[{item_id:'arena-dusk',probability:.55},{item_id:'arena-frost',probability:.35},{item_id:'arena-circuit',probability:.10}]});
 Object.assign(BOXES[0],{rarity:'Редкий',color:'#89b9e5'});Object.assign(BOXES[1],{rarity:'Эпический',color:'#bb95ef'});Object.assign(BOXES[2],{rarity:'Эпический',color:'#79cbdc'});
 BOXES.push(...[{"id": "titan", "name": "Титан", "rarity": "Редкий", "color": "#7aa9e4", "price": 300, "stars": 1, "description": "Матовые биты новой коллекции. Дубликат возвращает 25% цены.", "rewards": [{"item_id": "paddle-nova", "probability": 0.4}, {"item_id": "paddle-copper", "probability": 0.35}, {"item_id": "paddle-cobalt", "probability": 0.2}, {"item_id": "paddle-eclipse", "probability": 0.05}]}, {"id": "elite", "name": "Элита", "rarity": "Легендарный", "color": "#edc981", "price": 900, "stars": 1, "description": "Коллекции ROYAL, ECLIPSE и AURORA. Все предметы доступны и в магазине.", "rewards": [{"item_id": "paddle-eclipse", "probability": 0.35}, {"item_id": "trail-royal", "probability": 0.3}, {"item_id": "arena-royal", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.1}, {"item_id": "trail-aurora", "probability": 0.05}]}, {"id": "aurora", "name": "Аврора", "rarity": "Мифический", "color": "#b4f7de", "price": 1200, "stars": 1, "description": "Северная палитра: нефрит, прилив и редкое сияние.", "rewards": [{"item_id": "paddle-jade", "probability": 0.3}, {"item_id": "trail-tide", "probability": 0.3}, {"item_id": "arena-aurora", "probability": 0.2}, {"item_id": "paddle-aurora", "probability": 0.15}, {"item_id": "trail-aurora", "probability": 0.05}]}]);
+BOXES.push({id:'winter',name:'Зимний сейф',description:'Коллекция первого сезона',rarity:'Сезонный',color:'#b85b64',price:600,stars:1,rewards:[
+ {item_id:'paddle-ribbon',probability:.31},{item_id:'trail-snow',probability:.25},{item_id:'surround-pines',probability:.20},
+ {item_id:'arena-solstice',probability:.15},{item_id:'surround-auroralake',probability:.07},{item_id:'surround-gala',probability:.02}
+]});
 // Temporary free event. Old receipts and paid invoice products remain immutable.
 for(const box of BOXES)Object.assign(box,{regular_price:box.price,price:0,free:true,description:'Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.'});
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
@@ -77,7 +82,7 @@ function createStore(filename='data/leura.sqlite'){
  function authenticate(token){if(typeof token!=='string'||token.length>150)return null;const s=db.prepare('SELECT user_id FROM sessions WHERE token_hash=? AND expires_at>?').get(hash(token),Date.now());return s?user(s.user_id):null;}
  function audit(actor,action,target,data={}){db.prepare('INSERT INTO audit(actor,action,target,data,created_at) VALUES(?,?,?,?,?)').run(actor,action,target,JSON.stringify(data),Date.now());}
  function idempotent(id,key,request,fn){if(typeof key!=='string'||!/^[A-Za-z0-9_.:-]{8,128}$/.test(key))fail(400,'Нужен корректный Idempotency-Key.','idempotency_required');const digest=hash(JSON.stringify(request));return tx(()=>{const old=db.prepare('SELECT * FROM receipts WHERE user_id=? AND key=?').get(id,key);if(old){if(old.request_hash!==digest)fail(409,'Этот ключ уже использован для другого действия.','idempotency_conflict');return {...JSON.parse(old.response),duplicate_request:true};}const result=fn();db.prepare('INSERT INTO receipts VALUES(?,?,?,?,?)').run(id,key,digest,JSON.stringify(result),Date.now());return result;});}
- function purchase(id,itemId,key){return idempotent(id,key,{action:'purchase',itemId},()=>{const u=user(id),item=CATALOG.find(i=>i.id===itemId);if(!item)fail(404,'Предмет не найден.');if(u.owned.includes(itemId))return {ok:true,already_owned:true,user:u};if(u.balance<item.price)fail(409,'Недостаточно лэйров.','insufficient_funds');u.owned.push(itemId);db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price,JSON.stringify(u.owned),id);audit(id,'purchase',itemId,{spent:item.price});return {ok:true,item,spent:item.price,user:user(id)};});}
+ function purchase(id,itemId,key){return idempotent(id,key,{action:'purchase',itemId},()=>{const u=user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&Season.itemOffer(base,Season.parse(Season.read(db)));if(!item)fail(404,'Предмет не найден.');if(u.owned.includes(itemId))return {ok:true,already_owned:true,user:u};if(!item.for_sale)fail(409,'Продажа этого предмета закрыта.');if(u.balance<item.price)fail(409,'Недостаточно лэйров.','insufficient_funds');u.owned.push(itemId);db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price,JSON.stringify(u.owned),id);audit(id,'purchase',itemId,{spent:item.price});return {ok:true,item,spent:item.price,user:user(id)};});}
  function equip(id,itemId,key){return idempotent(id,key,{action:'equip',itemId},()=>{const u=user(id),item=CATALOG.find(i=>i.id===itemId);if(!item||!u.owned.includes(itemId))fail(409,'Предмет отсутствует в серверной коллекции.');u.equipped[item.type]=itemId;db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(u.equipped),id);audit(id,'equip',itemId);return {ok:true,user:user(id)};});}
  function equipTitle(id,titleId,key){return idempotent(id,key,{action:'title',titleId},()=>{const title=user(id).titles.find(t=>t.id===titleId&&t.unlocked);if(!title)fail(409,'Этот титул ещё не заслужен.','title_locked');db.prepare('UPDATE users SET title_id=? WHERE id=?').run(titleId,id);audit(id,'title',titleId);return {ok:true,user:user(id)};});}
  // Called only within an enclosing transaction: currency purchase or verified payment.
@@ -94,7 +99,7 @@ function createStore(filename='data/leura.sqlite'){
   audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,currency,spent,order_id});return result;
  }
  function openBox(id,boxId,key,useInventory=false){return idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},()=>{
-  const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
+  const box=Season.findBox(boxId,BOXES,Season.parse(Season.read(db)));if(!box)fail(404,'Ящик не найден.');
   if(useInventory){const u=user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
   return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:user(id)};
  });}

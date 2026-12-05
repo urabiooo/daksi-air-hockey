@@ -29,6 +29,78 @@
     {id:'arena-circuit',type:'arena',name:'CIRCUIT / Green',description:'Тёмный зелёный корт для собственной коллекции.',price:850,color:'#183b31',rarity:'Легендарная'}
   ];
   CATALOG.push(...[{"id": "paddle-nova", "type": "paddle", "name": "NOVA / Core", "description": "Розовый титан. Контрастный обод и матовый корпус.", "price": 550, "color": "#fa8fae", "rarity": "Редкая", "collection": "NOVA"}, {"id": "trail-nova", "type": "trail", "name": "NOVA / Flow", "description": "Розовый титан. Короткий аккуратный след без вспышек.", "price": 380, "color": "#fa91cf", "rarity": "Редкая", "collection": "NOVA"}, {"id": "arena-nova", "type": "arena", "name": "NOVA / Court", "description": "Розовый титан. Спокойное покрытие с читаемой разметкой.", "price": 460, "color": "#38253b", "rarity": "Редкая", "collection": "NOVA"}, {"id": "paddle-cobalt", "type": "paddle", "name": "COBALT / Core", "description": "Кобальт. Контрастный обод и матовый корпус.", "price": 700, "color": "#7b9fff", "rarity": "Эпическая", "collection": "COBALT"}, {"id": "trail-cobalt", "type": "trail", "name": "COBALT / Flow", "description": "Кобальт. Короткий аккуратный след без вспышек.", "price": 480, "color": "#6aa6ff", "rarity": "Эпическая", "collection": "COBALT"}, {"id": "arena-cobalt", "type": "arena", "name": "COBALT / Court", "description": "Кобальт. Спокойное покрытие с читаемой разметкой.", "price": 590, "color": "#1b2945", "rarity": "Эпическая", "collection": "COBALT"}, {"id": "paddle-jade", "type": "paddle", "name": "JADE / Core", "description": "Нефрит. Контрастный обод и матовый корпус.", "price": 800, "color": "#75dcb0", "rarity": "Эпическая", "collection": "JADE"}, {"id": "trail-jade", "type": "trail", "name": "JADE / Flow", "description": "Нефрит. Короткий аккуратный след без вспышек.", "price": 560, "color": "#79e2ba", "rarity": "Эпическая", "collection": "JADE"}, {"id": "arena-jade", "type": "arena", "name": "JADE / Court", "description": "Нефрит. Спокойное покрытие с читаемой разметкой.", "price": 680, "color": "#18392f", "rarity": "Эпическая", "collection": "JADE"}, {"id": "paddle-copper", "type": "paddle", "name": "COPPER / Core", "description": "Медная серия. Контрастный обод и матовый корпус.", "price": 600, "color": "#dbac78", "rarity": "Редкая", "collection": "COPPER"}, {"id": "trail-copper", "type": "trail", "name": "COPPER / Flow", "description": "Медная серия. Короткий аккуратный след без вспышек.", "price": 420, "color": "#f6be75", "rarity": "Редкая", "collection": "COPPER"}, {"id": "arena-copper", "type": "arena", "name": "COPPER / Court", "description": "Медная серия. Спокойное покрытие с читаемой разметкой.", "price": 510, "color": "#392c22", "rarity": "Редкая", "collection": "COPPER"}, {"id": "paddle-eclipse", "type": "paddle", "name": "ECLIPSE / Core", "description": "Затмение. Контрастный обод и матовый корпус.", "price": 1100, "color": "#ae98eb", "rarity": "Легендарная", "collection": "ECLIPSE"}, {"id": "trail-eclipse", "type": "trail", "name": "ECLIPSE / Flow", "description": "Затмение. Короткий аккуратный след без вспышек.", "price": 770, "color": "#baa1fc", "rarity": "Легендарная", "collection": "ECLIPSE"}, {"id": "arena-eclipse", "type": "arena", "name": "ECLIPSE / Court", "description": "Затмение. Спокойное покрытие с читаемой разметкой.", "price": 930, "color": "#25213b", "rarity": "Легендарная", "collection": "ECLIPSE"}, {"id": "paddle-tide", "type": "paddle", "name": "TIDE / Core", "description": "Прилив. Контрастный обод и матовый корпус.", "price": 650, "color": "#79e1ed", "rarity": "Редкая", "collection": "TIDE"}, {"id": "trail-tide", "type": "trail", "name": "TIDE / Flow", "description": "Прилив. Короткий аккуратный след без вспышек.", "price": 450, "color": "#8aeaf0", "rarity": "Редкая", "collection": "TIDE"}, {"id": "arena-tide", "type": "arena", "name": "TIDE / Court", "description": "Прилив. Спокойное покрытие с читаемой разметкой.", "price": 550, "color": "#153a3d", "rarity": "Редкая", "collection": "TIDE"}, {"id": "paddle-royal", "type": "paddle", "name": "ROYAL / Core", "description": "Королевская серия. Контрастный обод и матовый корпус.", "price": 1500, "color": "#e4c678", "rarity": "Легендарная", "collection": "ROYAL"}, {"id": "trail-royal", "type": "trail", "name": "ROYAL / Flow", "description": "Королевская серия. Короткий аккуратный след без вспышек.", "price": 1050, "color": "#f5da8f", "rarity": "Легендарная", "collection": "ROYAL"}, {"id": "arena-royal", "type": "arena", "name": "ROYAL / Court", "description": "Королевская серия. Спокойное покрытие с читаемой разметкой.", "price": 1270, "color": "#343025", "rarity": "Легендарная", "collection": "ROYAL"}, {"id": "paddle-aurora", "type": "paddle", "name": "AURORA / Core", "description": "Северное сияние. Контрастный обод и матовый корпус.", "price": 1800, "color": "#b4f7de", "rarity": "Мифическая", "collection": "AURORA"}, {"id": "trail-aurora", "type": "trail", "name": "AURORA / Flow", "description": "Северное сияние. Короткий аккуратный след без вспышек.", "price": 1260, "color": "#b7fae7", "rarity": "Мифическая", "collection": "AURORA"}, {"id": "arena-aurora", "type": "arena", "name": "AURORA / Court", "description": "Северное сияние. Спокойное покрытие с читаемой разметкой.", "price": 1530, "color": "#193236", "rarity": "Мифическая", "collection": "AURORA"}]);
+  CATALOG.push(...[
+  {
+    "id": "surround-club",
+    "type": "surround",
+    "name": "Клубный зал",
+    "description": "Классическое окружение стола.",
+    "price": 0,
+    "color": "#67727c",
+    "rarity": "Базовая",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "surround-pines",
+    "type": "surround",
+    "name": "Еловый двор",
+    "description": "Огни на елях вокруг твоего стола.",
+    "price": 800,
+    "color": "#67b799",
+    "rarity": "Эпическая",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "surround-auroralake",
+    "type": "surround",
+    "name": "Полярное сияние",
+    "description": "Ледяное озеро под зелёным и фиолетовым небом.",
+    "price": 1600,
+    "color": "#9b8dff",
+    "rarity": "Легендарная",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "surround-gala",
+    "type": "surround",
+    "name": "Бальный павильон",
+    "description": "Золочёные арки праздничного турнира.",
+    "price": 2600,
+    "color": "#e9bd71",
+    "rarity": "Мифическая",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "paddle-ribbon",
+    "type": "paddle",
+    "name": "Рубиновая лента",
+    "description": "Рождественский лак и тонкая золотая окантовка.",
+    "price": 450,
+    "color": "#cf4056",
+    "rarity": "Редкая",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "trail-snow",
+    "type": "trail",
+    "name": "Снежная пыль",
+    "description": "Короткий серебристый шлейф на льду.",
+    "price": 500,
+    "color": "#b9e9fb",
+    "rarity": "Редкая",
+    "collection": "Полярная ночь"
+  },
+  {
+    "id": "arena-solstice",
+    "type": "arena",
+    "name": "После полуночи",
+    "description": "Глубокий еловый цвет зимнего корта.",
+    "price": 900,
+    "color": "#276052",
+    "rarity": "Эпическая",
+    "collection": "Полярная ночь"
+  }
+]);
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;
@@ -45,7 +117,7 @@
     if (!['matches','wins','goalsFor','goalsAgainst','xp'].every(key=>integer(raw.stats[key])) || raw.stats.wins>raw.stats.matches || raw.stats.matches!==raw.receipts.length) return null;
     const inventory=[...new Set([...Object.values(DEFAULTS),...raw.inventory.filter(id=>byID.has(id))])];
     const equipped={...DEFAULTS};
-    for (const kind of Object.keys(DEFAULTS)) if (inventory.includes(raw.equipped[kind]) && byID.get(raw.equipped[kind])?.type===kind) equipped[kind]=raw.equipped[kind];
+    for (const kind of [...Object.keys(DEFAULTS),'surround']) if (inventory.includes(raw.equipped[kind]) && byID.get(raw.equipped[kind])?.type===kind) equipped[kind]=raw.equipped[kind];
     const history=raw.history.filter(m=>m && typeof m.id==='string' && raw.receipts.includes(m.id) && typeof m.won==='boolean' && integer(m.scoreFor,5) && integer(m.scoreAgainst,5) && integer(m.reward,80) && Number.isFinite(m.at));
     return {version:VERSION,balance:raw.balance,inventory,equipped,stats:{...raw.stats,level:Math.floor(raw.stats.xp/300)+1},history,receipts:raw.receipts.slice(),day:raw.day,rewardedToday:raw.rewardedToday};
   }

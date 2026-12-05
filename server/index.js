@@ -79,6 +79,9 @@ function createApp(options = {}) {
   const dbPath = options.dbPath || env.DATA_FILE || path.join(__dirname, '../data/leura.sqlite');
   if (env.RENDER && !options.store) throw new Error('Облачный запуск требует DATABASE_URL и npm run start:cloud. SQLite на временном диске запрещён.');
   const store = options.store || createStore(dbPath);
+  const Season=require('./season-control');
+  const loadSeason=async()=>Season.parse(await Season.read(store.db));
+  let ownerTelegram=null;
   const token = env.BOT_TOKEN || '';
   const devEnabled = env.ALLOW_DEV_AUTH !== 'false' && env.NODE_ENV !== 'production';
   const adminIds = new Set((env.ADMIN_TELEGRAM_IDS || '').split(',').map(s => s.trim()).filter(Boolean));
@@ -127,7 +130,7 @@ function createApp(options = {}) {
     '.json': 'application/json'
   };
   function admin(user) {
-    return !!user && !user.dev && adminIds.has(String(user.telegram_id));
+    return !!user && !user.dev && (String(user.telegram_id)===ownerTelegram || adminIds.has(String(user.telegram_id)));
   }
   function publicUser(user) {
     return {
@@ -141,6 +144,7 @@ function createApp(options = {}) {
     const raw = req.headers.authorization || '';
     if (!raw.startsWith('Bearer ')) fail(401, 'Нужно подключить серверный аккаунт.', 'auth_required');
     const user = await store.authenticate(raw.slice(7));
+    if(user && !user.dev && ownerTelegram===null)ownerTelegram=(await store.db.prepare('SELECT value FROM meta WHERE key=?').get('season.owner.telegram'))?.value||null;
     if (!user) fail(401, 'Сессия истекла. Подключись снова.', 'session_expired');
     if (user.banned) fail(403, 'Этот аккаунт заблокирован.', 'banned');
     return user;
@@ -301,14 +305,14 @@ function createApp(options = {}) {
         return json(res,200,health());
       }
       if (route === '/api/health' && req.method === 'GET') return json(res, 200, health());
-      if (route === '/api/shop' && req.method === 'GET') return json(res, 200, {
-        enabled: true,
+      if (route === '/api/shop' && req.method === 'GET') { const live=await loadSeason();return json(res, 200, {
+        club:live,enabled: live.shop,
         payments_enabled: paymentsEnabled,
         modes:Modes.publicModes,maps:Modes.publicMaps,
         matchmaking:{bot_after_seconds:botWaitMs/1000,bot_rating:true,afk_seconds:Activity.LIMIT_MS/1000},
         drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
-        items: CATALOG,
-        boxes: BOXES,
+        items: CATALOG.map(i=>Season.itemOffer(i,live)),
+        boxes: Season.baseBoxes(BOXES,live).map(b=>Season.boxOffer(b,live)).filter(Boolean).sort((a,b)=>Number(b.id==='winter')-Number(a.id==='winter')),
         packs,
         ranks: Ranks.TIERS,
         rating_rules: {
@@ -336,7 +340,7 @@ function createApp(options = {}) {
           short_match_rewards: false
         },
         season: Cup.season()
-      });
+      });}
       if (route === '/api/dev/session' && req.method === 'POST') {
         if (!devEnabled || !LOOPBACK.has(req.socket.remoteAddress) || !['localhost', '127.0.0.1', '[::1]'].includes(new URL('http://' + req.headers.host).hostname) || req.headers['x-forwarded-for'] || req.headers.forwarded) fail(403, 'Тестовый вход доступен только на localhost.', 'dev_auth_disabled');
         if (limited('auth:' + req.socket.remoteAddress, 30)) fail(429, 'Слишком много входов.');
@@ -368,6 +372,7 @@ function createApp(options = {}) {
           username: identity.username,
           photo:identity.photo
         });
+        ownerTelegram=(await store.db.prepare('SELECT value FROM meta WHERE key=?').get('season.owner.telegram'))?.value||null;
         if (user.banned) fail(403, 'Аккаунт заблокирован.', 'banned');
         return json(res, 200, {
           token: await store.session(user.id),
@@ -384,6 +389,7 @@ function createApp(options = {}) {
             season: Cup.season(),
             dev: u.dev
           });
+          if(route==='/api/rooms/status')return json(res,200,friendRooms.view(url.searchParams.get('code'),u));
           if (route === '/api/cup') return json(res, 200, await store.cup(u));
           if (route === '/api/history') return json(res, 200, {
             matches: await store.history(u.id)
@@ -391,6 +397,7 @@ function createApp(options = {}) {
           if (route === '/api/boxes/history') return json(res, 200, {
             history: await store.boxHistory(u.id)
           });
+          if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');return json(res,200,{config:await loadSeason(),items:CATALOG,boxes:BOXES});}
           if (route === '/api/admin/users') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
             return json(res, 200, {
@@ -412,16 +419,22 @@ function createApp(options = {}) {
           if (limited('mutation:' + u.id, 100)) fail(429, 'Слишком много действий.');
           const b = await readBody(req),
             key = req.headers['idempotency-key'];
+          if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');const config=await Season.save(store,u.id,b,CATALOG,BOXES);return json(res,200,{config});}
           if(route==='/api/profile/privacy')return json(res,200,{user:publicUser(await store.setPrivacy(u.id,b.hide_photo))});
           if(route==='/api/rooms'){
             if(limited('room:'+u.id,5))fail(429,'Слишком много комнат. Подожди минуту.');
-            const mode=b.mode==='friend_duo'?'friend_duo':'friend';const code=friendRooms.create([u.id],u.dev,mode);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
+            const mode=b.mode==='friend_duo'?'friend_duo':'friend';if(!(await loadSeason()).friends)fail(409,'Комнаты временно закрыты.');const code=friendRooms.create([u.id],u.dev,mode,b.lobby===true?u:null);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
           }
-          if(route==='/api/rooms/join')return json(res,200,{code:friendRooms.join(b.code,u),mode:friendRooms.get(b.code)?.mode||'friend'});
+          if(route==='/api/rooms/join'){
+            if(limited('join:'+u.id,14))fail(429,'Слишком много попыток. Подожди минуту.');
+            const code=friendRooms.join(b.code,u);return json(res,200,friendRooms.view(code,u));
+          }
+          if(['/api/rooms/ready','/api/rooms/start','/api/rooms/leave'].includes(route))return json(res,200,friendRooms.act(b.code,u,route.split('/').pop(),b.ready));
           if (route === '/api/ws-ticket') {
             const ticket = randomBytes(24).toString('base64url');
             if (b.resume_match_id !== undefined && (typeof b.resume_match_id !== 'string' || b.resume_match_id.length > 80)) fail(400, 'Некорректный ID матча.');
             if(b.room_code&&!friendRooms.allowed(b.room_code,u.id))fail(403,'Сначала войди в комнату.');
+            if(b.room_code&&friendRooms.get(b.room_code)?.owner&&!friendRooms.get(b.room_code).started)fail(409,'Капитан ещё не начал матч.');
             const mode=b.room_code?friendRooms.get(b.room_code)?.mode:Modes.canonical(b.mode||'ranked');
             if(!Modes.modes[mode]||Modes.get(mode).friendly&&!b.room_code)fail(400,'Выбери доступный режим.');
             tickets.set(ticket, {
@@ -607,7 +620,7 @@ function createApp(options = {}) {
         let url;
         try {
           url = new URL(env.MINI_APP_URL||publicUrl);
-          const invitation=String(update.message?.text||'').match(/^\/start(?:@\w+)? room_([a-f0-9]{16})$/);if(invitation)url.searchParams.set('room',invitation[1]);
+          const invitation=String(update.message?.text||'').match(/^\/start(?:@\w+)? room_([0-9]{5}|[a-f0-9]{16})$/);if(invitation)url.searchParams.set('room',invitation[1]);
           if (url.protocol !== 'https:' || url.username || url.password) throw Error();
         } catch {
           fail(503, 'Публичный HTTPS-адрес Mini App не настроен.');
@@ -902,7 +915,7 @@ function createApp(options = {}) {
         // For four independent queued players, strongest + weakest face the middle pair.
         if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
-        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level}];}));
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround}];}));
         const room = {
             id,
             ids: group.filter(s=>!s.isBot).map(s=>s.id),roster,mode:rule.id,bots,think:MatchBots.controller(bots),
@@ -1060,7 +1073,8 @@ function createApp(options = {}) {
         background(endRoom(room,both?'draw':inactive[0].side==='blue'?'red':'blue',both?'double_afk':'afk',room.afkIds[0]));continue;
       }
       if (now - room.lastSnapshot >= 1000 / 30) {
-        room.lastSnapshot = now;
+        // Keep the 30 Hz deadline aligned even when the 8 ms timer wakes late. Send at most one current state.
+        room.lastSnapshot = now - (now - room.lastSnapshot) % (1000 / 30);
         for (const id of room.ids) {
           const slot = slots.get(id);
           safeSend(slot?.ws, clientSnapshot(room, slot.player||slot.side));

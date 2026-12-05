@@ -14,13 +14,14 @@
 const C = Object.freeze({
   width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
   goalLeft: 335, goalRight: 665, puckRadius: 44, malletRadius: 74, postRadius: 18,
-  tickRate: 120, substeps: 4, puckMaxSpeed: 1900, malletMaxSpeed: 2800,
-  serveSpeedY: 650, serveSpeedX: 290, serveSpreadX: 150,
+  tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
+  serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
 });
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
-const keys=m=>Modes.slots(m.size||2);
+const singles=Object.freeze(Modes.slots(2)),doubles=Object.freeze(Modes.slots(4));
+const keys=m=>m.size===4?doubles:singles;
 const posts=m=>{const c=board(m);return [[c.goalLeft,c.top],[c.goalRight,c.top],[c.goalLeft,c.bottom],[c.goalRight,c.bottom]];};
 function resetMallets(m){const c=board(m);for(const [i,key] of keys(m).entries()){const x=m.size===4?c.width*(i<2?.32:.68):c.width/2,y=Modes.team(key)==='blue'?c.height-330:330;m[key]={...mallet(x,y),seq:m[key]?.seq||0};}}
 
@@ -96,8 +97,8 @@ function moveMallet(p, dt) {
 }
 
 function movePlayers(m,dt){
+  if(m.size!==4){moveMallet(m.blue,dt);moveMallet(m.red,dt);return;}
   const before={};for(const key of keys(m)){before[key]={x:m[key].x,y:m[key].y};moveMallet(m[key],dt);}
-  if(m.size!==4)return;
   const c=board(m),r=C.malletRadius;
   for(const side of ['blue','red']){const a=m[side],b=m[side+'2'];
     for(let pass=0;pass<3;pass++){
@@ -111,8 +112,9 @@ function movePlayers(m,dt){
 
 function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
-  const distance = Math.hypot(dx, dy), minimum = C.puckRadius + r;
-  if (distance >= minimum) return;
+  const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
+  if(squared>=minimum*minimum)return;
+  const distance=Math.sqrt(squared);
   // Exactly coincident circles use an incoming-velocity normal, then a fixed
   // vertical normal. Never divide by zero or choose a random separation.
   const relativeX = puck.vx - vx, relativeY = puck.vy - vy;
@@ -123,7 +125,9 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
   puck.y = y + ny * (minimum + 0.001);
   const normalVelocity = relativeX * nx + relativeY * ny;
   if (normalVelocity < 0) {
-    const impulse = (1 + restitution) * normalVelocity;
+    // A quick hand generates a controlled shot. A stationary block still reflects the puck.
+    const paddleTransfer = r === C.malletRadius ? Math.max(0, vx*nx + vy*ny) * .72 : 0;
+    const impulse = Math.min(0, (1 + restitution) * normalVelocity + paddleTransfer);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
   }
@@ -139,7 +143,7 @@ function walls(m) {
     if (p.y < c.top + r) { p.y = c.top + r; if (p.vy < 0) { impact(m, p.x, c.top, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
     if (p.y > c.bottom - r) { p.y = c.bottom - r; if (p.vy > 0) { impact(m, p.x, c.bottom, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
   }
-  for (const [x, y] of posts(m)) collideCircle(m, x, y, C.postRadius);
+  if(p.y<c.top+r+C.postRadius||p.y>c.bottom-r-C.postRadius){for(const [x,y] of posts(m))collideCircle(m,x,y,C.postRadius);}
   for(const o of c.obstacles)collideCircle(m,o.x,o.y,o.r);
   // The next substep always begins in bounds, even if a mallet squeezed the
   // puck against a side rail. Resolving a wall must never add kinetic energy.
@@ -152,7 +156,9 @@ function resolvePin(m, previous) {
   // closest point satisfying ALL contact constraints, rather than fighting the
   // rail with the same correction each substep. This path runs only on overlap.
   const c=board(m),p = m.puck, hitRadius = C.malletRadius + C.puckRadius;
-  if (keys(m).every(key=>Math.hypot(p.x-m[key].x,p.y-m[key].y)>=hitRadius-1e-6)) return;
+  let pinned=false;const threshold=(hitRadius-1e-6)**2;
+  for(const key of keys(m)){const dx=p.x-m[key].x,dy=p.y-m[key].y;if(dx*dx+dy*dy<threshold){pinned=true;break;}}
+  if(!pinned)return;
   const circles = [
     ...keys(m).map(key=>({x:m[key].x,y:m[key].y,r:hitRadius+.02})),
     ...posts(m).map(([x,y])=>({x,y,r:C.postRadius+C.puckRadius+.02})),

@@ -79,7 +79,7 @@ test('Drop tier bounds, pity guarantee and teammate exit protection are explicit
  assert.equal(settlePlayer(base).record.drop.box_id,'elite');assert.equal(settlePlayer({...base,result:{...base.result,elapsed:20}}).record.drop,null);
  const loss={...base,result:{winner:'red',reason:'forfeit',elapsed:4,leaver:'ally',score:{blue:0,red:0}}};assert(settlePlayer(loss).record.delta>=-5);assert.equal(settlePlayer({...loss,result:{...loss.result,leaver:'a'}}).record.delta,-9);
  for(const box of BOXES){assert(Math.abs(box.rewards.reduce((n,x)=>n+x.probability,0)-1)<1e-9);assert(box.rewards.every(r=>CATALOG.some(i=>i.id===r.item_id)));}
- assert.equal(new Set(CATALOG.map(i=>i.id)).size,36);
+ assert.equal(new Set(CATALOG.map(i=>i.id)).size,CATALOG.length);assert.equal(CATALOG.filter(i=>i.collection!=='Полярная ночь').length,36);
 });
 
 test('2v2 partial reconnect keeps everyone informed, freezes physics and preserves cumulative offline allowance',async t=>{

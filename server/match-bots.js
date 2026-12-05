@@ -10,9 +10,12 @@ function profile(matchId, slot, rating) {
   const rank = Ranks.rank(rating);
   const skill = Math.min(1, (rank.tierIndex + (rank.division - 1) / rank.stages) / 9);
   const level = Math.min(10, rank.tierIndex + 1);
-  return {id:`bot_${matchId}_${slot}`,is_bot:true,name:`DAKSI AI ${slot.endsWith('2')?'II':'I'}`,
-    rating,...rank,bot_level:level,title:`БОТ · уровень ${level}`,titleColor:'#89b9e5',avatar_url:'',
-    ai:{skill,reactionTicks:Math.round(20-15*skill),speed:780+1050*skill,error:65*(1-skill)+6}};
+  const names=['Иней','Сапсан','Гранат','Вега','Сириус','Комета','Атлас','Шторм','Янтарь','Маяк','Оникс','Риф'];
+  const hash=Array.from(matchId).reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,0);
+  const name=names[(hash+['blue','red','blue2','red2'].indexOf(slot)*3)%names.length];
+  return {id:`bot_${matchId}_${slot}`,is_bot:true,name,
+    rating,...rank,bot_level:level,title:level>6?'Мастер борта':level>3?'В игре':'Первый лёд',titleColor:'#89b9e5',avatar_url:'',
+    ai:{skill,reactionTicks:Math.round(46-39*skill),speed:400+1190*skill,error:122*(1-skill)+9}};
 }
 function controller(bots) {
   const states = new Map();

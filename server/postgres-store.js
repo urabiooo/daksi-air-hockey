@@ -1,5 +1,6 @@
 'use strict';
 const Cup = require('./cup');
+const Season = require('./season-control');
 
 // PostgreSQL implementation of the same LEURA economy rules as store.js.
 const {
@@ -142,13 +143,14 @@ async function createPostgresStore(options = {}) {
       itemId
     }, async () => {
       const u = await user(id),
-        item = CATALOG.find(i => i.id === itemId);
+        base = CATALOG.find(i => i.id === itemId), item = base && Season.itemOffer(base,Season.parse(await Season.read(db)));
       if (!item) fail(404, 'Предмет не найден.');
       if (u.owned.includes(itemId)) return {
         ok: true,
         already_owned: true,
         user: u
       };
+      if (!item.for_sale) fail(409,'Продажа этого предмета закрыта.');
       if (u.balance < item.price) fail(409, 'Недостаточно лэйров.', 'insufficient_funds');
       u.owned.push(itemId);
       await db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price, JSON.stringify(u.owned), id);
@@ -237,7 +239,7 @@ async function createPostgresStore(options = {}) {
     return result;
   }
  async function openBox(id,boxId,key,useInventory=false){return await idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},async ()=>{
-  const box=BOXES.find(b=>b.id===boxId);if(!box)fail(404,'Ящик не найден.');
+  const box=Season.findBox(boxId,BOXES,Season.parse(await Season.read(db)));if(!box)fail(404,'Ящик не найден.');
   if(useInventory){const u=await user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
   return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:await user(id)};
  });}

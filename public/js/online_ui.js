@@ -10,7 +10,7 @@
   const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
   const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
-  const types = {paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
+  const types = {paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА',surround:'ОКРУЖЕНИЕ'};
   const receiptCost=r=>r.currency==='promo'?'Бесплатное открытие':r.currency==='reward'?'Заработанный кейс · бесплатно':Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
   const rarityColor=item=>({'Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
@@ -194,10 +194,11 @@
   }
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   const art = window.LeuraStudio.itemArt;
-  let selectedBox = 'club';
-  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>(type==='all'||i.type===type)&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
+  let selectedBox = 'winter';
+  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.for_sale!==false&&(type==='all'||i.type===type)&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
   // The same physical case appears on the shelf and in the opening chamber.
   function caseArt(id) {
+    if(id==='winter')return '<div class="winter-chest" aria-hidden="true"><i></i><b></b><em></em></div>';
     return '<div class="stage-model" data-case-model="'+window.LeuraStudio.model(id)+'" aria-hidden="true">' +
       '<i class="case-body"></i><i class="case-light"></i><i class="case-lid"></i></div>';
   }
@@ -214,7 +215,7 @@
     selectedBox = box.id;
     selector.innerHTML = boxes.map(b =>
       '<button class="case-chip" data-pick-case="'+escape(b.id)+'" aria-pressed="'+(b.id === selectedBox)+'">' +
-      '<i aria-hidden="true" data-case-model="'+window.LeuraStudio.model(b.id)+'"></i><span>'+escape(b.name)+'</span></button>'
+      '<i aria-hidden="true" data-case-model="'+window.LeuraStudio.model(b.model||b.id)+'"></i><span>'+escape(b.name)+'</span></button>'
     ).join('');
     const inventory = me?.stats?.cases?.[box.id] || 0;
     const isFree = box.free || inventory > 0;
@@ -233,7 +234,7 @@
       typeof window.Telegram?.WebApp?.openInvoice !== 'function' || activeInvoices.has('box:'+box.id);
     const stars = box.free ? '' : '<button class="stars-box-button" data-buy-box="'+escape(box.id)+'" '+
       (starsDisabled ? 'disabled' : '')+'>★ '+num(box.stars)+' Stars</button>';
-    grid.innerHTML = `<article class="case-card studio-case" data-case="${escape(box.id)}" data-case-model="${window.LeuraStudio.model(box.id)}">
+    grid.innerHTML = `<article class="case-card studio-case" data-case="${escape(box.id)}" data-case-model="${window.LeuraStudio.model(box.model||box.id)}">
       <div class="case-poster"><div class="case-photograph" aria-hidden="true"></div>
         <div class="case-caption"><span>${escape(box.rarity || 'Редкий')} кейс</span><h3>${escape(box.name)}</h3></div>
       </div>
@@ -247,11 +248,13 @@
   }
 
   function showCaseStage(box, pending) {
-    const modal=$('#rewardModal'), stage=$('#caseOpeningStage');
+    const modal=$('#rewardModal');let stage=$('#caseOpeningStage');
     modal.dataset.phase=pending?'waiting':'rolling';
     modal.style.setProperty('--case-color',safeColor(box?.color));
-    stage.innerHTML=caseArt(box?.id);
-    modal.dataset.caseModel=window.LeuraStudio.model(box?.id);
+    // A distinct stage for each roll resets filled CSS / Web Animations in embedded WebViews.
+    const next=stage.cloneNode(false);stage.replaceWith(next);stage=next;
+    stage.innerHTML=caseArt(box?.model||box?.id);$('#rewardAgain').hidden=true;
+    modal.dataset.caseModel=window.LeuraStudio.model(box?.model||box?.id);
     $('#rewardProduct').hidden=true;
     stage.hidden=false;
     stage.classList.remove('opened');
@@ -272,11 +275,12 @@
 
   function renderShop() {
     if (!catalog) return;
+    window.LeuraSeason?.apply(catalog.club);
     const owned = me?.owned || me?.inventory || [];
-    const visibleItems=filteredItems();if($('#catalogCount'))$('#catalogCount').textContent=visibleItems.length+' / '+catalog.items.length+' предметов';
+    const visibleItems=filteredItems().sort((a,b)=>Number(b.collection==='Полярная ночь')-Number(a.collection==='Полярная ночь'));if($('#catalogCount'))$('#catalogCount').textContent=visibleItems.length+' / '+catalog.items.length+' предметов';
     $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
       const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
-      return `<article class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)}">${art(item)}<div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':'Купить'}</button></div></article>`;
+      return `<article class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':'Купить'}</button></div></article>`;
     }).join('') || '<div class="empty-state">Каталог ещё не опубликован.</div>';
     if ($('#onlineCollectionGrid')) {
       const cards=catalog.items.filter(i=>owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" style="--item-color:${safeColor(item.color)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p>${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
@@ -413,7 +417,10 @@
       rewardRequestPending=false;
       if(!isCase)closeModal('onlinePurchaseModal');
       pendingPurchase=null;
-      await operation.onSuccess?.(result);
+      if(isCase){
+        // The receipt ends this purchase. A later opening has its own lock.
+        void operation.onSuccess?.(result).catch(()=>{rewardFinish?.();rewardBusy=false;$('#rewardClose').disabled=false;notify('Награда сохранена. Её можно посмотреть в истории.');});
+      }else await operation.onSuccess?.(result);
     } catch(error) {
       rewardRequestPending=false;
       if(isCase){
@@ -438,7 +445,7 @@
     showPurchase({title:item.name,copy:`${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
   }
   function openBox(id) {
-    if(!me||rewardBusy)return;
+    if(!me||rewardBusy||purchaseBusy||rewardRequestPending)return;
     const box=catalog?.boxes?.find(b=>b.id===id);if(!box)return;
     const owned=!box.free&&me.stats?.cases?.[id]>0;
     showPurchase({title:'Открыть '+box.name+'?',copy:box.free?'Бесплатное открытие. Косметика сохранится в коллекции; дубликат не даёт лэйров. Заработанные кейсы не расходуются.':owned?'Кейс заработан в матче. Лэйры не списываются. Возможные награды и вероятности — на карточке.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned},button:box.free?'Открыть бесплатно':owned?'Открыть заработанный кейс':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result)});
@@ -475,8 +482,8 @@
         $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${String(result.id).slice(0,8)}`;
         const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=!preview&&(me?.owned||[]).includes(result.item.id);
         if(preview){$('#rewardCopy').textContent='Предпросмотр. Открой кейс в аккаунте, чтобы добавить выпавший предмет в коллекцию.';$('#rewardReceipt').textContent='ПРЕДПРОСМОТР · '+(box?.name||'LEURA');}
-        $('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
-        if(!replay)window.DaksiArena?.onReward?.();$('#rewardClose').focus();resolve();}
+        $('#rewardAgain').hidden=preview||!box?.free||!me;$('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
+        resolve();$('#rewardClose').focus();if(!replay){try{window.DaksiArena?.onReward?.();}catch{}}}
       rewardAnimation=window.LeuraRewardAnimation.create({reel,track,tile,progress:$('#rewardProgress'),stage:$('#caseOpeningStage'),duration,onFinish:finish});
       rewardFinish=rewardBusy?()=>rewardAnimation?.finish():null;
     });
@@ -486,6 +493,10 @@
       void loadCases();
     }
   }
+  $('#rewardAgain').addEventListener('click',()=>{
+    const id=shownReward?.box_id;if(!id||rewardBusy||purchaseBusy||rewardRequestPending)return;
+    $('#rewardAgain').disabled=true;try{closeModal('rewardModal');openBox(id);if(pendingPurchase)void confirmPurchase();}finally{$('#rewardAgain').disabled=false;}
+  });
   async function equipReward(){
     const result=shownReward,button=$('#rewardEquip');if(!result||rewardBusy||button.disabled)return;
     button.disabled=true;button.textContent='СОХРАНЯЕМ…';

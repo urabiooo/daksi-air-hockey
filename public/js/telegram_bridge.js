@@ -50,8 +50,8 @@
     }
     function applyColors(){
       if(!tg||destroyed)return;
-      if(supports('setHeaderColor','6.1'))safe(()=>tg.setHeaderColor(versionAtLeast(tg,'6.9')?(playing?'#192221':'#efece5'):'bg_color'));
-      if(supports('setBackgroundColor','6.1'))safe(()=>tg.setBackgroundColor(playing?'#192221':'#efece5'));
+      if(supports('setHeaderColor','6.1'))safe(()=>tg.setHeaderColor(versionAtLeast(tg,'6.9')?(playing?'#192221':doc?.documentElement?.dataset?.theme==='black'?'#0b0e10':'#efece5'):'bg_color'));
+      if(supports('setBackgroundColor','6.1'))safe(()=>tg.setBackgroundColor(playing?'#192221':doc?.documentElement?.dataset?.theme==='black'?'#0b0e10':'#efece5'));
       if(supports('setBottomBarColor','7.10'))safe(()=>tg.setBottomBarColor('#161b1a'));
     }
     function invokeBack(){if(!destroyed&&back)safe(back);}
@@ -117,14 +117,14 @@
       safe(()=>tg.BackButton?.onClick?.(invokeBack));setBack(back);setPlaying(playing);syncViewport();emitVisibility();
     }
     safe(()=>win.addEventListener?.('resize',syncViewport));safe(()=>win.visualViewport?.addEventListener?.('resize',syncViewport));
-    safe(()=>win.addEventListener?.('leura:telegram-ready',attach));safe(()=>doc?.addEventListener?.('visibilitychange',emitVisibility));safe(()=>doc?.addEventListener?.('fullscreenchange',fullscreenChanged));
+    safe(()=>win.addEventListener?.('leura:settings',applyColors));safe(()=>win.addEventListener?.('leura:telegram-ready',attach));safe(()=>doc?.addEventListener?.('visibilitychange',emitVisibility));safe(()=>doc?.addEventListener?.('fullscreenchange',fullscreenChanged));
     const api={
       get enabled(){return !!tg;},get userHint(){return hint(tg);},setBack,setPlaying,haptic,toggleFullscreen,onVisibility,
       state(){return {...state,safeInsets:{...state.safeInsets}};},
       destroy(){
         if(destroyed)return;setBack(null);setPlaying(false);finishFullscreen(new Error('Переключение полного экрана отменено.'));destroyed=true;
         safe(()=>tg?.BackButton?.offClick?.(invokeBack));for(const [event,handler]of subscriptions)safe(()=>tg?.offEvent?.(event,handler));subscriptions.length=0;
-        safe(()=>win.removeEventListener?.('resize',syncViewport));safe(()=>win.visualViewport?.removeEventListener?.('resize',syncViewport));safe(()=>win.removeEventListener?.('leura:telegram-ready',attach));safe(()=>doc?.removeEventListener?.('visibilitychange',emitVisibility));safe(()=>doc?.removeEventListener?.('fullscreenchange',fullscreenChanged));visibilityListeners.clear();
+        safe(()=>win.removeEventListener?.('resize',syncViewport));safe(()=>win.visualViewport?.removeEventListener?.('resize',syncViewport));safe(()=>win.removeEventListener?.('leura:settings',applyColors));safe(()=>win.removeEventListener?.('leura:telegram-ready',attach));safe(()=>doc?.removeEventListener?.('visibilitychange',emitVisibility));safe(()=>doc?.removeEventListener?.('fullscreenchange',fullscreenChanged));visibilityListeners.clear();
       }
     };
     attach();syncViewport();emitVisibility();return api;

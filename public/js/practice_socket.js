@@ -36,7 +36,7 @@
       return lo + (folded > span ? span * 2 - folded : folded);
     }
     function think(m) {
-      const reactionTicks = difficulty === 'easy' ? 14 : difficulty === 'hard' ? 5 : 8;
+      const reactionTicks = difficulty === 'easy' ? 47 : difficulty === 'hard' ? 7 : 22;
       const p = m.puck, b = m.red;
       if(drill)return;
       if (m.tick % reactionTicks === 0) {
@@ -47,16 +47,16 @@
           targetX = p.x;
           targetY = p.y < b.y + 65 ? Math.max(165, p.y - 112) : Math.min(710, p.y + 36);
         } else if (p.vy < -40) {
-          const horizon = clamp((330 - p.y) / p.vy, 0, 0.75);
+          const horizon = clamp((330 - p.y) / p.vy, 0, difficulty === 'easy' ? .10 : difficulty === 'hard' ? .8 : .4);
           targetX = predictRailX(p.x + p.vx * horizon);
         }
-        const error = difficulty === 'easy' ? 44 : difficulty === 'hard' ? 7 : 22;
+        const error = difficulty === 'easy' ? 137 : difficulty === 'hard' ? 12 : 56;
         targetX += Math.sin(m.tick * 0.047 + botSeed * 0.71) * error;
         botTarget = { x: targetX, y: targetY };
       }
       // Planning reacts at a human-scale interval; motion is continuous at the
       // fixed simulation rate rather than jumping on each planning update.
-      const maxTravel = (difficulty === 'easy' ? 820 : difficulty === 'hard' ? 1500 : 1150) / C.tickRate;
+      const maxTravel = (difficulty === 'easy' ? 390 : difficulty === 'hard' ? 1370 : 825) / C.tickRate;
       const dx = botTarget.x - b.x, dy = botTarget.y - b.y, distance = Math.hypot(dx, dy);
       const k = distance > maxTravel ? maxTravel / distance : 1;
       physics.input(m, 'red', { seq: ++botSequence, x: b.x + dx * k, y: b.y + dy * k });

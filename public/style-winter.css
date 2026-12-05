@@ -1,0 +1,190 @@
+/* Season 01 – Polar Night. The rink surface and its surroundings are independent. */
+body.circuit {--berry:#a82943;--mint:#bfe8c8;--brass:#e3c48a}
+html[data-theme=black] body.circuit {
+ --chalk:#0b0e10;--white:#171c20;--ink:#f2f2ec;--secondary:#bcc2c0;--seam:#353c40;--night:#080b0d;
+ --signal:#e06277;--sec-panel:#171c20;--sec-floor:#101517;--sec-line:#354044;--sec-ice:#abc7e8;--sec-mist:#ccd3d2;--muted:#b0b8b8;--focus:#f5d48f;
+}
+.circuit .club-feature {border-color:var(--seam);border-radius:16px}
+.circuit .race-poster {isolation:isolate;background:#0c191a}
+.circuit .race-poster:before {background:linear-gradient(85deg,#041214eb 0%,#041414ad 21%,transparent 66%),linear-gradient(0deg,#04101488,transparent 25%)}
+.circuit .club-feature-photo {object-position:56% 58%}
+.circuit #chosenMap,.circuit .poster-rule {color:#e5e8de}
+.circuit #clubModeTitle {color:#fff6df;text-shadow:0 1px 6px #0003;letter-spacing:-.066em}
+.circuit .season-stamp {margin:0 0 clamp(14px,2.8vw,42px);display:flex;align-items:center;gap:9px;color:#f1d49b;line-height:1.05}
+.season-stamp span {white-space:nowrap;border:1px solid #dfbf798f;padding:5px 7px;border-radius:3px;font-size:9px;letter-spacing:.12em;font-weight:680}
+.season-stamp b {font-size:clamp(12px,1.05vw,16px);font-weight:580;letter-spacing:.015em}
+.circuit .poster-format {background:#152025c9;color:#e3e8e4;min-height:22px;padding:3px 6px}
+.circuit .poster-format:before {background:#dfb36e}
+.circuit .club-play,.circuit .club-telegram-play {background:#c7e9cb;border-color:#bcd7bc;color:#112e20}
+.circuit .club-play svg,.circuit .club-telegram-play svg {color:#245d3c}
+.circuit .club-play small {color:#395b47}
+.circuit .club-play:hover,.circuit .club-telegram-play:hover {background:#e0f5d5}
+.circuit .club-practice {color:var(--ink);background:var(--chalk);border-color:var(--seam)}
+.circuit .club-practice small,.circuit #modeRules {color:var(--secondary)}
+.circuit .club-secondary .club-supply {background:linear-gradient(115deg,#3c1720,#291a1b 64%,#211f1c);color:#fff2dd;border:1px solid #795347;isolation:isolate}
+.circuit .club-supply img {top:0;right:-3%;width:61%;height:100%;object-fit:cover;object-position:50% 72%;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+.circuit .club-shortcut .shortcut-copy {z-index:2;max-width:72%}
+.circuit .club-secondary .club-friend {background:linear-gradient(120deg,#16312d,#22483f 80%);color:#f1f3dd;border:1px solid #3c6056}
+.circuit .club-secondary .shortcut-copy small {color:#e5d6c7}
+.circuit .club-friend .duo-art {filter:saturate(.65) hue-rotate(34deg);opacity:.78}
+.circuit .club-feature,.circuit .club-shortcut {box-shadow:0 4px 16px #00000013}
+.circuit .arena-footer {justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.queue-rules {max-width:52ch;font-size:12px;color:var(--secondary)}.queue-rules summary{cursor:pointer;min-height:40px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+#seasonLinks:not([hidden]) {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}
+.season-link {background:var(--white);color:var(--ink);border:1px solid var(--seam);padding:9px 16px;border-radius:100px;min-height:44px}
+html[data-season=aurora] .race-poster,html[data-season=gala] .race-poster,html[data-season=club] .race-poster {background-position:center;background-size:cover}
+html[data-season=aurora] .race-poster {background-image:url('assets/winter/auroralake.webp')}
+html[data-season=gala] .race-poster {background-image:url('assets/winter/gala.webp')}
+html[data-season=club] .race-poster {background-image:url('assets/studio/arena-poster.webp')}
+html:is([data-season=aurora],[data-season=gala],[data-season=club]) .club-feature-photo {visibility:hidden}
+html[data-theme=black] .circuit .arena-wordmark,html[data-theme=black] .club-mobile-brand {color:#fff9e9}
+html[data-theme=black] .circuit :is(.arena-sidebar,.arena-nav) {background:#080b0e;border-color:#2f383a}
+html[data-theme=black] .circuit :is(.club-mode-picker,.club-rank-shortcut,.club-mode,.club-drill-grid button,.club-picker-value,.drill-list button) {background:#151b1e;color:#f1f1e9;border-color:#384347}
+html[data-theme=black] .circuit .club-mode.selected {background:#20372e;border-color:#9cc9a7}
+html[data-theme=black] .circuit .club-mode :is(b,small,span:not(.club-map)),html[data-theme=black] .circuit .club-rank-copy :is(b,small),html[data-theme=black] .circuit .club-drill-grid button :is(b,small) {color:#d6dbd8}
+html[data-theme=black] .circuit :is(.network-pill,.network-pill.is-online){color:#94d1a6}
+html[data-theme=black] .circuit .network-pill.is-offline{color:#f2c594}
+html[data-theme=black] .circuit :is(.settings-card,.purchase-dialog,.network-dialog,.reward-dialog,.result-card,.trophy-shelf,.season-rewards,.achievement,.stat-cell,.profile-account,.admin-toolbar,.admin-card,.history-card,.catalog-toolbar,.case-equipment,.arena-view .empty-state,.service-row,.supply-panel .case-chip,.settings-group) {color:#e8ece7;background:#171d20;border-color:#394548}
+html[data-theme=black] .circuit :is(.settings-card,.purchase-dialog,.network-dialog,.result-card,.reward-dialog,.season-rewards,.profile-account,.achievement,.stat-cell,.leaderboard-card,.case-equipment,.catalog-toolbar,.case-selector,.service-list) :is(p,small,label,summary,h2,h3,h4,b,strong,em){color:#dce4df}
+html[data-theme=black] .circuit #home :is(.settings-group,.case-odds,.owned-case-count,.case-heading,.case-history-row,.case-preview,.case-reward-note,.rating-history-row,.profile-cover,.gear-group,.account-notice,.gift-panel,.data-panel,.ladder-card,.ladder-scroll,.league-card,.admin-toolbar,.stat-cell,.profile-stats,.rating-table,.admin-table,.rating-hero,.section-card,.admin-row,.season-card) {background:#171d20;color:#dce4df;border-color:#3c4747}
+html[data-theme=black] .circuit #home :is(.case-preview,.case-chip,.owned-case-count,.case-heading,.case-history-row,.case-odds,.gift-panel,.ladder-card,.profile-account,.league-card,.section-card,.leader-row,.stat-cell,.season-card,.rank-detail,.account-notice,.catalog-toolbar) :is(b,small,span,p,label,h2,h3,h4,strong) {color:#dce4df}
+html[data-theme=black] .circuit #home .shop-grid .shop-card {background:#161d20;border-color:#343f41}
+html[data-theme=black] .circuit #home .shop-grid :is(.item-description,.item-type,article>p){color:#bec9c7}
+html[data-theme=black] .circuit #home .shop-grid .item-rarity{background:#2c393a;color:#e7dfc9}
+html[data-theme=black] .circuit #home .shop-grid .item-bottom{border-color:#354244}
+html[data-theme=black] .circuit :is(.outline-button,.case-chip,.supply-tabs button,.store-switch button,.filter-chip,.settings-card button:not(.solid-button,.icon-button)) {background:#222b2d;color:#edf1ea;border-color:#495559}
+html[data-theme=black] .circuit :is(input:not([type=checkbox],[type=range]),select) {background:#101719;color:#f1f2ea;border-color:#505a5a;color-scheme:dark}
+html[data-theme=black] .circuit .solid-button,html[data-theme=black] .circuit .case-actions [data-open-box] {color:#14261b;background:#c7e9cb;border-color:#c7e9cb}
+html[data-theme=black] .circuit #rewardModal .reward-tile {background:#e4e9df;color:#1d2a26}
+html[data-theme=black] .circuit #rewardModal .reward-tile :is(b,small) {color:#1c2c28}
+html[data-theme=black] .circuit .arena-nav button.active,html[data-theme=black] .circuit .arena-nav button.selected{color:#d5ebcc}
+html[data-theme=black] .circuit .circuit-icon,html[data-theme=black] .circuit .division-icon {color:#e4c786}
+.circuit #home :is(.online-shop-intro,.shop-banner){background:linear-gradient(95deg,#0c2426f4,#11312ab3 60%,#17302415),url('assets/winter/pines.webp') center/cover}
+.circuit #home :is(.online-shop-intro,.shop-banner) :is(h2,p){color:#edf3e9}
+.circuit #home :is(.online-art-paddle,.shop-banner-art){display:none}
+.circuit .scene-preview,[data-scene=surround-pines],[data-scene=surround-auroralake],[data-scene=surround-gala]{--scene:none}
+[data-scene=surround-pines]{--scene:url('assets/winter/pines.webp')!important}
+[data-scene=surround-auroralake]{--scene:url('assets/winter/auroralake.webp')!important}
+[data-scene=surround-gala]{--scene:url('assets/winter/gala.webp')!important}
+.circuit .scene-preview {background-image:var(--scene),linear-gradient(125deg,#233238,#41585e)!important;background-size:cover!important;background-position:center!important}
+.circuit #game[data-scene]:not([data-scene=surround-club]) {background:linear-gradient(180deg,#050c1352,#080d1055),var(--scene) center/cover}
+.circuit #game[data-scene]:not([data-scene=surround-club]) .game-hud,.circuit #game[data-scene]:not([data-scene=surround-club]) .game-toolbar {background-color:#131c20eb}
+.circuit #displayGear {min-height:114px;margin:12px 0;display:flex;align-items:end;border-radius:10px;background:linear-gradient(0deg,#071217e3,transparent),var(--scene) center/cover;padding:14px;color:#fcf3d6}
+#displayGear[hidden],.circuit [hidden]:is(.club-shortcut,.season-editor,.room-tools,#rewardAgain,#seasonFields,#friendRoom,#friendEntry){display:none!important}
+#displayGear small,#displayGear b{display:block}#displayGear b{font-size:24px}.intro-gear{font-size:11px;color:#e4c88d}
+[data-case-model=winter]{--case-photo:url('assets/winter/sealed.webp');--case-paper:#211f1d}
+.circuit [data-case-model=winter] .case-caption :is(span,h3){color:#fff1d6;text-shadow:0 2px 10px #000}
+.circuit [data-case-model=winter] .case-poster{background:#231f1c}
+.circuit .winter-chest {position:relative;width:100%;height:100%;background:#211e1c;overflow:hidden}
+.winter-chest :is(i,b,em){position:absolute;inset:0;background-position:center 60%;background-repeat:no-repeat;background-size:contain}
+.winter-chest i{background-image:url('assets/winter/sealed.webp')}
+.winter-chest b{background-image:url('assets/winter/unlock.webp');opacity:0}
+.winter-chest em{background-image:url('assets/winter/open.webp');opacity:0}
+.opened .winter-chest b{animation:key-turn .43s .23s ease-out both}
+.opened .winter-chest em{animation:key-turn .47s .77s ease-in-out both}
+@keyframes key-turn{from{opacity:0}to{opacity:1}}
+.circuit #rewardModal #rewardAgain {background:#c7e9cb;color:#162b20;border-color:#9cbb9e}
+.circuit #rewardModal .reward-actions {display:flex;flex-wrap:wrap;gap:6px}
+.circuit #rewardModal .reward-actions button {flex:1 1 85px;min-height:44px}
+.circuit .theme-choice {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0;padding:10px 0;border-bottom:1px solid var(--seam)}
+.theme-choice select {min-height:44px;min-width:50%;border-radius:6px}
+.room-card {width:min(100%,470px);overflow:auto;max-height:90dvh}
+.circuit .room-card input,.circuit .room-card select,.circuit .season-editor input,.circuit .season-editor select {min-width:0;width:100%;min-height:42px;border-radius:6px;box-sizing:border-box}
+.circuit .room-card .section-heading {align-items:center}
+.room-card :is(.solid-button,.outline-button){min-height:46px}
+#friendEntry>button,#roomAction{width:100%;margin:10px 0}
+.room-divider,.room-kicker,.room-heading span{font-size:12px;color:var(--secondary)}
+#friendJoinForm,.room-code-line,.room-tools,.room-heading{display:flex;align-items:center;gap:8px;justify-content:space-between}
+#friendJoinForm input{flex:1}#friendCode{font-size:20px}
+#friendRoster {list-style:none;padding:0;margin:8px 0}#friendRoster li {display:flex;align-items:center;gap:10px;padding:8px;border-bottom:1px solid var(--seam)}
+#friendRoster i {width:32px;height:32px;display:grid;place-items:center;background:#34423e;color:#e6ecdd;border-radius:50%;font-style:normal}
+#friendRoster small{margin-left:auto}#friendRoster .ready small{color:#69ac85}
+#friendShortCode {font-size:clamp(34px,7vw,48px);font-variant-numeric:tabular-nums;letter-spacing:.09em}
+.room-tools>*{flex:1}#friendStatus{min-height:1.6em;font-size:13px;margin:8px 0 0}
+.season-editor {background:var(--white);color:var(--ink);border:1px solid var(--seam);border-radius:12px;padding:16px;margin:14px 0;width:100%;box-sizing:border-box}
+.season-editor h2 {margin:0 0 8px}.season-editor label{display:flex;flex-direction:column;gap:4px;font-size:13px}.season-editor label:has(input[type=checkbox]){flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px}
+.season-editor input[type=checkbox]{width:20px;min-height:20px}
+.season-editor :is(input,select){padding:7px;border:1px solid var(--seam)}
+.editor-main,.editor-item,.weight-row,.link-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end;padding:8px 0}
+.weight-row{grid-template-columns:minmax(105px,3fr) minmax(45px,1fr) auto auto}.weight-row output{align-self:center;font-size:13px}
+.link-row{grid-template-columns:2fr 1.6fr auto}.editor-group {border-top:1px solid var(--seam);padding:6px 0}.editor-group summary{padding:9px 0;cursor:pointer;font-weight:650}
+#seasonFields>button{margin:8px 8px 0 0}.editor-group button,.room-tools button{min-height:44px}
+.circuit #ownerProfile {margin:0 0 10px}
+@media(max-width:700px){
+ .circuit #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "modes" "drills" "footer";gap:11px}
+ .circuit .race-poster{min-height:clamp(180px,44vw,240px)}
+ .circuit .club-feature-copy{padding:16px;width:76%}.circuit .season-stamp{margin-bottom:12px}
+ .circuit .club-friend,.circuit .club-supply{min-height:83px}.circuit .club-rank-shortcut{min-height:57px}
+ .circuit .club-actions :is(button,a){min-height:49px}
+ .circuit .room-card{padding:16px}.circuit .weight-row{grid-template-columns:minmax(90px,1fr) 65px auto}.weight-row button{grid-column:1 / -1}
+ .link-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.link-row button{grid-column:1/-1}
+ .circuit [data-case-model=winter] .case-photograph{background-position:center 65%}
+}
+@media(prefers-reduced-motion:reduce){.opened .winter-chest em,.opened .winter-chest b{animation:none}.opened .winter-chest em{opacity:1}}
+/* The chamber has its own row throughout the roll, including after a repeated opening. */
+.circuit #rewardModal .reward-dialog {display:grid;grid-template-columns:minmax(0,1fr);grid-auto-flow:row;align-items:center}
+.circuit #rewardModal :is(#caseOpeningStage,#rewardProduct) {grid-area:2 / 1;position:relative;align-self:stretch;width:100%;height:clamp(135px,24dvh,220px);min-height:0;margin:10px 0 6px;z-index:auto;border-color:#46504e}
+.circuit #rewardModal #caseOpeningStage.opened {opacity:1;animation:none;transform:none}
+.circuit #rewardModal #rewardReel {grid-area:3 / 1;position:relative;z-index:0;height:clamp(80px,13dvh,118px);min-height:0;margin:0 0 8px}
+.circuit #rewardModal[data-phase=waiting] #rewardReel,.circuit #rewardModal[data-phase=revealed] #rewardReel {display:none}
+.circuit #rewardModal:not([data-phase=revealed]) .reward-actions{display:none}
+.circuit #rewardModal #rewardResult {grid-area:4/1}
+.circuit #rewardModal .reward-progress{grid-area:5/1}
+.circuit #rewardModal #rewardReceipt{grid-area:6/1}
+.circuit #rewardModal #rewardSkip{grid-area:7/1}
+.circuit #rewardModal .reward-actions{grid-area:8/1;margin-top:10px}
+.circuit #rewardModal #rewardProduct .scene-preview {width:100%;height:100%}
+.circuit #rewardModal #rewardProduct {animation:prize-focus .26s ease-out both;animation-delay:0s}
+html[data-theme=black] .circuit #rewardModal :is(#rewardCopy,#rewardReceipt){color:#bac8c8}
+html[data-theme=black] .circuit #rewardModal #rewardProduct .item-art {background-color:#d8ddd4}
+.circuit #caseGrid [data-case-model=winter] .case-caption h3,.circuit #caseGrid [data-case-model=winter] .case-caption>span {color:#fff3d5}
+html[data-theme=black] .circuit #home .account-balance {background:#252725;border-color:#514d41}
+html[data-theme=black] .circuit #home .account-balance :is(span,b){color:#f6d48b}
+html[data-theme=black] .circuit #home :is(.supply-tabs,.store-switch,.shop-filters){background:#151b1e;border-color:#3a4143}
+html[data-theme=black] .circuit #home :is(.supply-tabs,.store-switch,.shop-filters) button {color:#c6ceca}
+html[data-theme=black] .circuit #home :is(.supply-tabs,.store-switch,.shop-filters) button.active,html[data-theme=black] .circuit #caseSelector .case-chip[aria-pressed=true]{background:#cae8cc;color:#17281f;border-color:#abcdb3}
+html[data-theme=black] .circuit #caseSelector .case-chip[aria-pressed=true] span {color:#17281f}
+html[data-theme=black] .circuit :is(#settingsModal,#arenaOnline,#friendDialog,#arenaAdmin) :is(select,input[type=text],input[type=search],input[type=number]) {background:#101719!important;color:#f0f3e9!important;border-color:#4e5b5d!important;color-scheme:dark}
+html[data-theme=black] .circuit #home .case-equipment .case-actions [data-open-box] {color:#183625;background:#c6e7ca}
+html[data-theme=black] .circuit #home .case-equipment .case-actions .case-demo {color:#e0e9de;background:#20292b}
+.circuit .club-friend .duo-art {pointer-events:none;transform:translateX(14%);opacity:.65}
+.circuit .queue-rules p{margin:2px 0 9px}
+@media(max-width:700px){
+ .circuit #caseSelector{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:2px 0 5px}
+ .circuit #caseSelector .case-chip{flex:0 0 auto;min-height:44px}
+ .circuit #caseGrid .case-equipment{display:flex;flex-direction:column}
+ .circuit #caseGrid .case-actions{order:-2;margin:0 0 3px}
+ .circuit #caseGrid .owned-case-count{order:-1;margin:3px 0 12px}
+}
+@media(max-height:480px){
+ .circuit #rewardModal :is(#caseOpeningStage,#rewardProduct){height:80px}
+ .circuit #rewardModal #rewardReel{height:55px}
+}
+
+.circuit #rewardModal #caseOpeningStage {pointer-events:auto}
+
+.circuit #home .server-card .item-rarity::before{content:'';display:inline-block;width:6px;height:6px;margin-right:5px;transform:rotate(45deg);background:var(--rarity-color,#c5ab81)}
+
+.circuit.telegram-shell .arena-topbar {--toolbar-height:64px;box-sizing:border-box;flex-shrink:0;height:calc(var(--toolbar-height) + var(--arena-safe-top,0px));min-height:calc(var(--toolbar-height) + var(--arena-safe-top,0px));padding-top:var(--arena-safe-top,0px)}
+@media(max-width:700px),(max-height:480px){.circuit.telegram-shell .arena-topbar{--toolbar-height:52px}}
+html[data-theme=black] .circuit #game .game-hud {color:#f1f3ea;background:#171e21;border-color:#424e51}
+html[data-theme=black] .circuit #game .hud-side b {color:#f1f2e8}
+html[data-theme=black] .circuit #game :is(.hud-side small,.score-stack small,.score-stack em,#matchTimer){color:#c3cec7}
+html[data-theme=black] .circuit #game #scoreBlue,html[data-theme=black] .circuit #resultModal #finalBlue{color:#9bd5fc}
+html[data-theme=black] .circuit #game #scoreRed,html[data-theme=black] .circuit #resultModal #finalRed{color:#fa9d99}
+html[data-theme=black] .circuit #resultModal :is(#drDelta,.result-rank,.result-reward,.eyebrow){color:#b9cfbd}
+html[data-theme=black] .circuit #resultModal .result-rank{background:#23332d;border-color:#456953}
+html[data-theme=black] .circuit #resultModal .result-rank :is(small,b,strong){color:#cfe3c9}
+html[data-theme=black] .circuit #resultModal button{background:#243033;color:#edf0e8;border-color:#485450}
+html[data-theme=black] .circuit #resultModal #playAgainBtn{background:#c7e9cb;color:#172e20}
+html[data-theme=black] .circuit #home .leader-row.self{background:#27392f;box-shadow:inset 3px 0 #b5d9ae}
+html[data-theme=black] .circuit #home .leader-row strong{color:#c2e2bf}
+html[data-theme=black] .circuit #home :is(.leader-name small,.history-opponent small,.match-history small){color:#b9c8bd}
+html[data-theme=black] .circuit #home .season-rewards{background:#2d2920}
+html[data-theme=black] .circuit #home .season-panel :is(p,small){color:#d0cabe}
+@media(max-width:700px){
+ .circuit #home.active{display:flex;flex-direction:column}
+ .circuit #home>.arena-main{order:1;flex:1 1 0;min-height:0;height:auto;width:100%;padding-bottom:0}
+ .circuit #home>.arena-sidebar{order:2;position:relative;inset:auto;flex:0 0 calc(70px + var(--arena-safe-bottom,env(safe-area-inset-bottom)));height:calc(70px + var(--arena-safe-bottom,env(safe-area-inset-bottom)));width:100%}
+ .circuit #home .arena-content{min-height:0;overflow-y:auto;padding-bottom:16px;scroll-padding-bottom:8px}
+}
