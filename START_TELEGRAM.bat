@@ -1,5 +1,5 @@
 @echo off
-title LEURA 0.19.0 - Telegram
+title LEURA 0.19.1 - Telegram
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"

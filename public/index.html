@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="style-sections-017.css">
   <link rel="stylesheet" href="style-case-017.css">
   <link rel="stylesheet" href="style-club.css">
-  <link rel="stylesheet" href="style-studio.css"><link rel="stylesheet" href="style-winter.css">
+  <link rel="stylesheet" href="style-studio.css"><link rel="stylesheet" href="style-winter.css"><link rel="stylesheet" href="style-courts.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -49,7 +49,7 @@
         <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Коллекция</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.19.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.19.1</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -161,6 +161,13 @@
     </div>
   </section>
   <section class="screen game-screen" id="game">
+    <canvas id="courtBackdrop" aria-hidden="true" hidden></canvas>
+    <template id="courtArt">
+      <img data-cabinet="solstice" src="assets/courts/solstice.webp" alt="">
+      <img data-cabinet="pines" src="assets/courts/pines.webp" alt="">
+      <img data-cabinet="aurora" src="assets/courts/aurora.webp" alt="">
+      <img data-cabinet="gala" src="assets/courts/gala.webp" alt="">
+    </template>
     <header class="game-hud"><div class="hud-side local"><b id="hudLocalName">ТЫ</b><small id="hudLocalDr">ТВОЯ БИТА</small></div><div class="score-stack"><div class="score"><span id="scoreBlue">0</span><i>:</i><span id="scoreRed">0</span></div><small><span id="matchTimer">—</span> · <span id="matchFormat">ДО 5 ГОЛОВ</span></small><em id="gameModeLabel">ТРЕНИРОВКА</em></div><div class="hud-side remote"><b id="opponentName">DAKSI AI</b><small id="hudOpponentKind">БОТ</small></div></header>
     <div class="board-wrap" id="boardWrap"><div id="activityWarning" class="activity-warning" hidden role="status" aria-live="polite"></div><canvas id="gameCanvas" width="1000" height="1600" aria-label="Игровое поле. Управляйте битой в нижней половине мышью или пальцем."></canvas><div class="countdown" id="countdown">ГОТОВ?</div><div class="match-intro" id="matchIntro" hidden aria-label="Представление игроков"><span class="intro-brand">LEURA</span><div id="matchIntroCards" class="versus-cards"></div><span class="intro-mode" id="introMode"></span></div><div class="goal-callout" id="goalCallout">ГОЛ!</div><div class="matchmaking-overlay show" id="matchmakingOverlay"><div class="matchmaking-card"><b id="matchmakingStatus">НАЧИНАЕМ МАТЧ</b><strong id="searchTimer">0.0 s</strong><small id="matchmakingHint">Матч против бота</small></div></div><div class="browser-pause" id="browserPause" hidden><div class="pause-card"><h2>ПАУЗА</h2><p>Матч продолжится, когда ты будешь готов.</p><button id="resumeBtn">ПРОДОЛЖИТЬ →</button></div></div></div>
     <div id="matchConnection" class="match-connection" role="status"><span class="status-dot"></span>ЛОКАЛЬНАЯ ТРЕНИРОВКА</div>
@@ -214,7 +221,7 @@
 </div>
 <!-- TELEGRAM_SDK -->
 
-<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/economy.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
+<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
 <script src="js/social.js"></script><script src="js/season_ui.js"></script>
 <script src="js/game.js"></script><script src="js/telegram_bridge.js"></script><script src="js/arena_ui.js"></script>
 <!-- Go runtime license:

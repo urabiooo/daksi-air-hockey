@@ -4,7 +4,8 @@
 await window.LeuraTelegramReady;
 const Camera=window.DaksiCameraTransform;
 const C=window.DaksiClientCore,B=window.DaksiBrowser,$=s=>document.querySelector(s);
-const canvas=$('#gameCanvas'),ctx=canvas.getContext('2d',{alpha:false,desynchronized:true});let W=1000,H=1600;
+const gameScreen=$('#game');
+const canvas=$('#gameCanvas'),ctx=canvas.getContext('2d',{alpha:true,desynchronized:true});let W=1000,H=1600;
 let field=window.LeuraModes.geometry();
 const modes=Object.fromEntries(Object.values(window.LeuraModes.modes).map(m=>[m.id,{...m,mode:m.id,label:m.tag}]));modes.practice={mode:'practice',label:'ТРЕНИРОВКА · ИИ'};
 let rawSnapshot=null,renderPaddles=[],selectedArena='ranked';
@@ -213,8 +214,8 @@ window.addEventListener('online',()=>{if(!practice()&&phase==='reconnecting')con
 window.addEventListener('offline',()=>{if(!practice()&&phase!=='idle'){connection('Нет сети');socket?.close();}});
 window.addEventListener('pagehide',()=>{if(practice())B.setPaused(true);else socket?.close();});
 // Telegram lifecycle events are normalized by the shared bridge; DOM visibility works in browsers.
-function resize(){const r=canvas.getBoundingClientRect();if(!r.width)return;const pref=window.LeuraPreferences?.get().quality||'auto';const cap=pref==='performance'||adaptiveLow?1:pref==='quality'?2:1.5;const scale=Math.min(devicePixelRatio||1,cap,900/r.width);const width=Math.round(r.width*scale),height=Math.round(r.height*scale);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}ctx.setTransform(...Camera.matrix(width,height,W,H,rotation()));}
-new ResizeObserver(resize).observe(canvas);window.addEventListener('leura:settings',()=>{resetFrameWindow();adaptiveLow=false;document.documentElement.classList.remove('adaptive-performance');stopInput();boardLayout();drawKey='';});
+function resize(){const r=canvas.getBoundingClientRect();if(!r.width)return;const pref=window.LeuraPreferences?.get().quality||'auto';const cap=pref==='performance'||adaptiveLow?1:pref==='quality'?2:1.5;const scale=Math.min(devicePixelRatio||1,cap,900/r.width);const width=Math.round(r.width*scale),height=Math.round(r.height*scale);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}ctx.setTransform(...Camera.matrix(width,height,W,H,rotation()));window.LeuraCourts?.layout(field,rotation(),r);}
+const boardObserver=new ResizeObserver(resize);boardObserver.observe(canvas);boardObserver.observe($('#game'));window.addEventListener('leura:settings',()=>{resetFrameWindow();adaptiveLow=false;document.documentElement.classList.remove('adaptive-performance');stopInput();boardLayout();drawKey='';});
 function update(now){
  if(!lastView)return;
  let visible=lastView;
@@ -251,8 +252,9 @@ function loop(now){
   sendInput(now);if(practice())B.advanceFrame(now);update(now);
   const renderStart=performance.now();
   const preferences=window.LeuraPreferences.get();
-  const nextKey=[canvas.width,canvas.height,rotation(),lastView?.tick,B.paused,phase].join(':');
-  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,style:style(),reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
+  const court=gameScreen.dataset.court;
+  const nextKey=[canvas.width,canvas.height,rotation(),lastView?.tick,B.paused,phase,court,preferences.highContrast].join(':');
+  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,court,highContrast:preferences.highContrast,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,style:style(),reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
   drawKey=nextKey;
   if(phase==='playing'&&!B.paused){renderTimes.push(performance.now()-renderStart);if(renderTimes.length>600)renderTimes.shift();workTimes.push(performance.now()-workStart);if(workTimes.length>600)workTimes.shift();}
   if(pendingInputAt){inputFrames.push(Math.max(0,performance.now()-pendingInputAt));if(inputFrames.length>300)inputFrames.shift();pendingInputAt=0;}
@@ -302,7 +304,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.19.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.19.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

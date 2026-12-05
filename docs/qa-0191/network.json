@@ -1,0 +1,20 @@
+{
+  "version": "0.19.1",
+  "chromium": "158.0.8127.0",
+  "environment": "Two independent Chromium contexts, localhost, isolated database",
+  "mixedSides": true,
+  "newWireFormat": [
+    {
+      "base": 1,
+      "updates": 119
+    },
+    {
+      "base": 2,
+      "updates": 114
+    }
+  ],
+  "mouseMovementConfirmed": true,
+  "reconnectSameMatch": true,
+  "resultOnBothScreens": true,
+  "errors": []
+}

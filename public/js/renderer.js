@@ -310,13 +310,133 @@ function getState(c){
  if(!state){state={surface:null,surfaceKey:'',surfaceBuilds:0,localSprite:null,localKey:'',remoteSprite:null,puckSprite:null,spriteBuilds:0,points:[],impacts:[],last:null,nextSample:0,matchID:null,lastImpact:null,frames:0};states.set(c,state);}
  return state;
 }
+// The printed face lives on the same collision rectangle as the mallets and puck.
+// A separate, stationary stage carries the cabinet, lights and surrounding floor.
+function printMotif(c, name, radius, ink) {
+ c.save();c.scale(radius/100,radius/100);
+ c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=4.8;c.lineCap='round';c.lineJoin='round';
+ if(name==='aurora'){
+   pathStroke(c,[[-77,32],[-29,-29],[-3,2],[26,-45],[76,32]],ink,5);
+   pathStroke(c,[[-41,-12],[-28,-1],[-20,-11]],ink,3);
+   pathStroke(c,[[13,-24],[26,-12],[36,-27]],ink,3);
+   c.beginPath();c.moveTo(-67,-18);c.bezierCurveTo(-10,-83,0,-25,64,-72);c.stroke();
+ }else if(name==='gala'){
+   for(const [x,y] of [[-68,-17],[-52,-47],[-28,-62],[0,-69],[28,-62],[52,-47],[68,-17]]){
+     pathStroke(c,[[0,37],[x,y]],ink,3.5);
+   }
+   pathStroke(c,[[-73,-8],[-66,-34],[-47,-38],[-36,-60],[-15,-59],[0,-76],[15,-59],[36,-60],[47,-38],[66,-34],[73,-8],[0,42],[-73,-8]],ink,4);
+ }else if(name==='pines'){
+   pathStroke(c,[[0,-73],[-36,-25],[-22,-25],[-55,10],[-33,10],[-67,42],[67,42],[33,10],[55,10],[22,-25],[36,-25],[0,-73]],ink,4.8);
+   pathStroke(c,[[0,14],[0,57]],ink,5);
+ }else{
+   for(let i=0;i<6;i++){
+     c.rotate(TAU/6);
+     pathStroke(c,[[0,0],[0,-66]],ink,5);
+     pathStroke(c,[[-18,-44],[0,-28],[18,-44]],ink,4);
+     pathStroke(c,[[-11,-60],[0,-50],[11,-60]],ink,3.5);
+   }
+ }
+ c.restore();
+}
+function cornerPrint(c,f,skin,name,night) {
+ const ink=alpha(skin.trim,night ? .37:.64);
+ const soft=alpha(skin.paint,night ? .33:.67);
+ const u=Math.min(1.15,(f.right-f.left)/890);
+ for(const [x,y,dx,dy] of [[f.left,f.top,1,1],[f.right,f.top,-1,1],[f.left,f.bottom,1,-1],[f.right,f.bottom,-1,-1]]){
+   c.save();c.translate(x,y);c.scale(dx*u,dy*u);
+   pathStroke(c,[[12,132],[12,34],[33,13],[139,13]],ink,2.7);
+   pathStroke(c,[[22,95],[22,42],[42,22],[92,22]],soft,1.8);
+   if(name==='gala'){
+     for(let a=0;a<5;a++){
+       const v=a*Math.PI/8;
+       line(c,29,29,29+Math.cos(v)*46,29+Math.sin(v)*46,ink,1.8);
+     }
+   }else if(name==='aurora'){
+     pathStroke(c,[[25,51],[48,25],[73,29],[42,59],[25,51]],soft,2);
+     line(c,48,25,42,59,ink,1.7);
+   }else{
+     line(c,24,25,85,86,soft,2.8);
+     for(let i=0;i<7;i++){
+       const n=34+i*6;
+       line(c,n,n,n+13,n+2,ink,2);
+       line(c,n,n,n+2,n+13,ink,2);
+     }
+   }
+   c.restore();
+ }
+}
+function drawSeasonTable(c,s,colors,skin) {
+ const {W,H,field:f}=s, cx=W/2,cy=H/2,span=f.right-f.left;
+ const night=s.tableLight==='night', quiet=!!s.highContrast;
+ const deep=night?mix(skin.ice,colors.arena,colors.arena === '#182b3b' ? .29 : .58):mix(skin.day,colors.arena,.13);
+ const ink=night?skin.trim:mix(skin.trim,'#333b38',.70);
+ const marking=night?mix(skin.paint,'#eef8ef',.20):mix(skin.paint,'#263932',.53);
+ const radius=span*.147;
+ c.save();c.beginPath();c.rect(f.left,f.top,span,f.bottom-f.top);c.clip();
+ const ice=c.createRadialGradient(cx-span*.17,cy-H*.12,0,cx,cy,H*.64);
+ ice.addColorStop(0,night?mix(deep,skin.paint,.17):mix(deep,'#fffef5',.58));
+ ice.addColorStop(.70,deep);ice.addColorStop(1,night?mix(deep,'#030e15',.53):mix(deep,skin.paint,.22));
+ c.fillStyle=ice;c.fillRect(f.left,f.top,span,f.bottom-f.top);
+ if(!quiet){
+   c.fillStyle=night?'#b5dee827':'#2c514c25';
+   for(let row=0,y=f.top+13;y<f.bottom;y+=21,row++){
+     for(let x=f.left+9+(row%2)*10.5;x<f.right;x+=21)c.fillRect(x,y,2.3,2.3);
+   }
+   cornerPrint(c,f,skin,s.court,night);
+ }
+ const away=night?'#f4967e':'#953f36',home=night?'#78dbe8':'#2a6584';
+ paintEnd(c,f,f.top,false,away);paintEnd(c,f,f.bottom,true,home);
+ for(const [a,b] of [[f.left,cx-radius],[cx+radius,f.right]]){
+   line(c,a,cy,b,cy,alpha(marking,quiet ? .78:.53),3);
+ }
+ disk(c,cx,cy,radius,null,alpha(ink,quiet ? .75:.57),3.2);
+ disk(c,cx,cy,radius-10,null,alpha(ink,.33),1.7);
+ for(let i=0;i<12;i++){
+   const a=i*TAU/12;line(c,cx+Math.cos(a)*(radius-11),cy+Math.sin(a)*(radius-11),
+      cx+Math.cos(a)*(radius-3),cy+Math.sin(a)*(radius-3),alpha(ink,.70),2.6);
+ }
+ c.save();c.translate(cx,cy-radius*.16);
+ printMotif(c,s.court,radius*.74,alpha(ink,quiet ? .38:.67));
+ c.fillStyle=alpha(ink,quiet ? .53:.82);c.textAlign='center';c.textBaseline='middle';
+ c.font='italic 900 '+Math.round(radius*.30)+'px Arial, sans-serif';c.fillText('LEURA',0,radius*.61,radius*1.12);
+ c.restore();
+ for(const o of f.obstacles||[])bumper(c,o);
+ c.restore();
+ // The printed lip breaks exactly at the real posts. The goal net is painted on the cabinet.
+ const lip=night?mix(skin.trim,'#f6f7ee',.36):mix(skin.trim,'#32423e',.68);
+ for(const x of [f.left,f.right])line(c,x,f.top,x,f.bottom,lip,3.8);
+ for(const [y,isBottom,tint] of [[f.top,false,away],[f.bottom,true,home]]){
+   line(c,f.left,y,f.goalLeft,y,lip,3.8);line(c,f.goalRight,y,f.right,y,lip,3.8);
+   const dir=isBottom?1:-1,depth=Math.min(31,isBottom?H-y:y);
+   const net=c.createLinearGradient(0,y,0,y+dir*depth);
+   net.addColorStop(0,'#071418');net.addColorStop(1,alpha('#192122',.80));
+   c.fillStyle=net;c.fillRect(f.goalLeft,Math.min(y,y+dir*depth),f.goalRight-f.goalLeft,depth);
+   c.save();c.beginPath();c.rect(f.goalLeft,Math.min(y,y+dir*depth),f.goalRight-f.goalLeft,depth);c.clip();
+   for(let x=f.goalLeft-depth;x<f.goalRight+depth;x+=16){
+     line(c,x,y,x+depth,y+dir*depth,alpha(tint,.40),1.3);
+     line(c,x,y,x-depth,y+dir*depth,alpha(tint,.40),1.3);
+   }
+   c.restore();
+   line(c,f.goalLeft+8,y+dir*depth,f.goalRight-8,y+dir*depth,tint,3.2);
+   for(const x of [f.goalLeft,f.goalRight]){
+     disk(c,x,y,f.post,'#152420');disk(c,x,y,f.post-2,tint);disk(c,x,y,f.post-7,'#f7edda');
+   }
+ }
+}
+function tableSurface(c,s,colors) {
+ const finish=root.LeuraCourts?.finish(s.court);
+ if(finish)drawSeasonTable(c,s,colors,finish);
+ else (s.tableLight==='night'?drawSurface:daylightSurface)(c,s,colors);
+}
+
+
 function buildCache(c,s,state,colors){
  const night=s.tableLight==='night';
  const width=Math.max(240,Math.min(1000,c.canvas?.width||s.W)),height=Math.round(width*s.H/s.W);
- const f=s.field,key=[width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night].join('|');
+ const f=s.field,key=[width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
-  const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);(night?drawSurface:daylightSurface)(ctx,s,colors);}else state.surface=null;
+  const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
  }
  if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle,HOME));state.spriteBuilds++;}
  if(!state.remoteSprite){state.remoteSprite=sprite(192,ctx=>drawMalletMaterial(ctx,REMOTE,REMOTE));state.spriteBuilds++;}
@@ -412,14 +532,15 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.19.0',
+ version:'0.19.1',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
   const state=getState(c),now=Number.isFinite(s.now)?s.now:(root.performance?.now?.()||Date.now());
   buildCache(c,s,state,colors);updateEffects(state,s,now);state.frames++;
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
-  if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else (s.tableLight==='night'?drawSurface:daylightSurface)(c,s,colors);
+  if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
+  if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else tableSurface(c,s,colors);
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
   if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();

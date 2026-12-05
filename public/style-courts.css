@@ -1,0 +1,83 @@
+/* The room, cabinet and printed face share a top-down view. Only the game
+   canvas receives pointer input; the photographic layer is painted on resize. */
+.circuit #game {
+  position: relative;
+  isolation: isolate;
+}
+#courtBackdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  z-index: -1;
+  pointer-events: none;
+  border: 0;
+  background: transparent;
+}
+#courtBackdrop[hidden] { display: none }
+#game[data-court="solstice"], #game[data-court="pines"] {
+  --court-floor: url('assets/courts/lodge-floor.webp');
+  --court-base: #281f1b;
+  --court-metal: #bca577;
+  --court-panel: #172520;
+}
+#game[data-court="aurora"] {
+  --court-floor: url('assets/courts/ice-floor.webp');
+  --court-base: #081b29;
+  --court-metal: #8db7c7;
+  --court-panel: #142630;
+}
+#game[data-court="gala"] {
+  --court-floor: url('assets/courts/parquet.webp');
+  --court-base: #271c20;
+  --court-metal: #c3a36b;
+  --court-panel: #2b2027;
+}
+.circuit #game[data-court]:not([data-court="club"]) {
+  background: linear-gradient(100deg,#090d1038,#0b11131c 55%,#0d0d1038), var(--court-floor) center / cover, var(--court-base);
+}
+.circuit #game[data-court]:not([data-court="club"]) .board-wrap,
+.circuit #game[data-court]:not([data-court="club"]) #gameCanvas {
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+}
+.circuit #game[data-court]:not([data-court="club"]) .game-hud {
+  background: linear-gradient(115deg,var(--court-panel),#151b1b 73%);
+  border-color: color-mix(in srgb,var(--court-metal) 65%,#243232);
+  box-shadow: 0 3px 12px #10130f50;
+}
+.circuit #game[data-court]:not([data-court="club"]) .game-toolbar { background: transparent }
+.circuit #game[data-court]:not([data-court="club"]) .match-connection {
+  background: #111915e8;
+  color: #d7e5dc;
+  border-radius: 4px;
+  padding-inline: 6px;
+}
+
+@media (max-width:849px) and (orientation:portrait) {
+  .circuit #game[data-court]:not([data-court="club"]) .game-hud {transform:translateY(calc(0px - var(--cabinet-headroom,0px)))}
+  .circuit #game[data-court]:not([data-court="club"]) .game-toolbar {transform:translateY(var(--cabinet-footroom,0px))}
+  .circuit #game[data-court]:not([data-court="club"]) .match-connection {transform:translateY(calc(var(--cabinet-footroom,0px)*.8))}
+}
+@media (min-width:850px) and (min-height:521px) {
+  .circuit #game[data-court]:not([data-court="club"]) {background-size:cover,cover}
+  .circuit #game[data-court]:not([data-court="club"])::before,
+  .circuit #game[data-court]:not([data-court="club"])::after {
+    content:"";position:absolute;top:0;bottom:0;width:30%;z-index:-2;pointer-events:none;
+    background:var(--court-floor) left center/auto 100% no-repeat;
+    mask-image:linear-gradient(to right,#000,transparent);
+  }
+  .circuit #game[data-court]:not([data-court="club"])::before {left:0}
+  .circuit #game[data-court]:not([data-court="club"])::after {
+    right:0;background-position:right center;mask-image:linear-gradient(to left,#000,transparent);
+  }
+}
+/* The collection, case reel and profile show crops of the actual playable cabinet. */
+html:not([data-season="club"]) .circuit .scene-preview[data-scene="surround-club"] {--scene:url('assets/courts/preview-club.webp')!important}
+.circuit :is(.scene-preview,#displayGear)[data-scene="surround-pines"] {--scene:url('assets/courts/preview-pines.webp')!important}
+.circuit :is(.scene-preview,#displayGear)[data-scene="surround-auroralake"] {--scene:url('assets/courts/preview-aurora.webp')!important}
+.circuit :is(.scene-preview,#displayGear)[data-scene="surround-gala"] {--scene:url('assets/courts/preview-gala.webp')!important}

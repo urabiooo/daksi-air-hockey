@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "0.19.1",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -56,19 +56,29 @@
       "sha256": "4606524c68714d0ae808bd4284879c181b6ccd5186cb80da639f3ba857aa0b06"
     },
     {
+      "path": "CHECK_0191_RU.md",
+      "bytes": 4756,
+      "sha256": "3081c00f8587424b63a47c1b94a959e0cf0f01af27d0caac8a071e82487ed093"
+    },
+    {
+      "path": "CHECK_019_RU.md",
+      "bytes": 6282,
+      "sha256": "8307aca522a12058c75de2736ded212317e2b1bc2cf1ba83146027d28279ead0"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 909150,
-      "sha256": "0f79426de876d49ed03bcddc7526b99fb3739e65c09559de81ba292de3ff20a7"
+      "bytes": 2619553,
+      "sha256": "85626a95cf306c67dfe1f7bae67502e8fd85a9577566093d2d02b602c0e62b3c"
     },
     {
       "path": "LEURA_START_RU.md",
-      "bytes": 1275,
-      "sha256": "dfe486221be6a9eeb6bba7f1fcc9dbd7672987117a4556cd395453445cf32b0e"
+      "bytes": 1277,
+      "sha256": "389963877e6d957effb94641c3ad1d3f283f76f4529c12a795a0707b76992348"
     },
     {
       "path": "OPEN_TELEGRAM.bat",
@@ -77,13 +87,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 4644,
-      "sha256": "64b8d0bf75aefdde35adbe3f2c659a6f4c6582ee4f70c08a9c1195ed3d0bc95c"
+      "bytes": 4646,
+      "sha256": "5436b102ff94db5f5ba7b271d66a131c78e2d1330e91c3a3d218dca8288a218c"
     },
     {
       "path": "README_RU.md",
-      "bytes": 906,
-      "sha256": "2e7bfc1557abaefd5b13229e9c7d16aa45d88e2791fc8eecda1fc806d9949eb0"
+      "bytes": 839,
+      "sha256": "3e056928928253f184691818d95999b103c8fcd451359dc7393c476fd6a311f6"
     },
     {
       "path": "SETUP_TELEGRAM.bat",
@@ -131,14 +141,24 @@
       "sha256": "0c30b201856c0c69ebf8f9a0dd359d02a25dfd9edc52385c2038886b3d855f9c"
     },
     {
+      "path": "START_HERE_0191_RU.md",
+      "bytes": 2788,
+      "sha256": "e9120c8b9e227494cd92fed3d7393e08a119304a9fda101cdbb0e8bc10c7d285"
+    },
+    {
+      "path": "START_HERE_019_RU.md",
+      "bytes": 5281,
+      "sha256": "303deebcd08edef5a260746201cd760495f9ef714af0a4c264ead145f26dcfd5"
+    },
+    {
       "path": "START_HERE_RU.md",
-      "bytes": 1275,
-      "sha256": "dfe486221be6a9eeb6bba7f1fcc9dbd7672987117a4556cd395453445cf32b0e"
+      "bytes": 1277,
+      "sha256": "389963877e6d957effb94641c3ad1d3f283f76f4529c12a795a0707b76992348"
     },
     {
       "path": "START_HERE_RU.txt",
-      "bytes": 1275,
-      "sha256": "dfe486221be6a9eeb6bba7f1fcc9dbd7672987117a4556cd395453445cf32b0e"
+      "bytes": 1277,
+      "sha256": "389963877e6d957effb94641c3ad1d3f283f76f4529c12a795a0707b76992348"
     },
     {
       "path": "START_LEURA.bat",
@@ -148,7 +168,7 @@
     {
       "path": "START_TELEGRAM.bat",
       "bytes": 1174,
-      "sha256": "9536e4c5f1748cdaf95358b71b731f89e20cba997d1190878d5d53dd9a796067"
+      "sha256": "b7fba855da1d9354f5788fe335b1e243375f128c138c424a5ad4c8737cb78d91"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -579,6 +599,51 @@
       "path": "docs/public-tunnel-0124.json",
       "bytes": 502,
       "sha256": "1d8728bc48e2fbdddb58e7fd9641023b5b53e7349114882bdc2bc4726ef788bd"
+    },
+    {
+      "path": "docs/qa-019/network.json",
+      "bytes": 399,
+      "sha256": "a496a3989ceadfa54272fbcecc536ca37827b1701adf5a8e256fb662fd2dc15b"
+    },
+    {
+      "path": "docs/qa-019/physics.json",
+      "bytes": 179,
+      "sha256": "4b32afbdae0892f40923a0aff872a70b91f5f1277571ae7adb500631829ebf5d"
+    },
+    {
+      "path": "docs/qa-019/regression.json",
+      "bytes": 3812,
+      "sha256": "2f17d542800fab6a76ed1360ce8d4fa4b62c70b106ee0cb9201f1d4978a9c6d3"
+    },
+    {
+      "path": "docs/qa-019/standalone.json",
+      "bytes": 513,
+      "sha256": "aa243b361abcd3c32cd3fa1bb12ea5fdb2b009e883f1461e2af3e0e75adf821e"
+    },
+    {
+      "path": "docs/qa-019/telegram-sdk.json",
+      "bytes": 1980,
+      "sha256": "1591bdf09e38a0ffc764edffe49c50ecd3ceb16c6f527475ddc9907a4ab258ee"
+    },
+    {
+      "path": "docs/qa-019/winter.json",
+      "bytes": 500,
+      "sha256": "d5a9bee118cc98e09ae4eb9fe52c10700456bf1a10ff140c3d0f32f47ec6fd94"
+    },
+    {
+      "path": "docs/qa-0191/courts.json",
+      "bytes": 659,
+      "sha256": "7306d5aeaf05263628e5db4a60f3e6cb2c4c24d1f758d0e8d5c88ac4035ef8e3"
+    },
+    {
+      "path": "docs/qa-0191/network.json",
+      "bytes": 399,
+      "sha256": "d4eaf63d74e0ef0aa20da5370c5b2391ad156f7d45712319b1f53475eb84fb5f"
+    },
+    {
+      "path": "docs/qa-0191/telegram.json",
+      "bytes": 1980,
+      "sha256": "89de78c625433a7d7a1522b71d4de263ee8d6abb3b6738f82cdaa45d46a66e78"
     },
     {
       "path": "docs/qa-cleanup-016.json",
@@ -1043,17 +1108,72 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "ea3ffef66b53ffc6f7d222cf5284dba81e43556765ddf1116ca729e0cc5f6158"
+      "sha256": "d25f0dd08a3e2ca92e23987ecf3cf46bbb2fe1a5b9ecf73feb6b0a0847a563d0"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "ab049bacc16c92e911b784b39f333ad9c53073b2a3038c4e939001fdfc4fbe3c"
+      "sha256": "39782b73ae8cadf79c3b5f670e731481e91252cb9c063beec6eddb8ef5d2105a"
     },
     {
       "path": "public/assets/club-court.webp",
       "bytes": 45118,
       "sha256": "eb44ef0890e5fad5ceffcb226ff7aa191b5add8227277a6b4122cd002bf4de63"
+    },
+    {
+      "path": "public/assets/courts/aurora.webp",
+      "bytes": 88986,
+      "sha256": "c92ee4b6ede91231237e9224d504eaf79861bfe8da8c5d14c830968d71c62388"
+    },
+    {
+      "path": "public/assets/courts/gala.webp",
+      "bytes": 85866,
+      "sha256": "1cab271d2651d5dcbf1467623aaef32f77c855bbcac98faa39bb9e3de0fd1e19"
+    },
+    {
+      "path": "public/assets/courts/ice-floor.webp",
+      "bytes": 29784,
+      "sha256": "ad4e4c05b3fb05a1a8db4b43b63f4bceaf8b497052645fb6c6425351858104e3"
+    },
+    {
+      "path": "public/assets/courts/lodge-floor.webp",
+      "bytes": 44238,
+      "sha256": "20eb13cd15f922747dd1d9d12bc7a5282b07724375690f9832979be2762f7948"
+    },
+    {
+      "path": "public/assets/courts/parquet.webp",
+      "bytes": 20266,
+      "sha256": "d35a1cdf7935fdb456bc8bd25dbb9ab37b599a78f83e87ca85382ff216d897c6"
+    },
+    {
+      "path": "public/assets/courts/pines.webp",
+      "bytes": 102644,
+      "sha256": "de35ad7d318c54cbdac1f6c72930e389ff7095ee5f52438ead85bd60a1a3b0dd"
+    },
+    {
+      "path": "public/assets/courts/preview-aurora.webp",
+      "bytes": 11360,
+      "sha256": "df8b4436bc571c50d11cf0a2efa23c59491579df5646bd6e3d2272f37d897efe"
+    },
+    {
+      "path": "public/assets/courts/preview-club.webp",
+      "bytes": 9922,
+      "sha256": "e716f6d924465321eab3eadf0ea90b20876cae4dd9a49e2beb7aefd368b7faf0"
+    },
+    {
+      "path": "public/assets/courts/preview-gala.webp",
+      "bytes": 10874,
+      "sha256": "05a7511ae714b4fee166d1dd21ec30cb66c29840b83e9f6442cedf6b6873e988"
+    },
+    {
+      "path": "public/assets/courts/preview-pines.webp",
+      "bytes": 12112,
+      "sha256": "3c0d456a8db25b83167e7f0aad301d485ea56fc646b8c24a1fba44705911a227"
+    },
+    {
+      "path": "public/assets/courts/solstice.webp",
+      "bytes": 111800,
+      "sha256": "e2feb44119d586f7c71f6958b31ffb32e1fcd8099a31077e5e54330e2c9d0fab"
     },
     {
       "path": "public/assets/studio/Rubik-LICENSE.txt",
@@ -1106,19 +1226,54 @@
       "sha256": "f48571c4cb9a7b0e8cf078c4f8a3113b200f3a0168580fd09cf58318ca8d4e37"
     },
     {
+      "path": "public/assets/winter/auroralake.webp",
+      "bytes": 54396,
+      "sha256": "33e5d0a0605fc0f899af135762b7d1aa021b8febc98cca7896a4456626a474bb"
+    },
+    {
+      "path": "public/assets/winter/gala.webp",
+      "bytes": 101690,
+      "sha256": "d84a566b6c3e53372b1ffff7e1f1cac76cc994e8ed167fb4024a694ca2b298d5"
+    },
+    {
+      "path": "public/assets/winter/midnight.webp",
+      "bytes": 103054,
+      "sha256": "86fdbea699b8fe7c29f0e60fe60b34146b27a2839b4901bbb87925448255b1f9"
+    },
+    {
+      "path": "public/assets/winter/open.webp",
+      "bytes": 23242,
+      "sha256": "4c0e53bfdb37614125d1e06882f9ed635198dc5417c388fc0a1cc8eadb9e14c6"
+    },
+    {
+      "path": "public/assets/winter/pines.webp",
+      "bytes": 110730,
+      "sha256": "0d11fb56ddbfec92baa97587be308454e436f994f0a52de604c85b0b20a2fd06"
+    },
+    {
+      "path": "public/assets/winter/sealed.webp",
+      "bytes": 17410,
+      "sha256": "45c4f3c41451958bd2d876ba17b9969ca10c960e6a5e01b3aee9fdaf42be99c2"
+    },
+    {
+      "path": "public/assets/winter/unlock.webp",
+      "bytes": 19552,
+      "sha256": "7a27537e0213d30b55b911baee8674a84dc7092cfb79f426057ae6d8f8e523ce"
+    },
+    {
       "path": "public/engine.wasm",
       "bytes": 2819233,
       "sha256": "7704d8e96825f36af8c948bbef86b3bea644c024171b83b714afb6aaa5685e13"
     },
     {
       "path": "public/index.html",
-      "bytes": 41349,
-      "sha256": "021f2e9a5117d8c070682825e6de09a16d194cbf249db7074644eaf29f3946b0"
+      "bytes": 43861,
+      "sha256": "379f56066f529c7b4efac947875b63a7d1727051e9ad81ac8864ffb30b158cd2"
     },
     {
       "path": "public/js/arena_ui.js",
-      "bytes": 15860,
-      "sha256": "78346d5db961431cca8736bf22826a57523e697307ac5e32b4230cef61f2d915"
+      "bytes": 15943,
+      "sha256": "f005a3cd1c5c2fa706dee4d663e0ce9dea629962655105dcfaa77829fe1f8e85"
     },
     {
       "path": "public/js/bootstrap.js",
@@ -1137,23 +1292,28 @@
     },
     {
       "path": "public/js/comfort.js",
-      "bytes": 4549,
-      "sha256": "ae1f82dd0620e7ef809744ca214dd10097ee653cc86397506904430c9ca0fe3a"
+      "bytes": 5062,
+      "sha256": "3ae3f73ed6fee7d5c72e5caa7e8889bf87db598f28586529e0eac7cffab378a0"
     },
     {
       "path": "public/js/competitive_ui.js",
-      "bytes": 6844,
-      "sha256": "bef09465796629018de2799455f5d63378ebd7ea1e721d7682f152049514c75e"
+      "bytes": 6815,
+      "sha256": "f521f8f0fe6ff5f9fc0d9804b60e7668cee007166bffd3159ed661cd0284dbe3"
+    },
+    {
+      "path": "public/js/courts.js",
+      "bytes": 5916,
+      "sha256": "30591487fcc2e7fca31f87ee480d89b517c83e585fdf293eb6892cf13cc1f822"
     },
     {
       "path": "public/js/economy.js",
-      "bytes": 16708,
-      "sha256": "05f030600b0c1266f93377e53e53c8601bf22f37b9d88279c0ff1fb2a06ee062"
+      "bytes": 19217,
+      "sha256": "503739545993e10c7503eda3b8f22b0eb4d7f2b5bc2c1c61265fe5121c6bb1b0"
     },
     {
       "path": "public/js/game.js",
-      "bytes": 32359,
-      "sha256": "38b5e3be19c44e05c3c7250e780d086f0b3a1e49229d4545c09b89edcde41e03"
+      "bytes": 32555,
+      "sha256": "d5bc346230b29ccb2cb5059ca203378d433c7ded4bd428d185894d4709433789"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1162,23 +1322,23 @@
     },
     {
       "path": "public/js/modes.js",
-      "bytes": 3869,
-      "sha256": "801173567273fe95b267532bf21512ede018d7b61d616fad77f50e0ff9954add"
+      "bytes": 3830,
+      "sha256": "9ef980a2fc086db1ed81bf998c867c24cc77a9cb004217941eeb51c63d1e04ad"
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 59661,
-      "sha256": "47c7955a736649f8a105757bb1fb363708a76e2e98a27efe95e372c749675c5e"
+      "bytes": 61005,
+      "sha256": "099f26f8ba5757802ca645c8a5e5f573d1751299433f5019ffa14879f32178cd"
     },
     {
       "path": "public/js/physics.js",
-      "bytes": 15882,
-      "sha256": "931524bb6a2cee2c9b5620982ea6012cb8db67ee3292f173161077de483e4e1f"
+      "bytes": 16404,
+      "sha256": "7a53a42256f08a6056f9adef24394b128284d35a60b56c816bf12375f29a7533"
     },
     {
       "path": "public/js/practice_socket.js",
-      "bytes": 10245,
-      "sha256": "30cc685ecf037f06351f7bc73b3813ab9c07a205695e38e17e5d87f203162b75"
+      "bytes": 10304,
+      "sha256": "a1d0e3c8567a66c9a43e8d4d7cbfc3b1536f9d179e5b41573d246f04842b0895"
     },
     {
       "path": "public/js/presentation.js",
@@ -1192,13 +1352,13 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 21093,
-      "sha256": "d3dd87ee3535b8f372155f88e40946de2cf7b8ceb1efb36e6b1bdb35ad33fb22"
+      "bytes": 26855,
+      "sha256": "982a312b08a3242222977001ca664ed4ca1e39755a2dca66e646941e13a6c9db"
     },
     {
       "path": "public/js/reward_animation.js",
-      "bytes": 4311,
-      "sha256": "7f384790781ac578cd93f35b59c1fad46d038834318c6e665771d70db4c29c6e"
+      "bytes": 4278,
+      "sha256": "cba5d3391b180b98be2f9d9b721ed3eca0e6c9b657504c563a67a6ac5f3a7c77"
     },
     {
       "path": "public/js/runtime-config.js",
@@ -1206,19 +1366,24 @@
       "sha256": "97517987819ffb62a554d182c8f236bad6cbc70111a4deed8db645bd10fed159"
     },
     {
+      "path": "public/js/season_ui.js",
+      "bytes": 9507,
+      "sha256": "79f3ef10f2a55eb0e473c46af68c206baf51989e08af8ee13c1635bd97594864"
+    },
+    {
       "path": "public/js/social.js",
-      "bytes": 2394,
-      "sha256": "5b8b1d11ca80990fab0a050f1257d56e72645edbf540dffcf938fef8d4894c3c"
+      "bytes": 6421,
+      "sha256": "44be887f6389f369e1b6c43a5f3ff16a49bb8433592081c3eba09e1bd686047d"
     },
     {
       "path": "public/js/studio.js",
-      "bytes": 1290,
-      "sha256": "c489da68b6f8a671c73cb22499e79655febdad8b4028abdbf19f76a542ae4874"
+      "bytes": 1534,
+      "sha256": "59129e26ea5bb4544ed6e8df17c2048684713db0ca27b4ae0f13863d06f384ea"
     },
     {
       "path": "public/js/telegram_bridge.js",
-      "bytes": 10124,
-      "sha256": "a8640a1f77d86691178ade63bb8b3909a6d493a6f57592e15f345331ddab94d0"
+      "bytes": 10367,
+      "sha256": "90854cad39c457f1b734ddd8177febf7b13cf94caee8199bb167916c56db00f8"
     },
     {
       "path": "public/js/telegram_identity.js",
@@ -1281,6 +1446,11 @@
       "sha256": "b6ca693a32e270db3e9f43ed7bd8de175015b1ebde0d4240515c55e8a6f07a5c"
     },
     {
+      "path": "public/style-courts.css",
+      "bytes": 3650,
+      "sha256": "92a69ef08aabeeefd64daaa47e615438a4e9222a052448fe4635e61e73f88b42"
+    },
+    {
       "path": "public/style-league.css",
       "bytes": 34506,
       "sha256": "32eb197147fe54d0ea90afb61c2add8dd22a7c3d1f0c3285787ac3ef552e652e"
@@ -1309,6 +1479,11 @@
       "path": "public/style-telegram.css",
       "bytes": 12852,
       "sha256": "4df95629e697c930855483e63560389fbc24b68eda0f22fd91bd37bfd4f5394e"
+    },
+    {
+      "path": "public/style-winter.css",
+      "bytes": 20104,
+      "sha256": "36778681534b0e51151a4309ffbcdf99ee8f06a4745a7ed7cc00f02d9592c904"
     },
     {
       "path": "render.yaml",
@@ -1407,8 +1582,8 @@
     },
     {
       "path": "scripts/telegram-bot.js",
-      "bytes": 13827,
-      "sha256": "4a8f30d7ac00af27d07b3da50dfc4458b8a454bcb82b27301638675833583362"
+      "bytes": 13836,
+      "sha256": "39f0f790c6cc99f123ca6c1dbaeb8e8679282025b620940593c9b46ed3b2e3d6"
     },
     {
       "path": "scripts/tunnel-probe-headers.js",
@@ -1437,8 +1612,8 @@
     },
     {
       "path": "server/friend-rooms.js",
-      "bytes": 1121,
-      "sha256": "054ccf8f076e0d296b62b990bab2fe03d5ad613bb991967e2fb585fc50def738"
+      "bytes": 2599,
+      "sha256": "da185161f05da30e9366d678675c7a44fafb97a841fc4d68c6a63e31f10b2b4b"
     },
     {
       "path": "server/identity.js",
@@ -1447,8 +1622,8 @@
     },
     {
       "path": "server/index.js",
-      "bytes": 51806,
-      "sha256": "cbf23fcff13dc151664292fe48384ecdcd734b92037766c6bec51a364577331d"
+      "bytes": 53794,
+      "sha256": "a9a9c49eddecfa0b13df8379a6739ce7914ca7fc63bf97b6dfbe4c965ec6d4e4"
     },
     {
       "path": "server/match-activity.js",
@@ -1457,8 +1632,8 @@
     },
     {
       "path": "server/match-bots.js",
-      "bytes": 2806,
-      "sha256": "d6db5c70c7ccdeef4b5a29c47231f86356000c6fc8a6708c70c3826cfe9d248c"
+      "bytes": 3145,
+      "sha256": "0d528d192b3981a1f4210a7847145f5772311664113d908a3f8b611539b7f8fc"
     },
     {
       "path": "server/match-rewards.js",
@@ -1482,13 +1657,18 @@
     },
     {
       "path": "server/postgres-store.js",
-      "bytes": 20125,
-      "sha256": "e6cdabc5e3f8c1ad0f940c83012358f22f8d6e592913160582a70ba76eb14eca"
+      "bytes": 20378,
+      "sha256": "e072ca6e783104f81a2b1f8a7bdc408b2dbea69dab1233fed0c0776a1f1f2b25"
+    },
+    {
+      "path": "server/season-control.js",
+      "bytes": 5172,
+      "sha256": "a962a2b8daccefc44667f67fb72e34645dcc949a37224e5163fb841e291b0e3d"
     },
     {
       "path": "server/store.js",
-      "bytes": 23640,
-      "sha256": "7e6349735ed062e938011ff701af01f71303bc2cadd9278842edbeacef540268"
+      "bytes": 24341,
+      "sha256": "ccaf00da87316254d1316209e90306d129c34952a42e436bdb804e0e4f54e76b"
     },
     {
       "path": "server/telegram.js",
@@ -1544,6 +1724,11 @@
       "path": "tests/browser-competitive-012.cjs",
       "bytes": 8444,
       "sha256": "5e7dde3b44e5c5193df9f3b8ee4810da67361fedef7ba0977abe0624c7b8fcb7"
+    },
+    {
+      "path": "tests/browser-courts-0191.cjs",
+      "bytes": 10698,
+      "sha256": "90321492ea160efb0387170fa00e27834c23083eb1afcc773e0a3d72330a23b0"
     },
     {
       "path": "tests/browser-lobby-017.cjs",
@@ -1617,13 +1802,18 @@
     },
     {
       "path": "tests/browser-telegram-012.cjs",
-      "bytes": 11332,
-      "sha256": "74b7ed09bde7feef14e519a7234735ea98952990a99fe760aca733cd14d71eb1"
+      "bytes": 11577,
+      "sha256": "4ca7064dc6cf660d0e76f7a6f91d20322a25980e83cdb91a761395e97c5b396c"
     },
     {
       "path": "tests/browser-telegram.cjs",
       "bytes": 17057,
       "sha256": "2435adbe68f7ef47873f4b4cd8685d09c20d2f92aa28c045d350b968764f8cbc"
+    },
+    {
+      "path": "tests/browser-winter-019.cjs",
+      "bytes": 10241,
+      "sha256": "e1b559a44ead8ffa7d231235a852b25425dc24a206cdb7b9ac7ea9cc9c6f15fb"
     },
     {
       "path": "tests/case-animation-017.test.js",
@@ -1667,8 +1857,8 @@
     },
     {
       "path": "tests/legacy.test.js",
-      "bytes": 14470,
-      "sha256": "ccdc416900bca3c7ba7e4ec0a0b931f683ec9cbdb4cc0238c5f833e354ca7e72"
+      "bytes": 14523,
+      "sha256": "6a03bd5d5a3ba22820d2490cb3beaeab18251fe97081467d3e1830a6329fa471"
     },
     {
       "path": "tests/local-bot-independent.test.js",
@@ -1682,8 +1872,8 @@
     },
     {
       "path": "tests/modes-015.test.js",
-      "bytes": 13493,
-      "sha256": "ebd4386dbe8487199b0ce16d6a3ca8604deccd7acfc45fc7267c08569d6740e7"
+      "bytes": 13591,
+      "sha256": "2dcf8cc1e50a55bd2db9ad458fd35143acd0f345745fa0d2624ec8b87ed40ae1"
     },
     {
       "path": "tests/node-ssh-tunnel.test.js",
@@ -1802,8 +1992,8 @@
     },
     {
       "path": "tests/telegram-012.test.js",
-      "bytes": 7342,
-      "sha256": "1c72cac12058eb5ca32c1ceb43cc7952501db5e37f128b75993f03f4016a88a6"
+      "bytes": 7295,
+      "sha256": "176e8388e81b0525d91165ffd80eb22b992a686b166d00f74395b6e0515e5dcb"
     },
     {
       "path": "tests/telegram-bridge.test.js",
@@ -1819,6 +2009,11 @@
       "path": "tests/telegram.test.js",
       "bytes": 5720,
       "sha256": "4d4b29478145c5bbc2e39b8f1fb61ca861077aad9b379721dfaf47d33be9c1e3"
+    },
+    {
+      "path": "tests/winter-019.test.js",
+      "bytes": 6112,
+      "sha256": "5f02bf5b696851a315fddd73a70223695eab875d3d1c191711d9bac0145c06c3"
     },
     {
       "path": "tools/cloudflared/LICENSE",
