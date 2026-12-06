@@ -7,11 +7,12 @@ const n=v=>new Intl.NumberFormat('ru-RU').format(v||0);
 const color=v=>/^#[\da-f]{6}$/i.test(v||'')?v:'#a8b7cc';
 function emblem(rank){
  const tier=R.TIERS.find(t=>t.id===rank.rankId)||R.TIERS[0];
- const wings=tier.index>=4?'<path class="rank-wing" d="M22 30 5 20 9 55 25 65M78 30 95 20 91 55 75 65"/>':'';
- const crown=tier.index>=8?'<path class="rank-crown" d="m33 21-4-13 13 6 8-11 8 11 13-6-4 13Z"/>':'';
- return `<svg class="rank-emblem" viewBox="0 0 100 112" aria-hidden="true" style="--rank-color:${tier.color}">${wings}${crown}<path class="rank-plate" d="M50 14 84 32 79 79 50 102 21 79 16 32Z"/><path class="rank-inset" d="M50 23 75 37 71 74 50 92 29 74 25 37Z"/><path class="rank-facet" d="M50 23v69L29 74l-4-37Z"/><path class="rank-sigil" d="m36 43 14-9 14 9-14 8Zm0 10 14 8 14-8v10l-14 9-14-9Z"/><text x="50" y="87" text-anchor="middle">${Number(rank.division)||1}</text></svg>`;
+ return '<span aria-hidden="true" class="rank-emblem rank-medal" style="--mx:'+(tier.index%4)*100/3+'%;--my:'+Math.floor(tier.index/4)*50+'%"></span>';
 }
+let renderedAccount;
 function render(me){
+ if(renderedAccount===me)return;
+ renderedAccount=me;
  const current=R.rank(me?.rating||0),hero=$('.rating-hero');
  if(hero){hero.style.setProperty('--rank-color',current.color);$('.rank-mark').innerHTML=emblem(current);}
  const lobby=$('.division-icon');if(lobby)lobby.innerHTML=emblem(current);
@@ -20,6 +21,10 @@ function render(me){
  if($('#lobbyStageProgress'))$('#lobbyStageProgress').style.width=current.progress*100+'%';
  if($('#profileTitle')){$('#profileTitle').textContent=me?.title||'На старте';$('#profileTitle').style.color=color(me?.title_color);}
  if($('#profileCompetitiveStats'))$('#profileCompetitiveStats').innerHTML=[['Победы',me?.stats?.wins||0],['Матчи',me?.stats?.matches||0],['Лучший рейтинг',me?.stats?.peakRating||0],['Титулы',(me?.titles||[]).filter(t=>t.unlocked).length]].map(([label,value])=>`<div class="online-stat"><span>${label}</span><strong>${n(value)}</strong></div>`).join('');
+ if($('#findMyStage'))$('#findMyStage').hidden=!me;
+ if($('#passportLeague'))$('#passportLeague').textContent=me?current.rankLabel:'Без рейтинга';
+ if($('#passportRating'))$('#passportRating').textContent=me?n(me.rating)+' RP':'Тренировка';
+ const avatar=$('#passportAvatar');if(avatar && !avatar.querySelector('img'))avatar.textContent=Array.from(me?.name||'Л')[0].toLocaleUpperCase();
  const road=$('#rankRoad');
  if(road){
   // Keep the user's expanded tier while account refreshes in the background.

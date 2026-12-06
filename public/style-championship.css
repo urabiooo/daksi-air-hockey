@@ -1,0 +1,303 @@
+/* Shared surfaces for the club, equipment vault and competition desk. */
+:root{--club-bg:#f3f5f4;--club-pane:#fff;--club-inset:#e9eeed;--club-line:#c7d2d0;--club-text:#162629;--club-sub:#526569;--club-mint:#77ecd1;--club-link:#166a5a;--club-gold:#f1cc83}
+html[data-theme=black]{--club-bg:#0b1117;--club-pane:#141f28;--club-inset:#0e1820;--club-line:#2c404a;--club-text:#edf5f3;--club-sub:#a5b9bb;--club-link:#88e6cc}
+.circuit #home [hidden],.circuit #rewardModal [hidden]{display:none!important}
+.circuit #home,.circuit #home .arena-content,.circuit #home .arena-main{background:var(--club-bg);color:var(--club-text)}
+.circuit #home .arena-sidebar{background:#0b161d;color:#f1f7f6;border-color:#253841}
+.circuit #home .arena-topbar{background:var(--club-pane);border-color:var(--club-line)}
+.circuit #home .arena-content>.arena-view{max-width:1320px}
+.circuit #home .page-heading{align-items:center;justify-content:space-between;margin:0 0 16px;padding:0;gap:8px}
+.circuit #home .page-heading h1,.circuit #home .section-heading h2,.circuit #home .catalog-heading h2{font:750 clamp(27px,3.4vw,46px)/1.1 var(--headline);color:var(--club-text);letter-spacing:-.052em;text-transform:none;margin:0}
+.circuit #home .section-heading h2,.circuit #home .catalog-heading h2{font-size:clamp(18px,2vw,26px);letter-spacing:-.035em}
+.circuit #home .section-heading,.catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:18px 0 10px}
+.circuit #home .text-link{color:var(--club-link);font:650 13px/1.25 var(--headline);min-height:44px;text-transform:none}
+.circuit #home .arena-nav .nav-link{color:#a9bfc2;background:transparent;box-shadow:none}
+.circuit #home .arena-nav .nav-link.active{background:#20352f;color:#ddfff5}
+.circuit #home .arena-nav .nav-link.active svg{color:var(--club-mint)}
+.circuit #home .arena-nav .nav-link.active::before{background:var(--club-mint)}
+.circuit #home button:focus-visible,.circuit #rewardModal button:focus-visible{outline:3px solid #47bda9;outline-offset:2px}
+.circuit #arenaLobby:not([hidden]){gap:15px}
+.circuit #arenaLobby .club-feature{grid-template-columns:minmax(310px,1.03fr) minmax(0,1.28fr);gap:15px}
+.circuit #arenaLobby .festival-match{isolation:isolate;min-height:260px;border-radius:18px;border:1px solid #355754;background:linear-gradient(115deg,#15312f,#14262c 65%,#172c32);gap:8px;justify-content:center}
+#arenaLobby .match-rink-glyph{position:absolute;width:38%;aspect-ratio:.61;right:1%;top:8%;transform:rotate(22deg);border:2px solid #a0eedc17;border-radius:18px;z-index:-1;pointer-events:none;overflow:hidden}
+.match-rink-glyph::before,.match-rink-glyph::after,.match-rink-glyph i,.match-rink-glyph b{content:"";position:absolute;border:2px solid #a0eedc20;border-radius:50%;width:44%;aspect-ratio:1;left:28%;top:50%;transform:translateY(-50%)}
+.match-rink-glyph::after{width:100%;height:0;left:0;border:0;border-top:1px solid #a0eedc21}
+.match-rink-glyph i{top:0}.match-rink-glyph b{top:100%}
+.circuit #arenaLobby .festival-match #clubModeTitle{font:760 clamp(34px,4.6vw,68px)/1.04 var(--headline);letter-spacing:-.07em;color:#f3f9f3}
+.circuit #arenaLobby #chosenModeName{color:#8ef0cf}
+.circuit #arenaLobby #changeFormat{background:#193338;border:1px solid #375559;border-radius:20px;color:#d7e9e6;padding:0 12px}
+.circuit #arenaLobby .club-actions .club-play,.circuit #arenaLobby .club-actions .club-telegram-play,.circuit #caseGrid .case-actions [data-open-box]{background:#83ecd0;color:#0c302b;border:1px solid #a2ffe3;box-shadow:none}
+.circuit #arenaLobby .club-play small,.circuit #arenaLobby .club-play svg,.circuit #arenaLobby .club-telegram-play svg{color:#175249}
+.circuit #arenaLobby .club-practice{color:#e3f5ef;background:#213a3d;border-color:#405e60}
+.circuit #arenaLobby .club-actions :is(button,a){border-radius:12px}
+.circuit #arenaLobby .festival-showcase{min-height:260px;border-radius:18px;border:1px solid #3f515b}
+.circuit #arenaLobby .club-secondary{gap:11px}
+.circuit #arenaLobby .club-secondary>*{border-radius:14px;border:1px solid var(--club-line);background:var(--club-pane);color:var(--club-text);min-height:84px;position:relative;overflow:hidden}
+.circuit #arenaLobby .club-secondary .shortcut-copy :is(b,small),.circuit #arenaLobby .club-rank-copy :is(b,small){color:var(--club-text)}
+.circuit #arenaLobby .club-secondary .shortcut-copy b{font:700 20px/1.1 var(--headline);letter-spacing:-.04em}
+.circuit #arenaLobby .club-secondary .shortcut-copy small,.circuit #arenaLobby .club-rank-copy small{color:var(--club-sub)}
+.circuit #arenaLobby .club-secondary .vault-shortcut{width:80px;position:absolute;right:20px;bottom:0;transform:rotate(-7deg);opacity:.92}
+.circuit #arenaLobby .club-secondary .club-shortcut svg{color:var(--club-link)}
+.circuit #arenaLobby .club-mode-picker,.circuit #arenaLobby .club-drills{background:var(--club-pane);border:1px solid var(--club-line);border-radius:14px}
+.circuit #arenaLobby .club-mode-picker summary strong,.circuit #arenaLobby .club-drills h2{font:700 21px/1.2 var(--headline);letter-spacing:-.04em;color:var(--club-text)}
+.circuit #arenaLobby .club-mode-grid{gap:8px}
+.circuit #arenaLobby .club-mode{border-radius:12px}
+.circuit #home .club-tabs{display:flex;align-items:stretch;width:max-content;max-width:100%;gap:3px;padding:4px;margin:12px 0 20px;border-radius:13px;background:var(--club-inset);border:1px solid var(--club-line)}
+.circuit #home .club-tabs button{flex:1 1 auto;min-height:44px;padding:6px 17px;font:620 14px/1.2 var(--headline);color:var(--club-sub);border:0;border-radius:9px;background:transparent;box-shadow:none;text-transform:none}
+.circuit #home .club-tabs button[aria-pressed=true]{color:var(--club-text);background:var(--club-pane);box-shadow:0 1px 4px #07141927}
+.circuit #arenaOnline .page-heading .account-balance{display:flex;flex-flow:row;align-items:center;gap:8px;min-height:36px;border:1px solid var(--club-line);border-radius:22px;background:var(--club-pane);color:var(--club-text);padding:5px 10px}
+.circuit #arenaOnline .page-heading .account-balance span{font:550 11px var(--headline);color:var(--club-sub);text-transform:none;letter-spacing:0}
+.circuit #arenaOnline .page-heading .account-balance b{font:700 16px var(--headline);color:var(--club-text)}
+.circuit #arenaOnline .store-switch{display:none}
+.circuit #arenaOnline[data-supply=cases] :is(.supply-tabs,.online-shop-intro){display:none}
+.circuit #arenaOnline .online-shop-intro{padding:16px clamp(12px,2vw,24px);background:linear-gradient(110deg,#1b3239,#1d4244);border:1px solid #345458;border-radius:15px}
+.circuit #arenaOnline .online-shop-intro h2{color:#eef6ed;font:720 clamp(21px,3vw,38px)/1.05 var(--headline);letter-spacing:-.05em}
+.circuit #arenaOnline .online-shop-intro p{color:#b9d0ce}
+.circuit #arenaOnline .supply-tabs{display:flex;gap:5px;flex-wrap:wrap;padding:3px 0 7px;border:0;border-radius:0;background:transparent}
+.circuit #arenaOnline .supply-tabs button{min-height:44px;padding:8px 16px;color:var(--club-sub);background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;font:650 14px/1 var(--headline)}
+.circuit #arenaOnline .supply-tabs button.active{color:var(--club-link);border-color:var(--club-link)}
+.circuit #arenaOnline .supply-tabs [data-supply=cases]{display:none}
+.circuit #arenaOnline .catalog-toolbar{display:grid;grid-template-columns:minmax(120px,1fr) minmax(120px,1fr) minmax(140px,1.5fr) auto;align-items:end;gap:9px;background:transparent;border:0;padding:0 0 12px}
+.circuit #arenaOnline .catalog-toolbar label{display:flex;flex-direction:column;align-items:stretch;gap:4px;color:var(--club-sub);font:590 11px/1.2 var(--headline);text-transform:none;letter-spacing:0}
+.circuit #arenaOnline .catalog-toolbar :is(select,input){width:100%;min-width:0;height:44px;padding:7px 9px;border-radius:9px;background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);font:560 13px/1.2 var(--headline)}
+.circuit #arenaOnline #catalogCount{padding:9px 0;color:var(--club-sub);font:560 11px/1.2 var(--headline)}
+.circuit #home .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px}
+.circuit #home .shop-grid .shop-card{--card-gutter:12px;display:flex;min-width:0;flex-flow:column;padding:0 0 11px;background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:14px;box-shadow:none}
+.circuit #home .shop-grid .shop-card .item-art{height:auto;min-height:0;aspect-ratio:1.65;border-radius:0;margin:0;width:100%;border:0;border-bottom:1px solid var(--club-line);flex:none}
+.circuit #home .shop-grid .item-meta{gap:3px;flex-wrap:wrap;justify-content:space-between;margin:9px var(--card-gutter) 0;padding:0}
+.circuit #home .shop-grid .item-meta span,.circuit #home .shop-grid .shop-card>p:not(.item-description){font:560 10px/1.25 var(--headline);color:var(--club-sub);letter-spacing:0;text-transform:none}
+.circuit #home .shop-grid .item-meta .item-rarity{color:var(--club-text)}
+.circuit #home .shop-grid .shop-card .item-name{font:680 clamp(15px,1.3vw,19px)/1.16 var(--headline);letter-spacing:-.03em;text-transform:none;color:var(--club-text);margin:6px var(--card-gutter) 9px}
+.circuit #home .shop-grid .item-description{display:none}
+.circuit #home .shop-grid .item-bottom{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;margin:auto var(--card-gutter) 0;padding:0;border:0}
+.circuit #home .shop-grid .item-price{font:650 12px/1.2 var(--headline);color:var(--club-text);padding:0}
+.circuit #home .shop-grid .item-buy{min-height:44px;padding:3px 11px;background:#23463e;color:#b7f8e2;border:1px solid #3c6055;border-radius:9px;font:640 13px/1.2 var(--headline);text-transform:none}
+.circuit #home .shop-grid .item-buy:disabled{color:var(--club-sub);background:var(--club-inset);border-color:var(--club-line);opacity:1}
+.circuit #home .shop-grid .shop-card.is-equipped{border-color:#508f7f}
+.vault-art,.circuit .vault-stage .vault-art{display:block;aspect-ratio:1;background-image:url('assets/championship/vaults.webp');background-size:300% 300%;background-position:var(--vx,0%) var(--vy,0%);background-repeat:no-repeat}
+.circuit .vault-stage .vault-open{background-image:url('assets/championship/opened.webp')}
+.circuit #arenaOnline #caseSelector{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;overflow:visible;padding:0;background:none;border:0;box-shadow:none;border-radius:0;scroll-snap-type:none}
+.circuit #caseSelector .vault-card{position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;max-width:none;width:100%;min-height:0;height:auto;padding:0;text-align:left;background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:15px;box-shadow:none;overflow:hidden;transform:none}
+.circuit #caseSelector .vault-card:focus-visible{outline-offset:-3px}
+.circuit #caseSelector .vault-card:hover{border-color:#629286}
+.circuit #caseSelector .vault-card .vault-window{width:100%;aspect-ratio:1.55;display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--club-line);background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--vault-color) 24%,#192730),#131e28 72%);padding:0}
+.circuit #caseSelector .vault-card .vault-art{position:static;width:auto;height:110%;max-width:none;max-height:none;margin:-6% 0 0;border:0;border-radius:0;box-shadow:none}
+.circuit #caseSelector .vault-caption{display:flex;align-items:stretch;flex-direction:column;gap:3px;margin:0;padding:10px 13px;width:100%;box-sizing:border-box}
+.circuit #caseSelector .vault-caption small{font:600 11px/1.3 var(--headline);color:var(--club-sub);text-transform:none}
+.circuit #caseSelector .vault-caption strong{font:680 clamp(16px,1.45vw,20px)/1.1 var(--headline);color:var(--club-text);text-transform:none;letter-spacing:-.035em}
+.circuit #caseSelector .vault-access{display:flex;justify-content:space-between;align-items:center;color:var(--club-link);font:625 12px/1.3 var(--headline);margin:5px 0 0}
+.vault-access b{font-size:17px}
+.circuit #supplyCases .case-back{margin:0 0 8px;min-height:44px;background:transparent;color:var(--club-link);padding:0 12px;font:620 14px var(--headline);border:1px solid var(--club-line);border-radius:10px}
+.circuit #supplyCases[data-detail=true]>.club-tabs{display:none}
+.circuit #supplyCases[data-detail=true] .case-reward-note{display:none}
+.circuit #caseGrid{display:block}
+.circuit #caseGrid .studio-case{display:grid;grid-template-columns:minmax(210px,.9fr) minmax(270px,1.2fr);border-radius:17px;border:1px solid var(--club-line);background:var(--club-pane)}
+.circuit #caseGrid .studio-case .case-poster{isolation:isolate;position:relative;display:flex;align-items:flex-end;height:auto;max-height:none;min-height:240px;border:0;background:radial-gradient(ellipse at 60% 30%,#294740,#14242d 80%)}
+.circuit #caseGrid .studio-case .case-faces,.circuit #caseGrid .studio-case .case-poster::after{display:none}
+.circuit #caseGrid .studio-case .case-photograph{position:absolute;display:grid;place-items:center;inset:0 0 50px;background:none!important;mask-image:none;z-index:0;opacity:1}
+.circuit #caseGrid .case-photograph .vault-art{width:min(100%,270px);max-height:100%;height:auto;aspect-ratio:1}
+.circuit #caseGrid .case-caption{position:relative;inset:auto;padding:14px;background:transparent;max-width:none;z-index:1}
+.circuit #caseGrid .case-caption h3{font:720 clamp(22px,3.3vw,38px)/1.05 var(--headline);text-transform:none;color:#eff8f3;letter-spacing:-.045em}
+.circuit #caseGrid .case-caption span{font:560 12px var(--headline);color:#bde2d3;text-transform:none;letter-spacing:0}
+.circuit #caseGrid .case-equipment{background:var(--club-pane);color:var(--club-text);display:flex;flex-flow:column;gap:10px;padding:16px}
+.circuit #caseGrid .case-actions{order:-3;display:flex;gap:8px;align-items:stretch;margin:0}
+.circuit #caseGrid .case-actions button{flex:1;min-height:46px;padding:7px;border-radius:9px;font:630 14px/1.15 var(--headline);text-transform:none}
+.circuit #caseGrid .case-actions .case-demo{background:var(--club-inset);color:var(--club-text);border:1px solid var(--club-line)}
+.circuit #caseGrid .owned-case-count{order:-2;margin:0;background:transparent;border:0;color:var(--club-sub);font-size:12px}
+.circuit #caseGrid .case-heading{margin:3px 0 0;color:var(--club-text);background:transparent}
+.circuit #caseGrid .case-contents{display:grid;grid-template-columns:repeat(auto-fill,minmax(61px,1fr));gap:5px;max-width:100%;width:100%}
+.circuit #caseGrid .case-preview{min-width:0;background:var(--club-inset);border:1px solid var(--club-line);border-radius:8px;overflow:hidden;color:var(--club-text)}
+.circuit #caseGrid .case-preview b{font:560 10px/1.2 var(--headline)}
+.circuit #caseGrid .case-preview small{color:var(--club-link)}
+.circuit #home .case-reward-note,.circuit #home .account-details{background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:13px;padding:12px 15px;margin:15px 0}
+.circuit #home :is(.account-details,.case-reward-note) summary{min-height:38px;align-content:center;cursor:pointer;font:620 14px/1.3 var(--headline)}
+.circuit #home .rank-medal,.circuit .versus-player .rank-medal,.circuit .result-rank .rank-medal{display:block;aspect-ratio:1;height:auto;background-image:url('assets/championship/medals.webp');background-size:400% 300%;background-position:var(--mx) var(--my);background-repeat:no-repeat;border:0;box-shadow:none}
+.circuit #home .division-icon .rank-medal{width:52px}
+.circuit #home .rating-hero,.circuit #home .passport{position:relative;isolation:isolate;color:#eff5f3;overflow:hidden;border:1px solid #435452;border-radius:17px;background:radial-gradient(ellipse at 5% 10%,#344747,transparent 64%),linear-gradient(115deg,#202f37,#16242b 76%);padding:clamp(16px,2.6vw,35px);box-shadow:none}
+.circuit #home .rating-hero{display:grid;grid-template-columns:minmax(60px,105px) minmax(0,1fr) auto;gap:clamp(10px,2vw,29px);align-items:center}
+.circuit #home .rating-hero .rank-mark,.circuit #home .passport .profile-emblem{display:grid;place-items:center;padding:0;box-shadow:none;border:0;border-radius:0;background:transparent;min-width:0;filter:none;transform:none;aspect-ratio:1;height:auto}
+.circuit #home .rank-mark .rank-medal,.circuit #home .passport .rank-medal{width:100%;height:auto;max-width:130px}
+.circuit #home .rating-hero :is(.rank-mark,.rank-value)::before,.circuit #home .passport .profile-emblem::before{content:none}
+.circuit #home .rating-hero h2,.circuit #home .rating-hero .rank-value strong{font:740 clamp(26px,4vw,53px)/1.05 var(--headline);letter-spacing:-.055em;color:#f2f8f3!important}
+.circuit #home .rating-hero :is(p,small,.eyebrow,.rank-value span){color:#c3d5d4}
+.circuit #home .rating-hero .rank-copy{min-width:0}
+.circuit #home .rating-hero .rank-progress{height:6px;background:#405455;border-radius:5px;overflow:hidden}
+.circuit #home .rating-hero #rankProgressFill{background:#83d8be}
+.circuit #home .online-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.circuit #home .online-stat,.circuit #home .stat-cell{display:flex;align-items:flex-start;justify-content:center;flex-direction:column;gap:4px;border:1px solid var(--club-line);border-radius:11px;background:var(--club-pane);padding:12px;color:var(--club-text)}
+.circuit #home .online-stat span,.circuit #home .stat-cell small{color:var(--club-sub);font:550 12px/1.25 var(--headline);letter-spacing:0;text-transform:none}
+.circuit #home .online-stat strong,.circuit #home .stat-cell strong{font:705 24px/1 var(--headline);letter-spacing:-.045em;color:var(--club-text)}
+.circuit #home .passport{display:flex;justify-content:space-between;align-items:center;gap:15px;min-height:150px}
+.passport-person,.passport-league{display:flex;gap:13px;align-items:center;min-width:0}
+.passport-person>div,.passport-league>div{min-width:0}
+.circuit #home .passport .passport-avatar{position:relative;flex:none;display:grid;place-items:center;overflow:hidden;width:clamp(46px,7vw,83px);aspect-ratio:1;border-radius:22%;background:#2e504b;border:1px solid #769a86;font:700 clamp(22px,3vw,40px) var(--headline);color:#c1ebcd}
+.passport-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.circuit #arenaProfile .passport h2{color:#f7fbf5;margin:3px 0;font:740 clamp(24px,3.8vw,52px)/1.05 var(--headline);letter-spacing:-.055em;overflow-wrap:anywhere}
+.circuit #arenaProfile .passport :is(.passport-caption,.passport-league small){display:block;color:#b9ccca;font:570 12px/1.2 var(--headline);margin:0}
+.circuit #arenaProfile #profileTitle{margin:3px 0 0;font:610 14px/1.2 var(--headline)}
+.circuit #arenaProfile .passport-league strong{display:block;font:690 clamp(18px,2.2vw,31px)/1.15 var(--headline);margin:3px 0;color:#fff0d0;white-space:normal;letter-spacing:-.045em}
+.passport-league>div>span{color:#c2dbcf;font:600 13px/1.2 var(--headline)}
+.circuit #arenaProfile .profile-emblem{width:clamp(62px,9vw,114px);flex:none}
+.circuit #home .passport-gear{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.circuit #home .passport-gear button{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;border:1px solid var(--club-line);color:var(--club-text);background:var(--club-pane);border-radius:12px;overflow:hidden;padding:0 0 10px}
+.circuit #home .passport-gear .item-art{aspect-ratio:1.9;height:auto;max-height:145px;width:100%;border-radius:0;min-height:0;overflow:hidden}
+.circuit #home .passport-gear :is(small,strong){margin:2px 9px}
+.circuit #home .passport-gear small{color:var(--club-sub);font:550 11px/1.2 var(--headline)}
+.circuit #home .passport-gear strong{font:650 14px/1.15 var(--headline);letter-spacing:-.025em}
+.circuit #arenaProfile :is(#profilePuck,#displayGear){display:none}
+.circuit #arenaRating .rank-road{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:8px}
+.circuit #arenaRating .rank-stop{background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:12px}
+.circuit #arenaRating .rank-stop.current{border-color:#659787}
+.circuit #home .rank-stop .rank-medal{width:55px}
+.circuit #arenaRating .rank-stop summary{min-height:66px;gap:8px}
+.circuit #arenaRating .rank-stop-copy h3{font:680 19px/1.1 var(--headline);letter-spacing:-.04em;color:var(--club-text)}
+.circuit #arenaRating .rank-stop.current .rank-stop-copy span{color:var(--club-link)}
+.circuit #arenaRating .rank-stop-copy small,.circuit #arenaRating .journey-help{color:var(--club-sub)}
+.circuit .versus-player .rank-medal,.circuit .result-rank .rank-medal{width:clamp(42px,9vh,96px);margin:auto}
+.circuit #arenaRating .leaderboard-panel,.circuit #arenaRating .season-panel{background:transparent;border:0;padding:0}
+.circuit #arenaRating .leaderboard-table,.circuit #arenaProfile .title-card,.circuit #home .empty-history{border:1px solid var(--club-line);border-radius:13px;background:var(--club-pane);color:var(--club-text)}
+.circuit #arenaProfile .title-card h3,.circuit #arenaRating .empty-history h3{color:var(--club-text);font-style:normal}
+.circuit #arenaProfile .title-card.locked{opacity:.83}
+.circuit #home .account-details .profile-account{max-width:none;margin:0;padding:10px 0 0;background:transparent;border:0;box-shadow:none}
+.circuit #rewardModal .reward-dialog{background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:19px}
+.circuit #rewardModal #rewardRarity{color:var(--club-sub)!important;letter-spacing:.08em}
+.circuit #rewardModal #rewardTitle{font:735 clamp(23px,3vw,35px)/1.07 var(--headline);color:var(--club-text);letter-spacing:-.05em;text-transform:none}
+.circuit #rewardModal :is(#rewardCopy,#rewardReceipt){color:var(--club-sub)}
+.circuit #rewardModal #caseOpeningStage{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 50% 85%,#375148,#172932 64%,#101b24);border:1px solid #35504e;border-radius:12px}
+.circuit #rewardModal .vault-stage{display:block;position:relative;inset:auto;width:auto;height:105%;max-width:100%;aspect-ratio:1;animation:none}
+.circuit #rewardModal .vault-stage .vault-art{position:absolute;inset:0;width:100%;height:100%;clip-path:none}
+.circuit #rewardModal .vault-stage .vault-open{opacity:0}
+.circuit #rewardModal .opened .vault-stage .vault-sealed{animation:vault-unseal .73s ease-in-out both}
+.circuit #rewardModal .opened .vault-stage .vault-open{animation:vault-reveal .73s ease-in-out both}
+@keyframes vault-unseal{0%,23%{opacity:1;transform:translateY(0)}30%{transform:translateY(2%)}53%,100%{opacity:0;transform:translateY(-2%)}}
+@keyframes vault-reveal{0%,29%{opacity:0;transform:translateY(3%) scale(.97)}67%{opacity:1;transform:translateY(-1%) scale(1.015)}100%{opacity:1;transform:none}}
+.circuit #rewardModal #rewardProgress{transform-origin:left center;width:100%;background:#74d7bd}
+.circuit #rewardModal .reward-pointer{border-top-color:#86efd2}
+.circuit #rewardModal .reward-actions button{font:630 14px/1.2 var(--headline);text-transform:none;min-height:44px;border-radius:10px}
+.circuit #rewardModal :is(#rewardEquip,#rewardAgain){color:#102a24;background:#98e7c9;border:1px solid #7abcab}
+html.quiet-court .circuit #game,.quiet-court .circuit #game::before{background:#111b22!important;background-image:none!important}
+.quiet-court .circuit #game::after,.quiet-court #courtBackdrop{visibility:hidden!important}
+.circuit #game .game-hud{background:#17262b;color:#e4ede8;border-color:#354b4d;box-shadow:0 3px 15px #07100e47}
+.circuit #game .score-stack .score{font-style:normal}
+.circuit #game .game-toolbar button{border-radius:9px}
+@media(max-width:760px){
+ .circuit #home .arena-content{padding-inline:13px}
+ .circuit #arenaLobby .club-feature{grid-template-columns:minmax(0,1fr);gap:10px}
+ .circuit #arenaLobby .festival-match{min-height:0;display:grid;padding:12px 15px;gap:5px}
+ .circuit #arenaLobby .festival-match #clubModeTitle{font-size:39px}
+ .circuit #arenaLobby .festival-showcase{height:clamp(145px,40vw,205px);min-height:0}
+ .circuit #arenaLobby .club-actions{padding:2px 0}
+ .circuit #arenaLobby .club-actions :is(button,a){min-height:48px}
+ .circuit #arenaLobby #modeRules{font-size:11px}
+ .circuit #arenaLobby .club-secondary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .circuit #arenaLobby .club-secondary>*{min-height:65px}
+ .circuit #arenaLobby .club-secondary .club-rank-shortcut{grid-column:1/-1}
+ .circuit #arenaLobby .club-secondary .vault-shortcut{width:56px;right:10px}
+ .circuit #arenaLobby .club-secondary .shortcut-copy b{font-size:17px}
+ .circuit #home .page-heading h1{font-size:31px}
+ .circuit #home .page-heading{margin:4px 0 12px}
+ .circuit #home .club-tabs{width:100%;margin:10px 0 15px}
+ .circuit #home .club-tabs button{padding:5px 4px}
+ .circuit #home .arena-nav{background:#101d24;border-color:#31444a}
+ .circuit #home .arena-nav .nav-link{border-radius:0}
+ .circuit #home .arena-nav .nav-link.active{background:#152c2b}
+ .circuit #arenaOnline .catalog-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .circuit #arenaOnline .catalog-toolbar small{align-self:center;text-align:right}
+ .circuit #home .shop-grid,.circuit #arenaOnline #caseSelector{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .circuit #home .shop-grid .shop-card{--card-gutter:9px}
+ .circuit #home .shop-grid .item-name{min-height:0}
+ .circuit #arenaOnline .supply-tabs button{flex:1}
+ .circuit #caseGrid .studio-case{display:flex;flex-flow:column}
+ .circuit #caseGrid .studio-case .case-poster{min-height:112px;height:clamp(112px,31vw,171px);align-items:center}
+ .circuit #caseGrid .studio-case .case-photograph{inset:0 0 0 36%}
+ .circuit #caseGrid .case-photograph .vault-art{height:100%;width:auto}
+ .circuit #caseGrid .case-caption{max-width:49%;padding:12px}
+ .circuit #caseGrid .case-equipment{padding:12px}
+ .circuit #home .rating-hero{grid-template-columns:58px minmax(0,1fr) auto;padding:14px 11px;gap:9px}
+ .circuit #home .rating-hero .rank-mark{width:58px}
+ .circuit #home .rating-hero h2,.circuit #home .rating-hero .rank-value strong{font-size:25px}
+ .circuit #home .online-stats{gap:5px}
+ .circuit #home .online-stat{padding:9px 6px;min-width:0}
+ .circuit #home .online-stat span{font-size:10px}
+ .circuit #home .online-stat strong{font-size:19px}
+ .circuit #home .passport{display:grid;grid-template-columns:minmax(0,1fr);padding:15px;gap:12px}
+ .circuit #home .passport-person{gap:10px}
+ .circuit #home .passport-league{border-top:1px solid #42605b;padding-top:8px;justify-content:space-between}
+ .circuit #home .passport .profile-emblem{width:61px}
+ .circuit #home .passport-gear{gap:6px}
+ .circuit #home .passport-gear :is(small,strong){margin-inline:6px}
+ .circuit #home .passport-gear strong{font-size:12px}
+}
+@media(max-width:365px){.circuit #home .arena-content{padding-inline:9px}.circuit #home .shop-grid .item-buy{padding-inline:7px}.circuit #home .rank-copy .eyebrow{font-size:9px}.circuit #arenaLobby #changeFormat{font-size:11px}.circuit #caseSelector .vault-caption{padding:8px}}
+@media(prefers-reduced-motion:reduce){.circuit #rewardModal .opened .vault-stage .vault-sealed{animation:none;opacity:0}.circuit #rewardModal .opened .vault-stage .vault-open{animation:none;opacity:1}}
+.reduce-motion .circuit #rewardModal .opened .vault-sealed{animation:none;opacity:0}
+.reduce-motion .circuit #rewardModal .opened .vault-open{animation:none;opacity:1}
+
+.circuit #caseSelector .vault-card .vault-art,.circuit #caseGrid .case-photograph .vault-art{background-image:url('assets/championship/vaults.webp');background-size:300% 300%;background-position:var(--vx) var(--vy);background-repeat:no-repeat}
+html[data-theme] .circuit #home #caseSelector .vault-card,.circuit #home #caseSelector .vault-card[aria-pressed=true]{padding:0;gap:0;border:1px solid var(--club-line);background:var(--club-pane);color:var(--club-text)}
+html[data-theme] .circuit #home #caseSelector .vault-caption,.circuit #home #caseSelector .vault-caption strong{color:var(--club-text)}
+html[data-theme] .circuit #home #caseSelector .vault-caption small{color:var(--club-sub)}
+html[data-theme] .circuit #home #caseSelector .vault-caption .vault-access{color:var(--club-link)}
+.circuit #home #arenaOnline .catalog-heading{margin:7px 0}
+.circuit #home #catalogCount{font:620 12px var(--headline);color:var(--club-sub);vertical-align:middle;margin-left:2px}
+.circuit #home #arenaOnline .catalog-toolbar{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(150px,1.3fr);padding:0 0 12px;border:0;background:none}
+.circuit #home .online-shop-intro .shop-faces-link{background:none;border:0;box-shadow:none}
+.circuit #home #arenaOnline .supply-tabs{margin:7px 0 0}
+html[data-theme] .circuit #home #arenaOnline .supply-tabs button.active{background:transparent;border-color:var(--club-link);color:var(--club-link)}
+.circuit #home .catalog-search>span,.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.circuit #arenaRating .rating-hero .rank-copy{grid-area:1/2/2/3}
+.circuit #arenaRating .rating-hero .rank-value{grid-area:1/3/2/4;display:flex;align-items:flex-end;flex-flow:column;margin:0;padding:0;justify-self:end}
+.circuit #arenaRating .rating-hero .rank-mark{grid-area:1/1/2/2}
+html[data-theme] .circuit #home #arenaRating .rating-hero h2,html[data-theme] .circuit #home #arenaRating .rating-hero .rank-value strong{font-style:normal}
+html[data-theme] .circuit #home #arenaRating .rating-hero{background:radial-gradient(ellipse at 15% 0%,#324543,transparent 65%),#17252c;border-color:#405456}
+.circuit #home .passport-gear .scene-preview[data-scene=surround-club],html:not([data-season=club]) .circuit #home .scene-preview[data-scene=surround-club]{--scene:url('assets/championship/midnight.webp')!important}
+.circuit #home :is(.club-mode-picker,.club-drills) button{letter-spacing:-.02em}
+.circuit #home .page-heading .outline-badge{min-height:44px;font:600 12px var(--headline);color:var(--club-link)}
+@media(max-width:760px){
+.circuit #home #arenaOnline .catalog-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+.circuit #home #arenaOnline .catalog-search{grid-column:1/-1}
+.circuit #home #arenaOnline .online-shop-intro{margin:0;padding:8px 11px}
+.circuit #home #arenaOnline .online-shop-intro h2{font-size:21px}
+.circuit #home #arenaOnline .online-shop-intro p{font-size:11px;margin:3px 0}
+.circuit #home #arenaOnline .supply-tabs{padding:0}
+.circuit #home #arenaOnline .supply-panel{padding:0}
+}
+html[data-theme=black] .circuit #rewardModal .reward-tile{background:#213138;border:1px solid #3a5055;border-radius:9px}
+html[data-theme=black] .circuit #rewardModal .reward-tile b,html[data-theme=black] .circuit #rewardModal .reward-tile small{color:#e0ece9}
+html[data-theme=black] .circuit #rewardModal .reward-reel{background:#101d25;border:1px solid #30454d}
+html[data-theme=black] .circuit #rewardModal .reward-reel::before,html[data-theme=black] .circuit #rewardModal .reward-reel::after{background:linear-gradient(90deg,#101d25,transparent)}
+html[data-theme=black] .circuit #rewardModal .reward-reel::after{background:linear-gradient(270deg,#101d25,transparent)}
+.circuit #rewardModal .reward-skip{justify-self:center;min-height:44px;text-transform:none;font:600 13px var(--headline);border-radius:10px;padding:8px 16px}
+.circuit #rewardModal .reward-actions:has(button:not([hidden])){gap:8px}
+.circuit #arenaRating .rank-mark .rank-medal{filter:drop-shadow(0 4px 5px #02060769)}
+html[data-theme] .circuit #home #caseGrid .case-odds summary{color:var(--club-text);min-height:45px;font:625 14px/1.3 var(--headline);align-content:center}
+.circuit #home #caseGrid .case-preview{height:auto;display:flex;flex-direction:column;align-items:stretch;padding:0 0 6px}
+.circuit #home #caseGrid .case-preview .item-art{width:100%;height:51px;flex:none;min-height:0;overflow:hidden}
+.circuit #home #caseGrid .case-preview b{font:590 12px/1.18 var(--headline);overflow-wrap:anywhere;white-space:normal;padding:4px 3px 2px;color:var(--club-text)}
+.circuit #home #caseGrid .case-preview small{font:640 11px/1.2 var(--headline);color:var(--club-link);margin-top:auto}
+html[data-theme=black] .circuit #home #arenaRating .stage-step{background:#111c24;color:#b7c6c7;border-color:#30434b}
+html[data-theme=black] .circuit #home #arenaRating .stage-step.reached{background:#233b37;color:#e0f5e8;border-color:#3d6257}
+html[data-theme=black] .circuit #home #arenaRating .stage-step.at-stage{background:#315448;border-color:#8de6c5}
+.circuit #home .rank-stop{scroll-margin-top:12px}
+@media(max-width:760px){
+ .circuit #home #caseGrid .case-contents{grid-template-columns:repeat(3,minmax(0,1fr));max-height:none;overflow:visible}
+ .circuit #home #arenaProfile .passport{display:grid;grid-template-columns:minmax(0,1fr) clamp(78px,24vw,111px);gap:8px 14px}
+ .circuit #home #arenaProfile .passport-person{grid-area:1/1/2/2}
+ .circuit #home #arenaProfile .passport-league{display:contents}
+ .circuit #home #arenaProfile .passport-league>div:first-child{grid-area:2/1/3/2;border-top:1px solid #395351;padding-top:8px}
+ .circuit #home #arenaProfile .passport .profile-emblem{grid-area:1/2/3/3;width:100%;align-self:center}
+}
+.circuit #home .catalog-image{position:relative}
+.circuit #home .catalog-image .inspect-target{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:flex-end;width:100%;height:100%;border:0;border-radius:0;padding:6px;background:transparent;box-shadow:none}
+.inspect-target span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#142029ad;color:#e4f5ec;font:600 15px/1 var(--headline)}
+.circuit #onlinePurchaseModal .purchase-dialog{padding:clamp(14px,3vw,25px);background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:16px}
+.circuit #onlinePurchaseModal #inspectCaption{color:var(--club-sub);font:610 12px/1.25 var(--headline);letter-spacing:.025em}
+.circuit #onlinePurchaseModal #inspectProduct{display:grid;place-items:center;height:clamp(97px,24vh,204px);margin:10px 0;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 88%,#34524d,#13212c)}
+.circuit #onlinePurchaseModal #inspectProduct[hidden],.circuit #onlinePurchaseModal button[hidden]{display:none!important}
+.circuit #onlinePurchaseModal #inspectProduct .item-art{width:100%;height:100%;min-height:0;margin:0;border:0}
+.circuit #onlinePurchaseModal #inspectProduct .puck-face{width:auto;height:90%}
+.circuit #onlinePurchaseModal #inspectProduct .vault-art{width:auto;height:100%}
+.circuit #onlinePurchaseModal #onlinePurchaseTitle{font:720 clamp(23px,4vw,36px)/1.1 var(--headline);color:var(--club-text);letter-spacing:-.05em;text-transform:none}
+.circuit #onlinePurchaseModal #onlinePurchaseCopy{color:var(--club-sub);font:500 14px/1.5 var(--headline)}
+.circuit #onlinePurchaseModal .purchase-actions button{min-height:46px;border-radius:10px;font:640 14px/1.15 var(--headline);text-transform:none}
+.circuit #onlinePurchaseModal #onlinePurchaseConfirm{background:#8ee5c9;color:#13392e;border:1px solid #90d4b9}

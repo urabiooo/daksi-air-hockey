@@ -11,7 +11,7 @@
   if(!c)return;current=c;window.LeuraShowcase?.configure(c);document.documentElement.dataset.season=c.background;$('seasonName').textContent=c.title;$('seasonShopName').textContent=c.title;
   const linkBox=$('seasonLinks');linkBox.replaceChildren();
   for(const b of c.buttons){if((b.route==='friend'&&!c.friends)||(b.route==='shop'&&!c.shop)||(b.route==='cases'&&!c.cases))continue;const e=mk('button',b.label,'season-link');e.onclick=()=>go(b.route);linkBox.append(e);}
-  shown(linkBox,!!linkBox.children.length);shown($('friendOpen'),c.friends);for(const e of document.querySelectorAll('[data-open-section=cases],[data-supply=cases]'))shown(e,c.cases);$('arenaOnline').dataset.shopOpen=String(c.shop);
+  shown(linkBox,!!linkBox.children.length);shown($('friendOpen'),c.friends);for(const e of document.querySelectorAll('button[data-open-section=cases],button[data-supply=cases]'))shown(e,c.cases);$('arenaOnline').dataset.shopOpen=String(c.shop);
   const account=online()?.getProfile();shown($('ownerProfile'),!!(account?.is_admin||account?.isAdmin));
   const puck=window.LeuraPucks?.find(account?.equipped?.puck),shelf=$('profilePuck');shelf.replaceChildren();shown(shelf,!!puck);
   if(puck){const icon=mk('i',undefined,'puck-face');icon.setAttribute('aria-hidden','true');icon.style.setProperty('--fx',(puck.face%4)*100/3+'%');icon.style.setProperty('--fy',Math.floor(puck.face/4)*100/3+'%');const copy=mk('div');copy.append(mk('small',puck.rarity+' · Моя шайба'),mk('b',puck.name));const change=mk('button','Коллекция','outline-button');change.onclick=()=>go('collection');shelf.append(icon,copy,change);}

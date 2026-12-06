@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-04T15:29:06.175Z",
+  "checkedAt": "2026-12-06T17:26:13.977Z",
   "scope": "Local API/assets and offline configuration only; no Bot API or public network probes",
   "health": {
     "service": "LEURA",
     "ok": true,
-    "version": "0.17.0",
+    "version": "0.21.0",
     "server": {
       "ready": true,
       "status": "ready",
@@ -132,6 +132,26 @@
       "status": 200
     },
     {
+      "path": "style-studio.css",
+      "status": 200
+    },
+    {
+      "path": "style-winter.css",
+      "status": 200
+    },
+    {
+      "path": "style-courts.css",
+      "status": 200
+    },
+    {
+      "path": "style-festival.css",
+      "status": 200
+    },
+    {
+      "path": "style-championship.css",
+      "status": 200
+    },
+    {
       "path": "js/telegram_loader.js",
       "status": 200
     },
@@ -168,7 +188,15 @@
       "status": 200
     },
     {
+      "path": "js/pucks.js",
+      "status": 200
+    },
+    {
       "path": "js/economy.js",
+      "status": 200
+    },
+    {
+      "path": "js/courts.js",
       "status": 200
     },
     {
@@ -181,6 +209,10 @@
     },
     {
       "path": "js/competitive_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/studio.js",
       "status": 200
     },
     {
@@ -200,6 +232,14 @@
       "status": 200
     },
     {
+      "path": "js/season_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/festival.js",
+      "status": 200
+    },
+    {
       "path": "js/game.js",
       "status": 200
     },
@@ -209,6 +249,10 @@
     },
     {
       "path": "js/arena_ui.js",
+      "status": 200
+    },
+    {
+      "path": "js/clubhouse.js",
       "status": 200
     }
   ],

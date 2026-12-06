@@ -5,7 +5,7 @@
 
   const mounts = {
     // Measurements in the original artwork, left lip, left/right goal posts, right lip.
-    solstice: {size:[1024,1536], columns:[164,415,606,855], ends:[190,1307], ice:'#102b46', trim:'#b2dcec', paint:'#7099ad', day:'#d9e8ef'},
+    solstice: {size:[1024,1536], columns:[164,415,606,855], ends:[190,1307], ice:'#10303b', trim:'#a3d5ce', paint:'#6c8f96', day:'#d9e8ef'},
     pines: {size:[509,1024], columns:[67,185,323,442], ends:[166,786], ice:'#293e2d', trim:'#dca767', paint:'#97a879', day:'#e9e7ce'},
     aurora: {size:[511,1024], columns:[61,190,319,449], ends:[165,785], ice:'#143f51', trim:'#94e0ec', paint:'#74b2d0', day:'#deedf0'},
     gala: {size:[508,1024], columns:[62,181,328,444], ends:[166,782], ice:'#412b34', trim:'#ebc888', paint:'#b18a8a', day:'#ede1d6'}
@@ -88,7 +88,7 @@
     c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,width,height);
     c.setTransform(width/g.width,0,0,height/g.height,0,0);
     if(active==='solstice'){
-      c.fillStyle='#112947';c.fillRect(0,0,g.width,g.height);
+      c.fillStyle='#111c24';c.fillRect(0,0,g.width,g.height);
       if(ready){
         const im=entry.img, scale=Math.max(g.width/im.naturalWidth,g.height/im.naturalHeight);
         const w=im.naturalWidth*scale,h=im.naturalHeight*scale;
@@ -109,7 +109,7 @@
         for(const xx of [x,f.right]){
           const inward=xx===x?1:-1;
           c.beginPath();c.moveTo(xx-inward*17,yy);c.lineTo(xx-inward*17,yy+dir*11);c.lineTo(xx-inward*9,yy+dir*18);c.lineTo(xx+inward*52,yy+dir*18);
-          c.strokeStyle='#f4ca77';c.lineWidth=4;c.stroke();
+          c.strokeStyle='#cbb890';c.lineWidth=4;c.stroke();
         }
       }
       for(const xx of [x-15,f.right+15]){

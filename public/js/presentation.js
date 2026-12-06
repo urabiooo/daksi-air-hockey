@@ -45,6 +45,123 @@
    }
    return {sample};
  }
+ // Recover a missed collision along the server's recorded path. A player can
+ // keep controlling their own mallet while the remote hit catches up.
+ function createMatchPresentation() {
+  let packets=[],lastArrival=null,gapFloor=null,replay=null,previous=null,stamp=null;
+  function reset(){packets=[];lastArrival=null;gapFloor=null;replay=null;previous=null;stamp=null;}
+  function accept(s,now){
+   if(s.phase!=='playing'){reset();return;}
+   const last=packets.at(-1);
+   if(last && (last.match_id!==s.match_id || s.tick<last.tick)){reset();}
+   if(lastArrival!==null && now-lastArrival>78)gapFloor=packets.at(-1)?.tick ?? null;
+   lastArrival=now;
+   if(packets.at(-1)?.tick===s.tick)packets[packets.length-1]=s;else packets.push(s);
+   while(packets.length>36)packets.shift();
+  }
+  function mixBody(a,b,t){return {...b,x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}
+  function capMotion(old,body,maxDistance){
+   if(!old)return body;
+   const distance=Math.hypot(body.x-old.x,body.y-old.y);
+   return distance<=maxDistance||distance===0?body:mixBody(old,body,maxDistance/distance);
+  }
+  // Sweep the two drawn discs in relative coordinates. On a missed hit the
+  // opponent's mallet can otherwise cross the puck while both catch up.
+  function contactSafe(oldBody,body,oldOther,other){
+   if(!oldBody||!oldOther||!other)return body;
+   const r=P.constants.malletRadius+P.constants.puckRadius;
+   const x=oldBody.x-oldOther.x,y=oldBody.y-oldOther.y;
+   const endX=body.x-other.x,endY=body.y-other.y,dx=endX-x,dy=endY-y;
+   const travel=dx*dx+dy*dy,approach=x*dx+y*dy;
+   const fraction=travel?Math.max(0,Math.min(1,-approach/travel)):0;
+   if((x+dx*fraction)**2+(y+dy*fraction)**2>=r*r-.001)return body;
+   const start=x*x+y*y-r*r;
+   const entry=start>=0&&travel?Math.max(0,(-approach-Math.sqrt(Math.max(0,approach*approach-travel*start)))/travel):0;
+   let nx=x+entry*dx,ny=y+entry*dy;
+   const length=Math.hypot(nx,ny);
+   if(length){nx/=length;ny/=length;}else{nx=1;ny=0;}
+   const intrusion=r-endX*nx-endY*ny;
+   return intrusion>.001?{...body,x:body.x+nx*intrusion,y:body.y+ny*intrusion}:body;
+  }
+  function keepMalletInside(body,puck,field,team){
+   const m=P.constants.malletRadius,r=m+P.constants.puckRadius;
+   const left=field.left+m,right=field.right-m;
+   const top=(team==='red'?field.top:field.height/2)+m,bottom=(team==='red'?field.height/2:field.bottom)-m;
+   const x=Math.min(right,Math.max(left,body.x)),y=Math.min(bottom,Math.max(top,body.y));
+   if(x===body.x&&y===body.y)return body;
+   if(Math.hypot(x-puck.x,y-puck.y)>=r)return {...body,x,y};
+   // The rail clips the separation plane. The nearest legal point is at its
+   // intersection with the contact circle or at a valid corner of the box.
+   const candidates=[[left,top],[right,top],[left,bottom],[right,bottom]];
+   for(const xx of [left,right]){
+    const d=r*r-(xx-puck.x)**2;if(d>=0)candidates.push([xx,puck.y+Math.sqrt(d)],[xx,puck.y-Math.sqrt(d)]);
+   }
+   for(const yy of [top,bottom]){
+    const d=r*r-(yy-puck.y)**2;if(d>=0)candidates.push([puck.x+Math.sqrt(d),yy],[puck.x-Math.sqrt(d),yy]);
+   }
+   let best=null,distance=Infinity;
+   for(const [xx,yy] of candidates){
+    if(xx<left||xx>right||yy<top||yy>bottom||Math.hypot(xx-puck.x,yy-puck.y)<r-.001)continue;
+    const d=Math.hypot(xx-body.x,yy-body.y);if(d<distance){distance=d;best={...body,x:xx,y:yy};}
+   }
+   return best||{...body,x,y};
+  }
+  function insideRink(puck,f){
+   const r=P.constants.puckRadius;
+   if(puck.x<f.left+r||puck.x>f.right-r)return false;
+   if((puck.x<=f.goalLeft||puck.x>=f.goalRight)&&(puck.y<f.top+r||puck.y>f.bottom-r))return false;
+   for(const x of [f.goalLeft,f.goalRight])for(const y of [f.top,f.bottom])if(Math.hypot(puck.x-x,puck.y-y)<r+f.post-.01)return false;
+   return (f.obstacles||[]).every(o=>Math.hypot(puck.x-o.x,puck.y-o.y)>=r+o.r-.01);
+  }
+  function sample(live,now){
+   if(live.phase!=='playing'||!packets.length)return live;
+   const dt=stamp===null?0:(now-stamp)/1000;
+   if(!previous||dt<=0||dt>.24){previous=live;stamp=now;replay=null;gapFloor=null;return live;}
+   const latest=packets.at(-1),slot=latest.slot||latest.side||'blue';
+   const own=live.paddles?.[slot]||live[slot]||live[latest.side];
+   if(gapFloor!==null && !replay){
+    const missed=Math.hypot(previous.puck.x-live.puck.x,previous.puck.y-live.puck.y);
+    if(missed>P.constants.puckMaxSpeed*dt+25 && own&&Math.abs(live.puck.y-own.y)>260){
+     let best=null,bestDistance=Infinity;
+     for(const packet of packets){if(packet.tick<gapFloor)continue;
+      const d=Math.hypot(packet.puck.x-previous.puck.x,packet.puck.y-previous.puck.y);
+      if(d<bestDistance){best=packet;bestDistance=d;}
+     }
+     if(best&&best.tick<latest.tick)replay={tick:best.tick,at:now};
+    }
+    gapFloor=null;
+   }
+   let target=live;
+   if(replay){
+    const tick=replay.tick+(now-replay.at)*rate*.001*1.85;
+    const end=packets.findIndex(s=>s.tick>=tick);
+    if(end<0||tick>=latest.tick-1||(own&&Math.abs(live.puck.y-own.y)<200)){replay=null;}
+    else{
+     const a=packets[Math.max(0,end-1)],b=packets[end],t=a===b?0:Math.max(0,Math.min(1,(tick-a.tick)/(b.tick-a.tick)));
+     const pads={...live.paddles};
+     for(const key of Object.keys(pads))if(key!==slot&&a.paddles?.[key]&&b.paddles?.[key])pads[key]=mixBody(a.paddles[key],b.paddles[key],t);
+     target={...live,puck:mixBody(a.puck,b.puck,t),paddles:pads};
+    }
+   }
+   // During ordinary play these allowances exceed the physical top speeds.
+   // Only a discontinuity can activate the limiter. All positions converge.
+   const pads={...target.paddles};
+   for(const key of Object.keys(pads)){
+    if(key!==slot)pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
+   }
+   const limited=capMotion(previous.puck,target.puck,P.constants.puckMaxSpeed*dt*1.85);
+   let puck=contactSafe(previous.puck,limited,previous.paddles?.[slot],pads[slot]);
+   if(puck!==limited&&live.board&&!insideRink(puck,live.board))puck=live.puck;
+   for(const key of Object.keys(pads)){
+    if(key===slot)continue;
+    const safe=contactSafe(previous.paddles?.[key],pads[key],previous.puck,puck);
+    if(safe!==pads[key])pads[key]=live.board?keepMalletInside(safe,puck,live.board,pads[key].team||key.replace('2','')):safe;
+   }
+   previous={...target,puck,paddles:pads,blue:pads.blue||target.blue,red:pads.red||target.red};stamp=now;
+   return previous;
+  }
+  return {accept,sample,reset};
+ }
  function predict(snapshot,target,age,unacknowledged=[]) {
    const inputs=target ? [{...target,tick:snapshot.tick||0},...unacknowledged] : unacknowledged;
    return createPredictor().sample(snapshot,age,inputs);
@@ -88,5 +205,5 @@
   }
   return {accept,age,reset};
  }
- return {predict,createClock,createPredictor,maxPredictionSeconds:maxLeadTicks/rate};
+ return {predict,createClock,createPredictor,createMatchPresentation,maxPredictionSeconds:maxLeadTicks/rate};
 });

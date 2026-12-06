@@ -21,11 +21,14 @@
       // Some embedded browsers lose the finish event after a foreground change.
       watchdog=host.setTimeout(finish,Math.max(0,remaining)+170);
     }
-    const finalX=()=>reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;
-    const place=(fraction=1)=>{track.style.transform=`translateX(${finalX()*fraction}px)`;};
-    const keyframes=()=>[{transform:'translateX(0px)'},{transform:`translateX(${finalX()}px)`}];
+    let distance=0;
+    function measure(){distance=reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;}
+    measure();
+    const place=(fraction=1)=>{track.style.transform=`translateX(${distance*fraction}px)`;};
+    const keyframes=()=>[{transform:'translateX(0px)'},{transform:`translateX(${distance}px)`}];
     function resize(){
       if(disposed)return;
+      measure();
       if(finished)place();
       else if(animation)animation.effect?.setKeyframes?.(keyframes());
       else if(elapsed)place(1-Math.pow(1-Math.min(1,Math.max(0,elapsed-350)/duration),5));
@@ -36,7 +39,7 @@
       if(frame!==null)host.cancelAnimationFrame(frame);
       frame=null;stopWatchdog();animation?.cancel?.();meter?.cancel?.();
       doc.removeEventListener('visibilitychange',visibility);
-      stage.style.animationPlayState='';track.style.transition='none';place();progress.style.width='100%';
+      stage.style.animationPlayState='';track.style.transition='none';place();progress.style.width='100%';progress.style.transform='scaleX(1)';
       onFinish();
     }
     function fallback(now){
@@ -45,7 +48,7 @@
         if(previous!==null)elapsed+=Math.max(0,now-previous);
         previous=now;
         const fraction=Math.min(1,Math.max(0,elapsed-350)/duration);
-        place(1-Math.pow(1-fraction,5));progress.style.width=Math.min(100,elapsed/total*100)+'%';
+        place(1-Math.pow(1-fraction,5));progress.style.transform='scaleX('+Math.min(1,elapsed/total)+')';
         if(elapsed>=total){finish();return;}
       }else previous=null;
       frame=host.requestAnimationFrame(fallback);
@@ -65,11 +68,11 @@
       if(finished||disposed)return;
       frame=host.requestAnimationFrame(()=>{
         frame=null;if(finished||disposed)return;
-        stage.classList.add('opened');
+        measure();stage.classList.add('opened');
         if(track.animate&&progress.animate){
           try{
             animation=track.animate(keyframes(),{duration,delay:350,easing:'cubic-bezier(.28,.05,.13,1)',fill:'forwards'});
-            meter=progress.animate([{width:'0%'},{width:'100%'}],{duration:total,fill:'forwards'});
+            meter=progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:total,fill:'forwards'});
             if(![animation,meter].every(a=>a?.play&&a.pause&&a.cancel))throw Error('Partial animation support');
             animation.onfinish=finish;
           }catch{

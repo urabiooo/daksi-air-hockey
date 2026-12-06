@@ -1,0 +1,327 @@
+{
+  "caseLayouts": {
+    "viewports": [
+      [
+        320,
+        568
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "layouts": [
+      {
+        "width": 320,
+        "caseColumns": 2,
+        "cases": 9,
+        "differentMedals": 10
+      },
+      {
+        "width": 390,
+        "caseColumns": 2,
+        "cases": 9,
+        "differentMedals": 10
+      },
+      {
+        "width": 1440,
+        "caseColumns": 5,
+        "cases": 9,
+        "differentMedals": 10
+      }
+    ],
+    "quietCourtPersisted": true,
+    "errors": [],
+    "browser": "158.0.8127.0"
+  },
+  "oldRemoteStrike": {
+    "version": "0.20.0",
+    "chromium": "158.0.8127.0",
+    "scenario": "Real opposing pointer strike during inbound packet stall, alternating direction; CSS pixels at 390×844",
+    "samples": [
+      {
+        "packets": 8,
+        "peakStepPx": 154.8,
+        "peakExcessPx": 146.3,
+        "distanceToLastPacketPx": 16.8
+      },
+      {
+        "packets": 6,
+        "peakStepPx": 160.5,
+        "peakExcessPx": 152.1,
+        "distanceToLastPacketPx": 12.6
+      },
+      {
+        "packets": 6,
+        "peakStepPx": 160.5,
+        "peakExcessPx": 152.1,
+        "distanceToLastPacketPx": 4.2
+      }
+    ]
+  },
+  "newRemoteStrike": {
+    "version": "0.21.0",
+    "chromium": "158.0.8127.0",
+    "scenario": "Real opposing pointer strike during inbound packet stall, alternating direction; CSS pixels at 390×844",
+    "samples": [
+      {
+        "packets": 7,
+        "visibleOverlapPx": 0,
+        "peakStepPx": 15.7,
+        "peakExcessPx": 7.2,
+        "distanceToLastPacketPx": 14.5
+      },
+      {
+        "packets": 6,
+        "visibleOverlapPx": 0,
+        "peakStepPx": 15.7,
+        "peakExcessPx": 7.2,
+        "distanceToLastPacketPx": 27.9
+      },
+      {
+        "packets": 6,
+        "visibleOverlapPx": 0,
+        "peakStepPx": 15.7,
+        "peakExcessPx": 7.2,
+        "distanceToLastPacketPx": 29.4
+      }
+    ]
+  },
+  "straightServe": {
+    "version": "0.21.0",
+    "browser": "158.0.8127.0",
+    "viewport": [
+      390,
+      844
+    ],
+    "scope": "Two isolated browser clients, 270 ms inbound packet stall during a moving opening serve",
+    "gapMs": 272,
+    "packets": 8,
+    "renderedFrames": 40,
+    "freezeMs": 0,
+    "catchupCssPx": 3.3
+  },
+  "duel": {
+    "match": "d7835aae-f34c-4d8c-bf5e-3b3a030aa674",
+    "elapsedWallSeconds": 46,
+    "mouseMoves": 172,
+    "score": [
+      5,
+      4
+    ],
+    "reason": "goals",
+    "resultsPerAccount": [
+      1,
+      1
+    ]
+  },
+  "caseFilm": {
+    "success": true,
+    "chromium": "158.0.8127.0",
+    "nightAfterReload": true,
+    "artWidth": 118.78228759765625,
+    "artHeight": 87.19305419921875,
+    "movie": {
+      "frames": 180,
+      "duration": 6.14975380897522,
+      "item": "AURORA / Core"
+    },
+    "errors": []
+  },
+  "carousel": {
+    "chromium": "158.0.8127.0",
+    "checks": [
+      "automatic and manual carousel",
+      "mode independent of slide",
+      "sixteen pictured pucks",
+      "buy/equip/reload",
+      "two real free case opens with repeated animation",
+      "four primary targets 320x568",
+      "two clients display the same equipped puck"
+    ],
+    "layout": [
+      {
+        "selector": "#quickMatchBtn",
+        "size": [
+          154,
+          64
+        ],
+        "centerVisible": true
+      },
+      {
+        "selector": "#botMatchBtn",
+        "size": [
+          109,
+          64
+        ],
+        "centerVisible": true
+      },
+      {
+        "selector": "#friendOpen",
+        "size": [
+          147,
+          65
+        ],
+        "centerVisible": true
+      },
+      {
+        "selector": ".club-supply",
+        "size": [
+          147,
+          65
+        ],
+        "centerVisible": true
+      }
+    ],
+    "sharedPuck": "puck-fox",
+    "errors": []
+  },
+  "websocket": {
+    "version": "0.21.0",
+    "chromium": "158.0.8127.0",
+    "environment": "Two independent Chromium contexts, localhost, isolated database",
+    "mixedSides": true,
+    "newWireFormat": [
+      {
+        "base": 1,
+        "updates": 118
+      },
+      {
+        "base": 2,
+        "updates": 114
+      }
+    ],
+    "mouseMovementConfirmed": true,
+    "reconnectSameMatch": true,
+    "resultOnBothScreens": true,
+    "errors": []
+  },
+  "telegramFixture": {
+    "version": "0.21.0",
+    "testedAt": "2026-12-06T17:25:56.250Z",
+    "scope": "Actual Chromium and localhost server, emulated touch and Telegram SDK. No physical device or public HTTPS test.",
+    "checks": [
+      {
+        "name": "verified_telegram_name_overrides_unsafe_sdk_hint",
+        "passed": true
+      },
+      {
+        "name": "telegram_safe_area_lobby_play_button_above_fold_390x844",
+        "passed": true
+      },
+      {
+        "name": "lobby_no_horizontal_overflow_at_320_844_landscape_1280_desktop",
+        "passed": true
+      },
+      {
+        "name": "all_bot_buttons_open_the_correct_authenticated_screen",
+        "passed": true
+      },
+      {
+        "name": "four_real_rewards_odds_and_disabled_live_star_payment",
+        "passed": true
+      },
+      {
+        "name": "double_tap_one_purchase_skip_animation_preserves_server_reward",
+        "passed": true,
+        "artWidth": 315.40000915527344
+      },
+      {
+        "name": "equip_from_reward_survives_lost_response_and_retries_exactly_once",
+        "passed": true
+      },
+      {
+        "name": "history_replay_does_not_purchase_or_grant_again",
+        "passed": true
+      },
+      {
+        "name": "reload_during_spin_recovers_confirmed_reward_and_telegram_back_closes_it",
+        "passed": true
+      },
+      {
+        "name": "history_offline_error_and_retry_restore_real_receipts",
+        "passed": true
+      },
+      {
+        "name": "unknown_launch_route_cannot_redirect_or_open_unlisted_screen",
+        "passed": true
+      },
+      {
+        "name": "reduced_motion_returns_real_reward_without_spin_at_320x568",
+        "passed": true
+      },
+      {
+        "name": "no_uncaught_browser_errors_or_external_requests",
+        "passed": true
+      }
+    ],
+    "errors": [],
+    "externalRequests": [],
+    "screenshots": [
+      "26_lobby_021_telegram_mobile.png",
+      "27_lobby_021_telegram_desktop.png",
+      "28_profile_021_telegram_mobile.png",
+      "29_roulette_021_telegram_mobile.png",
+      "30_reward_021_telegram_mobile.png"
+    ],
+    "success": true,
+    "browser": "158.0.8127.0"
+  },
+  "courts": {
+    "courts": [
+      "solstice",
+      "pines",
+      "aurora",
+      "gala"
+    ],
+    "rotations": [
+      90,
+      180,
+      270,
+      0
+    ],
+    "checks": [
+      "Image failure, playable fallback and retry verified",
+      "Offline HTML renders the self-contained cabinet without HTTP",
+      "Four clients share the team match with independent cabinets"
+    ],
+    "browser": "158.0.8127.0",
+    "baseBoard": [
+      384,
+      614.39
+    ],
+    "performance": {
+      "surfaceDraws": 0,
+      "stageImages": 0,
+      "puckTravel": 550.5402659926984,
+      "fps": 60.00150003750093,
+      "frameP95": 16.700000000000728,
+      "renderP95": 0.2999999998137355,
+      "samples": 80
+    },
+    "errors": []
+  },
+  "season": {
+    "uniqueOpenings": 4,
+    "friendMatch": true,
+    "networkMetrics": {
+      "samples": 98,
+      "fps": 60.00122451478604,
+      "frameP95": 16.700000000000728,
+      "renderP95": 0.39999999944120646,
+      "frameWorkP95": 0.599999999627471,
+      "inputToRenderP95": 15.300000000745058,
+      "maxFrame": 16.80000000000291,
+      "rtt": 1,
+      "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+    },
+    "friendDuoClients": 4,
+    "customCasePublished": true,
+    "chromium": "158.0.8127.0",
+    "errors": []
+  }
+}

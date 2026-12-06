@@ -20,7 +20,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
     await Promise.all(clients.map(p=>p.waitForFunction(()=>window.LeuraGame.phase==='playing')));
     const match=await clients[0].evaluate(()=>LeuraGame.getDiagnostics().matchID),start=Date.now();
     const bounds=await Promise.all(clients.map(p=>p.locator('#gameCanvas').boundingBox()));
-    let step=0,moved=0;
+    let step=0,moved=0,imageTaken=false;
     while(!(await clients[0].locator('#resultModal').isVisible())&&Date.now()-start<202000){
       await Promise.all(clients.map(async(p,i)=>{
         const {state,phase}=await p.evaluate(()=>({state:LeuraGame.getDiagnostics().snapshot,phase:LeuraGame.phase}));
@@ -30,6 +30,10 @@ const assert=require('node:assert/strict'),fs=require('node:fs/promises');
         if(step===0){await p.mouse.move(box.x+box.width*.5,box.y+box.height*.80);await p.mouse.down();}
         await p.mouse.move(box.x+box.width*x,box.y+box.height*y,{steps:3});moved++;
       }));
+      if(process.env.LEURA_MATCH_SCREENSHOT&&!imageTaken&&step>12){
+        const playing=await clients[0].evaluate(()=>{const s=LeuraGame.getDiagnostics().snapshot;return s.phase==='playing'&&(s.localScore+s.remoteScore>0);});
+        if(playing||step===44){await clients[0].screenshot({path:process.env.LEURA_MATCH_SCREENSHOT,type:'jpeg',quality:92});imageTaken=true;}
+      }
       step++;await new Promise(resolve=>setTimeout(resolve,410));
     }
     for(const p of clients){await p.mouse.up();await p.locator('#resultModal').waitFor({timeout:7000});}

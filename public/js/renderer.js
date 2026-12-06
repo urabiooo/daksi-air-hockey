@@ -382,9 +382,15 @@ function drawSeasonTable(c,s,colors,skin) {
    for(let row=0,y=f.top+13;y<f.bottom;y+=21,row++){
      for(let x=f.left+9+(row%2)*10.5;x<f.right;x+=21)c.fillRect(x,y,2.3,2.3);
    }
-   cornerPrint(c,f,skin,s.court,night);
+   if(s.court!=='solstice')cornerPrint(c,f,skin,s.court,night);
+   else {
+     // Soft reflections are printed into the static table buffer.
+     const glaze=c.createLinearGradient(f.left,f.top,f.right,cy);
+     glaze.addColorStop(0,'#e2ffff0c');glaze.addColorStop(.45,'#e2ffff00');glaze.addColorStop(1,'#b1fff805');
+     c.fillStyle=glaze;c.fillRect(f.left,f.top,span,f.bottom-f.top);
+   }
  }
- const away=night?'#f4967e':'#953f36',home=night?'#78dbe8':'#2a6584';
+ const away=night?'#ff9b86':'#953f36',home=night?'#7de9d6':'#2a6584';
  paintEnd(c,f,f.top,false,away);paintEnd(c,f,f.bottom,true,home);
  for(const [a,b] of [[f.left,cx-radius],[cx+radius,f.right]]){
    line(c,a,cy,b,cy,alpha(marking,quiet ? .78:.53),3);
@@ -396,9 +402,9 @@ function drawSeasonTable(c,s,colors,skin) {
       cx+Math.cos(a)*(radius-3),cy+Math.sin(a)*(radius-3),alpha(ink,.70),2.6);
  }
  c.save();c.translate(cx,cy-radius*.16);
- printMotif(c,s.court,radius*.74,alpha(ink,quiet ? .17:.28));
+ if(s.court!=='solstice')printMotif(c,s.court,radius*.74,alpha(ink,quiet ? .17:.28));
  c.fillStyle=alpha(ink,quiet ? .28:.42);c.textAlign='center';c.textBaseline='middle';
- c.font='italic 900 '+Math.round(radius*.30)+'px Arial, sans-serif';c.fillText('LEURA',0,radius*.61,radius*1.12);
+ c.font='italic 900 '+Math.round(radius*.30)+'px Arial, sans-serif';c.fillText('LEURA',0,s.court==='solstice'?radius*.16:radius*.61,radius*1.12);
  c.restore();
  for(const o of f.obstacles||[])bumper(c,o);
  c.restore();
@@ -558,7 +564,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.20.0',
+ version:'0.21.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
