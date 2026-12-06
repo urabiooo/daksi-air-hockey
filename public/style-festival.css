@@ -1,0 +1,127 @@
+/* The club showcase and play desk occupy separate, stable areas. */
+.circuit #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "modes" "drills" "footer";gap:16px}
+#arenaLobby .club-feature{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.85fr);border:0;background:transparent;box-shadow:none;gap:12px;overflow:visible}
+.festival-showcase,.festival-match{position:relative;isolation:isolate;min-width:0;overflow:hidden;border-radius:16px;text-align:left}
+.festival-showcase{color:#f4f7ff;background:#0a1931;border:1px solid #405574;min-height:clamp(235px,22vw,350px);touch-action:pan-y}
+.feature-slide{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.feature-slide[hidden],.showcase-controls [hidden]{display:none!important}
+.feature-visual{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:56% 56%}
+.feature-slide::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#061329da,#06132960 44%,transparent 74%)}
+.feature-story{height:100%;width:max-content;max-width:68%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:14px clamp(15px,2.1vw,34px);box-sizing:border-box}
+.feature-story .feature-kicker{display:flex;align-items:center;gap:8px;color:#f2cd80;margin:0 0 8px;font:600 12px/1.2 var(--headline)}
+.feature-kicker span{text-transform:uppercase;font-weight:760;letter-spacing:.1em;font-size:10px}
+.feature-kicker b{color:#eff3fc;font-weight:550;border-left:1px solid #647388;padding-left:8px}
+#arenaLobby .feature-story h2{color:#f9f7f1;font:850 clamp(34px,4.45vw,72px)/.92 var(--headline);letter-spacing:-.065em;text-transform:none;margin:0}
+.circuit .story-link{color:#f5f1df;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;background:transparent;border:0;text-transform:none;font:630 13px/1 var(--headline);box-shadow:none}
+.story-link span{color:#f3c978;font-size:18px}
+.showcase-controls{position:absolute;right:8px;bottom:6px;z-index:2;display:flex;gap:0;align-items:center;background:#091226db;border:1px solid #9aa9bf45;border-radius:22px}
+.circuit .showcase-controls button{display:grid;place-items:center;min-height:44px;min-width:44px;padding:0;background:transparent;border:0;color:white;box-shadow:none;font-size:16px}
+.story-tabs{display:flex;align-items:center}
+.story-tabs button::before{content:"";width:7px;height:7px;border-radius:10px;background:#a8b3c5}
+.story-tabs button[aria-pressed=true]::before{width:24px;background:#ffcf79}
+.festival-showcase button:focus-visible,.festival-match button:focus-visible{outline:2px solid #fff4a6;outline-offset:-3px}
+.faces-slide{background:radial-gradient(ellipse at 68% 45%,#614d93,#19233e 62%,#14162b)}
+.masks-slide{background:radial-gradient(ellipse at 73% 48%,#99612d,#33202c 60%,#281822)}
+.puck-face{display:block;background-image:url('assets/festival/faces.webp');background-repeat:no-repeat;background-size:400% 400%;background-position:var(--fx,0%) var(--fy,0%);aspect-ratio:1}
+.face-lineup,.mask-chest,.mask-medal{position:absolute;pointer-events:none}
+.face-lineup{inset:0 0 0 32%;z-index:-1}
+.face-lineup i{position:absolute;aspect-ratio:1;filter:drop-shadow(0 5px 7px #03091588);width:43%}
+.face-lineup i:nth-child(1){left:4%;top:31%;transform:rotate(-12deg)}
+.face-lineup i:nth-child(2){left:33%;top:6%;width:53%;transform:rotate(6deg)}
+.face-lineup i:nth-child(3){left:64%;bottom:5%;transform:rotate(14deg)}
+.mask-chest{inset:0 0 0 auto;width:62%;height:100%;object-fit:cover;object-position:center 63%;z-index:-2;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.mask-medal{width:min(20%,112px);right:29%;bottom:11%;filter:drop-shadow(0 4px 8px #3c1917)}
+.festival-match{display:flex;flex-direction:column;justify-content:center;gap:10px;padding:clamp(16px,2vw,29px);background:#111e2c;color:#f5f6f7;border:1px solid #3c5163}
+.match-format{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#arenaLobby #chosenModeName{color:#a5d9e6;font:720 12px/1.2 var(--headline);letter-spacing:.05em}
+.circuit #changeFormat{border:0;background:transparent;color:#d4e5ee;font:560 12px/1.2 var(--headline);min-height:44px;padding:1px 4px;box-shadow:none}
+#arenaLobby #clubModeTitle{font:850 clamp(25px,3.1vw,47px)/1.02 var(--headline);letter-spacing:-.045em;margin:0;text-shadow:none;color:#f7f6ee;text-transform:none}
+.match-map{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px}
+#arenaLobby #chosenMap,#arenaLobby .poster-rule{position:static;display:inline;color:#b7c7d6;font:520 12px/1.25 var(--headline);margin:0;padding:0;text-transform:none;letter-spacing:0}
+#arenaLobby .poster-rule::before{content:"·";display:inline;background:transparent;color:#92adbb;margin-right:7px}
+#arenaLobby .club-actions{background:transparent;padding:4px 0 0;gap:7px}
+#arenaLobby .club-actions :is(button,a){min-height:54px;border-radius:10px;padding:9px 12px}
+#arenaLobby .club-play,#arenaLobby .club-telegram-play{color:#111b24;background:#ffcd78;border-color:#ffda9d}
+#arenaLobby .club-play svg,#arenaLobby .club-telegram-play svg{color:#4e3925}
+#arenaLobby .club-play small{color:#553f28}
+#arenaLobby .club-practice{background:#243648;border-color:#40546b;color:#f4f7fd}
+#arenaLobby .club-practice small{color:#bdcede}
+#arenaLobby #modeRules{margin:0;padding:0;color:#acbdca;font-size:12px}
+#arenaLobby .club-secondary{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:10px}
+#arenaLobby .club-secondary>*{grid-column:auto;grid-row:auto;min-height:75px;margin:0;border-radius:12px}
+#arenaLobby .club-secondary .club-friend{background:linear-gradient(100deg,#12303e,#214b5f);border-color:#38596c}
+#arenaLobby .club-secondary .club-supply{background:linear-gradient(100deg,#402530,#34202e);border-color:#60404c}
+.circuit .puck-preview{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 52% 30%,color-mix(in srgb,var(--item-color,#9b9dbc) 30%,#172235),#111b29 72%);border-radius:9px}
+.circuit .puck-preview .puck-face{display:block;position:relative;width:min(72%,125px);height:auto;max-height:100%;filter:drop-shadow(0 5px 7px #020717a6)}
+.circuit .case-contents .puck-preview .puck-face,.circuit .reward-tile .puck-preview .puck-face{width:86%}
+html:not([data-season=club]) .circuit .scene-preview[data-scene=surround-club]{--scene:url('assets/festival/village.webp')!important}
+#game[data-court=solstice]{--court-floor:none;--court-metal:#8ba4b7;--court-panel:#10253b}
+.circuit #game[data-court=solstice]::before,.circuit #game[data-court=solstice]::after{display:none}
+.circuit #game[data-court=solstice] .game-hud{background:linear-gradient(110deg,#14293bf2,#0e192bea 55%,#242336ed);border-color:#6a8197}
+#matchTimer{font-variant-numeric:tabular-nums;font-size:14px;font-weight:760}
+html[data-season=aurora] .night-slide .feature-visual{content:url('assets/winter/auroralake.webp')}
+html[data-season=gala] .night-slide .feature-visual{content:url('assets/winter/gala.webp')}
+html[data-season=club] .night-slide .feature-visual{content:url('assets/studio/arena-poster.webp')}
+@media(max-width:820px){
+ #arenaLobby .club-feature{grid-template-columns:minmax(0,1fr);gap:8px}
+ .festival-showcase{min-height:clamp(158px,41vw,220px)}
+ .feature-story{padding:10px 16px}.feature-story .feature-kicker{margin-bottom:7px;font-size:11px}
+ #arenaLobby .feature-story h2{font-size:clamp(32px,8.5vw,48px)}
+ .festival-match{padding:7px 12px 11px;gap:4px}.match-format{min-height:32px}
+ #arenaLobby #clubModeTitle{font-size:25px}
+ #arenaLobby .club-actions :is(button,a){min-height:46px}
+ #arenaLobby .club-actions b{font-size:15px}
+ #arenaLobby #modeRules{display:none}
+ #arenaLobby .club-secondary{grid-template-columns:1fr 1fr;gap:7px}
+ #arenaLobby .club-secondary>*{min-height:59px}
+ #arenaLobby .club-rank-shortcut{grid-column:1/-1;min-height:48px}
+ .circuit #arenaLobby:not([hidden]){gap:9px}
+ .circuit #caseGrid .case-poster{min-height:96px;max-height:160px}
+ .circuit .shop-grid .puck-preview{height:100px}
+}
+@media(max-width:390px),(max-height:650px) and (max-width:820px){
+ .festival-showcase{min-height:142px}.feature-story{padding:7px 13px}
+ #arenaLobby .feature-story h2{font-size:32px}
+ .festival-match{display:grid;grid-template-columns:1fr auto;padding:4px 10px 9px;gap:2px 6px}
+ .match-format{grid-column:1/-1}.match-map{grid-column:1/-1}
+ #arenaLobby .club-actions{grid-column:1/-1}
+ #arenaLobby .club-secondary>*{min-height:52px}
+ .circuit .showcase-controls button{min-width:44px}
+ .showcase-controls{bottom:3px;right:4px}
+ .circuit #arenaOnline:has(#supplyCases:not([hidden])) .online-shop-intro{display:none}
+ .circuit #caseGrid .case-poster{min-height:70px;height:78px}
+}
+@media(max-width:600px),(max-height:600px){
+ #matchIntro .versus-cards.duo-intro{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:100%}
+ .duo-intro .versus-team{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ #matchIntro .duo-intro .versus-player{padding:4px 3px;gap:1px}
+ #matchIntro .duo-intro .rank-emblem{width:20px;height:24px}
+ #matchIntro .duo-intro .versus-player h2{font-size:clamp(11px,2.9vw,15px)}
+ #matchIntro .duo-intro .versus-player .versus-side,#matchIntro .duo-intro .intro-gear{display:none}
+ #matchIntro .duo-intro .versus-title{min-height:0;font-size:10px}
+ #matchIntro .duo-intro .versus-player strong,#matchIntro .duo-intro .versus-player small{font-size:10px}
+ #matchIntro .intro-mode{font-size:9px}
+}
+@media(prefers-reduced-motion:no-preference){html:not(.reduce-motion) .feature-slide:not([hidden]) .feature-story{animation:storyEnter .24s ease-out both}
+ @keyframes storyEnter{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}}
+#profilePuck:not([hidden]){display:flex;align-items:center;gap:12px;margin:10px 0;padding:8px 12px;background:#162235;border:1px solid #475976;border-radius:11px;color:#f2f4fb}
+#profilePuck .puck-face{width:52px;flex:0 0 52px}
+#profilePuck b,#profilePuck small{display:block}
+#profilePuck small{font-size:11px;color:#b8c5db}
+#profilePuck button{margin-left:auto;min-height:44px;color:#e0f0ff;background:#253c53;border-color:#49657d}
+/* Anchor the disc to the art panel. A percentage grid track collapses for an empty sprite element. */
+.circuit .puck-preview .puck-face,.circuit .case-contents .puck-preview .puck-face,.circuit .reward-tile .puck-preview .puck-face{position:absolute;inset:50% auto auto 50%;height:82%;width:auto;max-width:96%;max-height:none;aspect-ratio:1;transform:translate(-50%,-50%);z-index:1}
+.circuit #caseGrid .case-faces{position:absolute;right:5%;top:6%;height:82%;width:46%;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.circuit #caseGrid .case-faces .puck-face{height:67%;max-width:42%;z-index:1;filter:drop-shadow(0 4px 4px #12091899)}
+.circuit #caseGrid .case-faces .puck-face:nth-child(2){height:87%;margin-left:-12%;margin-right:-12%;z-index:2;transform:translateY(-3%)}
+.circuit #caseGrid .studio-case:is([data-case=faces],[data-case=pitlane]) .case-photograph{opacity:.24}
+.circuit #caseGrid .studio-case[data-case=faces] .case-poster{background:linear-gradient(135deg,#292035,#6b375e)}
+.circuit #caseGrid .studio-case[data-case=pitlane] .case-poster{background:linear-gradient(135deg,#23303b,#725020)}
+#catalogType,.puck-preview{scroll-margin-block-start:72px}
+.circuit #arenaOnline .online-shop-intro{isolation:isolate;min-height:110px;background:radial-gradient(ellipse at 76% 25%,#4b436c,#202841 58%,#182332);border:1px solid #48536f;padding-right:33%;color:#f7f4ff}
+.circuit #arenaOnline .online-shop-intro::before,.circuit #arenaOnline .online-shop-intro::after{display:none}
+.circuit .shop-faces-link{position:absolute;inset:0 0 0 auto;width:32%;min-height:44px;background:transparent;color:#eff0ff;border:0;padding:0;display:grid;align-items:end;justify-items:end}
+.shop-faces-link .puck-face{position:absolute;aspect-ratio:1;width:auto;height:70%;right:31%;top:17%;transform:rotate(-12deg);filter:drop-shadow(0 3px 4px #0c102c)}
+.shop-faces-link .puck-face:nth-child(2){right:8%;height:83%;top:4%;transform:rotate(9deg)}
+.shop-faces-link span{position:relative;padding:5px 8px;margin:0 6px 5px;border-radius:7px;background:#101b30e8;color:#fde3a8;font-weight:650}
+@media(max-width:700px){.circuit #arenaOnline .online-shop-intro{min-height:81px}}

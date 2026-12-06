@@ -130,11 +130,11 @@ async function run() {
     }
     await solo.close();
     const block=await client('Иней');
-    await block.route('**/courts/solstice.webp',route=>route.abort());
+    await block.route('**/festival/village*.webp',route=>route.abort());
     await practice(block,'fallback');
     assert.equal(await block.evaluate(()=>window.LeuraGame.phase),'playing');await checks(block);
     await block.locator('#leaveBtn').click();
-    await block.unroute('**/courts/solstice.webp');await practice(block);await checks(block);await block.close();
+    await block.unroute('**/festival/village*.webp');await practice(block);await checks(block);await block.close();
     report.checks.push('Image failure, playable fallback and retry verified');
     const offline=await browser.newContext({viewport:{width:390,height:844},offline:true});
     const filePage=await offline.newPage();

@@ -10,9 +10,9 @@
   const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
   const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
-  const types = {paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА',surround:'ОКРУЖЕНИЕ'};
+  const types = {puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА',surround:'ОКРУЖЕНИЕ'};
   const receiptCost=r=>r.currency==='promo'?'Бесплатное открытие':r.currency==='reward'?'Заработанный кейс · бесплатно':Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
-  const rarityColor=item=>({'Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
+  const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
   let me = null, token = '', health = null, catalog = null, connected = false, lastError = '', toastTimer;
   let ratingRequest = 0, shopRequest = 0, adminRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
@@ -150,6 +150,7 @@
       cachedStyle = Object.fromEntries(Object.entries(cachedEquipment || {}).map(([type,id]) =>
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
+    cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
     return cachedStyle;
   }
   function renderCup(cup) {
@@ -234,9 +235,12 @@
       typeof window.Telegram?.WebApp?.openInvoice !== 'function' || activeInvoices.has('box:'+box.id);
     const stars = box.free ? '' : '<button class="stars-box-button" data-buy-box="'+escape(box.id)+'" '+
       (starsDisabled ? 'disabled' : '')+'>★ '+num(box.stars)+' Stars</button>';
+    const faceIds=box.id==='faces'?['puck-axolotl','puck-mask','puck-pop']:box.id==='pitlane'?['puck-turbine','puck-panther','puck-vinyl']:[];
+    const offeredFaces=faceIds.filter(id=>options.some(o=>o.item.id===id));
+    const medals=offeredFaces.map(id=>{const n=window.LeuraPucks.find(id).face;return '<i class="puck-face" style="--fx:'+(n%4)*100/3+'%;--fy:'+Math.floor(n/4)*100/3+'%"></i>';}).join('');
     grid.innerHTML = `<article class="case-card studio-case" data-case="${escape(box.id)}" data-case-model="${window.LeuraStudio.model(box.model||box.id)}">
       <div class="case-poster"><div class="case-photograph" aria-hidden="true"></div>
-        <div class="case-caption"><span>${escape(box.rarity || 'Редкий')} кейс</span><h3>${escape(box.name)}</h3></div>
+        <div class="case-faces" aria-hidden="true">${medals}</div><div class="case-caption"><span>${escape(box.rarity || 'Редкий')} кейс</span><h3>${escape(box.name)}</h3></div>
       </div>
       <div class="case-equipment"><div class="case-heading"><h4>Внутри кейса</h4><small>${options.length} ${options.length===1?'предмет':options.length<5?'предмета':'предметов'}</small></div>
         <div class="case-contents">${contents}</div>
@@ -277,7 +281,9 @@
     if (!catalog) return;
     window.LeuraSeason?.apply(catalog.club);
     const owned = me?.owned || me?.inventory || [];
-    const visibleItems=filteredItems().sort((a,b)=>Number(b.collection==='Полярная ночь')-Number(a.collection==='Полярная ночь'));if($('#catalogCount'))$('#catalogCount').textContent=visibleItems.length+' / '+catalog.items.length+' предметов';
+    const featured=new Set(['puck-panther','puck-pop','puck-apex','puck-axolotl']);
+    const priority=i=>featured.has(i.id)?2:i.collection==='Полярная ночь'?1:0;
+    const visibleItems=filteredItems().sort((a,b)=>priority(b)-priority(a));if($('#catalogCount'))$('#catalogCount').textContent=visibleItems.length+' / '+catalog.items.length+' предметов';
     $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
       const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
       return `<article class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':'Купить'}</button></div></article>`;

@@ -1,0 +1,19 @@
+{
+  "uniqueOpenings": 4,
+  "friendMatch": true,
+  "networkMetrics": {
+    "samples": 99,
+    "fps": 59.99999999999999,
+    "frameP95": 16.799999999999272,
+    "renderP95": 0.20000000018626451,
+    "frameWorkP95": 0.39999999990686774,
+    "inputToRenderP95": 15,
+    "maxFrame": 16.799999999999272,
+    "rtt": 1,
+    "scope": "Event handler to completed Canvas draw, not hardware touch latency"
+  },
+  "friendDuoClients": 4,
+  "customCasePublished": true,
+  "chromium": "158.0.8127.0",
+  "errors": []
+}

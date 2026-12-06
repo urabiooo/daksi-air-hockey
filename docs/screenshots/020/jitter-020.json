@@ -1,0 +1,14 @@
+{
+  "version": "0.20.0",
+  "browser": "158.0.8127.0",
+  "viewport": [
+    390,
+    844
+  ],
+  "scope": "Two isolated browser clients, 270 ms inbound packet stall during a moving opening serve",
+  "gapMs": 278,
+  "packets": 9,
+  "renderedFrames": 43,
+  "freezeMs": 0,
+  "catchupCssPx": 3.4
+}

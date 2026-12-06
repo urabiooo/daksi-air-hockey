@@ -1,4 +1,5 @@
 'use strict';
+const MatchPucks = require('../public/js/pucks');
 
 const http = require('node:http');
 const fs = require('node:fs');
@@ -878,7 +879,7 @@ function createApp(options = {}) {
   function clientSnapshot(room, player) {
     const side=Modes.team(player),state=Physics.snapshot(room.physics,player);
     const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==side).map(([,v])=>v);
-    return {...state,kind:'human',opponent:opponents.map(p=>p.name).join(' + '),
+    return {...state,puck_skin:room.puckFaces[room.physics.goalSequence % room.puckFaces.length],kind:'human',opponent:opponents.map(p=>p.name).join(' + '),
       opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),
       opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel,
       players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
@@ -915,11 +916,11 @@ function createApp(options = {}) {
         // For four independent queued players, strongest + weakest face the middle pair.
         if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
-        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround}];}));
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround,puck:u.equipped?.puck||MatchPucks.starter,paddle:u.equipped?.paddle}];}));
         const room = {
             id,
             ids: group.filter(s=>!s.isBot).map(s=>s.id),roster,mode:rule.id,bots,think:MatchBots.controller(bots),
-            cards,
+            cards,puckFaces:MatchPucks.matchFaces(cards),
             friendly:!!a.roomCode,dev:ua.dev,
             physics: Physics.createMatch({
               id,mode:rule.id,

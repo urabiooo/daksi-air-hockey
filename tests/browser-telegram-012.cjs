@@ -37,7 +37,7 @@ function stub(f){const listeners=new Map(),backs=new Set();window.__tg012={backs
   if(section==='profile'){assert.match(await page.locator('#telegramIdentityNote').innerText(),/(?:настройках|профиле) Telegram/);await shot('28_profile_012_telegram_mobile.png');}
  }
  pass('all_bot_buttons_open_the_correct_authenticated_screen');
- await page.locator('[data-pick-case=club]').click();assert.equal(await page.locator('.case-card').count(),1);assert.equal(await page.locator('[data-pick-case]').count(),7);assert.deepEqual(await page.locator('.case-card').first().locator('.case-preview small').allTextContents(),['60%','25%','10%','5%']);
+ await page.locator('[data-pick-case=club]').click();assert.equal(await page.locator('.case-card').count(),1);assert.equal(await page.locator('[data-pick-case]').count(),require('../server/store').BOXES.length);assert.deepEqual(await page.locator('.case-card').first().locator('.case-preview small').allTextContents(),['60%','25%','10%','5%']);
  assert.equal(await page.locator('[data-buy-box="club"]:enabled').count(),0);await shot('29_roulette_012_telegram_mobile.png');pass('four_real_rewards_odds_and_disabled_live_star_payment');
  await page.locator('[data-open-box="club"]').click();await page.evaluate(()=>{const b=document.querySelector('#onlinePurchaseConfirm');b.click();b.click();});await page.locator('#rewardModal').waitFor({state:'visible'});
  await page.locator('#rewardModal[data-phase=rolling]').waitFor();await page.waitForTimeout(560);const start=Date.now();await page.locator('#rewardSkip').click();await page.waitForFunction(()=>!document.querySelector('#rewardClose').disabled);assert(Date.now()-start<1000);

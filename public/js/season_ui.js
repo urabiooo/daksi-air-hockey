@@ -8,11 +8,13 @@
  const shown=(e,yes)=>{e.hidden=!yes;};
  function go(route){if(route==='friend')$('friendOpen').click();else if(route==='training')$('botMatchBtn').click();else if(route==='settings')document.querySelector('[data-action=settings]').click();else if(route==='collection')window.DaksiArena?.navigate('collection');else online().openSection(route);}
  function apply(c){
-  if(!c)return;current=c;document.documentElement.dataset.season=c.background;$('seasonName').textContent=c.title;$('seasonShopName').textContent=c.title;
+  if(!c)return;current=c;window.LeuraShowcase?.configure(c);document.documentElement.dataset.season=c.background;$('seasonName').textContent=c.title;$('seasonShopName').textContent=c.title;
   const linkBox=$('seasonLinks');linkBox.replaceChildren();
   for(const b of c.buttons){if((b.route==='friend'&&!c.friends)||(b.route==='shop'&&!c.shop)||(b.route==='cases'&&!c.cases))continue;const e=mk('button',b.label,'season-link');e.onclick=()=>go(b.route);linkBox.append(e);}
   shown(linkBox,!!linkBox.children.length);shown($('friendOpen'),c.friends);for(const e of document.querySelectorAll('[data-open-section=cases],[data-supply=cases]'))shown(e,c.cases);$('arenaOnline').dataset.shopOpen=String(c.shop);
   const account=online()?.getProfile();shown($('ownerProfile'),!!(account?.is_admin||account?.isAdmin));
+  const puck=window.LeuraPucks?.find(account?.equipped?.puck),shelf=$('profilePuck');shelf.replaceChildren();shown(shelf,!!puck);
+  if(puck){const icon=mk('i',undefined,'puck-face');icon.setAttribute('aria-hidden','true');icon.style.setProperty('--fx',(puck.face%4)*100/3+'%');icon.style.setProperty('--fy',Math.floor(puck.face/4)*100/3+'%');const copy=mk('div');copy.append(mk('small',puck.rarity+' · Моя шайба'),mk('b',puck.name));const change=mk('button','Коллекция','outline-button');change.onclick=()=>go('collection');shelf.append(icon,copy,change);}
   const feature=account&&scene(account.equipped?.surround),display=$('displayGear');display.replaceChildren();shown(display,!!feature);
   if(feature){display.dataset.scene=feature.id;const copy=mk('div');copy.append(mk('small',feature.rarity+' · Окружение'),mk('b',feature.name));display.append(copy);}
  }
@@ -58,5 +60,5 @@
  }
  async function loadEditor(){if(editing)return;editing=true;try{catalogue=await online().request('/api/admin/season');draft=structuredClone(catalogue.config);renderEditor();$('seasonAdminStatus').textContent='';$('editSeason').textContent='Свернуть редактор';}catch(e){$('seasonAdminStatus').textContent=e.message;}finally{editing=false;}}
  $('editSeason').onclick=()=>{if($('seasonFields').hidden)void loadEditor();else{shown($('seasonFields'),false);$('editSeason').textContent='Открыть редактор';}};
- window.LeuraSeason={apply,equipScene,scene};window.addEventListener('leura:account',()=>{if(current.title)apply(current);});
+ window.LeuraSeason={apply,equipScene,scene,getConfig:()=>current.title?current:null};window.addEventListener('leura:account',()=>{if(current.title)apply(current);});
 })();

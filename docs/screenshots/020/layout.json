@@ -1,0 +1,73 @@
+{
+  "browser": "158.0.8127.0",
+  "viewports": [
+    {
+      "width": 320,
+      "height": 568,
+      "contentWidth": 320,
+      "scrollWidth": 320,
+      "play": {
+        "top": 317.5,
+        "left": 23,
+        "width": 156.6875,
+        "height": 63.796875,
+        "right": 179.6875,
+        "bottom": 381.296875
+      },
+      "practice": {
+        "top": 317.5,
+        "left": 186.6875,
+        "width": 110.3125,
+        "height": 63.796875,
+        "right": 297,
+        "bottom": 381.296875
+      },
+      "settings": {
+        "top": 5.5,
+        "left": 261,
+        "width": 44,
+        "height": 44,
+        "right": 305,
+        "bottom": 49.5
+      },
+      "selection": true,
+      "friendDialog": true,
+      "errors": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "contentWidth": 763,
+      "scrollWidth": 763,
+      "play": {
+        "top": 207.546875,
+        "left": 567.53125,
+        "width": 138.609375,
+        "height": 80.71875,
+        "right": 706.140625,
+        "bottom": 288.265625
+      },
+      "practice": {
+        "top": 207.546875,
+        "left": 713.140625,
+        "width": 98.640625,
+        "height": 80.71875,
+        "right": 811.78125,
+        "bottom": 288.265625
+      },
+      "settings": {
+        "top": -0.5,
+        "left": 777,
+        "width": 44,
+        "height": 44,
+        "right": 821,
+        "bottom": 43.5
+      },
+      "selection": true,
+      "friendDialog": true,
+      "errors": []
+    }
+  ],
+  "scope": "Desktop Chromium with mobile viewport and synthetic touch input",
+  "offlineEmbeddedArtAndPractice": true
+}

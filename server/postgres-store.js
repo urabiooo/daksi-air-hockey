@@ -13,6 +13,7 @@ const Modes=require('../public/js/modes');
 const {settlePlayer}=require('./match-rewards');
 const Ranks = require('../public/js/ranks.js');
 const {
+  equipmentFor,
   CATALOG,
   BOXES,
   PACKS,
@@ -55,9 +56,7 @@ async function createPostgresStore(options = {}) {
       balance: u.balance,
       chips: u.balance,
       currency: 'лэйры',
-      owned: JSON.parse(u.owned),
-      inventory: JSON.parse(u.owned),
-      equipped: JSON.parse(u.equipped),
+      ...equipmentFor(u),
       stats,
       matches: stats.matches,
       wins: stats.wins,

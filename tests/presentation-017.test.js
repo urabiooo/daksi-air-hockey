@@ -39,7 +39,7 @@ test('A delayed burst on a straight shot does not rewind the puck between displa
     }
     assert(legacyRewinds > 0, 'trace must exercise the original packet rebase bug');
     // The last authoritative snapshot bounds prediction through long outages.
-    assert(Math.abs(clock.age(1e7)-.1)<1e-8);
+    assert(Math.abs(clock.age(1e7)-V.maxPredictionSeconds)<1e-8);
     clock.reset();
     assert.equal(clock.age(1e7),0);
   }

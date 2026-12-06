@@ -1,0 +1,34 @@
+{
+  "courts": [
+    "solstice",
+    "pines",
+    "aurora",
+    "gala"
+  ],
+  "rotations": [
+    90,
+    180,
+    270,
+    0
+  ],
+  "checks": [
+    "Image failure, playable fallback and retry verified",
+    "Offline HTML renders the self-contained cabinet without HTTP",
+    "Four clients share the team match with independent cabinets"
+  ],
+  "browser": "158.0.8127.0",
+  "baseBoard": [
+    384,
+    614.39
+  ],
+  "performance": {
+    "surfaceDraws": 0,
+    "stageImages": 0,
+    "puckTravel": 573.3498235426695,
+    "fps": 60.00150003750093,
+    "frameP95": 16.799999999999727,
+    "renderP95": 0.20000000018626451,
+    "samples": 80
+  },
+  "errors": []
+}

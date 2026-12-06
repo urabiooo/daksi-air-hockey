@@ -1,34 +1,59 @@
 /* All visible bodies advance on the same clock through the same collision kernel.
  * Prediction never awards goals, ratings or inventory; authoritative packets do. */
 (function(root,factory){const P=typeof module==='object'&&module.exports?require('./physics'):root.LeuraPhysics;const api=factory(P);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraPresentation=api;})(typeof window!=='undefined'?window:globalThis,P=>{
- function predict(snapshot,target,age,unacknowledged=[]){
-  if(!snapshot||snapshot.phase!=='playing')return snapshot;
-  const m=P.createMatch({id:snapshot.match_id,mode:snapshot.mode,map:snapshot.map,countdown:0,unlimited:true,noGoalLimit:true});
-  m.phase='playing';m.serveNeeded=false;m.presentation=true;m.tick=snapshot.tick||0;
-  m.puck={...snapshot.puck};m.score={...snapshot.score};m.elapsed=snapshot.elapsed||0;
-  m.impactSeq=snapshot.impact_seq||0;
-  for(const key of P.keys(m)){const p=snapshot.paddles?.[key]||snapshot[key];if(!p)continue;m[key]={...m[key],...p,targetX:p.targetX??p.x,targetY:p.targetY??p.y,seq:p.seq||0};}
-  const slot=snapshot.slot||snapshot.side||'blue';
-  if(target)P.input(m,slot,{...target,seq:m[slot].seq+1});
-  let index = 0;
-  function replayInput(state) {
-   // Apply only input the player had already supplied at the simulated tick.
-   // Replaying today's target over an entire late packet makes the mallet jump.
-   while (index < unacknowledged.length && unacknowledged[index].tick <= state.tick) {
-    const next = unacknowledged[index++];
-    P.input(state,slot,{x:next.x,y:next.y,seq:state[slot].seq+1});
+ // Display can bridge short stalls. The server still owns scores, restarts and the result.
+ const rate = P.constants.tickRate;
+ const maxLeadTicks = Math.round(.325 * rate);
+ function hydrate(snapshot) {
+   const m = P.createMatch({id:snapshot.match_id, mode:snapshot.mode, map:snapshot.map, countdown:0, unlimited:true, noGoalLimit:true});
+   m.serveNeeded=false; m.presentation=true; m.tick=snapshot.tick || 0;
+   m.puck={...snapshot.puck}; m.score={...snapshot.score}; m.elapsed=snapshot.elapsed || 0;
+   for (const key of P.keys(m)) {
+     const p=snapshot.paddles?.[key] || snapshot[key];
+     if (p) m[key]={...m[key],...p,targetX:p.targetX ?? p.x,targetY:p.targetY ?? p.y,seq:p.seq || 0};
    }
-  }
-  P.step(m,Math.max(0,Math.min(.1,Number.isFinite(age)?age:0)),unacknowledged.length ? replayInput : undefined);
-  const view=P.snapshot(m,slot);
-  // Events and score always originate on the server, including during a predicted goal.
-  return {...snapshot,puck:view.puck,blue:view.blue,red:view.red,paddles:view.paddles};
+   return m;
+ }
+ function createPredictor() {
+   let base=null, model=null, applied=[];
+   function sample(snapshot, age, inputs=[]) {
+     if (!snapshot || snapshot.phase!=='playing') {base=null;model=null;applied=[];return snapshot;}
+     const target=(snapshot.tick||0)+Math.min(maxLeadTicks,Math.max(0,Math.floor((Number.isFinite(age)?age:0)*rate+1e-7)));
+     // Late local input can precede a previously drawn tick. Rebuild only when that history changed.
+     let invalid=base!==snapshot || !model || target<model.tick;
+     if (!invalid) {
+       for (let i=0;i<applied.length;i++) {
+         const a=applied[i], b=inputs[i];
+         if (!b || a.tick!==b.tick || a.x!==b.x || a.y!==b.y) {invalid=true;break;}
+       }
+       if (inputs[applied.length]?.tick<model.tick) invalid=true;
+     }
+     if (invalid) {base=snapshot; model=hydrate(snapshot); applied=[];}
+     const slot=snapshot.slot || snapshot.side || 'blue';
+     function replay(state) {
+       while (applied.length<inputs.length && inputs[applied.length].tick<=state.tick) {
+         const next=inputs[applied.length];P.input(state,slot,{x:next.x,y:next.y,seq:state[slot].seq+1});applied.push(next);
+       }
+     }
+     // The physics kernel limits one host-time step to 100 ms. Advance bounded batches on the fixed clock.
+     while (model.tick<target) {
+       const count=Math.min(12,target-model.tick);
+       P.step(model,count/rate,inputs.length>applied.length ? replay : undefined);
+     }
+     const view=P.snapshot(model,slot);
+     return {...snapshot,puck:view.puck,blue:view.blue,red:view.red,paddles:view.paddles};
+   }
+   return {sample};
+ }
+ function predict(snapshot,target,age,unacknowledged=[]) {
+   const inputs=target ? [{...target,tick:snapshot.tick||0},...unacknowledged] : unacknowledged;
+   return createPredictor().sample(snapshot,age,inputs);
  }
  // Relate the authoritative fixed tick to a continuous local clock. Network
  // delivery time can vary by several frames even on an ordered socket.
  function createClock() {
   const tickMs = 1000 / P.constants.tickRate;
-  const maxLeadTicks = Math.floor(100 / tickMs + 1e-6);
+
   let offset = 0, samples = [], lastArrival = null, lastTick = null, shownTick = 0;
   function reset() {
    samples = [];
@@ -63,5 +88,5 @@
   }
   return {accept,age,reset};
  }
- return {predict,createClock};
+ return {predict,createClock,createPredictor,maxPredictionSeconds:maxLeadTicks/rate};
 });

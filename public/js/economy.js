@@ -6,14 +6,14 @@
  * {ok:true,...} or {ok:false,code,error}; no user-controlled item prices.
  */
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./pucks') : root.LeuraPucks);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.DaksiArenaEconomy = api;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (Pucks) {
   'use strict';
   const VERSION = 1, STORAGE_KEY = 'daksi.leura.practice.v1';
   const DAILY_LIMIT = 20, MAX_RECEIPTS = 10000;
-  const DEFAULTS = { paddle: 'paddle-ion', trail: 'trail-clean', arena: 'arena-graphite' };
+  const DEFAULTS = { paddle: 'paddle-ion', trail: 'trail-clean', arena: 'arena-graphite', puck:Pucks.starter };
   const CATALOG = [
     {id:'paddle-ion',type:'paddle',name:'ION / Original',description:'Твой первый удар. Чистый электрический синий.',price:0,color:'#58c9ff',rarity:'Базовая'},
     {id:'paddle-volt',type:'paddle',name:'VOLT / Acid',description:'Кислотный лайм. Заметен с любого края арены.',price:400,color:'#d4ff44',rarity:'Редкая'},
@@ -101,6 +101,7 @@
     "collection": "Полярная ночь"
   }
 ]);
+  CATALOG.push(...Pucks.items);
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;

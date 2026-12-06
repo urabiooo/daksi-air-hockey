@@ -1,0 +1,71 @@
+{
+  "version": "0.20.0",
+  "testedAt": "2026-12-06T15:55:29.392Z",
+  "scope": "Actual Chromium and localhost server, emulated touch and Telegram SDK. No physical device or public HTTPS test.",
+  "checks": [
+    {
+      "name": "verified_telegram_name_overrides_unsafe_sdk_hint",
+      "passed": true
+    },
+    {
+      "name": "telegram_safe_area_lobby_play_button_above_fold_390x844",
+      "passed": true
+    },
+    {
+      "name": "lobby_no_horizontal_overflow_at_320_844_landscape_1280_desktop",
+      "passed": true
+    },
+    {
+      "name": "all_bot_buttons_open_the_correct_authenticated_screen",
+      "passed": true
+    },
+    {
+      "name": "four_real_rewards_odds_and_disabled_live_star_payment",
+      "passed": true
+    },
+    {
+      "name": "double_tap_one_purchase_skip_animation_preserves_server_reward",
+      "passed": true,
+      "artWidth": 315.40000915527344
+    },
+    {
+      "name": "equip_from_reward_survives_lost_response_and_retries_exactly_once",
+      "passed": true
+    },
+    {
+      "name": "history_replay_does_not_purchase_or_grant_again",
+      "passed": true
+    },
+    {
+      "name": "reload_during_spin_recovers_confirmed_reward_and_telegram_back_closes_it",
+      "passed": true
+    },
+    {
+      "name": "history_offline_error_and_retry_restore_real_receipts",
+      "passed": true
+    },
+    {
+      "name": "unknown_launch_route_cannot_redirect_or_open_unlisted_screen",
+      "passed": true
+    },
+    {
+      "name": "reduced_motion_returns_real_reward_without_spin_at_320x568",
+      "passed": true
+    },
+    {
+      "name": "no_uncaught_browser_errors_or_external_requests",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "screenshots": [
+    "26_lobby_020_telegram_mobile.png",
+    "27_lobby_020_telegram_desktop.png",
+    "28_profile_020_telegram_mobile.png",
+    "29_roulette_020_telegram_mobile.png",
+    "30_reward_020_telegram_mobile.png"
+  ],
+  "success": true,
+  "browser": "158.0.8127.0"
+}

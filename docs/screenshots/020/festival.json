@@ -1,0 +1,48 @@
+{
+  "chromium": "158.0.8127.0",
+  "checks": [
+    "automatic and manual carousel",
+    "mode independent of slide",
+    "sixteen pictured pucks",
+    "buy/equip/reload",
+    "two real free case opens with repeated animation",
+    "four primary targets 320x568",
+    "two clients display the same equipped puck"
+  ],
+  "layout": [
+    {
+      "selector": "#quickMatchBtn",
+      "size": [
+        157,
+        64
+      ],
+      "centerVisible": true
+    },
+    {
+      "selector": "#botMatchBtn",
+      "size": [
+        110,
+        64
+      ],
+      "centerVisible": true
+    },
+    {
+      "selector": "#friendOpen",
+      "size": [
+        145,
+        89
+      ],
+      "centerVisible": true
+    },
+    {
+      "selector": ".club-supply",
+      "size": [
+        145,
+        89
+      ],
+      "centerVisible": true
+    }
+  ],
+  "sharedPuck": "puck-fox",
+  "errors": []
+}

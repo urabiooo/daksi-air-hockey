@@ -10,7 +10,8 @@ const Modes=require('../public/js/modes');
 const {settlePlayer}=require('./match-rewards');
 const Ranks=require('../public/js/ranks.js');
 const CATALOG=require('../public/js/economy.js').getCatalog();
-const DEFAULTS={paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite',surround:'surround-club'};
+const Pucks=require('../public/js/pucks');
+const DEFAULTS={puck:Pucks.starter,paddle:'paddle-ion',trail:'trail-clean',arena:'arena-graphite',surround:'surround-club'};
 const BOXES=[{id:'club',name:'Импульс',description:'Одна рулетка — один предмет. Дубликат возвращает 25% цены предмета в лэйрах. Все награды — косметика.',price:250,stars:1,rewards:[{item_id:'trail-photon',probability:.60},{item_id:'arena-dusk',probability:.25},{item_id:'paddle-cryo',probability:.10},{item_id:'paddle-solar',probability:.05}]}];
 BOXES.push({id:'neon',name:'Неон',description:'Следы шайбы. Дубликат: 25% цены предмета.',price:350,stars:1,rewards:[{item_id:'trail-photon',probability:.55},{item_id:'trail-plasma',probability:.35},{item_id:'trail-flare',probability:.10}]},{id:'arena',name:'Арена',description:'Покрытия поля. Только оформление, без преимущества.',price:400,stars:1,rewards:[{item_id:'arena-dusk',probability:.55},{item_id:'arena-frost',probability:.35},{item_id:'arena-circuit',probability:.10}]});
 Object.assign(BOXES[0],{rarity:'Редкий',color:'#89b9e5'});Object.assign(BOXES[1],{rarity:'Эпический',color:'#bb95ef'});Object.assign(BOXES[2],{rarity:'Эпический',color:'#79cbdc'});
@@ -19,11 +20,24 @@ BOXES.push({id:'winter',name:'Зимний сейф',description:'Коллекц
  {item_id:'paddle-ribbon',probability:.31},{item_id:'trail-snow',probability:.25},{item_id:'surround-pines',probability:.20},
  {item_id:'arena-solstice',probability:.15},{item_id:'surround-auroralake',probability:.07},{item_id:'surround-gala',probability:.02}
 ]});
+function puckBox(id,name,model,rarity,color,entries) {
+ const rewards=entries.map(([face,weight])=>({item_id:'puck-'+face,probability:weight/100}));
+ return {id,name,model,rarity,color,price:500,stars:1,rewards};
+}
+BOXES.push(
+ puckBox('faces','Фабрика масок','winter','Сезонный','#df92b7',[['corgi',26],['lucky',20],['axolotl',17],['pop',12],['moon',10],['ninja',8],['mask',5],['globe',2]]),
+ puckBox('pitlane','Пит-лейн','titan','Эпический','#e3a961',[['fox',28],['frog',24],['vinyl',17],['turbine',14],['ninja',8],['panther',5],['koi',3],['dragon',1]])
+);
 // Temporary free event. Old receipts and paid invoice products remain immutable.
 for(const box of BOXES)Object.assign(box,{regular_price:box.price,price:0,free:true,description:'Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.'});
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
 const SEASON={id:'2026-preseason',title:'Предсезон · Восхождение',endsAt:null,rewards:Ranks.TITLES.filter(t=>t.stat==='peakRating').map(t=>({title:t.name,rating:t.need})),note:'Титулы за достигнутый ранг остаются в коллекции. Сброс рейтинга и призовой фонд пока не объявлены.'};
 const league=Ranks.rank;
+// Old accounts acquire the starter in their inventory view. No rating or wallet migration.
+function equipmentFor(row) {
+ const owned = [...new Set([...JSON.parse(row.owned),Pucks.starter])];
+ return {owned,inventory:[...owned],equipped:{puck:Pucks.starter,...JSON.parse(row.equipped)}};
+}
 function hash(value){return createHash('sha256').update(value).digest('hex');}
 function fail(status,message,code='invalid_request'){const e=new Error(message);e.status=status;e.code=code;throw e;}
 function createStore(filename='data/leura.sqlite'){
@@ -64,7 +78,7 @@ function createStore(filename='data/leura.sqlite'){
   const u=row(id);if(!u)return null;const profile=parseProfile(db.prepare('SELECT value FROM meta WHERE key=?').get('profile:'+id)?.value);const stats=JSON.parse(u.stats);stats.peakRating=Math.max(stats.peakRating||0,u.rating);
   const titles=Ranks.titles(stats),selected=titles.find(t=>t.id===u.title_id&&t.unlocked)||titles[0];
   return {id:u.id,telegram_id:u.telegram_id,name:displayName(u),display_name:displayName(u),avatar_url:profile.hide_photo?'':profile.photo,hide_photo:profile.hide_photo,telegram_username:u.telegram_username,telegram_name:u.telegram_name,dev:!!u.dev,rating:u.rating,dr:u.rating,...league(u.rating),ratingSystem:Ranks.VERSION,
-   balance:u.balance,chips:u.balance,currency:'лэйры',owned:JSON.parse(u.owned),inventory:JSON.parse(u.owned),equipped:JSON.parse(u.equipped),stats,matches:stats.matches,wins:stats.wins,losses:stats.losses,banned:!!u.banned,
+   balance:u.balance,chips:u.balance,currency:'лэйры',...equipmentFor(u),stats,matches:stats.matches,wins:stats.wins,losses:stats.losses,banned:!!u.banned,
    title:selected.name,title_id:selected.id,title_color:selected.color,titles,created_at:u.created_at};
  }
  function createUser({id,telegramId=null,name='Игрок',username='',photo='',dev=false}){
@@ -164,4 +178,4 @@ function createStore(filename='data/leura.sqlite'){
  });}
  return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,leaderboard,users,ban,audits,close:()=>db.close()};
 }
-module.exports={createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
+module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};

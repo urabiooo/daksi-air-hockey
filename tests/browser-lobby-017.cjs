@@ -24,7 +24,7 @@ async function main() {
       page.on('pageerror', error => errors.push(error.message));
       await page.goto('http://127.0.0.1:' + app.address().port);
       await page.waitForFunction(() => !document.querySelector('#quickMatchBtn').disabled);
-      await page.locator('.club-feature-photo').evaluate(image => image.decode());
+      await page.locator('.feature-visual').evaluate(image => image.decode());
       await page.locator('#arenaLobby').evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)));
       const dimensions = await page.evaluate(() => {
         const content = document.querySelector('.arena-content');
@@ -58,7 +58,7 @@ async function main() {
       const page = await browser.newPage({viewport:{width:320,height:568}});
       await page.goto(pathToFileURL(path.resolve(process.env.LEURA_OFFLINE_FILE)).href);
       await page.waitForFunction(() => !document.querySelector('#botMatchBtn').disabled);
-      const embedded = await page.locator('.club-feature-photo').evaluate(async img => {
+      const embedded = await page.locator('.feature-visual').evaluate(async img => {
         await img.decode(); return img.src.startsWith('data:image/webp;base64,') && img.naturalWidth > 0;
       });
       assert(embedded);
