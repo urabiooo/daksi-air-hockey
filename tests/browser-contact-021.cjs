@@ -22,7 +22,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   await b.locator('.topbar-settings').click();await b.locator('#controlMode').selectOption('direct');await b.locator('[data-action=close-settings]:visible').first().click();
   await Promise.all([a,b].map(p=>p.locator('#quickMatchBtn:enabled').click()));await Promise.all([a,b].map(p=>p.waitForFunction(()=>LeuraGame.phase==='playing')));
   const room=[...app.rooms.values()][0],side=await a.evaluate(()=>LeuraGame.getDiagnostics().side),other=side==='blue'?'red':'blue';
-  const toWorld=(x,y)=>side==='blue'?{x,y}:{x:1000-x,y:1600-y};
+  const toWorld=(x,y)=>side==='blue'?{x,y}:{x:1000-x,y:room.physics.board.height-y};
   const board=await b.locator('#gameCanvas').boundingBox(),width=(await a.locator('#gameCanvas').boundingBox()).width;
   await a.evaluate(()=>{window.contactFrames=[];const draw=DaksiArenaRenderer.draw;DaksiArenaRenderer.draw=function(c,s){if(s.phase==='playing')contactFrames.push({t:s.now,x:s.puck.x,y:s.puck.y,vx:s.puck.vx,vy:s.puck.vy,nearest:Math.min(...s.paddles.map(p=>Math.hypot(p.x-s.puck.x,p.y-s.puck.y)))});return draw.call(this,c,s);};});
   const {malletRadius,puckRadius}=require('../public/js/physics').constants;
@@ -34,7 +34,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    m.serveNeeded=false;m.phase='playing';Object.assign(m.puck,toWorld(px,400),{vx:direction*(side==='blue'?1:-1)*115,vy:0});m.horizontalTicks=0;
    await wait(320);const impactBefore=m.impactSeq;hold=true;
    // The rival sees the opposite view of the same rink.
-   await b.mouse.move(board.x+(1-target/1000)*board.width,board.y+(1-400/1600)*board.height);await b.mouse.down();await wait(182);await b.mouse.up();
+   await b.mouse.move(board.x+(1-target/1000)*board.width,board.y+(1-400/room.physics.board.height)*board.height);await b.mouse.down();await wait(182);await b.mouse.up();
    const packets=backlog.length;const release=await a.evaluate(()=>performance.now());hold=false;backlog.splice(0).forEach(deliver);
    await wait(205);assert(m.impactSeq>impactBefore,'The rival must actually hit the puck');
    const frames=await a.evaluate(t=>contactFrames.filter(p=>p.t>t-95&&p.t<t+190),release);

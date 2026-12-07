@@ -38,11 +38,12 @@ function controller(bots) {
           x=p.x;y=p.y<own.y+65?Math.max(c.top+90,p.y-112):Math.min(half-80,p.y+36);
         }else if(p.vy< -40){
           const horizon=clamp((y-p.y)/p.vy,0,.25+.65*ai.skill);
-          const lo=c.left+44,span=c.right-44-lo,raw=((p.x+p.vx*horizon-lo)%(2*span)+2*span)%(2*span);
+          const lo=c.left+Physics.constants.puckRadius,span=c.right-Physics.constants.puckRadius-lo,raw=((p.x+p.vx*horizon-lo)%(2*span)+2*span)%(2*span);
           x=lo+(raw>span?2*span-raw:raw);
         }else if(mate){x=c.width*(slot.endsWith('2')?.64:.36);y=300;}
         x+=Math.sin(m.tick*.031+bot.bot_level+(slot.endsWith('2')?2:0))*ai.error;
-        state.x=clamp(x,c.left+74,c.right-74);state.y=clamp(y,c.top+74,half-74);
+        const radius=Physics.constants.malletRadius;
+        state.x=clamp(x,c.left+radius,c.right-radius);state.y=clamp(y,c.top+radius,half-radius);
       }
       const dx=state.x-own.x,dy=state.y-own.y,d=Math.hypot(dx,dy),k=d?Math.min(1,ai.speed/120/d):0;
       const x=own.x+dx*k,y=own.y+dy*k;

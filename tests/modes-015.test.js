@@ -12,7 +12,7 @@ async function fixture(t,opts={}){const app=createApp({port:0,dbPath:':memory:',
  const connect=async(u,mode,extra={})=>{const r=await api('/api/ws-ticket',u.token,{mode,...extra});assert.equal(r.status,200);const ws=new WebSocket(base.replace('http','ws')+'/ws?ticket='+r.ticket),messages=[];ws.on('error',()=>{});ws.on('message',raw=>messages.push(JSON.parse(raw)));t.after(()=>ws.terminate());return {ws,messages,next:(type,filter=()=>true)=>until(()=>messages.find(m=>m.type===type&&filter(m)))};};return {app,api,user,connect};}
 
 test('Larger two-team map and wider mouths use one authoritative geometry',()=>{
- assert.equal(P.constants.goalRight-P.constants.goalLeft,330);
+ assert.equal(P.constants.goalRight-P.constants.goalLeft,380);
  for(const mode of M.publicModes){const m=P.createMatch({mode:mode.id});assert.equal(P.keys(m).length,mode.size);assert.equal(m.board.id,mode.map);for(const key of P.keys(m)){assert(P.input(m,key,{seq:1,x:1e8,y:M.team(key)==='blue'?1e8:-1e8}));P.step(m,.1);const p=m[key];assert(p.x<=m.board.right-74);assert(M.team(key)==='blue'?p.y>=m.board.height/2+74:p.y<=m.board.height/2-74);}}
  const duo=P.createMatch({mode:'duo'});assert.equal(duo.board.width,1400);assert.equal(duo.board.height,1800);assert.equal(duo.board.goalRight-duo.board.goalLeft,520);
 });
@@ -35,7 +35,7 @@ test('Visible own mallet and puck use shared collision prediction under 0–100m
   assert.equal(JSON.stringify(original),copy,'presentation must not mutate authoritative state');assert.deepEqual(pred.score,original.score);
   const v=C.toViewSnapshot(pred,m.board.width,m.board.height);for(const q of v.paddles)assert(Math.hypot(v.puck.x-q.x,v.puck.y-q.y)>=P.constants.malletRadius+P.constants.puckRadius-1e-4);
  }
- const m=P.createMatch({countdown:0});m.serveNeeded=false;m.puck={x:500,y:45,vx:0,vy:-1500};const s=P.snapshot(m),v=V.predict(s,null,.1);assert.deepEqual(v.score,{blue:0,red:0});assert.equal(v.phase,'playing');assert(v.puck.y<34,'predicted goal waits for the authoritative score');
+ const m=P.createMatch({countdown:0});m.serveNeeded=false;m.puck={x:500,y:45,vx:0,vy:-1500};const s=P.snapshot(m),v=V.predict(s,null,.1);assert.deepEqual(v.score,{blue:0,red:0});assert.equal(v.phase,'playing');assert(v.puck.y<m.board.top-P.constants.puckRadius,'predicted goal waits for the authoritative score');
 });
 test('2v2 waits for exactly four people, separates queues, balances teams and resumes the correct paddle',async t=>{
  const {app,api,user,connect}=await fixture(t,{reconnectGraceMs:1500});const users=await Promise.all(['A','B','C','D','Solo'].map(user));const sockets=[];

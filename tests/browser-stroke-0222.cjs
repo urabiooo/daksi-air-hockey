@@ -28,14 +28,14 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     const m=[...app.rooms.values()][0].physics;
     const powers=[];
     for(const duration of [1000,310,105]){
-      const startY=side==='blue'?1270:330;
+      const startY=side==='blue'?m.board.height-330:330;
       Object.assign(m[side],{x:500,y:startY,targetX:500,targetY:startY,vx:0,vy:0,strokeX:0,strokeY:0});
       Object.assign(m.puck,{x:500,y:startY+sign*350,vx:0,vy:0});
       m.slowTicks=0;m.horizontalTicks=0;m.serveNeeded=false;
       await wait(120);
       const startSeq=m.impactSeq;
       const send=(type,progress)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{
-        x:rect.x+rect.width/2,y:rect.y+rect.height*(1270-300*progress)/1600,id:1
+        x:rect.x+rect.width/2,y:rect.y+rect.height*(m.board.height-330-300*progress)/m.board.height,id:1
       }]});
       await send('touchStart',0);
       const t=performance.now();
@@ -50,6 +50,6 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       powers.push(Math.round(sign*m.puck.vy));
     }
     assert(powers[1]>powers[0]+120 && powers[2]>powers[1]+100,JSON.stringify(powers));
-    console.log(JSON.stringify({swipeMilliseconds:[1000,310,105],serverPuckSpeeds:powers,canvasWidth:rect.width,puckDiameter:rect.width*98/1000}));
+    console.log(JSON.stringify({swipeMilliseconds:[1000,310,105],serverPuckSpeeds:powers,canvasWidth:rect.width,puckDiameter:rect.width*2*require('../public/js/physics').constants.puckRadius/m.board.width}));
   }finally{await browser?.close();await app.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});

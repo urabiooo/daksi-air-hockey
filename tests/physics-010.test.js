@@ -12,14 +12,14 @@ function cornerFixture(right, bottom, vx = 0, vy = 0) {
   const m = P.createMatch({ id: 'corner', countdown: 0, duration: 180 });
   m.serveNeeded = false;
   const mallet = m[bottom ? 'blue' : 'red'];
-  mallet.x = mallet.targetX = right ? 870 : 130;
-  mallet.y = mallet.targetY = bottom ? 1448 : 152;
-  m.puck = { x: right ? 908 : 92, y: bottom ? 1486 : 114, vx, vy };
+  mallet.x = mallet.targetX = right ? m.board.right-P.constants.malletRadius : m.board.left+P.constants.malletRadius;
+  mallet.y = mallet.targetY = bottom ? m.board.bottom-P.constants.malletRadius : m.board.top+P.constants.malletRadius;
+  m.puck = { x: right ? m.board.right-P.constants.puckRadius : m.board.left+P.constants.puckRadius, y: bottom ? m.board.bottom-P.constants.puckRadius : m.board.top+P.constants.puckRadius, vx, vy };
   return m;
 }
 function noOverlap(m) {
   for (const side of ['blue', 'red']) {
-    assert.ok(Math.hypot(m.puck.x - m[side].x, m.puck.y - m[side].y) >= 110 - 1e-5,
+    assert.ok(Math.hypot(m.puck.x - m[side].x, m.puck.y - m[side].y) >= P.constants.malletRadius + P.constants.puckRadius - 1e-5,
       `${side} must not trap overlapping puck: ${JSON.stringify(m.puck)}`);
   }
   for (const k of ['x', 'y', 'vx', 'vy']) assert.ok(Number.isFinite(m.puck[k]));
@@ -56,9 +56,9 @@ test('0.10 fast paddle pushing toward a corner cannot create a persistent overla
   for (const right of [false, true]) for (const bottom of [false, true]) {
     const m = P.createMatch({ id: 'moving-pin', countdown: 0 });
     m.serveNeeded = false;
-    m.puck = { x: right ? 890 : 110, y: bottom ? 1460 : 140, vx: 0, vy: 0 };
+    m.puck = { x: right ? m.board.right-54 : m.board.left+54, y: bottom ? m.board.bottom-62 : m.board.top+62, vx: 0, vy: 0 };
     const side = bottom ? 'blue' : 'red';
-    P.input(m, side, { seq: 1, x: right ? 870 : 130, y: bottom ? 1448 : 152 });
+    P.input(m, side, { seq: 1, x: right ? m.board.right-P.constants.malletRadius : m.board.left+P.constants.malletRadius, y: bottom ? m.board.bottom-P.constants.malletRadius : m.board.top+P.constants.malletRadius });
     for (let i = 0; i < 240; i++) { P.step(m); if (m.phase === 'playing') noOverlap(m); }
     assert.ok(m.constraintRecoveries > 0);
   }

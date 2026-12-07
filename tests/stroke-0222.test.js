@@ -40,3 +40,23 @@ test('a stopped paddle rebounds an incoming puck without applying the earlier sw
   P.step(m);
   assert(Math.abs(m.puck.vy+500*P.constants.malletRestitution)<1e-6);
 });
+
+test('a withdrawing face cushions a catch on either side under the new return curve',()=>{
+  for(const slot of ['red','blue']){
+    const sign=slot==='blue'?1:-1;
+    function receive(retreat){
+      const m=P.createMatch({countdown:0});m.serveNeeded=false;
+      const b=m[slot],r=P.constants.malletRadius+P.constants.puckRadius;
+      const dt=P.constants.fixedDt/P.constants.substeps;
+      // Travel in the direction of the arriving puck during its first contact.
+      b.targetY=b.y+retreat*dt*sign;
+      m.puck={x:b.x,y:b.y-(r+.15)*sign,vx:0,vy:1000*sign};
+      P.step(m);
+      assert(m.impactSeq>0);
+      return -sign*m.puck.vy;
+    }
+    assert(Math.abs(receive(0)-630)<.01);
+    const soft=receive(260);
+    assert(soft>170&&soft<240);
+  }
+});

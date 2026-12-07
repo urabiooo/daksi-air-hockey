@@ -9,14 +9,14 @@
 /**
  * LEURA shared practice/network physics. This module is deliberately independent of rendering,
  * wall-clock time, account state and cosmetics. Legacy WASM remains archived.
- * Units are the 1000 x 1600 logical board, seconds and units/second.
+ * Units are the logical board of the selected arena, seconds and units/second.
  */
 const C = Object.freeze({
-  width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
-  goalLeft: 335, goalRight: 665, puckRadius: 49, malletRadius: 74, postRadius: 18,
+  ...Modes.geometry(),
+  puckRadius: 43, malletRadius: 83, postRadius: 18,
   tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
-  wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
+  wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
 });
 // A short history of real simulated travel distinguishes a slow drag delivered
 // in batches from a continuous hard swing. The same coefficient is used by PvP and practice.

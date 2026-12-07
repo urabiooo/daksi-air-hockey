@@ -18,10 +18,10 @@ function finiteState(m) {
     for (const k of ['x', 'y', 'vx', 'vy']) assert.ok(Number.isFinite(m[key][k]), `${key}.${k} finite`);
   }
   assert.ok(Math.hypot(m.puck.vx, m.puck.vy) <= C.puckMaxSpeed + 1e-6);
-  assert.ok(m.blue.x >= 130 && m.blue.x <= 870);
-  assert.ok(m.red.x >= 130 && m.red.x <= 870);
-  assert.ok(m.blue.y >= 874 && m.blue.y <= 1448);
-  assert.ok(m.red.y >= 152 && m.red.y <= 726);
+  assert.ok(m.blue.x >= C.left+C.malletRadius && m.blue.x <= C.right-C.malletRadius);
+  assert.ok(m.red.x >= C.left+C.malletRadius && m.red.x <= C.right-C.malletRadius);
+  assert.ok(m.blue.y >= C.height/2+C.malletRadius && m.blue.y <= C.bottom-C.malletRadius);
+  assert.ok(m.red.y >= C.top+C.malletRadius && m.red.y <= C.height/2-C.malletRadius);
 }
 
 test('input accepts only ordered finite target data, clamps halves and speed', () => {
@@ -36,10 +36,10 @@ test('input accepts only ordered finite target data, clamps halves and speed', (
   step(m);
   assert.ok(Math.hypot(m.blue.x - start.x, m.blue.y - start.y) <= C.malletMaxSpeed * C.fixedDt + 1e-8);
   advance(m, 1);
-  assert.equal(m.blue.x, 130); assert.equal(m.blue.y, 874);
+  assert.equal(m.blue.x, C.left+C.malletRadius); assert.equal(m.blue.y, C.height/2+C.malletRadius);
   input(m, 'red', { seq: 1, x: 50000, y: 50000 });
   advance(m, 1);
-  assert.equal(m.red.x, 870); assert.equal(m.red.y, 726);
+  assert.equal(m.red.x, C.right-C.malletRadius); assert.equal(m.red.y, C.height/2-C.malletRadius);
 });
 
 test('simulation is identical when driven at 30, 60, 120 and 144 Hz', () => {
@@ -66,7 +66,7 @@ test('a suspended server never catches up more than 100ms in one call', () => {
 
 test('maximum-speed puck reflects from a stationary mallet without crossing it', () => {
   const m = playing();
-  m.puck = { x: 500, y: 1000, vx: 0, vy: 2600 };
+  m.puck = { x: 500, y: m.blue.y-250, vx: 0, vy: 2600 };
   let reflected = false;
   for (let i = 0; i < 20; i++) {
     step(m);
@@ -100,7 +100,7 @@ test('outside-mouth end rail reflects and never scores', () => {
 test('goalpost blocks near-edge shot while clean central crossing scores once', () => {
   const post = playing();
   post.red.x = post.red.targetX = 800;
-  post.puck = { x: 370, y: 150, vx: 0, vy: -2600 };
+  post.puck = { x: C.goalLeft+26, y: 150, vx: 0, vy: -2600 };
   advance(post, 0.1);
   assert.equal(post.score.blue, 0);
   assert.ok(post.puck.vy > 0);
@@ -153,7 +153,7 @@ test('overlapping puck and mallet separate without NaN', () => {
   m.puck = { x: m.blue.x, y: m.blue.y, vx: 0, vy: 0 };
   step(m);
   finiteState(m);
-  assert.ok(Math.hypot(m.puck.x - m.blue.x, m.puck.y - m.blue.y) >= 110);
+  assert.ok(Math.hypot(m.puck.x - m.blue.x, m.puck.y - m.blue.y) >= C.malletRadius+C.puckRadius-1e-5);
 });
 
 test('anti-stall starts a stationary puck and breaks permanent horizontal trajectories', () => {

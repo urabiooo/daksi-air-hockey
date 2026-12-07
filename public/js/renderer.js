@@ -543,8 +543,11 @@ function drawImpacts(c,state,colors,now){
  c.restore();
 }
 function drawMallet(c,position,spriteImage,tint,teamColor){
- if(spriteImage)c.drawImage(spriteImage,position.x-96,position.y-90,192,192);
- else{c.save();c.translate(position.x-96,position.y-90);drawMalletMaterial(c,tint,teamColor);c.restore();}
+ const scale=root.LeuraPhysics.constants.malletRadius/74;
+ c.save();c.translate(position.x,position.y);c.scale(scale,scale);
+ if(spriteImage)c.drawImage(spriteImage,-96,-90,192,192);
+ else{c.translate(-96,-90);drawMalletMaterial(c,tint,teamColor);}
+ c.restore();
 }
 function drawTeamLabel(c,paddle,s){
  c.save();
@@ -565,7 +568,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.22.2',
+ version:'0.23.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

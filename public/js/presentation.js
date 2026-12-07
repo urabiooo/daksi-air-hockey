@@ -132,9 +132,9 @@
        // Discard recorded waiting time before a missed strike. Replaying a
        // stationary pre-contact segment increases the distance to the live puck.
        const strike=packets.find(packet=>packet.tick>=best.tick && packet.impact_seq>best.impact_seq);
-       const start=strike&&Math.hypot(strike.puck.x-previous.puck.x,strike.puck.y-previous.puck.y)<P.constants.malletRadius
+       const start=strike&&Math.hypot(strike.puck.x-previous.puck.x,strike.puck.y-previous.puck.y)<P.constants.malletRadius+P.constants.puckRadius
          ? strike.tick : best.tick;
-       replay={tick:start,at:now,speed:Math.min(3,Math.max(1.85,1+lag/.115))};
+       replay={tick:start,at:now,speed:Math.min(3.2,Math.max(2,1+lag/.085))};
      }
     }
     gapFloor=null;
@@ -169,7 +169,10 @@
     }
     pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
    }
-   const limited=capMotion(previous.puck,target.puck,P.constants.puckMaxSpeed*dt*(replay?2.12:1.85));
+   const travel=P.constants.puckMaxSpeed*dt;
+   // Recover promptly after a lost contact while bounding the extra displacement per frame.
+   const allowance=Math.min(25,travel*(replay?1.4:1.1));
+   const limited=capMotion(previous.puck,target.puck,travel+allowance);
    let puck=contactSafe(previous.puck,limited,previous.paddles?.[slot],pads[slot]);
    if(puck!==limited&&live.board&&!insideRink(puck,live.board))puck=live.puck;
    for(const key of Object.keys(pads)){

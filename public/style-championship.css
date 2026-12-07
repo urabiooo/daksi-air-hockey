@@ -380,3 +380,20 @@ html[data-control=stick] #game.active #stickDock{display:block}
  html:not(.reduce-motion) .circuit #caseOpeningStage.opened::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,var(--case-color,#a7f4e4),transparent 64%);animation:vault-light 1.15s ease-out both}
 }
 @keyframes vault-light{0%,24%{opacity:0;transform:scale(.6)}45%{opacity:.54}100%{opacity:.12;transform:scale(1.15)}}
+
+#matchMenuToggle {display:none}
+@media (max-width:760px) and (orientation:portrait) {
+ .circuit #game.game-screen {
+   --match-board-height:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 72px);
+ }
+ .circuit #game .game-hud {position:relative;padding-right:48px}
+ .circuit #game.game-screen .game-hud,.circuit #game.game-screen[data-court] #matchConnection {transform:none}
+ #matchMenuToggle {display:grid;place-items:center;position:absolute;right:0;top:50%;transform:translateY(-50%);height:44px;width:44px;color:#edf6f5;background:transparent;border:0;border-left:1px solid #516469;font-size:20px}
+ .circuit #game #matchTools {display:none}
+ .circuit #game.tools-open #matchTools {
+   display:grid;position:absolute;z-index:15;right:max(6px,var(--arena-safe-right,0px));top:var(--match-menu-top,54px);
+   transform:none;width:min(230px,84vw);height:auto;min-height:0;padding:8px;gap:5px;border:1px solid #55696f;border-radius:12px;background:#13232a;box-shadow:0 6px 22px #0007
+ }
+ .circuit #game #matchTools button:not([hidden]) {display:flex;min-height:44px;width:100%}
+ .circuit #game #matchTools #matchSettingsBtn span {display:inline}
+}

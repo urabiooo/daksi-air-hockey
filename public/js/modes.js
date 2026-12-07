@@ -2,7 +2,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraModes=api;})(typeof window!=='undefined'?window:globalThis,()=>{
  'use strict';
  const maps={
-  classic:{id:'classic',name:'Центральный корт',width:1000,height:1600,goalWidth:330,color:'#182b3b',obstacles:[],description:'Чистая геометрия. Ворота немного шире.'},
+  classic:{id:'classic',name:'Центральный корт',width:1000,height:1940,goalWidth:380,color:'#182b3b',obstacles:[],description:'Чистая геометрия. Ворота немного шире.'},
   stadium:{id:'stadium',name:'Большая арена',width:1400,height:1800,goalWidth:520,color:'#17342f',obstacles:[],description:'На 40% шире. Два игрока защищают одни ворота.'},
   orbit:{id:'orbit',name:'Орбита',width:1000,height:1600,goalWidth:330,color:'#29223f',obstacles:[{x:280,y:800,r:58},{x:720,y:800,r:58}],description:'Два отбойника меняют траекторию. Ищи угол для рикошета.'},
   ice:{id:'ice',name:'Открытый лёд',width:1000,height:1600,goalWidth:460,color:'#143b49',obstacles:[],description:'Широкие ворота и упругие борта. Защита важнее скорости.',wallRestitution:1}
