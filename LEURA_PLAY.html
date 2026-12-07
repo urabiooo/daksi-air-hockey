@@ -1765,7 +1765,7 @@ body.circuit {
 .club-mode-check svg {width:12px;height:12px}
 .club-drills {grid-area:drills}
 .club-drills h2 {margin:0 0 12px}
-.club-drill-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.club-drill-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .circuit .club-drill-grid button {background:var(--white);border:1px solid var(--seam);color:var(--ink);border-radius:8px;padding:12px;display:flex;align-items:center;text-align:left;gap:10px;min-height:62px}
 .club-drill-grid b,.club-drill-grid small {display:block;line-height:1.2}
 .club-drill-grid b {font-size:15px}
@@ -2952,7 +2952,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.23.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.23.1</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -3039,6 +3039,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
             <div class="club-drill-grid">
               <button data-drill="accuracy"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Точность</b><small>Попади в мишень</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="banks"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span><b>Отскоки</b><small>Удар через борт</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+              <button data-drill="power"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span><b>Сила броска</b><small>Измерь свой бросок</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="defense"><svg aria-hidden="true"><use href="#i-shield"/></svg><span><b>Защита</b><small>Отрази подачу</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
             </div>
           </section>
@@ -3427,12 +3428,13 @@ html[data-control=stick] #game.active #stickDock{display:block}
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 1960, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
 });
 // A short history of real simulated travel distinguishes a slow drag delivered
 // in batches from a continuous hard swing. The same coefficient is used by PvP and practice.
+const fastGlideDecay = Math.exp(-.55 * C.fixedDt);
 const strokeBlend = 1 - Math.exp(-C.fixedDt / C.substeps / .040);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
@@ -3550,9 +3552,11 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
     const faceSpeed = vx*nx + vy*ny;
     const approach = Math.max(0,faceSpeed);
     const stroke = mallet ? clamp(mallet.strokeX*nx + mallet.strokeY*ny, 0, approach) : 0;
-    // Gentle passes retain fine control; a longer, faster stroke ramps towards
-    // the existing speed limit. Only motion into the contact face adds power.
-    const launch = 1.35 * stroke / (1 + stroke / 1500);
+    // Only sustained motion into the puck adds power. The extra impulse
+    // starts with zero slope so passes and glancing hits remain controllable.
+    const hardStroke = Math.max(0, stroke - 1150);
+    const launch = 1.35 * stroke / (1 + stroke / 1500)
+      + 1.15 * hardStroke * hardStroke / (hardStroke + 360);
     const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
@@ -3694,6 +3698,11 @@ function simulateTick(m, events) {
   }
   if (m.phase !== 'playing') return;
   const p = m.puck, speed = Math.hypot(p.vx, p.vy);
+  // Bleed only the extra speed of a power shot, once per simulation tick.
+  if(speed>C.puckCruiseSpeed){
+    const glide=(C.puckCruiseSpeed+(speed-C.puckCruiseSpeed)*fastGlideDecay)/speed;
+    p.vx*=glide;p.vy*=glide;
+  }
   m.slowTicks = speed < 120 ? m.slowTicks + 1 : 0;
   m.horizontalTicks = Math.abs(p.vy) < 65 ? m.horizontalTicks + 1 : 0;
   // Shared symmetric anti-stall rule, evaluated in simulation time.
@@ -3868,7 +3877,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
    const own=live.paddles?.[slot]||live[slot]||live[latest.side];
    if(gapFloor!==null && !replay){
     const missed=Math.hypot(previous.puck.x-live.puck.x,previous.puck.y-live.puck.y);
-    if(missed>P.constants.puckMaxSpeed*dt+25 && own&&Math.abs(live.puck.y-own.y)>260){
+    if(missed>Math.max(P.constants.puckCruiseSpeed,Math.hypot(previous.puck.vx,previous.puck.vy))*dt+25 && own&&Math.abs(live.puck.y-own.y)>260){
      let best=null,bestDistance=Infinity;
      for(const packet of packets){if(packet.tick<gapFloor)continue;
       const d=Math.hypot(packet.puck.x-previous.puck.x,packet.puck.y-previous.puck.y);
@@ -3916,7 +3925,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     }
     pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
    }
-   const travel=P.constants.puckMaxSpeed*dt;
+   const travel=dt*Math.max(P.constants.puckCruiseSpeed,Math.hypot(target.puck.vx,target.puck.vy),Math.hypot(previous.puck.vx,previous.puck.vy));
    // Recover promptly after a lost contact while bounding the extra displacement per frame.
    const allowance=Math.min(25,travel*(replay?1.4:1.1));
    const limited=capMotion(previous.puck,target.puck,travel+allowance);
@@ -3996,7 +4005,27 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     if (!physics?.createMatch || !physics?.step) throw new Error('Физика LEURA не загружена.');
     let match = null, generation = 0, result = null, botSequence = 0, difficulty = 'normal', botSeed = 1;
     let drill=null,shotAt=0,banked=false,previousVX=0;
-    function resetShot(){if(!drill)return;const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
+    let shotImpact=0,shotTick=null;
+    function setPowerShot(){
+      const {width,height}=match.board,x=width/2,y=height-330;
+      Object.assign(match.blue,{x,y,targetX:x,targetY:y,vx:0,vy:0,strokeX:0,strokeY:0});
+      match.puck={x,y:y-350,vx:0,vy:0};match.phase='playing';match.serveNeeded=false;
+      match.slowTicks=match.horizontalTicks=0;
+      shotImpact=match.impactSeq;shotTick=null;
+    }
+    function powerDrillTick(){
+      if(shotTick===null){
+        if(match.impactSeq===shotImpact){match.slowTicks=0;match.horizontalTicks=0;return;}
+        const speed=Math.hypot(match.puck.vx,match.puck.vy);
+        if(speed<1)return;
+        drill.lastPower=Math.round(100*speed/C.puckMaxSpeed);
+        drill.bestPower=Math.max(drill.bestPower,drill.lastPower);
+        drill.attempts++;shotTick=match.tick;
+      }else if(match.tick-shotTick>=C.tickRate*.75||match.puck.y<=match.board.height/2||match.phase==='countdown'){
+        setPowerShot();
+      }
+    }
+    function resetShot(){if(!drill)return;if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
     function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<match.board.height/2+50:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
     let botTarget = { x: 500, y: 330 };
     const C = physics.constants;
@@ -4019,7 +4048,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     function think(m) {
       const reactionTicks = difficulty === 'easy' ? 47 : difficulty === 'hard' ? 7 : 22;
       const p = m.puck, b = m.red;
-      if(drill)return;
+      if(drill){if(drill.kind==='power')powerDrillTick();return;}
       if (m.tick % reactionTicks === 0) {
         let targetX = 500, targetY = 330;
         const attacking = p.y > 190 && p.y < m.board.height/2-65;
@@ -4043,12 +4072,13 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
       physics.input(m, 'red', { seq: ++botSequence, x: b.x + dx * k, y: b.y + dy * k });
     }
     function startFrame(seed, level = 'normal') {
-      generation++;drill=['drill-accuracy','drill-banks','drill-defense'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
       botTarget = { x: 500, y: 330 };
       difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
       const id = options.idFactory?.(seed, generation) ||
         ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
       match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
+      if(drill?.kind==='power'){drill.lastPower=0;drill.bestPower=0;}
       if(drill)resetShot();
       return frame();
     }
@@ -4056,7 +4086,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
       if (!match) throw new Error('Тренировка не запущена.');
       if (!result) {
         for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
-        if(drill)drillFrame();
+        if(drill&&drill.kind!=='power')drillFrame();
       }
       return frame();
     }
@@ -5217,7 +5247,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.23.0',
+ version:'0.23.1',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -6556,7 +6586,7 @@ function receive(m){
    set('matchTimer',time(limited?Math.ceil(m.remaining):m.elapsed||0));
    $('#matchTimer').classList.toggle('closing-clock',limited&&m.remaining<=20);
   }
-  if(m.drill){set('drillReadout',m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else if (!document.getElementById('drillReadout').hidden) document.getElementById('drillReadout').hidden=true;
+  if(m.drill){set('drillReadout',m.drill.kind==='power'?(m.drill.attempts?'Бросок '+m.drill.lastPower+'% · Лучший '+m.drill.bestPower+'%':m.drill.label):m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else if (!document.getElementById('drillReadout').hidden) document.getElementById('drillReadout').hidden=true;
   if(!practice()&&m.opponent_rank)set('hudOpponentKind',m.opponent_rank+' · '+(m.opponent_rating??0)+' RP');
   showActivity(m);
   if(phase==='playing'){if(previousPhase!=='playing'){window.LeuraCompetitive?.hideIntro();endSearch();$('#countdown').classList.remove('show');}connection(practice()?'Локальная игра':rtt===null?'В сети':rtt+' мс RTT');}
@@ -6739,7 +6769,7 @@ const hud=$('.score-stack');if(!$('#matchTimer')){const timer=document.createEle
 if(!$('#connectionLabel')&&!$('#matchConnection')){const label=document.createElement('span');label.id='connectionLabel';label.className='connection-label';hud.append(label);}
 if(!$('#perfReadout')){const el=document.createElement('div');el.id='perfReadout';el.className='performance-line';el.title='Ввод→кадр: от обработчика события до отрисовки, без аппаратной задержки и сетевого подтверждения.';$('#game').append(el);}
 $('#rematchBtn').onclick=async()=>{if(!rematchCode)return;const b=$('#rematchBtn');b.disabled=true;try{await window.LeuraSocial.join(rematchCode);}catch(e){notify(e.message);}finally{b.disabled=false;}};
-for(const b of document.querySelectorAll('[data-drill]'))b.onclick=()=>start('practice',null,b.dataset.drill?'':null,'drill-'+b.dataset.drill);
+for(const b of document.querySelectorAll('[data-drill]'))b.onclick=()=>start('practice',null,null,'drill-'+b.dataset.drill);
 $('#quickMatchBtn').onclick=()=>start(selectedArena);
 const modePicker = $('#clubModePicker');
 for (const button of document.querySelectorAll('[data-arena-mode]')) {
@@ -6762,7 +6792,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

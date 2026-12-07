@@ -45,10 +45,10 @@ test('owner controls are bound to permanent Telegram identity and survive a hand
  }finally{await app.close();}
 });
 test('controlled strikes, predictable tap and beginner-to-expert progression',()=>{
- const c=P.constants;assert.equal(c.puckMaxSpeed,1320);assert.equal(c.malletMaxSpeed,2800);
+ const c=P.constants;assert.equal(c.puckMaxSpeed,1960);assert.equal(c.malletMaxSpeed,2800);
  const trace=hz=>{const m=P.createMatch({countdown:0,seed:231,unlimited:true});m.serveNeeded=false;m.puck={x:500,y:1050,vx:0,vy:0};let speed=0;P.input(m,'blue',{seq:1,x:500,y:870});
- for(let i=0;i<hz*2;i++){P.step(m,1/hz);speed=Math.max(speed,Math.hypot(m.puck.vx,m.puck.vy));}return [m.score.blue,m.score.red,m.puck.x,m.puck.y,speed];};
+ for(let i=0;i<hz*2;i++){P.step(m,1/hz,state=>{speed=Math.max(speed,Math.hypot(state.puck.vx,state.puck.vy));});}return [m.score.blue,m.score.red,m.puck.x,m.puck.y,speed];};
  const b=trace(30);for(const hz of [60,120,144]){const v=trace(hz);for(const [j,x] of v.entries())assert(Math.abs(x-b[j])<1e-5);}
- assert(b[4]>500&&b[4]<=1320);assert((c.bottom-c.top)/1320>1);
+ assert(b[4]>500&&b[4]<=c.puckMaxSpeed);assert((c.bottom-c.top)/c.puckCruiseSpeed>1);
  const low=Bots.profile('x','red',0),high=Bots.profile('x','red',1000000);assert(low.ai.speed<high.ai.speed*.4);assert(low.ai.reactionTicks>high.ai.reactionTicks*3);assert(low.ai.error>high.ai.error*3);assert.equal(low.is_bot,true);
 });

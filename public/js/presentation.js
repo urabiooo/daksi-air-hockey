@@ -121,7 +121,7 @@
    const own=live.paddles?.[slot]||live[slot]||live[latest.side];
    if(gapFloor!==null && !replay){
     const missed=Math.hypot(previous.puck.x-live.puck.x,previous.puck.y-live.puck.y);
-    if(missed>P.constants.puckMaxSpeed*dt+25 && own&&Math.abs(live.puck.y-own.y)>260){
+    if(missed>Math.max(P.constants.puckCruiseSpeed,Math.hypot(previous.puck.vx,previous.puck.vy))*dt+25 && own&&Math.abs(live.puck.y-own.y)>260){
      let best=null,bestDistance=Infinity;
      for(const packet of packets){if(packet.tick<gapFloor)continue;
       const d=Math.hypot(packet.puck.x-previous.puck.x,packet.puck.y-previous.puck.y);
@@ -169,7 +169,7 @@
     }
     pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
    }
-   const travel=P.constants.puckMaxSpeed*dt;
+   const travel=dt*Math.max(P.constants.puckCruiseSpeed,Math.hypot(target.puck.vx,target.puck.vy),Math.hypot(previous.puck.vx,previous.puck.vy));
    // Recover promptly after a lost contact while bounding the extra displacement per frame.
    const allowance=Math.min(25,travel*(replay?1.4:1.1));
    const limited=capMotion(previous.puck,target.puck,travel+allowance);

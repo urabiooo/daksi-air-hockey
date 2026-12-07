@@ -150,7 +150,7 @@ body.circuit {
 .club-mode-check svg {width:12px;height:12px}
 .club-drills {grid-area:drills}
 .club-drills h2 {margin:0 0 12px}
-.club-drill-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.club-drill-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .circuit .club-drill-grid button {background:var(--white);border:1px solid var(--seam);color:var(--ink);border-radius:8px;padding:12px;display:flex;align-items:center;text-align:left;gap:10px;min-height:62px}
 .club-drill-grid b,.club-drill-grid small {display:block;line-height:1.2}
 .club-drill-grid b {font-size:15px}

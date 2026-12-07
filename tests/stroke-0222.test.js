@@ -25,7 +25,8 @@ test('light pass, medium shot and full swing have distinct power across input an
     const speeds=[300,1000,2500].map(v=>strike(v,{inputHz}));
     assert(speeds[0]>160 && speeds[0]<550);
     assert(speeds[1]>speeds[0]+180);
-    assert(speeds[2]>speeds[1]+160 && speeds[2]<=P.constants.puckMaxSpeed);
+    assert(speeds[1]<P.constants.puckCruiseSpeed);
+    assert(speeds[2]>1800 && speeds[2]<=P.constants.puckMaxSpeed);
     for(const fps of [30,120,144]) assert.deepEqual([300,1000,2500].map(v=>strike(v,{fps,inputHz})),speeds);
     t.diagnostic(inputHz+' Hz inputs: '+speeds.map(Math.round).join(' / '));
   }

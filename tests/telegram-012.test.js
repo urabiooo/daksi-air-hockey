@@ -42,7 +42,7 @@ test('Bot routes include profile, ranks, store and roulette without changing ori
 });
 
 test('Tactical tuning preserves simulation rate, paddle speed, large puck and wider mouths',()=>{
- assert.equal(P.constants.puckMaxSpeed,1320);assert.equal(old.constants.puckMaxSpeed,2600);
+ assert.equal(P.constants.puckMaxSpeed,1960);assert.equal(old.constants.puckMaxSpeed,2600);
  for(const key of ['width','left','right','top','postRadius','tickRate','substeps','malletMaxSpeed','wallRestitution'])assert.equal(P.constants[key],old.constants[key],key);
  for(let seed=1;seed<=100;seed++){
   const a=old.createMatch({seed,countdown:0}),b=P.createMatch({seed,countdown:0});old.step(a);P.step(b);
@@ -71,7 +71,7 @@ test('New cap holds for moving-paddle impacts in every direction and frame rate'
   m.puck={x,y:side==='blue'?1050:550,vx:0,vy:side==='blue'?400:-400};
   P.input(m,side,{seq:1,x,y:side==='blue'?875:725});
   let collisions=0;
-  for(let i=0;i<hz*4;i++){P.step(m,1/hz);collisions=m.impactSeq;assert(Math.hypot(m.puck.vx,m.puck.vy)<=1900+1e-7);assert(Number.isFinite(m.puck.x)&&Number.isFinite(m.puck.y));}
+  for(let i=0;i<hz*4;i++){P.step(m,1/hz);collisions=m.impactSeq;assert(Math.hypot(m.puck.vx,m.puck.vy)<=P.constants.puckMaxSpeed+1e-7);assert(Number.isFinite(m.puck.x)&&Number.isFinite(m.puck.y));}
   assert(collisions>0);
  }
 });

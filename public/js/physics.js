@@ -14,12 +14,13 @@
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 1960, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
 });
 // A short history of real simulated travel distinguishes a slow drag delivered
 // in batches from a continuous hard swing. The same coefficient is used by PvP and practice.
+const fastGlideDecay = Math.exp(-.55 * C.fixedDt);
 const strokeBlend = 1 - Math.exp(-C.fixedDt / C.substeps / .040);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
@@ -137,9 +138,11 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
     const faceSpeed = vx*nx + vy*ny;
     const approach = Math.max(0,faceSpeed);
     const stroke = mallet ? clamp(mallet.strokeX*nx + mallet.strokeY*ny, 0, approach) : 0;
-    // Gentle passes retain fine control; a longer, faster stroke ramps towards
-    // the existing speed limit. Only motion into the contact face adds power.
-    const launch = 1.35 * stroke / (1 + stroke / 1500);
+    // Only sustained motion into the puck adds power. The extra impulse
+    // starts with zero slope so passes and glancing hits remain controllable.
+    const hardStroke = Math.max(0, stroke - 1150);
+    const launch = 1.35 * stroke / (1 + stroke / 1500)
+      + 1.15 * hardStroke * hardStroke / (hardStroke + 360);
     const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
@@ -281,6 +284,11 @@ function simulateTick(m, events) {
   }
   if (m.phase !== 'playing') return;
   const p = m.puck, speed = Math.hypot(p.vx, p.vy);
+  // Bleed only the extra speed of a power shot, once per simulation tick.
+  if(speed>C.puckCruiseSpeed){
+    const glide=(C.puckCruiseSpeed+(speed-C.puckCruiseSpeed)*fastGlideDecay)/speed;
+    p.vx*=glide;p.vy*=glide;
+  }
   m.slowTicks = speed < 120 ? m.slowTicks + 1 : 0;
   m.horizontalTicks = Math.abs(p.vy) < 65 ? m.horizontalTicks + 1 : 0;
   // Shared symmetric anti-stall rule, evaluated in simulation time.

@@ -25,7 +25,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const toWorld=(x,y)=>side==='blue'?{x,y}:{x:1000-x,y:room.physics.board.height-y};
   const board=await b.locator('#gameCanvas').boundingBox(),width=(await a.locator('#gameCanvas').boundingBox()).width;
   await a.evaluate(()=>{window.contactFrames=[];const draw=DaksiArenaRenderer.draw;DaksiArenaRenderer.draw=function(c,s){if(s.phase==='playing')contactFrames.push({t:s.now,x:s.puck.x,y:s.puck.y,vx:s.puck.vx,vy:s.puck.vy,nearest:Math.min(...s.paddles.map(p=>Math.hypot(p.x-s.puck.x,p.y-s.puck.y)))});return draw.call(this,c,s);};});
-  const {malletRadius,puckRadius}=require('../public/js/physics').constants;
+  const {malletRadius,puckRadius,puckMaxSpeed}=require('../public/js/physics').constants;
  const samples=[];
   for(const direction of [1,-1,1]){
    const m=room.physics,px=direction>0?425:575,start=direction>0?188:812,target=direction>0?805:195;
@@ -40,7 +40,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const frames=await a.evaluate(t=>contactFrames.filter(p=>p.t>t-95&&p.t<t+190),release);
    const jumps=[];let maxExcess=0;
    for(let i=1;i<frames.length;i++){const p=frames[i],q=frames[i-1];if(p.t<release-3)continue;const d=Math.hypot(p.x-q.x,p.y-q.y)*width/1000;jumps.push(d);
-    maxExcess=Math.max(maxExcess,d-1320*(p.t-q.t)/1000*width/1000);}
+    maxExcess=Math.max(maxExcess,d-puckMaxSpeed*(p.t-q.t)/1000*width/1000);}
    assert(jumps.length>=3&&packets>=3);
    const end=await a.evaluate(()=>({v:contactFrames.at(-1),raw:LeuraGame.getDiagnostics().snapshot.puck}));
    const residual=Math.hypot(end.v.x-end.raw.x,end.v.y-end.raw.y)*width/1000;

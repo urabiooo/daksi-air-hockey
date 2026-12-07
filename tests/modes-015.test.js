@@ -23,7 +23,7 @@ test('2v2 fixed-step trajectories identical at 30/60/120/144Hz with four moving 
 test('Four mallets, corner pins and ricochet bumpers remain finite, bounded and separated',()=>{
  for(const mode of ['duo','ricochet']){const m=P.createMatch({mode,seed:55,countdown:0,unlimited:true,noGoalLimit:true});for(let tick=0;tick<18000;tick++){
   P.keys(m).forEach((key,i)=>P.input(m,key,{seq:tick+1,x:((tick*137+i*223)%1800)-100,y:M.team(key)==='blue'?1000+tick%800:tick%800}));P.step(m);
-  for(const value of Object.values(m.puck))assert(Number.isFinite(value));assert(Math.hypot(m.puck.vx,m.puck.vy)<=1900.00001);
+  for(const value of Object.values(m.puck))assert(Number.isFinite(value));assert(Math.hypot(m.puck.vx,m.puck.vy)<=P.constants.puckMaxSpeed+.00001);
   if(m.phase==='playing'){assert(m.puck.x>=m.board.left+P.constants.puckRadius-1e-4&&m.puck.x<=m.board.right-P.constants.puckRadius+1e-4);for(const key of P.keys(m))assert(Math.hypot(m.puck.x-m[key].x,m.puck.y-m[key].y)>=P.constants.malletRadius+P.constants.puckRadius-1e-3,'puck overlaps '+key);}
  }}
  const m=P.createMatch({mode:'ricochet',countdown:0});m.serveNeeded=false;m.puck={x:280,y:650,vx:0,vy:1000};for(let i=0;i<20;i++)P.step(m);assert(m.puck.vy<0,'bumper must really reflect the puck');
