@@ -25,6 +25,19 @@
     return {x:puck.x+(puck.vx||0)*age,y:puck.y+(puck.vy||0)*age,vx:puck.vx||0,vy:puck.vy||0};
   }
   function clampLocalTarget(p,w=1000,h=1600,r=74){return{x:clamp(p.x,56+r,w-56-r),y:clamp(p.y,h/2+r,h-78-r)}}
+  // In relative mode track the last legal target, so travel beyond a rail
+  // never builds up. A reverse stroke starts at the visible disc if its old
+  // target is still ahead of it because of the physical mallet speed limit.
+  function dragTarget(previous, visible, dx, dy, w, h, radius) {
+    function advance(target, current, delta) {
+      const base = (target - current) * delta < 0 ? current : target;
+      return base + delta;
+    }
+    return clampLocalTarget({
+      x: advance(previous.x, visible.x, dx),
+      y: advance(previous.y, visible.y, dy)
+    }, w, h, radius);
+  }
   function wsBase(protocol,host){return `${protocol==='https:'?'wss':'ws'}://${host}`}
   function trailAngle(vx,vy){return Math.atan2(vy,vx)}
   function authQuery(initData,sid,name){const q=new URLSearchParams();if(initData)q.set('init_data',initData);else{q.set('sid',sid);if(name)q.set('name',name)}return q}
@@ -108,6 +121,6 @@
       return {...context, ...packet, type: 'snapshot'};
     };
   }
-  return {snapshotEncoder,snapshotDecoder,clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
+  return {snapshotEncoder,snapshotDecoder,clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,dragTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
 });
 

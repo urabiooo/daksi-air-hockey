@@ -253,19 +253,39 @@ function advanceStick(dt){
  const origin=Camera.unrotate({x:0,y:0},W,H,rotation());
  const delta=Camera.unrotate(stickAxis,W,H,rotation());
  const speed=1900*window.LeuraPreferences.get().sensitivity*Math.min(dt,.035);
- stickTarget=C.clampLocalTarget({x:stickTarget.x+(delta.x-origin.x)*speed,y:stickTarget.y+(delta.y-origin.y)*speed},W,H,window.LeuraPhysics.constants.malletRadius);
+ stickTarget=C.dragTarget(stickTarget,renderLocal,(delta.x-origin.x)*speed,(delta.y-origin.y)*speed,W,H,window.LeuraPhysics.constants.malletRadius);
  controlTarget=pendingInput={...stickTarget};if(!pendingInputAt)pendingInputAt=performance.now();
 }
-function pointer(e){
+function pointer(e, flush=false){
  if(B.paused||!['playing','countdown'].includes(phase))return;
- const r=canvas.getBoundingClientRect(),sample=e.getCoalescedEvents?.().at(-1)||e;
- const offset=e.pointerType==='touch'?Math.min(window.DaksiArena?.touchLift?.()??42,r.height*.14):0;
- const prefs=window.LeuraPreferences.get(),point=Camera.screenPoint({x:sample.clientX,y:sample.clientY},r,W,H,rotation(),prefs.control==='direct'?offset:0);
- if(!pointerAnchor)pointerAnchor={point,start:prefs.control==='relative'?{...renderLocal}:{...point}};
- pendingInput=C.clampLocalTarget({x:pointerAnchor.start.x+(point.x-pointerAnchor.point.x)*prefs.sensitivity,y:pointerAnchor.start.y+(point.y-pointerAnchor.point.y)*prefs.sensitivity},W,H,window.LeuraPhysics.constants.malletRadius);
- controlTarget={...pendingInput};if(!pendingInputAt)pendingInputAt=performance.now();
- // Practice inputs are delivered immediately; network keeps newest target until the next 60Hz slot.
- sendInput(performance.now());e.preventDefault();
+ const r=canvas.getBoundingClientRect(),prefs=window.LeuraPreferences.get();
+ const direct=prefs.control==='direct',radius=window.LeuraPhysics.constants.malletRadius;
+ const lift=direct&&e.pointerType==='touch'?Math.min(window.DaksiArena?.touchLift?.()??42,r.height*.14):0;
+ const samples=e.getCoalescedEvents?.()||[];
+ // Some WebViews report a final coordinate only on pointerup. Process the
+ // event itself after the coalesced path, sending only its final target.
+ for(const sample of [...samples,e]){
+  const point=Camera.screenPoint({x:sample.clientX,y:sample.clientY},r,W,H,rotation(),lift);
+  if(!pointerAnchor){
+   const start=direct?point:renderLocal;
+   pointerAnchor={point,start:{...start},target:C.clampLocalTarget(start,W,H,radius)};
+   controlTarget=pendingInput=pointerAnchor.target;
+   continue;
+  }
+  const dx=(point.x-pointerAnchor.point.x)*prefs.sensitivity,dy=(point.y-pointerAnchor.point.y)*prefs.sensitivity;
+  if(!dx&&!dy)continue;
+  if(direct){
+   pointerAnchor.start={x:pointerAnchor.start.x+dx,y:pointerAnchor.start.y+dy};
+   pointerAnchor.target=C.clampLocalTarget(pointerAnchor.start,W,H,radius);
+  }else{
+   pointerAnchor.target=C.dragTarget(pointerAnchor.target,renderLocal,dx,dy,W,H,radius);
+  }
+  pointerAnchor.point=point;
+  controlTarget=pendingInput=pointerAnchor.target;
+ }
+ if(pendingInput&&!pendingInputAt)pendingInputAt=performance.now();
+ sendInput(performance.now(),flush);
+ e.preventDefault();
 }
 function sendInput(now,flush=false){
  if(!pendingInput||!socket||socket.readyState!==1||!matchID)return;
@@ -279,7 +299,7 @@ function sendInput(now,flush=false){
 }
 canvas.addEventListener('pointerdown',e=>{if(window.LeuraPreferences.get().control==='stick'||activePointer!==null||e.button!==0||B.paused||!['playing','countdown'].includes(phase))return;activePointer=e.pointerId;canvas.setPointerCapture?.(e.pointerId);pointer(e);});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)pointer(e);});
-canvas.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){sendInput(performance.now(),true);const sampleAt=pendingInputAt;stopInput();pendingInputAt=sampleAt;}});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){pointer(e,true);const sampleAt=pendingInputAt;stopInput();pendingInputAt=sampleAt;}});
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===activePointer)stopInput();});
 window.addEventListener('blur',stopInput);
 function visibility(isHidden){
@@ -379,7 +399,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.26.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.26.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
