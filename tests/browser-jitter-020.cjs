@@ -15,12 +15,24 @@ const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
     browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH, args:['--no-sandbox','--disable-dev-shm-usage','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']});
     const pages = await Promise.all([0,1].map(() => browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true})));
     const [a,b] = pages;
+    const {snapshotEncoder,snapshotDecoder}=require('../public/js/client_helpers');
+    const old=snapshotEncoder(2),decode=snapshotDecoder();
+    let motionBytes=0,oldBytes=0,motionCount=0;
     let hold = false, backlog = [], replay;
     await a.routeWebSocket(/\/ws(?:\?|$)/, socket => {
       const server = socket.connectToServer();
       socket.onMessage(msg => server.send(msg));
       replay = msg => socket.send(msg);
-      server.onMessage(msg => { if (hold) backlog.push(msg); else replay(msg); });
+      server.onMessage(msg => {
+        const packet=JSON.parse(msg),snapshot=decode(packet);
+        if(snapshot.type==='snapshot'){
+          const legacy=old(snapshot);
+          if(packet.type==='motion'){
+            motionBytes+=Buffer.byteLength(msg);oldBytes+=Buffer.byteLength(JSON.stringify(legacy));motionCount++;
+          }
+        }
+        if (hold) backlog.push(msg); else replay(msg);
+      });
     });
     await Promise.all(pages.map(p=>p.goto('http://127.0.0.1:'+app.address().port)));
     await Promise.all(pages.map(p=>p.locator('#quickMatchBtn:enabled').click()));
@@ -56,6 +68,11 @@ const distance = (a,b) => Math.hypot(a.x-b.x, a.y-b.y);
     const next=points.find(p=>p.t>end && last && distance(p,last)>.001);
     assert(last && next && packetCount >= 4 && points.length >= 15);
     const report={version:require('../package.json').version,browser:browser.version(),viewport:[390,844],scope:'Two isolated browser clients, 270 ms inbound packet stall during a moving opening serve',gapMs:Math.round(end-start),packets:packetCount,renderedFrames:points.length,freezeMs:Math.round(frozen),catchupCssPx:+(distance(last,next)*width/1000).toFixed(1)};
+    const radius=require('../public/js/physics').constants.puckRadius;
+    assert(motionCount>5 && motionBytes<oldBytes*.8);
+    report.canvasWidth=width;report.puckDiameterCssPx=+(2*radius*width/1000).toFixed(1);
+    report.motionFrames=motionCount;report.oldPayloadBytes=Math.round(oldBytes/motionCount);report.newPayloadBytes=Math.round(motionBytes/motionCount);
+    if(process.env.LEURA_RINK_SCREENSHOT)await a.screenshot({path:process.env.LEURA_RINK_SCREENSHOT});
     console.log(JSON.stringify(report));
     if(process.env.LEURA_JITTER_REPORT)fs.writeFileSync(process.env.LEURA_JITTER_REPORT,JSON.stringify(report,null,2)+'\n');
     if(!process.env.LEURA_JITTER_BASELINE){assert(report.freezeMs<70,'puck froze during normal 270 ms gap');assert(report.catchupCssPx<28,'large catch-up on straight serve');}

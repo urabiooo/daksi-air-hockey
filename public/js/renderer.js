@@ -446,12 +446,13 @@ function atlasForPucks(){
 }
 function paintPuck(c,night,atlas,face){
  drawPuckMaterial(c,night);
- if(!atlas||!face)return;
- const cell=atlas.naturalWidth/4;
- c.save();c.beginPath();c.arc(64,60,35.5,0,TAU);c.clip();
- c.drawImage(atlas,(face.face%4)*cell,Math.floor(face.face/4)*cell,cell,cell,26,22,76,76);c.restore();
- disk(c,64,60,35.2,null,'#0b1824',2.4);
- disk(c,64,60,35.8,null,night?'#e9faff':'#132c41',1.5);
+ if(atlas&&face){
+  const cell=atlas.naturalWidth/4;
+  c.save();c.beginPath();c.arc(64,60,35.5,0,TAU);c.clip();
+  c.drawImage(atlas,(face.face%4)*cell,Math.floor(face.face/4)*cell,cell,cell,26,22,76,76);c.restore();
+ }
+ // Keep the outside of the identifying rim exactly on the collision circle.
+ disk(c,64,60,34,null,night?'#f4fcff':'#091622',4);
 }
 function buildCache(c,s,state,colors){
  const night=s.tableLight==='night';
@@ -564,7 +565,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.22.0',
+ version:'0.22.1',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -594,8 +595,9 @@ root.DaksiArenaRenderer={
    }
   }
   else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
-  if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*44/36,s.puck.y-60*44/36,128*44/36,128*44/36);
-  else{c.save();c.translate(s.puck.x-64*44/36,s.puck.y-60*44/36);c.scale(44/36,44/36);drawPuckMaterial(c,s.tableLight==='night');c.restore();}
+  const puckScale=root.LeuraPhysics.constants.puckRadius/36;
+  if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*puckScale,s.puck.y-60*puckScale,128*puckScale,128*puckScale);
+  else{c.save();c.translate(s.puck.x-64*puckScale,s.puck.y-60*puckScale);c.scale(puckScale,puckScale);drawPuckMaterial(c,s.tableLight==='night');c.restore();}
   c.restore();
  },
  reset(c){states.delete(c);},

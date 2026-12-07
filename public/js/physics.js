@@ -13,7 +13,7 @@
  */
 const C = Object.freeze({
   width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
-  goalLeft: 335, goalRight: 665, puckRadius: 44, malletRadius: 74, postRadius: 18,
+  goalLeft: 335, goalRight: 665, puckRadius: 54, malletRadius: 74, postRadius: 18,
   tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
@@ -74,6 +74,8 @@ function random(m) {
 function serve(m) {
   const x = (random(m) < 0.5 ? -1 : 1) * (C.serveSpeedX + random(m) * C.serveSpreadX);
   m.puck = { x: board(m).width/2, y: board(m).height/2, vx: x, vy: m.serveSide === 'blue' ? C.serveSpeedY : -C.serveSpeedY };
+  // Countdown inputs can put a mallet at the centre line before the serve.
+  resolvePin(m, m.puck);
   m.serveNeeded = false; m.slowTicks = 0; m.horizontalTicks = 0;
 }
 

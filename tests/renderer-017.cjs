@@ -64,7 +64,8 @@ const path = require('node:path');
             style:{arena:arenas[i].color,paddle:paddles[i%paddles.length].color,trail:trails[i%trails.length].color}});
           // Read the actual rendered puck rim two units inside, and the ice four
           // units outside the physical contact radius, using all four camera views.
-          const rim=light(origin.x+42,origin.y), ice=light(origin.x+48,origin.y);
+          const radius=window.LeuraPhysics.constants.puckRadius;
+          const rim=light(origin.x+radius-2,origin.y), ice=light(origin.x+radius+4,origin.y);
           const ratio=(Math.max(rim,ice)+.05)/(Math.min(rim,ice)+.05);
           contrast.push(ratio);
         }

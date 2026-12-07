@@ -25,7 +25,8 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   const toWorld=(x,y)=>side==='blue'?{x,y}:{x:1000-x,y:1600-y};
   const board=await b.locator('#gameCanvas').boundingBox(),width=(await a.locator('#gameCanvas').boundingBox()).width;
   await a.evaluate(()=>{window.contactFrames=[];const draw=DaksiArenaRenderer.draw;DaksiArenaRenderer.draw=function(c,s){if(s.phase==='playing')contactFrames.push({t:s.now,x:s.puck.x,y:s.puck.y,vx:s.puck.vx,vy:s.puck.vy,nearest:Math.min(...s.paddles.map(p=>Math.hypot(p.x-s.puck.x,p.y-s.puck.y)))});return draw.call(this,c,s);};});
-  const samples=[];
+  const {malletRadius,puckRadius}=require('../public/js/physics').constants;
+ const samples=[];
   for(const direction of [1,-1,1]){
    const m=room.physics,px=direction>0?425:575,start=direction>0?188:812,target=direction>0?805:195;
    Object.assign(m[other],toWorld(start,400),{targetX:toWorld(start,400).x,targetY:toWorld(start,400).y,vx:0,vy:0});
@@ -43,7 +44,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    assert(jumps.length>=3&&packets>=3);
    const end=await a.evaluate(()=>({v:contactFrames.at(-1),raw:LeuraGame.getDiagnostics().snapshot.puck}));
    const residual=Math.hypot(end.v.x-end.raw.x,end.v.y-end.raw.y)*width/1000;
-   samples.push({packets,visibleOverlapPx:+(Math.max(0,118-Math.min(...frames.map(p=>p.nearest)))*width/1000).toFixed(1),peakStepPx:+Math.max(...jumps).toFixed(1),peakExcessPx:+maxExcess.toFixed(1),distanceToLastPacketPx:+residual.toFixed(1)});
+   samples.push({packets,visibleOverlapPx:+(Math.max(0,malletRadius+puckRadius-Math.min(...frames.map(p=>p.nearest)))*width/1000).toFixed(1),peakStepPx:+Math.max(...jumps).toFixed(1),peakExcessPx:+maxExcess.toFixed(1),distanceToLastPacketPx:+residual.toFixed(1)});
   }
   const report={version:require('../package.json').version,chromium:browser.version(),scenario:'Real opposing pointer strike during inbound packet stall, alternating direction; CSS pixels at 390×844',samples};
   console.log(JSON.stringify(report));if(process.env.LEURA_CONTACT_REPORT)await fs.writeFile(process.env.LEURA_CONTACT_REPORT,JSON.stringify(report,null,2));

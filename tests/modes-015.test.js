@@ -24,7 +24,7 @@ test('Four mallets, corner pins and ricochet bumpers remain finite, bounded and 
  for(const mode of ['duo','ricochet']){const m=P.createMatch({mode,seed:55,countdown:0,unlimited:true,noGoalLimit:true});for(let tick=0;tick<18000;tick++){
   P.keys(m).forEach((key,i)=>P.input(m,key,{seq:tick+1,x:((tick*137+i*223)%1800)-100,y:M.team(key)==='blue'?1000+tick%800:tick%800}));P.step(m);
   for(const value of Object.values(m.puck))assert(Number.isFinite(value));assert(Math.hypot(m.puck.vx,m.puck.vy)<=1900.00001);
-  if(m.phase==='playing'){assert(m.puck.x>=m.board.left+44-1e-4&&m.puck.x<=m.board.right-44+1e-4);for(const key of P.keys(m))assert(Math.hypot(m.puck.x-m[key].x,m.puck.y-m[key].y)>=118-1e-3,'puck overlaps '+key);}
+  if(m.phase==='playing'){assert(m.puck.x>=m.board.left+P.constants.puckRadius-1e-4&&m.puck.x<=m.board.right-P.constants.puckRadius+1e-4);for(const key of P.keys(m))assert(Math.hypot(m.puck.x-m[key].x,m.puck.y-m[key].y)>=P.constants.malletRadius+P.constants.puckRadius-1e-3,'puck overlaps '+key);}
  }}
  const m=P.createMatch({mode:'ricochet',countdown:0});m.serveNeeded=false;m.puck={x:280,y:650,vx:0,vy:1000};for(let i=0;i<20;i++)P.step(m);assert(m.puck.vy<0,'bumper must really reflect the puck');
 });
@@ -33,7 +33,7 @@ test('Visible own mallet and puck use shared collision prediction under 0–100m
   const m=P.createMatch({mode,countdown:0});m.serveNeeded=false;const p=m[player],blue=M.team(player)==='blue';m.puck={x:p.x,y:p.y+(blue?-130:130),vx:0,vy:blue?900:-900};
   const original=P.snapshot(m,player),copy=JSON.stringify(original),pred=V.predict(original,{x:p.x,y:p.y+(blue?-70:70)},age);
   assert.equal(JSON.stringify(original),copy,'presentation must not mutate authoritative state');assert.deepEqual(pred.score,original.score);
-  const v=C.toViewSnapshot(pred,m.board.width,m.board.height);for(const q of v.paddles)assert(Math.hypot(v.puck.x-q.x,v.puck.y-q.y)>=118-1e-4);
+  const v=C.toViewSnapshot(pred,m.board.width,m.board.height);for(const q of v.paddles)assert(Math.hypot(v.puck.x-q.x,v.puck.y-q.y)>=P.constants.malletRadius+P.constants.puckRadius-1e-4);
  }
  const m=P.createMatch({countdown:0});m.serveNeeded=false;m.puck={x:500,y:45,vx:0,vy:-1500};const s=P.snapshot(m),v=V.predict(s,null,.1);assert.deepEqual(v.score,{blue:0,red:0});assert.equal(v.phase,'playing');assert(v.puck.y<34,'predicted goal waits for the authoritative score');
 });

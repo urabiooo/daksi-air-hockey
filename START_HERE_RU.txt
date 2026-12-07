@@ -1,4 +1,4 @@
-LEURA by DAKSI 0.22.0
+LEURA by DAKSI 0.22.1
 
 Играть в Telegram
 Открой https://t.me/test_daksi_bot или запусти OPEN_TELEGRAM.bat. Закрой старое окно игры, отправь боту /start и нажми кнопку игры в новом сообщении.
@@ -12,4 +12,4 @@ LEURA by DAKSI 0.22.0
 Для отдельного бота на своём компьютере запусти SETUP_TELEGRAM.bat, затем START_TELEGRAM.bat. Действующий @test_daksi_bot уже подключён к облачному серверу. Для него достаточно кнопки в Telegram.
 
 Подробная инструкция, управление и кейсы — START_HERE_022_RU.md.
-Отчёт о проверках сборки — CHECK_022_RU.md.
+Отчёт о проверках сборки — CHECK_0221_RU.md.

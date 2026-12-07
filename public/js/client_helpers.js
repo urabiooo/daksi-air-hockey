@@ -43,12 +43,28 @@
   const matchFields = ['board', 'players', 'size', 'map', 'mode', 'side', 'slot',
     'kind', 'opponent', 'opponent_rating', 'opponent_rank', 'bot_count'];
 
-  function snapshotEncoder() {
-    let matchId = null;
+  // Stream 3 sends absolute moving bodies. The first snapshot of each match
+  // supplies the immutable roster. No frame depends on an earlier moving frame.
+  const compactFields = new Set([...matchFields,'type','match_id','tick','blue','red','puck','paddles','activity']);
+  function snapshotEncoder(version=2) {
+    let matchId = null, slots, baseline;
     return snapshot => {
       if (matchId !== snapshot.match_id) {
         matchId = snapshot.match_id;
+        slots = Object.keys(snapshot.paddles || {});
+        baseline=snapshot;
         return snapshot;
+      }
+      if(version===3 && slots.length && snapshot.phase==='playing' && snapshot.activity){
+        const extra={};
+        for(const key of Object.keys(snapshot))if(!compactFields.has(key) && snapshot[key]!==baseline[key])extra[key]=snapshot[key];
+        const bodies=slots.map(slot=>{
+          const {x,y,vx,vy,targetX,targetY,seq}=snapshot.paddles[slot];
+          return [x,y,vx,vy,targetX,targetY,seq];
+        });
+        const p=snapshot.puck;
+        return {type:'motion',match_id:matchId,tick:snapshot.tick,p:[p.x,p.y,p.vx,p.vy],b:bodies,
+          a:snapshot.activity.players.map(player=>[player.slot,player.remaining_ms]),limit:snapshot.activity.limit_ms,extra};
       }
       const update = {type: 'frame'};
       for (const key of Object.keys(snapshot)) {
@@ -59,14 +75,32 @@
   }
 
   function snapshotDecoder() {
-    let context = null;
+    let context = null, slots,teams,defaults;
     return packet => {
       if (packet.type === 'snapshot') {
         context = {match_id: packet.match_id};
         for (const key of matchFields) if (key in packet) context[key] = packet[key];
+        defaults={};
+        for(const [key,value] of Object.entries(packet)) {
+          if(!compactFields.has(key) && key!=='pause')defaults[key]=value;
+        }
+        slots=Object.keys(packet.paddles || {});
+        teams=Object.fromEntries(slots.map(slot=>[slot,packet.paddles[slot].team]));
       }
-      if (packet.type !== 'frame') return packet;
+      if (packet.type !== 'frame' && packet.type !== 'motion') return packet;
       if (context?.match_id !== packet.match_id) throw Error('Отсутствует начальное состояние матча.');
+      if(packet.type==='motion'){
+        const [x,y,vx,vy]=packet.p;
+        const paddles={};
+        slots.forEach((slot,i)=>{
+          const [x,y,vx,vy,targetX,targetY,seq]=packet.b[i];
+          paddles[slot]={x,y,vx,vy,targetX,targetY,seq,team:teams[slot]};
+        });
+        const pose=({x,y,vx,vy})=>({x,y,vx,vy});
+        return {...defaults,...context,...packet.extra,type:'snapshot',tick:packet.tick,puck:{x,y,vx,vy},paddles,
+          blue:pose(paddles.blue),red:pose(paddles.red),activity:{limit_ms:packet.limit,
+          players:packet.a.map(([slot,remaining_ms])=>({slot,side:teams[slot],remaining_ms}))}};
+      }
       return {...context, ...packet, type: 'snapshot'};
     };
   }

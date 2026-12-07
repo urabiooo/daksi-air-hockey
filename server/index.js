@@ -70,6 +70,9 @@ function readBody(req) {
 }
 function safeSend(ws, data) {
   if (ws?.readyState !== WebSocket.OPEN || ws.bufferedAmount >= 128 * 1024) return;
+  // Position updates supersede earlier ones. Avoid filling a slow connection
+  // with stale positions while keeping room for match events and results.
+  if (data.type === 'snapshot' && ws.bufferedAmount >= 4096) return;
   const packet = data.type === 'snapshot' && ws.encodeSnapshot ? ws.encodeSnapshot(data) : data;
   ws.send(JSON.stringify(packet));
 }
@@ -671,7 +674,8 @@ function createApp(options = {}) {
       const user = await store.user(t.id);
       if (!user || user.banned) throw new Error('User');
       wss.handleUpgrade(req, socket, head, ws => {
-        if (url.searchParams.get('stream') === '2') ws.encodeSnapshot = snapshotEncoder();
+        const stream=url.searchParams.get('stream');
+        if (stream==='2'||stream==='3') ws.encodeSnapshot=snapshotEncoder(Number(stream));
         background(connect(ws, user, t.resume, t.roomCode, t.mode));
       });
     } catch {
