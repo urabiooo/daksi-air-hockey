@@ -2082,8 +2082,8 @@
     },
     {
       "path": "tests/browser-neon-024.cjs",
-      "bytes": 2603,
-      "sha256": "0631a0a2f4e98b7e9a9f31f6081ca4eb65213f4bef0e044f30c4e682918d60d5"
+      "bytes": 3072,
+      "sha256": "8214e9010d7f5f7d649fa37a38f6a160712de57da7b9bb451b6ec1e75b6fb015"
     },
     {
       "path": "tests/browser-network-017.cjs",

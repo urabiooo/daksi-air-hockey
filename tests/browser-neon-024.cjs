@@ -13,7 +13,14 @@ const {chromium}=require('playwright');
    await p.setViewportSize({width:w,height:h});
    const board=p.locator('#game[data-court=neon] #boardWrap');
    await board.waitFor();
-   const box=await board.boundingBox(),menu=await p.locator('#rinkMenu').boundingBox();
+   // The Telegram bridge publishes its viewport height on the next render.
+   // Sample both rectangles together after the new size has reached the page.
+   await p.waitForFunction(height=>Math.abs(document.querySelector('#game').getBoundingClientRect().height-height)<1,h);
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const {box,menu}=await board.evaluate(el=>({
+     box:el.getBoundingClientRect().toJSON(),
+     menu:document.querySelector('#rinkMenu').getBoundingClientRect().toJSON()
+   }));
    assert(menu.width>=44 && Math.abs(menu.y+menu.height/2-box.y-box.height/2)<1);
    assert(box.y>=-.5 && box.x>=-.5 && box.x+box.width<=w+1 && box.y+box.height<=h+1);
    const colors=await p.evaluate(()=>{
