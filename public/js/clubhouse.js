@@ -26,7 +26,7 @@
     const shelf=$('#passportGear'),account=window.LeuraOnline?.getProfile(),catalog=window.LeuraOnline?.getCatalog();
     if(!shelf||$('#arenaProfile').hidden)return;
     shelf.replaceChildren();
-    const categories=[['puck','Шайба'],['paddle','Бита'],['surround','Окружение']];
+    const categories=[['puck','Шайба'],['paddle','Бита'],['arena','Поле'],['surround','Окружение']];
     const training=!account&&!window.Telegram?.WebApp?.initData;
     const equipped=training?window.DaksiArena?.getPracticeEquipment():account?.equipped;
     const items=training?window.DaksiArenaEconomy?.getCatalog():catalog?.items;

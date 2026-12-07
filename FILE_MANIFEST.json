@@ -1,5 +1,5 @@
 {
-  "version": "0.24.3",
+  "version": "0.25.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -126,19 +126,24 @@
       "sha256": "2e514fa589e5d9d5bf1fce39e9e94ee0e2f0800734b202a152bf64e9fc269969"
     },
     {
+      "path": "CHECK_025_RU.md",
+      "bytes": 4250,
+      "sha256": "ef33cec3f49f56bef3c7bc3cc452a04a3dff96f6bf527823e2a6713da1e5b48d"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5670243,
-      "sha256": "2b8e2952f54418bc2f961d75e832b772052d8cdf400bb19e80eb06355c42f583"
+      "bytes": 11263274,
+      "sha256": "c6aebf2ac84eefab2bed070db4c08d8e612b138804a7c297ab39ea706edb697a"
     },
     {
       "path": "LEURA_START_RU.md",
-      "bytes": 1496,
-      "sha256": "9da36bedeaad86ee849764e35e6b7b0441999c02e5ac19851e9adbd3e9914a20"
+      "bytes": 1768,
+      "sha256": "3277c7822953a509fbc033f6dee30d21abb0115144f0f48be924a380e9d28615"
     },
     {
       "path": "OPEN_TELEGRAM.bat",
@@ -148,12 +153,12 @@
     {
       "path": "README.md",
       "bytes": 4645,
-      "sha256": "2b371544ffefa441423d41bfee70c5bb931c977ec59c19237ce63b1bd3f1c435"
+      "sha256": "3c1d68c4a8a374546e5b69aca60c68345109b409e5c17c73abad6c5de3f35360"
     },
     {
       "path": "README_RU.md",
-      "bytes": 925,
-      "sha256": "8e9ee79091f7b924ca4f01557f08efc7b34bd147f6101b2a9e5174da88ef975f"
+      "bytes": 1197,
+      "sha256": "f4cc772fc8632440b4c9844d8f3dfb245e3ba3567295002f467ebea45f33a2bd"
     },
     {
       "path": "SETUP_TELEGRAM.bat",
@@ -227,13 +232,13 @@
     },
     {
       "path": "START_HERE_RU.md",
-      "bytes": 1276,
-      "sha256": "5a3febbba4254d97366b8e1a71fb5d9b5245a75b802813e972f1adff25ba9c83"
+      "bytes": 1548,
+      "sha256": "1cd531bbc9ae054491f8286c7802dad3b974112f9d47bbfe98387936940ffebf"
     },
     {
       "path": "START_HERE_RU.txt",
-      "bytes": 1276,
-      "sha256": "5a3febbba4254d97366b8e1a71fb5d9b5245a75b802813e972f1adff25ba9c83"
+      "bytes": 1548,
+      "sha256": "1cd531bbc9ae054491f8286c7802dad3b974112f9d47bbfe98387936940ffebf"
     },
     {
       "path": "START_LEURA.bat",
@@ -1363,12 +1368,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "54bb4ca7e4134e1f094065f81432fecafc39b362d1673d9558c10defe0feb98b"
+      "sha256": "a54edfd4b627a3545396d0805ee63fd6543249d2d58b7606a20cb18bb28ca21c"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "5d622bc8a0e2c9a2f7c0d7de504e4303689aa1c2c601dbb27efd8a1429c2adcf"
+      "sha256": "0c35b3370e16680a2de089be70d14bd6651c428b440b9730d200ca66947840ad"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1476,6 +1481,231 @@
       "sha256": "b301bd4e5f29cb4ec8f66c8f33d1878a6c9d842990884dfe654bdbf9cb3b9325"
     },
     {
+      "path": "public/assets/glass/01.webp",
+      "bytes": 132514,
+      "sha256": "00702973f25d3ba6871fb6c5f4bf33961db3e257f20fbfbecdc9f01f74b37adf"
+    },
+    {
+      "path": "public/assets/glass/02.webp",
+      "bytes": 114504,
+      "sha256": "f325f9c54d5ca86b7b4b24c838c90cf0c9b9e3fed42a0dd54e62608951a688af"
+    },
+    {
+      "path": "public/assets/glass/03.webp",
+      "bytes": 134460,
+      "sha256": "37f12504842c7238854e13aba695f97e62d08e5daf97fc2a31f4e38974df5ddf"
+    },
+    {
+      "path": "public/assets/glass/04.webp",
+      "bytes": 131556,
+      "sha256": "de884adacb3ba1ed7ac296d9cfef3426f93465a136d66c269e8e351d53e77cce"
+    },
+    {
+      "path": "public/assets/glass/05.webp",
+      "bytes": 121098,
+      "sha256": "58bf703873a69f2c9c1cad2a255a23aceb65898f255c4cec427379f745fe7d7a"
+    },
+    {
+      "path": "public/assets/glass/06.webp",
+      "bytes": 143090,
+      "sha256": "34d7f779ffeb4c6660c32740916f37c68eef80af0cc6ca26e155d9c1aab20505"
+    },
+    {
+      "path": "public/assets/glass/07.webp",
+      "bytes": 108404,
+      "sha256": "87c5f73b6330a791023a0e58851300e9aca302153128e5eb5b7c9b195fab312e"
+    },
+    {
+      "path": "public/assets/glass/08.webp",
+      "bytes": 128580,
+      "sha256": "9971840c637b421ab06616f8e2f360d68f06c2365a9f39c656397c7ad7cce4fb"
+    },
+    {
+      "path": "public/assets/glass/09.webp",
+      "bytes": 99116,
+      "sha256": "a5f2fcc6bc41a8bf2a1af162d26c54545d79965f00930cab24a3a42e897e2ec0"
+    },
+    {
+      "path": "public/assets/glass/10.webp",
+      "bytes": 80496,
+      "sha256": "550099dcb57acab290e79896d746e7a146ce59a835509bf268afc0c347ee4904"
+    },
+    {
+      "path": "public/assets/glass/11.webp",
+      "bytes": 84788,
+      "sha256": "2847564eb9d14eca800a7bb470f6108f327c39baf20b936cf5a6bdc0616094b5"
+    },
+    {
+      "path": "public/assets/glass/12.webp",
+      "bytes": 94136,
+      "sha256": "e49b4d272af5afab47b5682173e7e6cc6ed305bb34dcdb64d3b78373d7ed60f6"
+    },
+    {
+      "path": "public/assets/glass/13.webp",
+      "bytes": 134506,
+      "sha256": "283743df7c93f2933661dcb8ea89a485c2fda9cb3c2c89adfeed134d3060ee79"
+    },
+    {
+      "path": "public/assets/glass/14.webp",
+      "bytes": 115648,
+      "sha256": "2aad87ebcfb3b4c1f3d65bcf8cfbdae53abb6f5d78be2ba989dd4b3cef9e8474"
+    },
+    {
+      "path": "public/assets/glass/15.webp",
+      "bytes": 147596,
+      "sha256": "d31dfd67e5c5fa6a48fa6ca62795d895d427571bab4f027d6ac1396d43bdde1c"
+    },
+    {
+      "path": "public/assets/glass/16.webp",
+      "bytes": 93286,
+      "sha256": "2a7f8874f9e842e3ac0be061b1a77fb679695da39fa52a0bd56bbc9f8c421757"
+    },
+    {
+      "path": "public/assets/glass/17.webp",
+      "bytes": 82120,
+      "sha256": "bbe11b746a5b99c97631bb4ebb7d5c6eadd7f41bc64e81498035cc4ff3735cd5"
+    },
+    {
+      "path": "public/assets/glass/18.webp",
+      "bytes": 62310,
+      "sha256": "fa8c796d3d40461dfc8e310c4866485ab83b11acbcb54cb41fa63ba31bc70da7"
+    },
+    {
+      "path": "public/assets/glass/19.webp",
+      "bytes": 68962,
+      "sha256": "7c778a3b920fe2f53111a67db897db0d1ce67811f8c5d9d1070eb9e583baddee"
+    },
+    {
+      "path": "public/assets/glass/20.webp",
+      "bytes": 67966,
+      "sha256": "0bae2d6ea8fe26995b31f1bfeb7f1ef1a101b35eebfa390d3f4043b6852b7567"
+    },
+    {
+      "path": "public/assets/glass/21.webp",
+      "bytes": 61544,
+      "sha256": "73bc44ef45dbd1ac1f21612947abd407ad38161f33ec649c369c98c68d08a3c0"
+    },
+    {
+      "path": "public/assets/glass/22.webp",
+      "bytes": 50076,
+      "sha256": "f28e22707778e8cd808fb1cff757684fbd260725f0a31fa1c2f67b6f65708ea1"
+    },
+    {
+      "path": "public/assets/glass/23.webp",
+      "bytes": 98432,
+      "sha256": "471c0dbab71f7d38844b56573347b5b962432054284832a54347bff1931e1fcc"
+    },
+    {
+      "path": "public/assets/glass/24.webp",
+      "bytes": 101108,
+      "sha256": "89f1895d46b5c817d84f1e539cda90e9c80747426f3490a539aed028c1d05cc4"
+    },
+    {
+      "path": "public/assets/glass/25.webp",
+      "bytes": 62242,
+      "sha256": "a56867ca2bfc6555172c821979385201c260893a4f35ca939ce907cf38330597"
+    },
+    {
+      "path": "public/assets/glass/26.webp",
+      "bytes": 38882,
+      "sha256": "74e2fd601b4dafada23f5cdf087fca08ce677209c7d906865e50fbae862da92d"
+    },
+    {
+      "path": "public/assets/glass/27.webp",
+      "bytes": 40632,
+      "sha256": "60bd4792558985689b2ad0ebff38b26deeb41e6afce9a4e24bb4524171e89885"
+    },
+    {
+      "path": "public/assets/glass/28.webp",
+      "bytes": 71998,
+      "sha256": "2df27abbc3ed8780fc1c66001ddddb1213aaea13a01c709aed3c7f5289d9d395"
+    },
+    {
+      "path": "public/assets/glass/29.webp",
+      "bytes": 50388,
+      "sha256": "567823679a3f8a0b32f98c02176a8ba8f61bee41bfe95828794e76c9c284de3d"
+    },
+    {
+      "path": "public/assets/glass/30.webp",
+      "bytes": 50618,
+      "sha256": "db63ff1730bd9438bf90851b2aab1d9a0209da53c6871d1c03039d7f5316c9cd"
+    },
+    {
+      "path": "public/assets/glass/31.webp",
+      "bytes": 64780,
+      "sha256": "63a1b82239a2282506e35606a194d270e7ce4d29a7fd8d8888b10cd286aa0ae5"
+    },
+    {
+      "path": "public/assets/glass/32.webp",
+      "bytes": 24612,
+      "sha256": "9d593d01b3cda7ffc4908284841385dbabef97707455641c4f1960f6ba7cb7cf"
+    },
+    {
+      "path": "public/assets/glass/33.webp",
+      "bytes": 114650,
+      "sha256": "b572d31324789d4155c0510ea43298f5849a3679fff173385df9c116e1fbc582"
+    },
+    {
+      "path": "public/assets/glass/34.webp",
+      "bytes": 109198,
+      "sha256": "94819660addba7763d6dad2705493776e5bd3e768475e5f7ee6d6007d9aca047"
+    },
+    {
+      "path": "public/assets/glass/35.webp",
+      "bytes": 37298,
+      "sha256": "e16721cb1c5aa40912138f40a522ae0b1ec5868cc8d21e2da9fba69df6b18a69"
+    },
+    {
+      "path": "public/assets/glass/36.webp",
+      "bytes": 96348,
+      "sha256": "7d17f12659736f7e7e145b513fb219920e9193e7056ca6738c0d5ca76c332664"
+    },
+    {
+      "path": "public/assets/glass/37.webp",
+      "bytes": 29014,
+      "sha256": "a923e8d941a219751d9b5bdd59ae9baa20375c6199db87bee19e720eab98a6ec"
+    },
+    {
+      "path": "public/assets/glass/38.webp",
+      "bytes": 28024,
+      "sha256": "ef30d560f60255fa68e7105266ec6698619874bb1100ab4bac9ff81d67b1eef5"
+    },
+    {
+      "path": "public/assets/glass/39.webp",
+      "bytes": 95816,
+      "sha256": "cba9ccc0cd9d8d5fb79efe5eb5794a2aacd8f246cef2e02a02645ad8cd387930"
+    },
+    {
+      "path": "public/assets/glass/40.webp",
+      "bytes": 111510,
+      "sha256": "5d87fe37f2d8d04d3a0548e9a782d98cc4f16ce11b398bba1ebc0f4164bac0c9"
+    },
+    {
+      "path": "public/assets/glass/41.webp",
+      "bytes": 100472,
+      "sha256": "4fa4340f591e9e38080f7a235825aeea34795fe4bb8c4f23e27027378ff5e16b"
+    },
+    {
+      "path": "public/assets/glass/42.webp",
+      "bytes": 89208,
+      "sha256": "d59221cbe714bc86ec7f2c59c6d6eba397222eda94485b300b91110c419fa8b2"
+    },
+    {
+      "path": "public/assets/glass/cards.webp",
+      "bytes": 218766,
+      "sha256": "cd8302b4f2f97c6b531c82412f48d64138443482bf7a858490a5e8c3ab1e1bbc"
+    },
+    {
+      "path": "public/assets/glass/chibi.webp",
+      "bytes": 99928,
+      "sha256": "55e85a79f30b4fec93b6c47c681e94b13abe8b2b060bf2255320869abe126dd7"
+    },
+    {
+      "path": "public/assets/glass/lumi.webp",
+      "bytes": 98618,
+      "sha256": "123940e534e45448401281f4e01303e036b9f0ddba64dca8ee48920088667660"
+    },
+    {
       "path": "public/assets/studio/Rubik-LICENSE.txt",
       "bytes": 4384,
       "sha256": "472cbe7c25441df63e9c7864b43eb3c0f4b3df950c66a76224e6cfe1eae843fb"
@@ -1567,13 +1797,13 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 52307,
-      "sha256": "29cfc37b3c6475534fff931fc8816a46c2fdf078c8875f8ac2bfb34e7b80757a"
+      "bytes": 55460,
+      "sha256": "4ae8097462605c2a4f165aae7bcb28577356cfadcb90e8c58e8cf722cc8cc0c1"
     },
     {
       "path": "public/js/arena_ui.js",
-      "bytes": 16121,
-      "sha256": "2a92f6aeb43c203e0f8e989b3538565cae0cc5bb744e71d1de203f8709067a13"
+      "bytes": 16267,
+      "sha256": "cc6893c08261c7cb747e152a9db13e65670189137fef6139fab981247e7330b3"
     },
     {
       "path": "public/js/bootstrap.js",
@@ -1592,8 +1822,8 @@
     },
     {
       "path": "public/js/clubhouse.js",
-      "bytes": 4257,
-      "sha256": "8b98eec0f6bd241bdd9dc8de4b842044e1db47793a72777dcc5c982549314a0e"
+      "bytes": 4278,
+      "sha256": "66ccde355343ad654dec1c58ef00d934a32fd581e748622ec8a3166e94ed19f6"
     },
     {
       "path": "public/js/comfort.js",
@@ -1612,18 +1842,28 @@
     },
     {
       "path": "public/js/economy.js",
-      "bytes": 19357,
-      "sha256": "4181854c07ad2e708f6f249ec986b8c2a9d1066a90cc54dae901fbf00557f6be"
+      "bytes": 19483,
+      "sha256": "d7806352dead83396628105a4065e2033ff2e0480ef8fcce80041e2fc783f3a5"
     },
     {
       "path": "public/js/festival.js",
-      "bytes": 5403,
-      "sha256": "96eef6696bdef587c2ad326ddeecf99930fd27cadbcc978ed3910d39064f6a3e"
+      "bytes": 5842,
+      "sha256": "bcb2897ea6b83a0972d7e229c31e73afcc7ccb2394823bcdc0d59d75709fbe32"
     },
     {
       "path": "public/js/game.js",
-      "bytes": 37374,
-      "sha256": "3f3dc6713590559b64a465f22233cf57d011ac18e5b886e3ed3da3982af7dc03"
+      "bytes": 37442,
+      "sha256": "c8e3434e9225948c8130b42f6fbe479c0163654ad9b61d82eb5acbfc3785abfd"
+    },
+    {
+      "path": "public/js/glass_catalog.js",
+      "bytes": 3868,
+      "sha256": "6115de80be9fd76e49ac342560082787a37ffb68e273a39dd4e26cc285541071"
+    },
+    {
+      "path": "public/js/glass_motion.js",
+      "bytes": 3774,
+      "sha256": "373bcd0b18f62046ae44d98acb4e1bdc5346f8f80cac9567ee5722abacc2abad"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1637,8 +1877,8 @@
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 66036,
-      "sha256": "6a72cbe6e07e44570aa292300fb36231b303cb4142db24244fc23f87e69e27eb"
+      "bytes": 66196,
+      "sha256": "2298c08def111d7bc862ef96a031d0bde564b1a5edad17fcc87afa35a16604ff"
     },
     {
       "path": "public/js/physics.js",
@@ -1667,8 +1907,8 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 31858,
-      "sha256": "06f16936f0854a1144b68ca5f87656abe12ffd9e4b2ba653e9721b0e4ec50580"
+      "bytes": 32046,
+      "sha256": "7952c519cd1f7d037a14cb921edd53a2e0dd37260ff6df67c53e2162022fa828"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -1692,8 +1932,8 @@
     },
     {
       "path": "public/js/studio.js",
-      "bytes": 1804,
-      "sha256": "3df50d50713a8a9569e42880fd50483b1c333a93b6ff17406605e3c8aa0e4c55"
+      "bytes": 2118,
+      "sha256": "59c22e6b4ec37962698f5e8825b2d9b5a99c6f97cf5f5a03b6750fcbbccc4a6e"
     },
     {
       "path": "public/js/tactics.js",
@@ -1752,8 +1992,8 @@
     },
     {
       "path": "public/style-championship.css",
-      "bytes": 49438,
-      "sha256": "191ee02a2038fd96029482a1c9eb1a62df772bb68f8eb9104d4d299c995eaab3"
+      "bytes": 49602,
+      "sha256": "60c21336f7e8f6ccc7cef09c88a9ef210c8bd5949f02804bddc6f9f781a557e6"
     },
     {
       "path": "public/style-club.css",
@@ -1802,8 +2042,8 @@
     },
     {
       "path": "public/style-studio.css",
-      "bytes": 27087,
-      "sha256": "c1eca19d459a89fe83a4e63fe78e8aa5447965f4bb0eead1fe214e11f982148c"
+      "bytes": 27402,
+      "sha256": "e3a04d9e4d77431154d2cd3d8abd6c00c1374925f8100dad378b724f6baea314"
     },
     {
       "path": "public/style-telegram.css",
@@ -1997,8 +2237,8 @@
     },
     {
       "path": "server/store.js",
-      "bytes": 25232,
-      "sha256": "82b2da087d059ca0f5dff5fa368c51b24404d254293a64a5e038b7a36f9d7006"
+      "bytes": 25961,
+      "sha256": "b918ba4f22ec8bcac41b17aabe23f6b32603d3472910eec00488dfb2d24be058"
     },
     {
       "path": "server/telegram.js",
@@ -2096,6 +2336,11 @@
       "sha256": "f43108dc4332e403663e4b3418f4ad0fbb5aefb8be7e5416384115b789a8da06"
     },
     {
+      "path": "tests/browser-glass-025.cjs",
+      "bytes": 3618,
+      "sha256": "22cf99f21bfa619db894df941c480c0de132ea609b8f44001b9b213fcb43496f"
+    },
+    {
       "path": "tests/browser-jitter-020.cjs",
       "bytes": 4622,
       "sha256": "6d153341db6122b0e643646e46c490d24f97bab41b38d67b3ee9401acc9c88c4"
@@ -2182,8 +2427,8 @@
     },
     {
       "path": "tests/browser-stroke-0222.cjs",
-      "bytes": 4763,
-      "sha256": "f09a560184c3d4c612734f5a11998ef506826b2f18a503f9182de556fbc1fbd1"
+      "bytes": 5647,
+      "sha256": "ec5a8da250ed360452821a0e50c56b927ce36b22ceb82a30e3af5bd5df5acbf5"
     },
     {
       "path": "tests/browser-studio-018.cjs",
@@ -2246,6 +2491,11 @@
       "sha256": "b34794bc7cacac4b635deec3a484e00197571ad171c48893f499425eecf8c63f"
     },
     {
+      "path": "tests/glass-025.test.js",
+      "bytes": 1931,
+      "sha256": "60bfbecbba20c2f034bb51895117d3dace75de647b5def211cd412570bc486e3"
+    },
+    {
       "path": "tests/helpers/pglite.js",
       "bytes": 390,
       "sha256": "caa40e246d3a6fc5741713da02decb0efb945e8c43c310b0ead665b26919b9e6"
@@ -2257,8 +2507,8 @@
     },
     {
       "path": "tests/legacy.test.js",
-      "bytes": 14558,
-      "sha256": "f45dfe4397b176dc45617d0506bddc8b2656a923bd4c15cca4fc97e7457a77c8"
+      "bytes": 14568,
+      "sha256": "8dcb29a5fe996fd2b8ab8405622a0a39ee2e8078c4d06ee15be063d9763c3ee3"
     },
     {
       "path": "tests/local-bot-independent.test.js",
@@ -2272,8 +2522,8 @@
     },
     {
       "path": "tests/modes-015.test.js",
-      "bytes": 13789,
-      "sha256": "32eaa48272d233550a1bb7bcf4cf4df9cdeebfe3131a6824d87e18c22bbf499f"
+      "bytes": 13799,
+      "sha256": "0118dd8292402cfef2aad19b2e3b91e19bd7d6c6a7b25e6cff03b8f11992c500"
     },
     {
       "path": "tests/neon-serve.test.js",

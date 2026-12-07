@@ -51,7 +51,7 @@
    new MutationObserver(visibilityState).observe(el,{attributes:true,attributeFilter:keys});
  document.getElementById('shopFaces').onclick=()=>{document.querySelector('[data-supply=items]').click();const field=document.getElementById('catalogType');field.value='puck';field.dispatchEvent(new Event('input',{bubbles:true}));field.scrollIntoView({block:'nearest'});};
  function configure(config){
-   const next=[true,config.shop!==false,config.cases!==false&&!config.hiddenBoxes?.includes('faces'),true,true];
+   const next=[true,config.shop!==false,config.cases!==false&&!config.hiddenBoxes?.includes('faces'),true,true,config.shop!==false];
    if(next.every((v,i)=>v===allowed[i]))return;
    allowed=next;
    show(allowed[active]?active:0);
@@ -70,6 +70,15 @@
  stage.addEventListener('click',async e=>{
    const action=e.target.closest('[data-story]')?.dataset.story;if(!action)return;
    if(action==='duo'){document.querySelector('[data-arena-mode=duo]').click();return;}
+   if(action==='glass'){
+     if(!window.LeuraOnline?.getProfile()&&!window.Telegram?.WebApp?.initData){
+       window.DaksiArena.navigate('shop');document.querySelector('[data-shop-filter=glass]').click();
+     }else{
+       await window.LeuraOnline.openSection('shop');
+       const filter=document.getElementById('catalogType');filter.value='glass';filter.dispatchEvent(new Event('input'));
+     }
+     return;
+   }
    if(action==='wardrobe'){document.querySelector('.wardrobe-switch [data-view=collection]').click();return;}
    if(action==='court'){document.getElementById('botMatchBtn').click();return;}
    if(action==='shop'&&!window.LeuraOnline?.getProfile()&&!window.Telegram?.WebApp?.initData){

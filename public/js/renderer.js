@@ -497,10 +497,11 @@ function paintPuck(c,night,atlas,face){
 function buildCache(c,s,state,colors){
  const night=s.tableLight==='night';
  const width=Math.max(240,Math.min(1000,c.canvas?.width||s.W)),height=Math.round(width*s.H/s.W);
- const f=s.field,key=[width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast].join('|');
+ const glass=root.LeuraGlassMotion?.select(s.style?.arenaId);
+ const f=s.field,key=[glass?.key,width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
-  const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
+  const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);root.LeuraGlassMotion?.surface(ctx,s);}else state.surface=null;
  }
  if(s.court==='neon')return;
  if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle,HOME));state.spriteBuilds++;}
@@ -609,7 +610,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.24.3',
+ version:'0.25.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -617,7 +618,8 @@ root.DaksiArenaRenderer={
   buildCache(c,s,state,colors);if(s.court!=='neon')updateEffects(state,s,now);state.frames++;
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
-  if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else tableSurface(c,s,colors);
+  if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);root.LeuraGlassMotion?.surface(c,s);}
+  root.LeuraGlassMotion?.animate(c,s);
   if(s.court==='neon'){
    const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
    const home='#ff1523',away='#54ff00';

@@ -1,10 +1,10 @@
 {
-  "checkedAt": "2026-12-06T17:26:13.977Z",
+  "checkedAt": "2026-12-07T07:41:21.653Z",
   "scope": "Local API/assets and offline configuration only; no Bot API or public network probes",
   "health": {
     "service": "LEURA",
     "ok": true,
-    "version": "0.21.0",
+    "version": "0.22.1",
     "server": {
       "ready": true,
       "status": "ready",

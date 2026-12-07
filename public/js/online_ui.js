@@ -150,6 +150,7 @@
       cachedStyle = Object.fromEntries(Object.entries(cachedEquipment || {}).map(([type,id]) =>
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
+    cachedStyle.arenaId = cachedEquipment?.arena;
     cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
     return cachedStyle;
   }
@@ -196,7 +197,7 @@
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   const art = window.LeuraStudio.itemArt;
   let selectedBox = 'winter';
-  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.for_sale!==false&&(type==='all'||i.type===type)&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
+  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
   function vaultArt(box, opened=false) {
@@ -309,7 +310,7 @@
       const visibleItems=filteredItems().sort((a,b)=>priority(b)-priority(a));if($('#catalogCount'))$('#catalogCount').textContent=String(visibleItems.length);
       $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
-        return `<article data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
+        return `<article data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
     }
     if (!$('#arenaCollection').hidden) {
@@ -486,7 +487,7 @@
     if(available<item.price){
       return showPurchase({product:item,title:item.name,copy:[item.description,'Цена '+num(item.price)+' ◈. На балансе '+num(available)+' ◈. До покупки осталось '+num(item.price-available)+' ◈.'].filter(Boolean).join(' ')});
     }
-    showPurchase({product:item,title:item.name,copy:`${item.description || item.rarity} · ${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
+    showPurchase({product:item,title:item.name,copy:`${item.description || item.rarity} · ${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:item.price===0?'Забрать бесплатно':'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
   }
   function openBox(id) {
     if(!me||rewardBusy||purchaseBusy||rewardRequestPending)return;

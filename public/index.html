@@ -49,7 +49,7 @@
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.3</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.25.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -121,7 +121,8 @@
               </article>
 <article class="feature-slide" data-slide="teams" aria-label="Командная арена" hidden><img class="feature-visual" src="assets/championship/midnight.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Командная арена</h2><button class="story-link" data-story="duo">Выбрать 2 × 2 ↗</button></div></article>
 <article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя раздевалка</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
-              <div class="showcase-controls"><button class="showcase-toggle" aria-label="Приостановить витрину" aria-pressed="false">Ⅱ</button><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button></div></div>
+              <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Коллекция полей</p><h2>Герои<br>под стеклом</h2><button class="story-link" data-story="glass">Выбрать поле ↗</button></div></article>
+              <div class="showcase-controls"><button class="showcase-toggle" aria-label="Приостановить витрину" aria-pressed="false">Ⅱ</button><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button><button aria-label="Герои под стеклом" aria-pressed="false"></button></div></div>
             </section>
 
           </section>
@@ -146,7 +147,7 @@
           <div class="page-heading"><div><h1>Магазин</h1></div></div>
           <div class="store-switch" aria-label="Выбрать магазин"><button class="active" data-view="shop" aria-current="page">Для тренировок</button><button data-view="online">Для матчей <svg><use href="#i-arrow"/></svg></button></div>
           <article class="shop-banner"><div><h2>Биты и покрытия</h2><p>Экипировка за тренировочные лэйры.</p></div><div class="shop-banner-art" aria-hidden="true"><span class="display-paddle"></span><span class="display-orbit"></span></div></article>
-          <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
+          <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="glass">Под стеклом</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
           <div class="shop-grid" id="shopGrid" aria-live="polite"></div>
           <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><h2>Магазин аккаунта</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
         </main>
@@ -173,7 +174,7 @@
           <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты, следы и окружение стола</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
           <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
           <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
-          <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="arena">Покрытия арены</option><option value="surround">Окружение стола</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
+          <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="glass">Под стеклом</option><option value="arena">Покрытия арены</option><option value="surround">Окружение стола</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
           <section class="supply-panel" id="supplyCases" hidden><div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="vault" data-tab-key="browse" aria-pressed="true">Все кейсы</button><button type="button" data-club-tab="vault" data-tab-key="history" aria-pressed="false">Мои награды</button></div><section data-club-panel="vault/browse"><button class="case-back" id="caseBack" type="button" hidden>‹ Все кейсы</button><div class="case-selector" id="caseSelector" role="group" aria-label="Выбери кейс"></div><div class="case-grid" id="caseGrid" hidden aria-live="polite"></div><details class="case-reward-note"><summary>Как выпадают награды за матч?</summary><p>Шанс 20% за полный наградной матч от 45 секунд. Пятый подходящий матч без выпадения гарантирует кейс. Среди заработанных кейсов 70% — Импульс, 25% — Неон, 5% — Элита.</p><p>Бесплатное открытие сохраняет заработанные кейсы. Дубликат при таком открытии не приносит лэйры.</p><span id="caseProgress"></span></details></section><section data-club-panel="vault/history" hidden><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить ↻</button></div><div id="caseHistory" class="match-history"></div></section></section>
           <section class="supply-panel" id="supplyWallet" hidden><div class="wallet-intro"><h2>Пополнение баланса</h2><p>Зарабатывай в матчах или пополняй через Telegram Stars. Косметика не влияет на физику и рейтинг.</p></div><div id="paymentPacks" class="stars-shop"></div><p id="walletPaymentNote" class="account-notice"></p></section>
           <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><h2>Подарить предмет</h2><p>Передай приобретённый серверный предмет другому игроку. Базовые предметы подарить нельзя. При передаче надетого предмета сервер вернёт базовое оформление.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">ПОДАРИТЬ ПРЕДМЕТ <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
@@ -184,7 +185,53 @@
   </section>
   <section class="screen game-screen" id="game">
     <canvas id="courtBackdrop" aria-hidden="true" hidden></canvas>
-    <template id="courtArt">
+    <template id="glassArt">
+<img data-glass="01" src="assets/glass/01.webp" alt="">
+<img data-glass="02" src="assets/glass/02.webp" alt="">
+<img data-glass="03" src="assets/glass/03.webp" alt="">
+<img data-glass="04" src="assets/glass/04.webp" alt="">
+<img data-glass="05" src="assets/glass/05.webp" alt="">
+<img data-glass="06" src="assets/glass/06.webp" alt="">
+<img data-glass="07" src="assets/glass/07.webp" alt="">
+<img data-glass="08" src="assets/glass/08.webp" alt="">
+<img data-glass="09" src="assets/glass/09.webp" alt="">
+<img data-glass="10" src="assets/glass/10.webp" alt="">
+<img data-glass="11" src="assets/glass/11.webp" alt="">
+<img data-glass="12" src="assets/glass/12.webp" alt="">
+<img data-glass="13" src="assets/glass/13.webp" alt="">
+<img data-glass="14" src="assets/glass/14.webp" alt="">
+<img data-glass="15" src="assets/glass/15.webp" alt="">
+<img data-glass="16" src="assets/glass/16.webp" alt="">
+<img data-glass="17" src="assets/glass/17.webp" alt="">
+<img data-glass="18" src="assets/glass/18.webp" alt="">
+<img data-glass="19" src="assets/glass/19.webp" alt="">
+<img data-glass="20" src="assets/glass/20.webp" alt="">
+<img data-glass="21" src="assets/glass/21.webp" alt="">
+<img data-glass="22" src="assets/glass/22.webp" alt="">
+<img data-glass="23" src="assets/glass/23.webp" alt="">
+<img data-glass="24" src="assets/glass/24.webp" alt="">
+<img data-glass="25" src="assets/glass/25.webp" alt="">
+<img data-glass="26" src="assets/glass/26.webp" alt="">
+<img data-glass="27" src="assets/glass/27.webp" alt="">
+<img data-glass="28" src="assets/glass/28.webp" alt="">
+<img data-glass="29" src="assets/glass/29.webp" alt="">
+<img data-glass="30" src="assets/glass/30.webp" alt="">
+<img data-glass="31" src="assets/glass/31.webp" alt="">
+<img data-glass="32" src="assets/glass/32.webp" alt="">
+<img data-glass="33" src="assets/glass/33.webp" alt="">
+<img data-glass="34" src="assets/glass/34.webp" alt="">
+<img data-glass="35" src="assets/glass/35.webp" alt="">
+<img data-glass="36" src="assets/glass/36.webp" alt="">
+<img data-glass="37" src="assets/glass/37.webp" alt="">
+<img data-glass="38" src="assets/glass/38.webp" alt="">
+<img data-glass="39" src="assets/glass/39.webp" alt="">
+<img data-glass="40" src="assets/glass/40.webp" alt="">
+<img data-glass="41" src="assets/glass/41.webp" alt="">
+<img data-glass="42" src="assets/glass/42.webp" alt="">
+<img data-glass="chibi" src="assets/glass/chibi.webp" alt="">
+<img data-glass="lumi" src="assets/glass/lumi.webp" alt="">
+</template>
+<template id="courtArt">
       <img data-puck-sheet src="assets/festival/faces.webp" alt="">
       <img data-cabinet="solstice" src="assets/championship/midnight.webp" alt="">
       <img data-cabinet="solstice-tall" src="assets/championship/midnight-tall.webp" alt="">
@@ -247,7 +294,7 @@
 </div>
 <!-- TELEGRAM_SDK -->
 
-<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
+<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/glass_catalog.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/glass_motion.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
 <script src="js/social.js"></script><script src="js/season_ui.js"></script><script src="js/festival.js"></script>
 <script src="js/game.js"></script><script src="js/telegram_bridge.js"></script><script src="js/arena_ui.js"></script><script src="js/clubhouse.js"></script>
 <!-- Go runtime license:

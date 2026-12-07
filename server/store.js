@@ -28,6 +28,18 @@ BOXES.push(
  puckBox('faces','Фабрика масок','winter','Сезонный','#df92b7',[['corgi',26],['lucky',20],['axolotl',17],['pop',12],['moon',10],['ninja',8],['mask',5],['globe',2]]),
  puckBox('pitlane','Пит-лейн','titan','Эпический','#e3a961',[['fox',28],['frog',24],['vinyl',17],['turbine',14],['ninja',8],['panther',5],['koi',3],['dragon',1]])
 );
+const glassItems=CATALOG.filter(item=>item.glass);
+for(const [id,name,model,includes] of [
+ ['glass-heroes','Герои под стеклом','winter',n=>n<=12||n>=37],
+ ['glass-street','Ночные улицы','titan',n=>n>=13&&n<=24],
+ ['glass-worlds','Дальние миры','aurora',n=>n>=25&&n<=36]
+]){
+ const entries=glassItems.filter(i=>includes(Number(i.glass)));
+ const weight=i=>({'Редкая':6,'Эпическая':4,'Легендарная':2,'Мифическая':1})[i.rarity];
+ const total=entries.reduce((sum,i)=>sum+weight(i),0);
+ BOXES.push({id,name,model,color:'#969fdd',rarity:'Коллекционный',price:500,stars:0,
+  rewards:entries.map(i=>({item_id:i.id,probability:weight(i)/total}))});
+}
 // Temporary free event. Old receipts and paid invoice products remain immutable.
 for(const box of BOXES)Object.assign(box,{regular_price:box.price,price:0,free:true,description:'Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.'});
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];

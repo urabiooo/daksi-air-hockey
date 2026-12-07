@@ -101,7 +101,8 @@
     "collection": "Полярная ночь"
   }
 ]);
-  CATALOG.push(...Pucks.items);
+  const glass = typeof module === 'object' && module.exports ? require('./glass_catalog') : window.LeuraGlass;
+  CATALOG.push(...Pucks.items,...glass.items);
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;

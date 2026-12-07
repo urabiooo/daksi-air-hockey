@@ -5,6 +5,11 @@
   function model(id) { return models.has(id) ? id : 'club'; }
 
   function itemArt(item) {
+    const glass=root.LeuraGlass?.find(item.id);
+    if(glass){
+      const index=Number(glass.glass)-1;
+      return '<div aria-hidden="true" class="item-art glass-card" style="--gx:'+(index%7*100/6)+'%;--gy:'+(Math.floor(index/7)*20)+'%">'+(glass.motion?'<span>◆ В движении</span>':'')+'</div>';
+    }
     if(item.type==='puck') {
       const face=window.LeuraPucks.find(item.id)?.face ?? 1;
       return '<div class="item-art puck-preview" aria-hidden="true"><i class="puck-face" style="--fx:'+((face%4)*100/3)+'%;--fy:'+(Math.floor(face/4)*100/3)+'%"></i></div>';

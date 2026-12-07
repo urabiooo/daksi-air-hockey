@@ -471,3 +471,5 @@ html[data-control=stick] #game.active #stickDock{display:block}
 }
 .circuit #game[data-layout=arcade].tools-open .game-hud > *{grid-row:auto;grid-column:auto}
 .circuit #game[data-layout=arcade].tools-open .game-hud #matchMenuToggle{display:none}
+
+.circuit .glass-slide{background:linear-gradient(90deg,#111320 6%,#1a132acb 48%,transparent 80%),url('assets/glass/39.webp') right 18%/65% auto no-repeat,#171527}
