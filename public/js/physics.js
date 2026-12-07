@@ -13,11 +13,14 @@
  */
 const C = Object.freeze({
   width: 1000, height: 1600, left: 56, right: 944, top: 78, bottom: 1522,
-  goalLeft: 335, goalRight: 665, puckRadius: 54, malletRadius: 74, postRadius: 18,
+  goalLeft: 335, goalRight: 665, puckRadius: 49, malletRadius: 74, postRadius: 18,
   tickRate: 120, substeps: 4, puckMaxSpeed: 1320, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.96, fixedDt: 1 / 120
 });
+// A short history of real simulated travel distinguishes a slow drag delivered
+// in batches from a continuous hard swing. The same coefficient is used by PvP and practice.
+const strokeBlend = 1 - Math.exp(-C.fixedDt / C.substeps / .040);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
 const singles=Object.freeze(Modes.slots(2)),doubles=Object.freeze(Modes.slots(4));
@@ -47,7 +50,7 @@ function createMatch(options = {}) {
   resetMallets(match);return match;
 }
 
-function mallet(x, y) { return { x, y, vx: 0, vy: 0, targetX: x, targetY: y, seq: 0 }; }
+function mallet(x, y) { return { x, y, vx: 0, vy: 0, targetX: x, targetY: y, seq: 0, strokeX: 0, strokeY: 0 }; }
 
 function input(m, side, message) {
   if (!m || m.phase === 'ended' || !keys(m).includes(side) || !message ||
@@ -95,6 +98,10 @@ function moveMallet(p, dt) {
   const dx = p.targetX - p.x, dy = p.targetY - p.y, distance = Math.hypot(dx, dy);
   const k = distance > 0 ? Math.min(1, C.malletMaxSpeed * dt / distance) : 0;
   p.vx = dx * k / dt; p.vy = dy * k / dt;
+  p.strokeX += (p.vx - p.strokeX) * strokeBlend;
+  p.strokeY += (p.vy - p.strokeY) * strokeBlend;
+  if (Math.abs(p.strokeX)<.01) p.strokeX=0;
+  if (Math.abs(p.strokeY)<.01) p.strokeY=0;
   p.x += dx * k; p.y += dy * k;
 }
 
@@ -112,7 +119,7 @@ function movePlayers(m,dt){
   for(const key of keys(m)){const p=m[key];p.vx=(p.x-before[key].x)/dt;p.vy=(p.y-before[key].y)/dt;}
 }
 
-function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution) {
+function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
   const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
   if(squared>=minimum*minimum)return;
@@ -127,9 +134,13 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
   puck.y = y + ny * (minimum + 0.001);
   const normalVelocity = relativeX * nx + relativeY * ny;
   if (normalVelocity < 0) {
-    // A quick hand generates a controlled shot. A stationary block still reflects the puck.
-    const paddleTransfer = r === C.malletRadius ? Math.max(0, vx*nx + vy*ny) * .72 : 0;
-    const impulse = Math.min(0, (1 + restitution) * normalVelocity + paddleTransfer);
+    const faceSpeed = vx*nx + vy*ny;
+    const approach = Math.max(0,faceSpeed);
+    const stroke = mallet ? clamp(mallet.strokeX*nx + mallet.strokeY*ny, 0, approach) : 0;
+    // Gentle passes retain fine control; a longer, faster stroke ramps towards
+    // the existing speed limit. Only motion into the contact face adds power.
+    const launch = 1.35 * stroke / (1 + stroke / 1500);
+    const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
   }
@@ -258,7 +269,7 @@ function simulateTick(m, events) {
     const p = m.puck;
     const previous = { x: p.x, y: p.y };
     p.x += p.vx * subDt; p.y += p.vy * subDt;
-    for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution);}
+    for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution,p);}
     walls(m);
     resolvePin(m, previous);
     // A whole puck crossing the line is a goal. The phase transition above

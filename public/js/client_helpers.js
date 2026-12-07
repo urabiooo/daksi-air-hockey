@@ -60,7 +60,9 @@
         for(const key of Object.keys(snapshot))if(!compactFields.has(key) && snapshot[key]!==baseline[key])extra[key]=snapshot[key];
         const bodies=slots.map(slot=>{
           const {x,y,vx,vy,targetX,targetY,seq}=snapshot.paddles[slot];
-          return [x,y,vx,vy,targetX,targetY,seq];
+          const body=[x,y,vx,vy,targetX,targetY,seq];
+          if(snapshot.paddles[slot].strokeX || snapshot.paddles[slot].strokeY)body.push(snapshot.paddles[slot].strokeX,snapshot.paddles[slot].strokeY);
+          return body;
         });
         const p=snapshot.puck;
         return {type:'motion',match_id:matchId,tick:snapshot.tick,p:[p.x,p.y,p.vx,p.vy],b:bodies,
@@ -75,7 +77,7 @@
   }
 
   function snapshotDecoder() {
-    let context = null, slots,teams,defaults;
+    let context = null, slots,teams,defaults,hasStroke;
     return packet => {
       if (packet.type === 'snapshot') {
         context = {match_id: packet.match_id};
@@ -85,6 +87,7 @@
           if(!compactFields.has(key) && key!=='pause')defaults[key]=value;
         }
         slots=Object.keys(packet.paddles || {});
+        hasStroke=slots.length>0 && 'strokeX' in packet.paddles[slots[0]];
         teams=Object.fromEntries(slots.map(slot=>[slot,packet.paddles[slot].team]));
       }
       if (packet.type !== 'frame' && packet.type !== 'motion') return packet;
@@ -95,6 +98,7 @@
         slots.forEach((slot,i)=>{
           const [x,y,vx,vy,targetX,targetY,seq]=packet.b[i];
           paddles[slot]={x,y,vx,vy,targetX,targetY,seq,team:teams[slot]};
+          if(hasStroke){paddles[slot].strokeX=packet.b[i][7]??0;paddles[slot].strokeY=packet.b[i][8]??0;}
         });
         const pose=({x,y,vx,vy})=>({x,y,vx,vy});
         return {...defaults,...context,...packet.extra,type:'snapshot',tick:packet.tick,puck:{x,y,vx,vy},paddles,
