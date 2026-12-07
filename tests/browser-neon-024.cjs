@@ -6,6 +6,7 @@ const {chromium}=require('playwright');
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
   const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await p.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({rinkStyle:'arcade-neon'})));
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto('file://'+path.resolve('LEURA_PLAY.html'));await p.locator('#botMatchBtn').tap();
   await p.waitForFunction(()=>LeuraGame.phase==='playing');
@@ -38,7 +39,7 @@ const {chromium}=require('playwright');
   await p.getByText('Графика и эффекты',{exact:true}).click();
   await p.locator('#rinkStyle').selectOption('collection');
   assert.notEqual(await p.locator('#game').getAttribute('data-court'),'neon');
-  await p.locator('#rinkStyle').selectOption('neon');
+  await p.locator('#rinkStyle').selectOption('arcade-neon');
   await p.locator('[data-action=close-settings]:visible').first().click();
   if(await p.locator('#resumeBtn').isVisible())await p.locator('#resumeBtn').click();
   await p.locator('#rinkMenu').click();await p.locator('#rinkExit').click();await p.locator('#botMatchBtn').waitFor();

@@ -3026,7 +3026,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.1</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.2</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -3194,7 +3194,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
 <details class="settings-group"><summary>Графика и эффекты</summary>
 <div class="comfort-settings">
 <label>Графика<select id="qualityMode"><option value="auto">Авто · адаптивное качество</option><option value="performance">Производительность</option><option value="quality">Чёткая графика</option></select></label>
-<label>Вид арены<select id="rinkStyle"><option value="neon">Чёрный неон</option><option value="collection">Моя экипировка</option></select></label>
+<label>Вид арены<select id="rinkStyle"><option value="collection">Классика LEURA · моя экипировка</option><option value="arcade-neon">Чёрный неон</option></select></label>
 <label>Освещение стола<select id="tableLight"><option value="theme">Как тема приложения</option><option value="day">Дневное</option><option value="night">Вечернее</option></select></label>
 <label>Контраст объектов<input id="contrastToggle" type="checkbox"></label>
 <label>FPS и задержка<input id="metricsToggle" type="checkbox"></label>
@@ -5451,7 +5451,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.24.1',
+ version:'0.24.2',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -6440,8 +6440,8 @@ render(null);
 </script><script>
 /* Local controls never change server physics or account balances. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraComfort=api;})(typeof window!=='undefined'?window:globalThis,()=>{
- const defaults={rinkStyle:'neon',appTheme:'black',tableLight:'theme',quality:'auto',control:'relative',sensitivity:1,showAvatars:true,showMetrics:false,volume:.7,caseAnimation:'full',aiLevel:'normal',quietCourt:false,highContrast:false,boardRotation:0};
- function normalize(v={}){return {rinkStyle:v.rinkStyle==='collection'?'collection':'neon',appTheme:['black','light','system'].includes(v.appTheme)?v.appTheme:'black',tableLight:['day','night'].includes(v.tableLight)?v.tableLight:'theme',quality:['auto','performance','quality'].includes(v.quality)?v.quality:'auto',control:['relative','direct','stick'].includes(v.control)?v.control:'relative',sensitivity:Number.isFinite(Number(v.sensitivity))?Math.max(.5,Math.min(2,Number(v.sensitivity))):1,showAvatars:v.showAvatars!==false,showMetrics:v.showMetrics===true,volume:Number.isFinite(Number(v.volume))?Math.max(0,Math.min(1,Number(v.volume))):.7,caseAnimation:['full','quick','instant'].includes(v.caseAnimation)?v.caseAnimation:'full',aiLevel:['easy','normal','hard'].includes(v.aiLevel)?v.aiLevel:'normal',quietCourt:v.quietCourt===true,highContrast:v.highContrast===true,boardRotation:[0,90,180,270].includes(Number(v.boardRotation))?Number(v.boardRotation):0};}
+ const defaults={rinkStyle:'collection',appTheme:'black',tableLight:'theme',quality:'auto',control:'relative',sensitivity:1,showAvatars:true,showMetrics:false,volume:.7,caseAnimation:'full',aiLevel:'normal',quietCourt:false,highContrast:false,boardRotation:0};
+ function normalize(v={}){return {rinkStyle:v.rinkStyle==='arcade-neon'?'arcade-neon':'collection',appTheme:['black','light','system'].includes(v.appTheme)?v.appTheme:'black',tableLight:['day','night'].includes(v.tableLight)?v.tableLight:'theme',quality:['auto','performance','quality'].includes(v.quality)?v.quality:'auto',control:['relative','direct','stick'].includes(v.control)?v.control:'relative',sensitivity:Number.isFinite(Number(v.sensitivity))?Math.max(.5,Math.min(2,Number(v.sensitivity))):1,showAvatars:v.showAvatars!==false,showMetrics:v.showMetrics===true,volume:Number.isFinite(Number(v.volume))?Math.max(0,Math.min(1,Number(v.volume))):.7,caseAnimation:['full','quick','instant'].includes(v.caseAnimation)?v.caseAnimation:'full',aiLevel:['easy','normal','hard'].includes(v.aiLevel)?v.aiLevel:'normal',quietCourt:v.quietCourt===true,highContrast:v.highContrast===true,boardRotation:[0,90,180,270].includes(Number(v.boardRotation))?Number(v.boardRotation):0};}
  function move(start,origin,current,rect,sensitivity,w=1000,h=1600){return {x:start.x+(current.x-origin.x)*w/rect.width*sensitivity,y:start.y+(current.y-origin.y)*h/rect.height*sensitivity};}
  function predict(position,target,dt,max=2800){const dx=target.x-position.x,dy=target.y-position.y,d=Math.hypot(dx,dy),k=d?Math.min(1,max*Math.min(.05,Math.max(0,dt))/d):0;return {x:position.x+dx*k,y:position.y+dy*k};}
  return {defaults,normalize,move,predict};
@@ -6525,7 +6525,7 @@ if(typeof window!=='undefined')(()=>{
   const me=online()?.getProfile(),local=window.DaksiArena?.getPracticeEquipment?.();
   const id=practice?((me?.equipped?.surround!=='surround-club'&&me?.equipped?.surround)||local?.surround):me?.equipped?.surround;
   $('game').dataset.scene=['surround-pines','surround-auroralake','surround-gala'].includes(id)?id:'surround-club';
-  if(window.LeuraCourts)window.LeuraCourts.select(window.LeuraPreferences?.get().rinkStyle==='collection'?window.LeuraCourts.finishFor(id,current.background):'neon');
+  if(window.LeuraCourts)window.LeuraCourts.select(window.LeuraPreferences?.get().rinkStyle==='arcade-neon'?'neon':window.LeuraCourts.finishFor(id,current.background));
  }
  function select(options,value,handler){const e=mk('select');for(const [v,t] of options){const o=mk('option',t);o.value=v;e.append(o);}e.value=value;e.onchange=()=>handler(e.value);return e;}
  function input(value,handler,type='text',max){const i=mk('input');i.type=type;i.value=value;if(max!=null)i[type==='number'?'max':'maxLength']=max;i.oninput=()=>handler(type==='number'?i.valueAsNumber:i.value);return i;}
@@ -7035,7 +7035,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.2',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

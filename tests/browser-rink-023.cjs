@@ -3,10 +3,12 @@ const {chromium}=require('playwright'),path=require('node:path'),assert=require(
  const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
  try{
   const p=await b.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
-  await p.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({rinkStyle:'collection'})));
   const errors=[];p.on('pageerror',e=>errors.push(e.message));
   await p.goto('file://'+path.resolve('LEURA_PLAY.html'));await p.locator('#botMatchBtn').click();
   await p.waitForFunction(()=>LeuraGame.phase==='playing');
+  assert.notEqual(await p.locator('#game').getAttribute('data-court'),'neon');
+  assert(await p.locator('.game-hud').isVisible());
+  assert(!(await p.locator('#rinkScore').isVisible()));
   for(const [w,h] of [[390,844],[320,568],[768,1024],[1024,768]]){
    await p.setViewportSize({width:w,height:h});await p.waitForTimeout(180);
    const frame=await p.locator("#boardWrap").boundingBox();

@@ -50,10 +50,10 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       powers.push(Math.round(sign*m.puck.vy));
     }
     assert(powers[1]>powers[0]+120 && powers[2]>powers[1]+100,JSON.stringify(powers));
-    await page.locator('#rinkMenu').tap();
+    await page.locator('#matchMenuToggle').tap();
     await page.locator('#matchTools').waitFor();
     assert.equal(await page.evaluate(()=>LeuraGame.phase),'playing');
-    await page.locator('#rinkMenu').tap();
+    await page.locator('#matchMenuToggle').tap();
     // Stage a shot just across the line on the isolated server, then let the real
     // physics, score snapshots, restart countdown and result messages run.
     for(let goal=1;goal<=5;goal++){
@@ -62,10 +62,10 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       const y=side==='blue'?m.board.top-42:m.board.bottom+42;
       Object.assign(m.puck,{x:m.board.width/2,y,vx:0,vy:sign*1500});m.serveNeeded=false;
       if(goal<5){
-        await page.waitForFunction(g=>Number(document.querySelector('#rinkHome').textContent)===g,goal);
-        await pages[1].waitForFunction(g=>Number(document.querySelector('#rinkAway').textContent)===g,goal);
+        await page.waitForFunction(g=>Number(document.querySelector('#scoreBlue').textContent)===g,goal);
+        await pages[1].waitForFunction(g=>Number(document.querySelector('#scoreRed').textContent)===g,goal);
         await page.locator('#goalCallout.show').waitFor();
-        assert.equal(await page.locator('#goalCallout').innerText(),'GOAL!');
+        assert.equal(await page.locator('#goalCallout').innerText(),'ГОЛ!');
       }
     }
     await page.locator('#resultModal.show').waitFor();
