@@ -70,15 +70,21 @@
           x = c.width/2 + (p.x >= c.width/2 ? 1 : -1)*c.goalWidth*.44;
           y = guardY + R*2.1;
         }
+        let striking=false;
         if (danger && (!mate || !attacker)) {
           x = crossing; y = guardY;
-        } else if (attacker && p.y >= c.top && p.y < half-40) {
+        } else if (attacker && p.y >= c.top && p.y < half+r-2) {
+          striking=true;
           const lead = clamp(distance(own,p)/ai.speed*.32,0,.12);
           const contact = {x:reflect(p.x+vx*lead,c.left+r,c.right-r), y:clamp(p.y+vy*lead,c.top+r,half-25)};
           const blockers = [m[other],m[other+'2'],mate].filter(Boolean).map(v=>({...view(v),r:R}));
           for (const obstacle of c.obstacles) blockers.push({...view(obstacle),r:obstacle.r});
           const {aim} = shot(contact,c,blockers,r,ai.skill);
-          const len = distance(contact,aim), ux = (aim.x-contact.x)/len, uy=(aim.y-contact.y)/len;
+          // Aim errors belong at the goal. Moving the mallet sideways during the
+          // approach used to knock a stationary puck away before the intended shot.
+          const aimX=aim.x+Math.sin(seed*.71+m.goalSequence*2.4)*ai.error;
+          const len=Math.hypot(aimX-contact.x,aim.y-contact.y);
+          const ux=(aimX-contact.x)/len,uy=(aim.y-contact.y)/len;
           const dx=own.x-contact.x, dy=own.y-contact.y;
           const behind=-(dx*ux+dy*uy), lateral=dx*uy-dy*ux;
           if (behind > (R+r)*.55 && Math.abs(lateral) < (R+r)*.48) {
@@ -93,7 +99,7 @@
             if (p.y<c.top+R+r && Math.abs(own.x-p.x)>R*.7) {x=p.x;y=p.y+25;}
           }
         }
-        x+=Math.sin(m.tick*.047+seed*.71)*ai.error;
+        x+=(striking ? .60 : 1)*Math.sin(m.tick*.047+seed*.71)*ai.error;
         target={x:flipX(clamp(x,c.left+R,c.right-R)),y:flipY(clamp(y,c.top+R,half-R))};
       }
       const dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy);

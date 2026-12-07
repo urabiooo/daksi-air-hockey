@@ -43,7 +43,7 @@ test('Bot routes include profile, ranks, store and roulette without changing ori
 
 test('Tactical tuning preserves simulation rate, paddle speed, large puck and wider mouths',()=>{
  assert.equal(P.constants.puckMaxSpeed,2800);assert.equal(old.constants.puckMaxSpeed,2600);
- for(const key of ['width','left','right','top','postRadius','tickRate','substeps','malletMaxSpeed','wallRestitution'])assert.equal(P.constants[key],old.constants[key],key);
+ for(const key of ['width','left','right','top','postRadius','tickRate','substeps','malletMaxSpeed'])assert.equal(P.constants[key],old.constants[key],key);
  for(let seed=1;seed<=100;seed++){
   const a=old.createMatch({seed,countdown:0}),b=P.createMatch({seed,countdown:0});old.step(a);P.step(b);
   assert(Math.hypot(b.puck.vx,b.puck.vy)<Math.hypot(a.puck.vx,a.puck.vy)*.87);

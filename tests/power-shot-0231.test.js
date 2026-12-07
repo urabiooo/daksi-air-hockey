@@ -10,7 +10,7 @@ test('excess shot speed decays continuously and a pass keeps its speed on open i
     m.serveNeeded=false;m.puck={x:270,y:870,vx:0,vy:-speed};
     for(let tick=0;tick<30;tick++)P.step(m);
     const excess=Math.max(0,speed-P.constants.puckCruiseSpeed);
-    const expected=speed-excess*(1-Math.exp(-.55*.25));
+    const expected=speed-excess*(1-Math.exp(-P.constants.shotDecayRate*.25));
     assert(Math.abs(-m.puck.vy-expected)<1e-7);
     assert.equal(m.puck.vx,0);
   }

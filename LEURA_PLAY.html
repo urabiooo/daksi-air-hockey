@@ -3031,7 +3031,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.25.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.26.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -3117,6 +3117,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
           <div id="seasonLinks" hidden></div><section class="club-drills" aria-labelledby="clubDrillsTitle">
             <h2 id="clubDrillsTitle">Тренажёры</h2>
             <div class="club-drill-grid">
+              <button data-drill="receive"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Приём и бросок</b><small>Погаси подачу и забей</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="accuracy"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Точность</b><small>Попади в мишень</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="banks"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span><b>Отскоки</b><small>Удар через борт</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="power"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span><b>Сила броска</b><small>Измерь свой бросок</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -3555,13 +3556,13 @@ html[data-control=stick] #game.active #stickDock{display:block}
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 950, shotDecayRate: 1.65, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
-  wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
+  wallRestitution: 0.84, malletRestitution: 0.44, fixedDt: 1 / 120
 });
 // A short history of real simulated travel distinguishes a slow drag delivered
 // in batches from a continuous hard swing. The same coefficient is used by PvP and practice.
-const fastGlideDecay = Math.exp(-.55 * C.fixedDt);
+const fastGlideDecay = Math.exp(-C.shotDecayRate * C.fixedDt);
 const strokeBlend = 1 - Math.exp(-C.fixedDt / C.substeps / .040);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
@@ -3678,13 +3679,19 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
   if (normalVelocity < 0) {
     const faceSpeed = vx*nx + vy*ny;
     const approach = Math.max(0,faceSpeed);
-    const stroke = mallet ? clamp(mallet.strokeX*nx + mallet.strokeY*ny, 0, approach) : 0;
+    const signedStroke = mallet ? mallet.strokeX*nx + mallet.strokeY*ny : 0;
+    const stroke = clamp(signedStroke, 0, approach);
     // Only sustained motion into the puck adds power. The extra impulse
     // starts with zero slope so passes and glancing hits remain controllable.
     const hardStroke = Math.max(0, stroke - 1150);
     const launch = 1.35 * stroke / (1 + stroke / 1500)
       + 1.95 * hardStroke * hardStroke / (hardStroke + 360);
-    const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
+    const incoming = puck.vx*nx + puck.vy*ny;
+    // Touch packets arrive less often than physics substeps. Honour a recent
+    // retreat even on a substep where the mallet has already reached its target.
+    const retreat = mallet && faceSpeed<=0 && incoming<0
+      ? Math.max(incoming*restitution/(1+restitution), Math.min(faceSpeed,signedStroke)) : Math.min(0,faceSpeed);
+    const impulse = Math.min(0,(1+restitution)*(incoming-retreat)-launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
   }
@@ -3692,13 +3699,23 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
 
 function walls(m) {
   const c=board(m),p = m.puck, r = C.puckRadius;
-  if (p.x < c.left + r) { p.x = c.left + r; if (p.vx < 0) { impact(m, c.left, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
-  if (p.x > c.right - r) { p.x = c.right - r; if (p.vx > 0) { impact(m, c.right, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
-  // Solid board ends flank the mouth. The circular posts below cover their
-  // rounded ends, including diagonal approaches to the opening.
-  if (p.x <= c.goalLeft || p.x >= c.goalRight) {
-    if (p.y < c.top + r) { p.y = c.top + r; if (p.vy < 0) { impact(m, p.x, c.top, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
-    if (p.y > c.bottom - r) { p.y = c.bottom - r; if (p.vy > 0) { impact(m, p.x, c.bottom, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
+  const retention = c.wallRestitution ?? C.wallRestitution;
+  // Scale both components together so a straight rail mirrors the angle of incidence.
+  if (p.x < c.left+r || p.x > c.right-r) {
+    const left = p.x < c.left+r;
+    p.x = left ? c.left+r : c.right-r;
+    if (left ? p.vx < 0 : p.vx > 0) {
+      impact(m,left ? c.left : c.right,p.y,p.vx);
+      p.vx *= -retention; p.vy *= retention;
+    }
+  }
+  if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y < c.top+r || p.y > c.bottom-r)) {
+    const top = p.y < c.top+r;
+    p.y = top ? c.top+r : c.bottom-r;
+    if (top ? p.vy < 0 : p.vy > 0) {
+      impact(m,p.x,top ? c.top : c.bottom,p.vy);
+      p.vy *= -retention; p.vx *= retention;
+    }
   }
   if(p.y<c.top+r+C.postRadius||p.y>c.bottom-r-C.postRadius){for(const [x,y] of posts(m))collideCircle(m,x,y,C.postRadius);}
   for(const o of c.obstacles)collideCircle(m,o.x,o.y,o.r);
@@ -3838,17 +3855,25 @@ function simulateTick(m, events) {
     const glide=(C.puckCruiseSpeed+(speed-C.puckCruiseSpeed)*fastGlideDecay)/speed;
     p.vx*=glide;p.vy*=glide;
   }
-  m.slowTicks = speed < 120 ? m.slowTicks + 1 : 0;
-  m.horizontalTicks = Math.abs(p.vy) < 65 ? m.horizontalTicks + 1 : 0;
-  // Shared symmetric anti-stall rule, evaluated in simulation time.
-  if (m.slowTicks >= C.tickRate * 2) {
-    const angle = random(m) * Math.PI * 2;
-    p.vx = Math.cos(angle) * 420; p.vy = Math.sin(angle) * 420;
-    m.slowTicks = 0;
+  // A slow puck stays with the receiver. Return abandoned dead pucks into play
+  // only when every paddle has been outside receiving range for the whole wait.
+  const nearSide = p.x < c.left+C.puckRadius+24 || p.x > c.right-C.puckRadius-24;
+  const nearEnd = p.y < c.top+C.puckRadius+24 || p.y > c.bottom-C.puckRadius-24;
+  const middle = Math.abs(p.y-c.height/2) < C.puckRadius;
+  const dead = speed < 48;
+  const reach = C.malletRadius+C.puckRadius+90;
+  m.slowTicks = dead && !keys(m).some(key=>Math.hypot(m[key].x-p.x,m[key].y-p.y)<reach) ? m.slowTicks+1 : 0;
+  const unattendedLane = speed < 340 && Math.abs(p.vy)<10 &&
+    !keys(m).some(key=>Math.hypot(m[key].x-p.x,m[key].y-p.y)<reach);
+  m.horizontalTicks=unattendedLane ? m.horizontalTicks+1 : 0;
+  if(m.horizontalTicks >= 6*C.tickRate){
+    p.vy=p.y<c.height/2 ? 170 : -170;
+    m.horizontalTicks=0;
   }
-  if (m.horizontalTicks >= C.tickRate * 3) {
-    p.vy = (random(m) < 0.5 ? -1 : 1) * 150;
-    m.horizontalTicks = 0; limitSpeed(p);
+  if(m.slowTicks >= (middle || (nearSide && nearEnd) ? 2 : 4)*C.tickRate){
+    p.vx = middle ? 0 : Math.sign(c.width/2-p.x)*115;
+    p.vy = middle ? (m.serveSide==='blue' ? 150 : -150) : (p.y<c.height/2 ? 190 : -190);
+    m.slowTicks=0;
   }
   if (m.elapsed + 1e-9 >= m.duration) finish(m, 'timeout', events);
 }
@@ -4195,15 +4220,21 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
           x = c.width/2 + (p.x >= c.width/2 ? 1 : -1)*c.goalWidth*.44;
           y = guardY + R*2.1;
         }
+        let striking=false;
         if (danger && (!mate || !attacker)) {
           x = crossing; y = guardY;
-        } else if (attacker && p.y >= c.top && p.y < half-40) {
+        } else if (attacker && p.y >= c.top && p.y < half+r-2) {
+          striking=true;
           const lead = clamp(distance(own,p)/ai.speed*.32,0,.12);
           const contact = {x:reflect(p.x+vx*lead,c.left+r,c.right-r), y:clamp(p.y+vy*lead,c.top+r,half-25)};
           const blockers = [m[other],m[other+'2'],mate].filter(Boolean).map(v=>({...view(v),r:R}));
           for (const obstacle of c.obstacles) blockers.push({...view(obstacle),r:obstacle.r});
           const {aim} = shot(contact,c,blockers,r,ai.skill);
-          const len = distance(contact,aim), ux = (aim.x-contact.x)/len, uy=(aim.y-contact.y)/len;
+          // Aim errors belong at the goal. Moving the mallet sideways during the
+          // approach used to knock a stationary puck away before the intended shot.
+          const aimX=aim.x+Math.sin(seed*.71+m.goalSequence*2.4)*ai.error;
+          const len=Math.hypot(aimX-contact.x,aim.y-contact.y);
+          const ux=(aimX-contact.x)/len,uy=(aim.y-contact.y)/len;
           const dx=own.x-contact.x, dy=own.y-contact.y;
           const behind=-(dx*ux+dy*uy), lateral=dx*uy-dy*ux;
           if (behind > (R+r)*.55 && Math.abs(lateral) < (R+r)*.48) {
@@ -4218,7 +4249,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
             if (p.y<c.top+R+r && Math.abs(own.x-p.x)>R*.7) {x=p.x;y=p.y+25;}
           }
         }
-        x+=Math.sin(m.tick*.047+seed*.71)*ai.error;
+        x+=(striking ? .60 : 1)*Math.sin(m.tick*.047+seed*.71)*ai.error;
         target={x:flipX(clamp(x,c.left+R,c.right-R)),y:flipY(clamp(y,c.top+R,half-R))};
       }
       const dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy);
@@ -4267,7 +4298,29 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
         setPowerShot();
       }
     }
-    function resetShot(){if(!drill)return;if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
+    let serveScore=0,receiveTick=0;
+    function setReceiveShot(){
+      const x=match.board.width/2+[0,90,-90][drill.attempts%3],y=match.board.height-420;
+      Object.assign(match.blue,{x,y,targetX:x,targetY:y,vx:0,vy:0,strokeX:0,strokeY:0});
+      const corner=match.board.left+C.malletRadius;
+      Object.assign(match.red,{x:corner,y:220,targetX:corner,targetY:220,vx:0,vy:0,strokeX:0,strokeY:0});
+      match.phase='playing';match.serveNeeded=false;match.slowTicks=match.horizontalTicks=0;
+      match.puck={x,y:match.board.height/2,vx:0,vy:900};
+      drill.controlled=false;drill.label='Приём · отведи биту назад по ходу шайбы';
+      receiveTick=match.tick;shotImpact=match.impactSeq;serveScore=match.score.blue;
+    }
+    function receiveDrillTick(){
+      const p=match.puck;
+      if(match.phase==='countdown'||match.tick-receiveTick>=C.tickRate*10){
+        if(drill.controlled && match.score.blue>serveScore)drill.hits++;
+        drill.attempts++;setReceiveShot();return;
+      }
+      if(!drill.controlled && match.impactSeq>shotImpact && p.y>match.board.height/2 &&
+         Math.hypot(p.vx,p.vy)<220 && Math.hypot(p.x-match.blue.x,p.y-match.blue.y)<C.malletRadius+C.puckRadius+16){
+        drill.controlled=true;drill.label='Шайба принята · выбери угол и бросай';
+      }
+    }
+    function resetShot(){if(!drill)return;if(drill.kind==='receive'){setReceiveShot();return;}if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
     function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<match.board.height/2+50:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
     const C = physics.constants;
     function view() {
@@ -4283,9 +4336,10 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     function think(m) {
       if (!drill) moveBot(m);
       else if (drill.kind === 'power') powerDrillTick();
+      else if (drill.kind === 'receive') receiveDrillTick();
     }
     function startFrame(seed, level = 'normal') {
-      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power','drill-receive'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
       const ai = level === 'easy' ? {reactionTicks:47, speed:390, error:137, skill:.1}
         : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
         : {reactionTicks:22, speed:825, error:56, skill:.6};
@@ -4301,7 +4355,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
       if (!match) throw new Error('Тренировка не запущена.');
       if (!result) {
         for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
-        if(drill&&drill.kind!=='power')drillFrame();
+        if(drill&&drill.kind!=='power'&&drill.kind!=='receive')drillFrame();
       }
       return frame();
     }
@@ -5657,7 +5711,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.25.0',
+ version:'0.26.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -7264,7 +7318,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.25.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.26.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

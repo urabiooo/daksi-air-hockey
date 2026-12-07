@@ -156,13 +156,14 @@ test('overlapping puck and mallet separate without NaN', () => {
   assert.ok(Math.hypot(m.puck.x - m.blue.x, m.puck.y - m.blue.y) >= C.malletRadius+C.puckRadius-1e-5);
 });
 
-test('anti-stall starts a stationary puck and breaks permanent horizontal trajectories', () => {
+test('anti-stall starts a stationary puck while bank passes stay on their line', () => {
   const stopped = playing(); advance(stopped, 2.1);
   assert.ok(Math.hypot(stopped.puck.vx, stopped.puck.vy) >= 119);
   const horizontal = playing();
   horizontal.puck = { x: 500, y: 800, vx: 900, vy: 0 };
   advance(horizontal, 3.1);
-  assert.ok(Math.abs(horizontal.puck.vy) >= 65);
+  assert.equal(horizontal.puck.vy,0);
+  assert(Math.abs(horizontal.puck.vx)<900);
 });
 
 test('snapshot is detached, labels human opponent and acknowledges accepted input', () => {

@@ -1,5 +1,5 @@
 {
-  "version": "0.25.0",
+  "version": "0.26.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -131,19 +131,24 @@
       "sha256": "ef33cec3f49f56bef3c7bc3cc452a04a3dff96f6bf527823e2a6713da1e5b48d"
     },
     {
+      "path": "CHECK_026_RU.md",
+      "bytes": 4672,
+      "sha256": "8a5b900344cf5364941a42b4e5957b603a76f78971baef6bc14b094452d3c964"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 11263274,
-      "sha256": "c6aebf2ac84eefab2bed070db4c08d8e612b138804a7c297ab39ea706edb697a"
+      "bytes": 11266312,
+      "sha256": "2e706dcf4510d9cea60ae5229728bca1c358f3d956d733f9229768dbc55a7910"
     },
     {
       "path": "LEURA_START_RU.md",
-      "bytes": 1768,
-      "sha256": "3277c7822953a509fbc033f6dee30d21abb0115144f0f48be924a380e9d28615"
+      "bytes": 2153,
+      "sha256": "44f56777d7d1b7818f1a3deb3456f6c8cbbb913c41db5e1989aa2b3f39c862be"
     },
     {
       "path": "OPEN_TELEGRAM.bat",
@@ -153,12 +158,12 @@
     {
       "path": "README.md",
       "bytes": 4645,
-      "sha256": "3c1d68c4a8a374546e5b69aca60c68345109b409e5c17c73abad6c5de3f35360"
+      "sha256": "b9f306ed5534c9e1d50de8b2c25ce3472272b5fe5914a7858ff6fd9c893f981d"
     },
     {
       "path": "README_RU.md",
-      "bytes": 1197,
-      "sha256": "f4cc772fc8632440b4c9844d8f3dfb245e3ba3567295002f467ebea45f33a2bd"
+      "bytes": 1582,
+      "sha256": "706e1a18caccc142fd48b7bc9bfd8b717df33c6e17e3aac18b61f363eda694c4"
     },
     {
       "path": "SETUP_TELEGRAM.bat",
@@ -232,13 +237,13 @@
     },
     {
       "path": "START_HERE_RU.md",
-      "bytes": 1548,
-      "sha256": "1cd531bbc9ae054491f8286c7802dad3b974112f9d47bbfe98387936940ffebf"
+      "bytes": 1933,
+      "sha256": "35e68339f62e0a4f6b463ca54d831937ee09176eb68cfcc253ee4211767054fd"
     },
     {
       "path": "START_HERE_RU.txt",
-      "bytes": 1548,
-      "sha256": "1cd531bbc9ae054491f8286c7802dad3b974112f9d47bbfe98387936940ffebf"
+      "bytes": 1933,
+      "sha256": "35e68339f62e0a4f6b463ca54d831937ee09176eb68cfcc253ee4211767054fd"
     },
     {
       "path": "START_LEURA.bat",
@@ -1368,12 +1373,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "a54edfd4b627a3545396d0805ee63fd6543249d2d58b7606a20cb18bb28ca21c"
+      "sha256": "fe40527f432adfc0cde71332038673ad7bf9b16f37f8bcc6a23087e572d0c8a8"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "0c35b3370e16680a2de089be70d14bd6651c428b440b9730d200ca66947840ad"
+      "sha256": "84c0739bd6da8bc765e67f2b257bbe55b2de19b8db2cd94070e2f123fe0a2fe8"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1797,8 +1802,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 55460,
-      "sha256": "4ae8097462605c2a4f165aae7bcb28577356cfadcb90e8c58e8cf722cc8cc0c1"
+      "bytes": 55717,
+      "sha256": "3f8f819f2f60fb45f7458a31630acda6da455b0fd1a5dfb46c80e87a6dca820b"
     },
     {
       "path": "public/js/arena_ui.js",
@@ -1853,7 +1858,7 @@
     {
       "path": "public/js/game.js",
       "bytes": 37442,
-      "sha256": "c8e3434e9225948c8130b42f6fbe479c0163654ad9b61d82eb5acbfc3785abfd"
+      "sha256": "c0f52449139168547f793291fc98ce545ae164d53586a6372116bcdfbaaf6e37"
     },
     {
       "path": "public/js/glass_catalog.js",
@@ -1882,13 +1887,13 @@
     },
     {
       "path": "public/js/physics.js",
-      "bytes": 17762,
-      "sha256": "8a105b2699b03b4769d99f71a514ea25887ca488cad1d29e22277112fd0a7695"
+      "bytes": 18685,
+      "sha256": "0044abf2d0b2a419a8db204351d220dc08684e84ce64695490a30f553e1af17e"
     },
     {
       "path": "public/js/practice_socket.js",
-      "bytes": 10035,
-      "sha256": "ae3444ff4586d669f226a53eb979e217a72dd047982e811be828d6041c1b50d2"
+      "bytes": 11545,
+      "sha256": "2d65014c02e491459c40eb0ee88b0f0a8f9c80b2435c42da0bc28f5920ac905a"
     },
     {
       "path": "public/js/presentation.js",
@@ -1908,7 +1913,7 @@
     {
       "path": "public/js/renderer.js",
       "bytes": 32046,
-      "sha256": "7952c519cd1f7d037a14cb921edd53a2e0dd37260ff6df67c53e2162022fa828"
+      "sha256": "70e22aca28e5164f4ae84c1847ed2188a69a343895b69cfb1dec1e340b6c99a2"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -1937,8 +1942,8 @@
     },
     {
       "path": "public/js/tactics.js",
-      "bytes": 5293,
-      "sha256": "db552487a2db9d8cf1b55379d2374d458bbfed6839a299e908ba4caf0b42a4a6"
+      "bytes": 5641,
+      "sha256": "9c90a2ee3a431e4a86b6a98e1a4f8f9fad85105ce56cb5bc6e160f7ad969e610"
     },
     {
       "path": "public/js/telegram_bridge.js",
@@ -2069,6 +2074,11 @@
       "path": "scripts/benchmark-physics.cjs",
       "bytes": 1132,
       "sha256": "203784444c60d5e8736105645afe5fc8d498106e968f3fb4186b0981c5197a2b"
+    },
+    {
+      "path": "scripts/benchmark-possession.cjs",
+      "bytes": 926,
+      "sha256": "753d0f866dabff21efd58867d0f208adb8a768292aa1994f135620ffaeec42de"
     },
     {
       "path": "scripts/benchmark-presentation-017.cjs",
@@ -2552,8 +2562,13 @@
     },
     {
       "path": "tests/physics.test.js",
-      "bytes": 8181,
-      "sha256": "9714814c3ac415485844d2f8607f14878572f9d4237f8bc4e74bcc8d28185894"
+      "bytes": 8206,
+      "sha256": "7542c0b5a38ae7bde164283d15dc5641785708ea473ac7789652893d64fafb48"
+    },
+    {
+      "path": "tests/possession-026.test.js",
+      "bytes": 1875,
+      "sha256": "9f211e9400fad9b1006082949896cf10833a972c1042b84eeaebd3d7bc429e0d"
     },
     {
       "path": "tests/postgres.test.js",
@@ -2562,8 +2577,8 @@
     },
     {
       "path": "tests/power-shot-0231.test.js",
-      "bytes": 2167,
-      "sha256": "d1fcc1ef618780010ac2485115112b2e833c181d5bc23ac244a22656059f544a"
+      "bytes": 2189,
+      "sha256": "bf6dd5cedbd8ce54959b978125a5c7a1fb1390b38b55017215a6d3b8450c4524"
     },
     {
       "path": "tests/presentation-017.test.js",
@@ -2662,18 +2677,18 @@
     },
     {
       "path": "tests/stroke-0222.test.js",
-      "bytes": 2671,
-      "sha256": "c3d3c4f1f24e909a338983ee73a2849e41158cc2709790fd038cf3487b140617"
+      "bytes": 2669,
+      "sha256": "eae7e67a5661bb872c385700f0428128ffec8615ed1a1fcf1389494622024d22"
     },
     {
       "path": "tests/tactics-0241.test.js",
-      "bytes": 2451,
-      "sha256": "d4cfcfba198a3737a21d0e4d453ca8a39babb12cc19f9f8db3ed333769105814"
+      "bytes": 2452,
+      "sha256": "b30e4ebf2382af31191c40a91f9c1baa9d399c55bcd92557b539805f8edc1cca"
     },
     {
       "path": "tests/telegram-012.test.js",
-      "bytes": 7262,
-      "sha256": "3f7bc3692ae6148533f7393ff41ccfb849c273a9dc4da535794fdddf8a00f565"
+      "bytes": 7244,
+      "sha256": "8eae98acd196be494a24fc72b6cb512472d1700b04e3eeeb5a61c57b23d090d6"
     },
     {
       "path": "tests/telegram-bridge.test.js",

@@ -56,8 +56,8 @@ test('a withdrawing face cushions a catch on either side under the new return cu
       assert(m.impactSeq>0);
       return -sign*m.puck.vy;
     }
-    assert(Math.abs(receive(0)-630)<.01);
+    assert(Math.abs(receive(0)-440)<.01);
     const soft=receive(260);
-    assert(soft>170&&soft<240);
+    assert(soft>50&&soft<80);
   }
 });

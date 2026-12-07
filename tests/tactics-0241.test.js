@@ -39,7 +39,7 @@ test('A keeper reads the rebound and saves a shot that otherwise scores',()=>{
     Object.assign(m.puck,{x:780,y:740,vx:850,vy:-1100});
     position(m.red,320,248);
     const move=active?tactics.controller(physics,'red',expert,1):undefined;
-    for (let i=0;i<80;i++) physics.step(m,1/120,move);
+    for (let i=0;i<120;i++) physics.step(m,1/120,move);
     assert.equal(m.score.blue,active?0:1);
     if(active) assert(m.puck.vy>0 && m.puck.y>500);
   }

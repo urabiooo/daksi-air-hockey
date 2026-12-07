@@ -14,13 +14,13 @@
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 950, shotDecayRate: 1.65, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
-  wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
+  wallRestitution: 0.84, malletRestitution: 0.44, fixedDt: 1 / 120
 });
 // A short history of real simulated travel distinguishes a slow drag delivered
 // in batches from a continuous hard swing. The same coefficient is used by PvP and practice.
-const fastGlideDecay = Math.exp(-.55 * C.fixedDt);
+const fastGlideDecay = Math.exp(-C.shotDecayRate * C.fixedDt);
 const strokeBlend = 1 - Math.exp(-C.fixedDt / C.substeps / .040);
 const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
 const board=m=>m.board||Modes.geometry();
@@ -137,13 +137,19 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
   if (normalVelocity < 0) {
     const faceSpeed = vx*nx + vy*ny;
     const approach = Math.max(0,faceSpeed);
-    const stroke = mallet ? clamp(mallet.strokeX*nx + mallet.strokeY*ny, 0, approach) : 0;
+    const signedStroke = mallet ? mallet.strokeX*nx + mallet.strokeY*ny : 0;
+    const stroke = clamp(signedStroke, 0, approach);
     // Only sustained motion into the puck adds power. The extra impulse
     // starts with zero slope so passes and glancing hits remain controllable.
     const hardStroke = Math.max(0, stroke - 1150);
     const launch = 1.35 * stroke / (1 + stroke / 1500)
       + 1.95 * hardStroke * hardStroke / (hardStroke + 360);
-    const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
+    const incoming = puck.vx*nx + puck.vy*ny;
+    // Touch packets arrive less often than physics substeps. Honour a recent
+    // retreat even on a substep where the mallet has already reached its target.
+    const retreat = mallet && faceSpeed<=0 && incoming<0
+      ? Math.max(incoming*restitution/(1+restitution), Math.min(faceSpeed,signedStroke)) : Math.min(0,faceSpeed);
+    const impulse = Math.min(0,(1+restitution)*(incoming-retreat)-launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
   }
@@ -151,13 +157,23 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
 
 function walls(m) {
   const c=board(m),p = m.puck, r = C.puckRadius;
-  if (p.x < c.left + r) { p.x = c.left + r; if (p.vx < 0) { impact(m, c.left, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
-  if (p.x > c.right - r) { p.x = c.right - r; if (p.vx > 0) { impact(m, c.right, p.y, p.vx); p.vx = -p.vx * (c.wallRestitution||C.wallRestitution); } }
-  // Solid board ends flank the mouth. The circular posts below cover their
-  // rounded ends, including diagonal approaches to the opening.
-  if (p.x <= c.goalLeft || p.x >= c.goalRight) {
-    if (p.y < c.top + r) { p.y = c.top + r; if (p.vy < 0) { impact(m, p.x, c.top, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
-    if (p.y > c.bottom - r) { p.y = c.bottom - r; if (p.vy > 0) { impact(m, p.x, c.bottom, p.vy); p.vy = -p.vy * (c.wallRestitution||C.wallRestitution); } }
+  const retention = c.wallRestitution ?? C.wallRestitution;
+  // Scale both components together so a straight rail mirrors the angle of incidence.
+  if (p.x < c.left+r || p.x > c.right-r) {
+    const left = p.x < c.left+r;
+    p.x = left ? c.left+r : c.right-r;
+    if (left ? p.vx < 0 : p.vx > 0) {
+      impact(m,left ? c.left : c.right,p.y,p.vx);
+      p.vx *= -retention; p.vy *= retention;
+    }
+  }
+  if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y < c.top+r || p.y > c.bottom-r)) {
+    const top = p.y < c.top+r;
+    p.y = top ? c.top+r : c.bottom-r;
+    if (top ? p.vy < 0 : p.vy > 0) {
+      impact(m,p.x,top ? c.top : c.bottom,p.vy);
+      p.vy *= -retention; p.vx *= retention;
+    }
   }
   if(p.y<c.top+r+C.postRadius||p.y>c.bottom-r-C.postRadius){for(const [x,y] of posts(m))collideCircle(m,x,y,C.postRadius);}
   for(const o of c.obstacles)collideCircle(m,o.x,o.y,o.r);
@@ -297,17 +313,25 @@ function simulateTick(m, events) {
     const glide=(C.puckCruiseSpeed+(speed-C.puckCruiseSpeed)*fastGlideDecay)/speed;
     p.vx*=glide;p.vy*=glide;
   }
-  m.slowTicks = speed < 120 ? m.slowTicks + 1 : 0;
-  m.horizontalTicks = Math.abs(p.vy) < 65 ? m.horizontalTicks + 1 : 0;
-  // Shared symmetric anti-stall rule, evaluated in simulation time.
-  if (m.slowTicks >= C.tickRate * 2) {
-    const angle = random(m) * Math.PI * 2;
-    p.vx = Math.cos(angle) * 420; p.vy = Math.sin(angle) * 420;
-    m.slowTicks = 0;
+  // A slow puck stays with the receiver. Return abandoned dead pucks into play
+  // only when every paddle has been outside receiving range for the whole wait.
+  const nearSide = p.x < c.left+C.puckRadius+24 || p.x > c.right-C.puckRadius-24;
+  const nearEnd = p.y < c.top+C.puckRadius+24 || p.y > c.bottom-C.puckRadius-24;
+  const middle = Math.abs(p.y-c.height/2) < C.puckRadius;
+  const dead = speed < 48;
+  const reach = C.malletRadius+C.puckRadius+90;
+  m.slowTicks = dead && !keys(m).some(key=>Math.hypot(m[key].x-p.x,m[key].y-p.y)<reach) ? m.slowTicks+1 : 0;
+  const unattendedLane = speed < 340 && Math.abs(p.vy)<10 &&
+    !keys(m).some(key=>Math.hypot(m[key].x-p.x,m[key].y-p.y)<reach);
+  m.horizontalTicks=unattendedLane ? m.horizontalTicks+1 : 0;
+  if(m.horizontalTicks >= 6*C.tickRate){
+    p.vy=p.y<c.height/2 ? 170 : -170;
+    m.horizontalTicks=0;
   }
-  if (m.horizontalTicks >= C.tickRate * 3) {
-    p.vy = (random(m) < 0.5 ? -1 : 1) * 150;
-    m.horizontalTicks = 0; limitSpeed(p);
+  if(m.slowTicks >= (middle || (nearSide && nearEnd) ? 2 : 4)*C.tickRate){
+    p.vx = middle ? 0 : Math.sign(c.width/2-p.x)*115;
+    p.vy = middle ? (m.serveSide==='blue' ? 150 : -150) : (p.y<c.height/2 ? 190 : -190);
+    m.slowTicks=0;
   }
   if (m.elapsed + 1e-9 >= m.duration) finish(m, 'timeout', events);
 }

@@ -35,7 +35,29 @@
         setPowerShot();
       }
     }
-    function resetShot(){if(!drill)return;if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
+    let serveScore=0,receiveTick=0;
+    function setReceiveShot(){
+      const x=match.board.width/2+[0,90,-90][drill.attempts%3],y=match.board.height-420;
+      Object.assign(match.blue,{x,y,targetX:x,targetY:y,vx:0,vy:0,strokeX:0,strokeY:0});
+      const corner=match.board.left+C.malletRadius;
+      Object.assign(match.red,{x:corner,y:220,targetX:corner,targetY:220,vx:0,vy:0,strokeX:0,strokeY:0});
+      match.phase='playing';match.serveNeeded=false;match.slowTicks=match.horizontalTicks=0;
+      match.puck={x,y:match.board.height/2,vx:0,vy:900};
+      drill.controlled=false;drill.label='Приём · отведи биту назад по ходу шайбы';
+      receiveTick=match.tick;shotImpact=match.impactSeq;serveScore=match.score.blue;
+    }
+    function receiveDrillTick(){
+      const p=match.puck;
+      if(match.phase==='countdown'||match.tick-receiveTick>=C.tickRate*10){
+        if(drill.controlled && match.score.blue>serveScore)drill.hits++;
+        drill.attempts++;setReceiveShot();return;
+      }
+      if(!drill.controlled && match.impactSeq>shotImpact && p.y>match.board.height/2 &&
+         Math.hypot(p.vx,p.vy)<220 && Math.hypot(p.x-match.blue.x,p.y-match.blue.y)<C.malletRadius+C.puckRadius+16){
+        drill.controlled=true;drill.label='Шайба принята · выбери угол и бросай';
+      }
+    }
+    function resetShot(){if(!drill)return;if(drill.kind==='receive'){setReceiveShot();return;}if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
     function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<match.board.height/2+50:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
     const C = physics.constants;
     function view() {
@@ -51,9 +73,10 @@
     function think(m) {
       if (!drill) moveBot(m);
       else if (drill.kind === 'power') powerDrillTick();
+      else if (drill.kind === 'receive') receiveDrillTick();
     }
     function startFrame(seed, level = 'normal') {
-      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power','drill-receive'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
       const ai = level === 'easy' ? {reactionTicks:47, speed:390, error:137, skill:.1}
         : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
         : {reactionTicks:22, speed:825, error:56, skill:.6};
@@ -69,7 +92,7 @@
       if (!match) throw new Error('Тренировка не запущена.');
       if (!result) {
         for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
-        if(drill&&drill.kind!=='power')drillFrame();
+        if(drill&&drill.kind!=='power'&&drill.kind!=='receive')drillFrame();
       }
       return frame();
     }
