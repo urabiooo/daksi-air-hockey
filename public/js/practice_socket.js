@@ -1,9 +1,9 @@
 
 (function (root, factory) {
-  const api = factory();
+  const api = factory(typeof module === 'object' && module.exports ? require('./tactics') : root.LeuraTactics);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.DaksiBrowserTransport = api;
-})(typeof window !== 'undefined' ? window : globalThis, function () {
+})(typeof window !== 'undefined' ? window : globalThis, function (tactics) {
   'use strict';
 
   /**
@@ -13,7 +13,7 @@
    */
   function createPracticeEngine(physics, options = {}) {
     if (!physics?.createMatch || !physics?.step) throw new Error('Физика LEURA не загружена.');
-    let match = null, generation = 0, result = null, botSequence = 0, difficulty = 'normal', botSeed = 1;
+    let match = null, generation = 0, result = null, moveBot;
     let drill=null,shotAt=0,banked=false,previousVX=0;
     let shotImpact=0,shotTick=null;
     function setPowerShot(){
@@ -37,9 +37,7 @@
     }
     function resetShot(){if(!drill)return;if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
     function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<match.board.height/2+50:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
-    let botTarget = { x: 500, y: 330 };
     const C = physics.constants;
-    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     function view() {
       if (!match) return null;
       const s = physics.snapshot(match, 'blue');
@@ -50,41 +48,16 @@
     function frame() {
       return { snapshot: view(), ...(result ? { result: { ...result, delta: 0 } } : {}) };
     }
-    function predictRailX(x) {
-      const lo = C.left + C.puckRadius, span = C.right - C.puckRadius - lo;
-      const folded = ((x - lo) % (span * 2) + span * 2) % (span * 2);
-      return lo + (folded > span ? span * 2 - folded : folded);
-    }
     function think(m) {
-      const reactionTicks = difficulty === 'easy' ? 47 : difficulty === 'hard' ? 7 : 22;
-      const p = m.puck, b = m.red;
-      if(drill){if(drill.kind==='power')powerDrillTick();return;}
-      if (m.tick % reactionTicks === 0) {
-        let targetX = 500, targetY = 330;
-        const attacking = p.y > 190 && p.y < m.board.height/2-65;
-        if (attacking) {
-          // Move behind the puck and strike downfield; no teleport or altered mass.
-          targetX = p.x;
-          targetY = p.y < b.y + 65 ? Math.max(165, p.y - 112) : Math.min(m.board.height/2-C.malletRadius, p.y + 36);
-        } else if (p.vy < -40) {
-          const horizon = clamp((330 - p.y) / p.vy, 0, difficulty === 'easy' ? .10 : difficulty === 'hard' ? .8 : .4);
-          targetX = predictRailX(p.x + p.vx * horizon);
-        }
-        const error = difficulty === 'easy' ? 137 : difficulty === 'hard' ? 12 : 56;
-        targetX += Math.sin(m.tick * 0.047 + botSeed * 0.71) * error;
-        botTarget = { x: targetX, y: targetY };
-      }
-      // Planning reacts at a human-scale interval; motion is continuous at the
-      // fixed simulation rate rather than jumping on each planning update.
-      const maxTravel = (difficulty === 'easy' ? 390 : difficulty === 'hard' ? 1370 : 825) / C.tickRate;
-      const dx = botTarget.x - b.x, dy = botTarget.y - b.y, distance = Math.hypot(dx, dy);
-      const k = distance > maxTravel ? maxTravel / distance : 1;
-      physics.input(m, 'red', { seq: ++botSequence, x: b.x + dx * k, y: b.y + dy * k });
+      if (!drill) moveBot(m);
+      else if (drill.kind === 'power') powerDrillTick();
     }
     function startFrame(seed, level = 'normal') {
-      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
-      botTarget = { x: 500, y: 330 };
-      difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
+      const ai = level === 'easy' ? {reactionTicks:47, speed:390, error:137, skill:.1}
+        : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
+        : {reactionTicks:22, speed:825, error:56, skill:.6};
+      moveBot = tactics.controller(physics, 'red', ai, Number(seed) >>> 0);
       const id = options.idFactory?.(seed, generation) ||
         ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
       match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });

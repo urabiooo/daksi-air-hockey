@@ -3026,7 +3026,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.1</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -4071,12 +4071,119 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
 });
 
 </script><script>
-
 (function (root, factory) {
   const api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
-  if (root) root.DaksiBrowserTransport = api;
+  if (root) root.LeuraTactics = api;
 })(typeof window !== 'undefined' ? window : globalThis, function () {
+  'use strict';
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
+  const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+
+  function clearance(a, b, blocker, puckRadius) {
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const t = clamp(((blocker.x-a.x)*dx + (blocker.y-a.y)*dy)/(dx*dx+dy*dy || 1), 0, 1);
+    return Math.hypot(a.x+t*dx-blocker.x, a.y+t*dy-blocker.y) - blocker.r - puckRadius;
+  }
+
+  function shot(p, board, blockers, radius, skill) {
+    const middle = board.width/2, edge = board.goalWidth/2-board.post-radius-6;
+    const goals = [middle, middle-edge, middle+edge];
+    let best;
+    for (const goalX of goals) {
+      const goal = {x:goalX, y:board.bottom};
+      const rails = skill >= .55 ? [null, board.left+radius, board.right-radius] : [null];
+      for (const rail of rails) {
+        let aim = goal;
+        if (rail !== null) {
+          const fraction = (rail-p.x)/(2*rail-goalX-p.x);
+          if (fraction < .08 || fraction > .88) continue;
+          aim = {x:rail, y:p.y+(goal.y-p.y)*fraction};
+        }
+        let space = 85;
+        for (const b of blockers) {
+          space = Math.min(space, clearance(p, aim, b, radius));
+          if (aim !== goal) space = Math.min(space, clearance(aim, goal, b, radius));
+        }
+        const length = distance(p,aim)+distance(aim,goal);
+        const score = space - .025*length - (rail === null ? 0 : 21) - .015*Math.abs(goalX-middle);
+        if (!best || score > best.score) best = {aim, goalX, score, bank:rail!==null};
+      }
+    }
+    return best;
+  }
+
+  function reflect(x, lo, hi) {
+    const span = hi-lo, f = ((x-lo)%(2*span)+2*span)%(2*span);
+    return lo + Math.min(f,2*span-f);
+  }
+
+  function controller(physics, slot, ai, seed) {
+    const C = physics.constants, blue = slot.startsWith('blue');
+    const team = blue ? 'blue' : 'red', other = blue ? 'red' : 'blue';
+    let target, next = 0, goalSequence = -1;
+    return function move(m) {
+      const b = m[slot], c = m.board;
+      const flipX = x => blue ? c.width-x : x, flipY = y => blue ? c.height-y : y;
+      if (!target || m.tick >= next || goalSequence !== m.goalSequence) {
+        goalSequence = m.goalSequence;
+        next = m.tick + ai.reactionTicks;
+        const view = a => ({x:flipX(a.x), y:flipY(a.y)});
+        const own = view(b), p = view(m.puck), mate = m[slot===team ? team+'2' : team];
+        const vx = blue ? -m.puck.vx : m.puck.vx, vy = blue ? -m.puck.vy : m.puck.vy;
+        const r = C.puckRadius, R = C.malletRadius, half = c.height/2;
+        const delta = mate ? distance(own,p)-distance(view(mate),p) : -Infinity;
+        const attacker = delta < -20 || (delta <= 20 && slot===team);
+        const guardY = c.top+R+87, guardTime = (guardY-p.y)/vy;
+        const crossing = reflect(p.x+vx*clamp(Number.isFinite(guardTime)?guardTime:0,0,1.2),c.left+r,c.right-r);
+        const danger = vy < -250 && guardTime >= 0 && guardTime <= .35+.65*ai.skill &&
+          crossing > c.goalLeft-R && crossing < c.goalRight+R;
+        let x = clamp(c.width/2+(p.x-c.width/2)*.4,c.goalLeft+25,c.goalRight-25), y = guardY;
+        if (mate && attacker && p.y >= half-40) {
+          x = c.width/2 + (p.x >= c.width/2 ? 1 : -1)*c.goalWidth*.44;
+          y = guardY + R*2.1;
+        }
+        if (danger && (!mate || !attacker)) {
+          x = crossing; y = guardY;
+        } else if (attacker && p.y >= c.top && p.y < half-40) {
+          const lead = clamp(distance(own,p)/ai.speed*.32,0,.12);
+          const contact = {x:reflect(p.x+vx*lead,c.left+r,c.right-r), y:clamp(p.y+vy*lead,c.top+r,half-25)};
+          const blockers = [m[other],m[other+'2'],mate].filter(Boolean).map(v=>({...view(v),r:R}));
+          for (const obstacle of c.obstacles) blockers.push({...view(obstacle),r:obstacle.r});
+          const {aim} = shot(contact,c,blockers,r,ai.skill);
+          const len = distance(contact,aim), ux = (aim.x-contact.x)/len, uy=(aim.y-contact.y)/len;
+          const dx=own.x-contact.x, dy=own.y-contact.y;
+          const behind=-(dx*ux+dy*uy), lateral=dx*uy-dy*ux;
+          if (behind > (R+r)*.55 && Math.abs(lateral) < (R+r)*.48) {
+            x=contact.x+ux*(R+r); y=contact.y+uy*(R+r);
+          } else {
+            x=contact.x-ux*(R+r+22); y=contact.y-uy*(R+r+22);
+            if (behind < 15 && distance(own,contact)<2.6*(R+r)) {
+              const side = contact.x<c.left+2*R ? 1 : contact.x>c.right-2*R ? -1 : lateral>=0 ? 1 : -1;
+              x+=side*uy*(R+r); y-=side*ux*(R+r);
+            }
+            // At the end rail there is no room for a backswing. Sweep out sideways.
+            if (p.y<c.top+R+r && Math.abs(own.x-p.x)>R*.7) {x=p.x;y=p.y+25;}
+          }
+        }
+        x+=Math.sin(m.tick*.047+seed*.71)*ai.error;
+        target={x:flipX(clamp(x,c.left+R,c.right-R)),y:flipY(clamp(y,c.top+R,half-R))};
+      }
+      const dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy);
+      const k=d?Math.min(1,ai.speed/C.tickRate/d):0;
+      physics.input(m,slot,{seq:b.seq+1,x:b.x+dx*k,y:b.y+dy*k});
+    };
+  }
+  return {shot, controller};
+});
+
+</script><script>
+
+(function (root, factory) {
+  const api = factory(typeof module === 'object' && module.exports ? require('./tactics') : root.LeuraTactics);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (root) root.DaksiBrowserTransport = api;
+})(typeof window !== 'undefined' ? window : globalThis, function (tactics) {
   'use strict';
 
   /**
@@ -4086,7 +4193,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
    */
   function createPracticeEngine(physics, options = {}) {
     if (!physics?.createMatch || !physics?.step) throw new Error('Физика LEURA не загружена.');
-    let match = null, generation = 0, result = null, botSequence = 0, difficulty = 'normal', botSeed = 1;
+    let match = null, generation = 0, result = null, moveBot;
     let drill=null,shotAt=0,banked=false,previousVX=0;
     let shotImpact=0,shotTick=null;
     function setPowerShot(){
@@ -4110,9 +4217,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     }
     function resetShot(){if(!drill)return;if(drill.kind==='power'){setPowerShot();return;}const i=drill.attempts;match.phase='playing';match.serveNeeded=false;match.slowTicks=0;match.horizontalTicks=0;shotAt=match.elapsed;banked=false;previousVX=0;drill.target={x:[250,500,750][i%3],y:360};match.red.x=C.left+C.malletRadius;match.red.y=170;match.red.targetX=match.red.x;match.red.targetY=170;match.red.vx=match.red.vy=0;match.puck=drill.kind==='defense'?{x:[350,500,650][i%3],y:350,vx:[160,-170,0][i%3],vy:780}:{x:500,y:match.board.height-470,vx:0,vy:0};}
     function drillFrame(){const p=match.puck;if(previousVX*p.vx<0&&(p.x<160||p.x>840))banked=true;previousVX=p.vx;const hit=drill.kind==='defense'?p.vy< -100&&p.y<match.board.height/2+50:Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<64+(physics.constants.puckRadius||44)&&(drill.kind!=='banks'||banked);if(hit||match.phase==='countdown'||match.elapsed-shotAt>10){drill.attempts++;if(hit)drill.hits++;resetShot();}}
-    let botTarget = { x: 500, y: 330 };
     const C = physics.constants;
-    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
     function view() {
       if (!match) return null;
       const s = physics.snapshot(match, 'blue');
@@ -4123,41 +4228,16 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     function frame() {
       return { snapshot: view(), ...(result ? { result: { ...result, delta: 0 } } : {}) };
     }
-    function predictRailX(x) {
-      const lo = C.left + C.puckRadius, span = C.right - C.puckRadius - lo;
-      const folded = ((x - lo) % (span * 2) + span * 2) % (span * 2);
-      return lo + (folded > span ? span * 2 - folded : folded);
-    }
     function think(m) {
-      const reactionTicks = difficulty === 'easy' ? 47 : difficulty === 'hard' ? 7 : 22;
-      const p = m.puck, b = m.red;
-      if(drill){if(drill.kind==='power')powerDrillTick();return;}
-      if (m.tick % reactionTicks === 0) {
-        let targetX = 500, targetY = 330;
-        const attacking = p.y > 190 && p.y < m.board.height/2-65;
-        if (attacking) {
-          // Move behind the puck and strike downfield; no teleport or altered mass.
-          targetX = p.x;
-          targetY = p.y < b.y + 65 ? Math.max(165, p.y - 112) : Math.min(m.board.height/2-C.malletRadius, p.y + 36);
-        } else if (p.vy < -40) {
-          const horizon = clamp((330 - p.y) / p.vy, 0, difficulty === 'easy' ? .10 : difficulty === 'hard' ? .8 : .4);
-          targetX = predictRailX(p.x + p.vx * horizon);
-        }
-        const error = difficulty === 'easy' ? 137 : difficulty === 'hard' ? 12 : 56;
-        targetX += Math.sin(m.tick * 0.047 + botSeed * 0.71) * error;
-        botTarget = { x: targetX, y: targetY };
-      }
-      // Planning reacts at a human-scale interval; motion is continuous at the
-      // fixed simulation rate rather than jumping on each planning update.
-      const maxTravel = (difficulty === 'easy' ? 390 : difficulty === 'hard' ? 1370 : 825) / C.tickRate;
-      const dx = botTarget.x - b.x, dy = botTarget.y - b.y, distance = Math.hypot(dx, dy);
-      const k = distance > maxTravel ? maxTravel / distance : 1;
-      physics.input(m, 'red', { seq: ++botSequence, x: b.x + dx * k, y: b.y + dy * k });
+      if (!drill) moveBot(m);
+      else if (drill.kind === 'power') powerDrillTick();
     }
     function startFrame(seed, level = 'normal') {
-      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null; botSequence = 0; botSeed = Number(seed) >>> 0;
-      botTarget = { x: 500, y: 330 };
-      difficulty = ['easy', 'normal', 'hard'].includes(level) ? level : 'normal';
+      generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
+      const ai = level === 'easy' ? {reactionTicks:47, speed:390, error:137, skill:.1}
+        : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
+        : {reactionTicks:22, speed:825, error:56, skill:.6};
+      moveBot = tactics.controller(physics, 'red', ai, Number(seed) >>> 0);
       const id = options.idFactory?.(seed, generation) ||
         ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
       match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
@@ -5371,7 +5451,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.24.0',
+ version:'0.24.1',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -6955,7 +7035,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
