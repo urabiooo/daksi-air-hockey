@@ -14,6 +14,22 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
    await p.addInitScript(token=>sessionStorage.setItem('leura.dev.session',token),app.store.session(user.id));return p;
   }));
+  // Compare the correction to the physics target on the SAME rendered frame.
+  // The last received network packet may legitimately be several ticks older.
+  await a.route('**/js/presentation.js',async route=>{
+   const response=await route.fetch();
+   await route.fulfill({response,body:await response.text()+`
+    const createPresentation=LeuraPresentation.createMatchPresentation;
+    LeuraPresentation.createMatchPresentation=()=>{
+      const presentation=createPresentation(),sample=presentation.sample;
+      presentation.sample=(live,now)=>{
+        const drawn=sample(live,now);
+        window.presentationResidual=Math.hypot(drawn.puck.x-live.puck.x,drawn.puck.y-live.puck.y);
+        return drawn;
+      };
+      return presentation;
+    };`});
+  });
   let hold=false,backlog=[],deliver;
   await a.routeWebSocket(/\/ws(?:\?|$)/,client=>{
    const server=client.connectToServer();deliver=m=>client.send(m);client.onMessage(m=>server.send(m));server.onMessage(m=>hold?backlog.push(m):deliver(m));
@@ -44,10 +60,11 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
    assert(jumps.length>=3&&packets>=3);
    const end=await a.evaluate(()=>({v:contactFrames.at(-1),raw:LeuraGame.getDiagnostics().snapshot.puck}));
    const residual=Math.hypot(end.v.x-end.raw.x,end.v.y-end.raw.y)*width/1000;
-   samples.push({packets,visibleOverlapPx:+(Math.max(0,malletRadius+puckRadius-Math.min(...frames.map(p=>p.nearest)))*width/1000).toFixed(1),peakStepPx:+Math.max(...jumps).toFixed(1),peakExcessPx:+maxExcess.toFixed(1),distanceToLastPacketPx:+residual.toFixed(1)});
+   const correction=await a.evaluate(()=>window.presentationResidual)*width/1000;
+   samples.push({packets,correctionCssPx:+correction.toFixed(1),visibleOverlapPx:+(Math.max(0,malletRadius+puckRadius-Math.min(...frames.map(p=>p.nearest)))*width/1000).toFixed(1),peakStepPx:+Math.max(...jumps).toFixed(1),peakExcessPx:+maxExcess.toFixed(1),distanceToLastPacketPx:+residual.toFixed(1)});
   }
   const report={version:require('../package.json').version,chromium:browser.version(),scenario:'Real opposing pointer strike during inbound packet stall, alternating direction; CSS pixels at 390×844',samples};
   console.log(JSON.stringify(report));if(process.env.LEURA_CONTACT_REPORT)await fs.writeFile(process.env.LEURA_CONTACT_REPORT,JSON.stringify(report,null,2));
-  if(!process.env.LEURA_CONTACT_BASELINE){assert(samples.every(s=>s.visibleOverlapPx<=.4),'Visible discs intersected during recovery');assert(samples.every(s=>s.peakExcessPx<11),'An isolated remote collision snapped across the board');assert(samples.every(s=>s.distanceToLastPacketPx<32),'Unresolved puck correction');}
+  if(!process.env.LEURA_CONTACT_BASELINE){assert(samples.every(s=>s.visibleOverlapPx<=.4),'Visible discs intersected during recovery');assert(samples.every(s=>s.peakExcessPx<11),'An isolated remote collision snapped across the board');assert(samples.every(s=>s.correctionCssPx<32),'Unresolved puck correction');}
  }finally{await browser?.close();await app.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

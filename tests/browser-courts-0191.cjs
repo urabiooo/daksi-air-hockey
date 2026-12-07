@@ -16,7 +16,7 @@ async function run() {
   const base = 'http://127.0.0.1:'+app.address().port;
   await fs.mkdir(out,{recursive:true});
   try {
-    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--no-sandbox']});
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined,args:['--no-sandbox','--disable-background-timer-throttling','--disable-renderer-backgrounding']});
     report.browser = browser.version();
     async function client(name,width=390,height=844) {
       const u=app.store.createUser({id:'court_fixture_'+(++sequence),name,dev:true});
@@ -24,6 +24,7 @@ async function run() {
       const page=await browser.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,deviceScaleFactor:1});
       page.on('pageerror',err=>errors.push(err.message));
       await page.addInitScript(token=>{
+        localStorage.setItem('leura.comfort',JSON.stringify({...JSON.parse(localStorage.getItem('leura.comfort')||'{}'),rinkStyle:'collection'}));
         sessionStorage.setItem('leura.dev.session',token);
         const draw=CanvasRenderingContext2D.prototype.drawImage;
         window.stageImagesDrawn=0;
@@ -143,6 +144,7 @@ async function run() {
     report.checks.push('Image failure, playable fallback and retry verified');
     const offline=await browser.newContext({viewport:{width:390,height:844},offline:true});
     const filePage=await offline.newPage();
+    await filePage.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({rinkStyle:'collection'})));
     const remote=[];
     filePage.on('request',req=>{if(/^https?:/.test(req.url()))remote.push(req.url());});
     await filePage.goto(pathToFileURL(path.join(__dirname,'../LEURA_PLAY.html')).href);
@@ -159,7 +161,15 @@ async function run() {
       await p.locator('#roomAction').filter({hasText:'Я готов'}).click();
     }));
     await captain.locator('#roomAction:enabled').click();
-    await Promise.all(team.map(p=>p.waitForFunction(()=>window.LeuraGame.phase==='playing')));
+    try{
+      await Promise.all(team.map(p=>p.waitForFunction(()=>window.LeuraGame.phase==='playing')));
+    }catch(error){
+      console.error(await Promise.all(team.map(p=>p.evaluate(()=>({
+        phase:window.LeuraGame.phase,room:document.querySelector('#friendStatus').textContent,
+        match:document.querySelector('#matchConnection').textContent
+      })))),errors);
+      throw error;
+    }
     const ids=await Promise.all(team.map(p=>p.evaluate(()=>window.LeuraGame.getDiagnostics().matchID)));
     assert.equal(new Set(ids).size,1);
     for(const p of team)await checks(p,'stadium');

@@ -429,7 +429,47 @@ function drawSeasonTable(c,s,colors,skin) {
    }
  }
 }
+function neonSurface(c,s){
+ const f=s.field,middle=s.H/2,radius=(f.right-f.left)*.185;
+ c.fillStyle='#000';c.fillRect(0,0,s.W,s.H);
+ c.save();c.beginPath();c.rect(f.left,f.top,f.right-f.left,f.bottom-f.top);c.clip();
+ const ink=s.highContrast?'#727272':'#343434';
+ line(c,f.left,middle,f.right,middle,ink,8);
+ for(const y of [middle,f.top-30,f.bottom+30])disk(c,s.W/2,y,radius,null,ink,7);
+ c.restore();
+ // The inside of each bright rim coincides with the simulated wall.
+ c.save();c.lineCap='round';
+ for(const [x,end,y,tint] of [
+   [f.left-6,f.goalLeft,f.top-6,'#5aff38'],[f.right+6,f.goalRight,f.top-6,'#ff3538'],
+   [f.left-6,f.goalLeft,f.bottom+6,'#438cff'],[f.right+6,f.goalRight,f.bottom+6,'#ffe837']
+ ]){
+   const sign=y<middle?1:-1,start=x<f.width/2?1:-1;
+   for(const [width,tone] of [[34,alpha(tint,.10)],[25,alpha(tint,.30)],[18,tint],[10,'#ffffed']]){
+     line(c,x,middle-sign*13,x,y+sign*18,tone,width);
+     line(c,x+start*18,y,end-start*4,y,tone,width);
+   }
+ }
+ c.restore();
+ for(const o of f.obstacles||[])disk(c,o.x,o.y,o.r,'#131922','#c09aff',6);
+}
+const neonSprites=new Map();
+function neonDisc(c,p,r,tint,puck){
+ const limit=96,core=51;
+ let cached=neonSprites.get(tint);
+ function paint(ctx){
+  const halo=ctx.createRadialGradient(limit,limit,core*.65,limit,limit,limit);
+  halo.addColorStop(0,tint);halo.addColorStop(.31,alpha(tint,.60));halo.addColorStop(.62,alpha(tint,.16));halo.addColorStop(1,alpha(tint,0));
+  disk(ctx,limit,limit,limit,halo);disk(ctx,limit,limit,core,tint);
+  disk(ctx,limit,limit,core*.95,'#fffff5');
+  if(!puck)disk(ctx,limit,limit,core*.48,tint);
+ }
+ if(!cached){cached=sprite(2*limit,paint);if(cached)neonSprites.set(tint,cached);}
+ const scale=r/core,extent=limit*scale;
+ if(cached)c.drawImage(cached,p.x-extent,p.y-extent,extent*2,extent*2);
+ else{c.save();c.translate(p.x-extent,p.y-extent);c.scale(scale,scale);paint(c);c.restore();}
+}
 function tableSurface(c,s,colors) {
+ if(s.court==='neon'){neonSurface(c,s);return;}
  const finish=root.LeuraCourts?.finish(s.court);
  if(finish)drawSeasonTable(c,s,colors,finish);
  else (s.tableLight==='night'?drawSurface:daylightSurface)(c,s,colors);
@@ -462,6 +502,7 @@ function buildCache(c,s,state,colors){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
   const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
  }
+ if(s.court==='neon')return;
  if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle,HOME));state.spriteBuilds++;}
  if(!state.remoteSprite){state.remoteSprite=sprite(192,ctx=>drawMalletMaterial(ctx,REMOTE,REMOTE));state.spriteBuilds++;}
  const face=root.LeuraPucks?.find(s.puckId||root.LeuraPucks.starter), atlas=atlasForPucks();
@@ -568,15 +609,28 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.23.2',
+ version:'0.24.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
   const state=getState(c),now=Number.isFinite(s.now)?s.now:(root.performance?.now?.()||Date.now());
-  buildCache(c,s,state,colors);updateEffects(state,s,now);state.frames++;
+  buildCache(c,s,state,colors);if(s.court!=='neon')updateEffects(state,s,now);state.frames++;
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else tableSurface(c,s,colors);
+  if(s.court==='neon'){
+   const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
+   const home='#ff1523',away='#54ff00';
+   if(s.paddles?.length){
+    for(const p of s.paddles){
+     neonDisc(c,p,malletRadius,p.ally?home:away,false);
+     if(p.ally&&s.paddles.length>2)drawTeamLabel(c,p,s);
+    }
+   }else{neonDisc(c,s.remote,malletRadius,away,false);neonDisc(c,s.local,malletRadius,home,false);}
+   if(s.drill?.target)disk(c,s.drill.target.x,s.drill.target.y,64,null,'#bdff95',5);
+   if(s.phase!=='countdown')neonDisc(c,s.puck,puckRadius,'#ffda08',true);
+   c.restore();return;
+  }
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
   if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();

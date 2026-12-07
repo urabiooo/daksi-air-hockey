@@ -22,7 +22,7 @@
   const me=online()?.getProfile(),local=window.DaksiArena?.getPracticeEquipment?.();
   const id=practice?((me?.equipped?.surround!=='surround-club'&&me?.equipped?.surround)||local?.surround):me?.equipped?.surround;
   $('game').dataset.scene=['surround-pines','surround-auroralake','surround-gala'].includes(id)?id:'surround-club';
-  if(window.LeuraCourts)window.LeuraCourts.select(window.LeuraCourts.finishFor(id,current.background));
+  if(window.LeuraCourts)window.LeuraCourts.select(window.LeuraPreferences?.get().rinkStyle==='collection'?window.LeuraCourts.finishFor(id,current.background):'neon');
  }
  function select(options,value,handler){const e=mk('select');for(const [v,t] of options){const o=mk('option',t);o.value=v;e.append(o);}e.value=value;e.onchange=()=>handler(e.value);return e;}
  function input(value,handler,type='text',max){const i=mk('input');i.type=type;i.value=value;if(max!=null)i[type==='number'?'max':'maxLength']=max;i.oninput=()=>handler(type==='number'?i.valueAsNumber:i.value);return i;}

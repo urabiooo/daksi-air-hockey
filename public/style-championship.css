@@ -408,3 +408,66 @@ html[data-control=stick] #game.active #stickDock{display:block}
    width:min(calc((var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom))*var(--board-ratio)),calc(100vw - 300px));
  }
 }
+
+/* Match camera and controls for the four-colour arcade rink. */
+#rinkScore,.rink-pause-actions{display:none}
+.circuit #game[data-court=neon].active{
+ --available-w:calc(100vw - var(--match-left) - var(--match-right));
+ --available-h:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom));
+ --match-left:var(--arena-safe-left,0px);--match-right:var(--arena-safe-right,0px);
+ --match-top:var(--arena-safe-top,0px);--match-bottom:var(--arena-safe-bottom,0px);
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
+ padding:var(--match-top) var(--match-right) var(--match-bottom) var(--match-left);
+ background:#000;border:0;
+}
+.circuit #game[data-court=neon]::before,.circuit #game[data-court=neon]::after{content:none}
+.circuit #game[data-court=neon] #boardWrap{
+ width:min(var(--available-w),calc(var(--available-h) * var(--board-ratio)));
+ height:min(var(--available-h),calc(var(--available-w) / var(--board-ratio) * 1.18));
+ flex:none;border:0;border-radius:0;background:#000;box-shadow:none
+}
+.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #boardWrap{
+ width:min(var(--available-w),calc(var(--available-h) * var(--board-ratio) * 1.18));
+ height:min(var(--available-h),calc(var(--available-w) / var(--board-ratio)))
+}
+.circuit #game[data-court=neon] #gameCanvas{border:0;border-radius:0;box-shadow:none;background:#000}
+.circuit #game[data-court=neon] .game-hud,.circuit #game[data-court=neon] #matchTools,
+.circuit #game[data-court=neon] #matchConnection[data-state=online]{display:none}
+.circuit #game[data-court=neon] #matchConnection:not([data-state=online]){
+ position:absolute;top:var(--match-top);left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:86%;background:#121924;color:#fff;
+}
+.circuit #game[data-court=neon] #rinkScore{
+ position:absolute;z-index:4;right:5.5%;top:50%;transform:translateY(-50%);
+ height:25%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+ pointer-events:none;color:white;font:900 clamp(25px,7.5vw,42px)/1 system-ui,sans-serif;text-shadow:0 0 4px #9df2ff,0 0 10px #238eea;
+}
+#rinkScore span{transform:rotate(90deg);font-variant-numeric:tabular-nums}
+#rinkMenu{position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;background:transparent}
+#rinkMenu::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#061323;border:3px solid #edffff;box-shadow:0 0 4px #a0e8ff,0 0 9px #2088f3}
+#rinkMenu i{position:relative;height:13px;width:3px;border-radius:3px;background:#edffff}
+.circuit #game[data-court=neon].tools-open #matchTools{
+ display:grid;grid-template-columns:1fr;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
+ width:min(240px,84vw);height:auto;padding:12px;gap:6px;border:1px solid #496273;border-radius:12px;background:#0d1822;
+}
+.circuit #game[data-court=neon] #matchTools button:not([hidden]){display:block;min-height:44px}
+.circuit #game[data-court=neon] .rink-pause-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.circuit #game[data-court=neon] .rink-pause-actions button{min-height:44px;flex:1}
+.circuit #game[data-court=neon] #goalCallout{top:73%;background:none;border:0;box-shadow:none;color:#fff;font:bold clamp(28px,8vw,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 4px #b7ffff,0 0 12px #26cfff;pointer-events:none}
+.circuit #game[data-court=neon] #goalCallout[data-scorer=remote]{top:27%;rotate:180deg;transform-origin:center}
+.circuit #game[data-court=neon] #perfReadout{position:absolute;bottom:var(--match-bottom);left:3%;z-index:4;pointer-events:none}
+
+.circuit #game[data-court=neon][data-board-rotation="180"] #rinkScore{flex-direction:column-reverse}
+.circuit #game[data-court=neon][data-board-rotation="180"] #goalCallout[data-scorer=local]{top:27%;rotate:180deg}
+.circuit #game[data-court=neon][data-board-rotation="180"] #goalCallout[data-scorer=remote]{top:73%;rotate:0deg}
+.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore{
+  left:50%;right:auto;top:auto;bottom:4%;height:auto;width:26%;min-width:120px;transform:translateX(-50%);flex-direction:row-reverse
+}
+.circuit #game[data-court=neon][data-board-rotation="270"] #rinkScore{flex-direction:row}
+.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore span{transform:none}
+.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #goalCallout{top:35%;rotate:0deg}
+.circuit #game[data-court=neon].tools-open .game-hud{
+ display:grid;position:absolute;z-index:12;top:auto;bottom:calc(50% + min(122px,28dvh));left:50%;
+ transform:translateX(-50%);width:min(340px,90vw);height:auto;min-height:48px;padding:6px;grid-template: auto / 1fr auto 1fr;
+}
+.circuit #game[data-court=neon].tools-open .game-hud > *{grid-row:auto;grid-column:auto}
+.circuit #game[data-court=neon].tools-open .game-hud #matchMenuToggle{display:none}

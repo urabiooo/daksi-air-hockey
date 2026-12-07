@@ -14,7 +14,7 @@
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 1960, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 1320, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.985, malletRestitution: 0.63, fixedDt: 1 / 120
 });
@@ -142,7 +142,7 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
     // starts with zero slope so passes and glancing hits remain controllable.
     const hardStroke = Math.max(0, stroke - 1150);
     const launch = 1.35 * stroke / (1 + stroke / 1500)
-      + 1.15 * hardStroke * hardStroke / (hardStroke + 360);
+      + 1.95 * hardStroke * hardStroke / (hardStroke + 360);
     const impulse = Math.min(0, (1 + restitution) * (puck.vx*nx + puck.vy*ny - Math.min(0,faceSpeed)) - launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
@@ -247,7 +247,11 @@ function goal(m, side, events) {
   if (m.score[side] >= m.goalLimit) return finish(m, 'goals', events);
   m.phase = 'countdown'; m.countdownTicks = C.tickRate;
   m.serveSide = side === 'blue' ? 'red' : 'blue';
-  m.serveNeeded = true; m.puck = { x: board(m).width/2, y: board(m).height/2, vx: 0, vy: 0 };
+  // Restart in the conceding half. The first mallet contact puts the puck in play.
+  const field=board(m);
+  m.serveNeeded=false;
+  m.puck={x:field.width/2,y:field.height/2+(side==='blue'?-1:1)*(field.bottom-field.top)*.11,vx:0,vy:0};
+  m.slowTicks=0;m.horizontalTicks=0;
   resetMallets(m);
 }
 
@@ -260,7 +264,11 @@ function simulateTick(m, events) {
       if (m.elapsed + 1e-9 >= m.duration) { finish(m, 'timeout', events); return; }
     }
     for (let j = 0; j < C.substeps; j++) { movePlayers(m,subDt); }
-    if (--m.countdownTicks <= 0) { m.phase = 'playing'; if (m.serveNeeded) serve(m); }
+    if (--m.countdownTicks <= 0) {
+      m.phase = 'playing';
+      if (m.serveNeeded) serve(m);
+      else resolvePin(m,m.puck);
+    }
     return;
   }
   if (m.phase !== 'playing') return;

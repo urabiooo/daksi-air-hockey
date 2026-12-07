@@ -44,9 +44,9 @@
     return entry;
   }
   function select(name) {
-    active = mounts[name] ? name : 'club';
+    active = name === 'neon' || mounts[name] ? name : 'club';
     game.dataset.court = active;
-    stage.hidden = active === 'club';
+    stage.hidden = !mounts[active];
     lastPaint = '';
     if (!stage.hidden) {
       stage.dataset.artState = 'loading';

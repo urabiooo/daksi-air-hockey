@@ -50,6 +50,28 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       powers.push(Math.round(sign*m.puck.vy));
     }
     assert(powers[1]>powers[0]+120 && powers[2]>powers[1]+100,JSON.stringify(powers));
-    console.log(JSON.stringify({swipeMilliseconds:[1000,310,105],serverPuckSpeeds:powers,canvasWidth:rect.width,puckDiameter:rect.width*2*require('../public/js/physics').constants.puckRadius/m.board.width}));
+    await page.locator('#rinkMenu').tap();
+    await page.locator('#matchTools').waitFor();
+    assert.equal(await page.evaluate(()=>LeuraGame.phase),'playing');
+    await page.locator('#rinkMenu').tap();
+    // Stage a shot just across the line on the isolated server, then let the real
+    // physics, score snapshots, restart countdown and result messages run.
+    for(let goal=1;goal<=5;goal++){
+      await page.waitForFunction(()=>LeuraGame.phase==='playing');
+      const actual=m.score[side];if(actual>=goal)continue;
+      const y=side==='blue'?m.board.top-42:m.board.bottom+42;
+      Object.assign(m.puck,{x:m.board.width/2,y,vx:0,vy:sign*1500});m.serveNeeded=false;
+      if(goal<5){
+        await page.waitForFunction(g=>Number(document.querySelector('#rinkHome').textContent)===g,goal);
+        await pages[1].waitForFunction(g=>Number(document.querySelector('#rinkAway').textContent)===g,goal);
+        await page.locator('#goalCallout.show').waitFor();
+        assert.equal(await page.locator('#goalCallout').innerText(),'GOAL!');
+      }
+    }
+    await page.locator('#resultModal.show').waitFor();
+    assert.equal(await page.locator('#finalBlue').innerText(),'5');
+    await pages[1].locator('#resultModal.show').waitFor();
+    assert.equal(await pages[1].locator('#finalRed').innerText(),'5');
+    console.log(JSON.stringify({verifiedFinalScore:5,swipeMilliseconds:[1000,310,105],serverPuckSpeeds:powers,canvasWidth:rect.width,puckDiameter:rect.width*2*require('../public/js/physics').constants.puckRadius/m.board.width}));
   }finally{await browser?.close();await app.close();}
 })().catch(err=>{console.error(err);process.exitCode=1;});
