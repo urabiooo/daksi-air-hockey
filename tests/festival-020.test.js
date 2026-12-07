@@ -42,7 +42,7 @@ for(const engine of ['sqlite','postgres'])test(engine+' old account preserves ba
     assert.equal(a.id,replay.id);assert.notEqual(a.id,b.id);
     const result=await store.user(id);
     assert.equal(result.equipped.puck,'puck-fox');assert.equal(result.equipped.surround,'surround-gala');
-    assert.equal(result.rating,1278);assert.equal(result.balance,390);
+    assert.equal(result.rating,1278);assert.equal(result.balance,650);
   }finally{await store.close();}
 });
 test('Packet gap uses the same collision kernel and authoritative score while local input is revised',()=>{

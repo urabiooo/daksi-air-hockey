@@ -9,7 +9,9 @@ async function open(dir){return createPostgresStore({pool:poolFor(new PGlite(dir
 test('PostgreSQL wallet, concurrent receipts, rollback, gifts and restart persistence',async()=>{
  const dir=mkdtempSync(path.join(tmpdir(),'leura-pg-'));let s;try{
  s=await open(dir);await Promise.all(Array.from({length:4},()=>s.createUser({id:'a',telegramId:'101',name:'A'})));await s.createUser({id:'b',telegramId:'102',name:'B'});
- const copies=await Promise.all(Array.from({length:8},()=>s.purchase('a','paddle-volt','same_purchase')));assert.equal(copies.filter(x=>!x.duplicate_request).length,1);assert.equal((await s.user('a')).balance,200);
+const season=require('../server/season-control');
+ await season.save(s,'fixture',{...season.fresh(),freeCosmetics:false},require('../server/store').CATALOG,require('../server/store').BOXES);
+  const copies=await Promise.all(Array.from({length:8},()=>s.purchase('a','paddle-volt','same_purchase')));assert.equal(copies.filter(x=>!x.duplicate_request).length,1);assert.equal((await s.user('a')).balance,200);
  await assert.rejects(s.purchase('a','arena-frost','same_purchase'),e=>e.status===409);
  await s.equip('a','paddle-volt','equip_once');await s.gift('a','b','paddle-volt','gift_once');assert.equal((await s.user('b')).owned.filter(x=>x==='paddle-volt').length,1);
  await assert.rejects(s.tx(async()=>{await s.db.prepare('UPDATE users SET balance=0 WHERE id=?').run('a');throw Error('rollback');}));assert.equal((await s.user('a')).balance,200);

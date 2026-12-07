@@ -42,7 +42,7 @@ test('AFK is exactly ten seconds of active simulation; identical targets and aut
 test('Bots scale with rank, obey the same half and speed, and run deterministically at different frame rates',()=>{
  const low=AI.profile('x','red',0),high=AI.profile('x','red',40000);assert(high.ai.speed>low.ai.speed);assert(high.ai.reactionTicks<low.ai.reactionTicks);assert(high.ai.error<low.ai.error);assert(high.ai.speed<P.constants.malletMaxSpeed);
  function run(hz){const m=P.createMatch({mode:'ricochet_duo',seed:48,countdown:0,unlimited:true,noGoalLimit:true}),bots=Object.fromEntries(M.slots(4).map((slot,i)=>[slot,AI.profile('x',slot,i*100)])),think=AI.controller(bots);
-  for(let i=0;i<hz*25;i++){P.step(m,1/hz,think);for(const key of P.keys(m)){assert(Number.isFinite(m[key].x));assert(m[key].x>=m.board.left+74-1e-6);assert(m[key].x<=m.board.right-74+1e-6);assert(M.team(key)==='blue'?m[key].y>=m.board.height/2+74-1e-6:m[key].y<=m.board.height/2-74+1e-6);}assert(Math.hypot(m.puck.vx,m.puck.vy)<=1900.0001);}
+  for(let i=0;i<hz*25;i++){P.step(m,1/hz,think);for(const key of P.keys(m)){assert(Number.isFinite(m[key].x));assert(m[key].x>=m.board.left+P.constants.malletRadius-1e-6);assert(m[key].x<=m.board.right-P.constants.malletRadius+1e-6);assert(M.team(key)==='blue'?m[key].y>=m.board.height/2+P.constants.malletRadius-1e-6:m[key].y<=m.board.height/2-P.constants.malletRadius+1e-6);}assert(Math.hypot(m.puck.vx,m.puck.vy)<=P.constants.puckMaxSpeed+1e-4);}
   return P.snapshot(m);
  }
  const baseline=run(30);for(const hz of [60,120,144])assert.deepEqual(run(hz),baseline);

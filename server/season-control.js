@@ -2,7 +2,7 @@
 const KEY='season.config.1';
 const backgrounds=['winter','aurora','gala','club'];
 const routes=['cases','shop','collection','rating','friend','training','settings'];
-const fresh=()=>({revision:0,title:'Полярная ночь',background:'winter',shop:true,cases:true,friends:true,hiddenItems:[],hiddenBoxes:[],prices:{},weights:{},buttons:[],customBoxes:[]});
+const fresh=()=>({revision:0,title:'Полярная ночь',background:'winter',freeCosmetics:true,shop:true,cases:true,friends:true,hiddenItems:[],hiddenBoxes:[],prices:{},weights:{},buttons:[],customBoxes:[]});
 function reject(message,status=400){throw Object.assign(new Error(message),{status,code:'season_config'});}
 function parse(row){return row?{...fresh(),...JSON.parse(row.value)}:fresh();}
 function read(db){return db.prepare('SELECT value FROM meta WHERE key=?').get(KEY);}
@@ -15,6 +15,8 @@ function clean(d,items,boxes){
  const n={...fresh(),revision:d.revision,title:text(d.title,36)};
  if(!backgrounds.includes(d.background))reject('Выбери фон из сезонной коллекции.');n.background=d.background;
  for(const k of ['shop','cases','friends']){if(typeof d[k]!=='boolean')reject('Проверь переключатели разделов.');n[k]=d[k];}
+ if(d.freeCosmetics!==undefined&&typeof d.freeCosmetics!=='boolean')reject('Проверь режим бесплатной косметики.');
+ n.freeCosmetics=d.freeCosmetics??true;
  const customs=d.customBoxes??[];if(!Array.isArray(customs)||customs.length>8)reject('Допускается до восьми авторских кейсов.');
  n.customBoxes=customs.map(b=>{if(!obj(b)||typeof b.id!=='string'||!/^custom-[a-z0-9]{8,16}$/.test(b.id)||bids.includes(b.id)||!baseIds.includes(b.model))reject('Проверь код и оформление авторского кейса.');
   bids.push(b.id);return {id:b.id,name:text(b.name,30),model:b.model};});
@@ -30,7 +32,7 @@ function clean(d,items,boxes){
  n.buttons=d.buttons.map(b=>{if(!b||!routes.includes(b.route))reject('Выбери действие кнопки.');return {label:text(b.label,26),route:b.route};});
  return n;
 }
-function itemOffer(item,c){return {...item,price:c.prices[item.id]??item.price,for_sale:c.shop&&!c.hiddenItems.includes(item.id)};}
+function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:c.shop&&!c.hiddenItems.includes(item.id)};}
 function boxOffer(box,c){if(!c.cases||c.hiddenBoxes.includes(box.id))return null;const weights=c.weights[box.id];if(!weights)return box;const total=weights.reduce((v,r)=>v+r.weight,0);return {...box,rewards:weights.map(r=>({item_id:r.item_id,probability:r.weight/total}))};}
 function baseBoxes(boxes,c){return [...boxes,...c.customBoxes.map(b=>({...boxes.find(x=>x.id===b.model),...b,free:true,price:0,stars:0}))];}
 function findBox(id,boxes,c){const b=baseBoxes(boxes,c).find(x=>x.id===id);return b&&boxOffer(b,c);}

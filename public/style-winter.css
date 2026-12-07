@@ -67,7 +67,7 @@ html[data-theme=black] .circuit .circuit-icon,html[data-theme=black] .circuit .d
 [data-scene=surround-auroralake]{--scene:url('assets/winter/auroralake.webp')!important}
 [data-scene=surround-gala]{--scene:url('assets/winter/gala.webp')!important}
 .circuit .scene-preview {background-image:var(--scene),linear-gradient(125deg,#233238,#41585e)!important;background-size:cover!important;background-position:center!important}
-.circuit #game[data-scene]:not([data-scene=surround-club]) {background:linear-gradient(180deg,#050c1352,#080d1055),var(--scene) center/cover}
+.circuit #game[data-scene]:not([data-scene=surround-club]) {background:linear-gradient(180deg,#050c1352,#080d1055),var(--court-floor,linear-gradient(140deg,#182530,#090e18)) center/cover}
 .circuit #game[data-scene]:not([data-scene=surround-club]) .game-hud,.circuit #game[data-scene]:not([data-scene=surround-club]) .game-toolbar {background-color:#131c20eb}
 .circuit #displayGear {min-height:114px;margin:12px 0;display:flex;align-items:end;border-radius:10px;background:linear-gradient(0deg,#071217e3,transparent),var(--scene) center/cover;padding:14px;color:#fcf3d6}
 #displayGear[hidden],.circuit [hidden]:is(.club-shortcut,.season-editor,.room-tools,#rewardAgain,#seasonFields,#friendRoom,#friendEntry){display:none!important}

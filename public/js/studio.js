@@ -6,9 +6,9 @@
 
   function itemArt(item) {
     const glass=root.LeuraGlass?.find(item.id);
-    if(glass){
-      const index=Number(glass.glass)-1;
-      return '<div aria-hidden="true" class="item-art glass-card" style="--gx:'+(index%7*100/6)+'%;--gy:'+(Math.floor(index/7)*20)+'%">'+(glass.motion?'<span>◆ В движении</span>':'')+'</div>';
+    if(glass||item.type==='arena'){
+      const src=root.LeuraGlassMotion.poster(item.id);
+      return '<div aria-hidden="true" class="item-art glass-card"><img src="'+src+'" alt=""></div>';
     }
     if(item.type==='puck') {
       const face=window.LeuraPucks.find(item.id)?.face ?? 1;

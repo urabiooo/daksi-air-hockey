@@ -28,7 +28,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
     await Promise.all(pages.map(p=>p.waitForFunction(()=>window.LeuraGame?.phase==='playing')));
     if(process.env.GLASS_LOADOUTS)for(const p of pages)await p.waitForFunction(()=>{
       const selected=LeuraGlassMotion.select(LeuraOnline.getStyle().arenaId);
-      return selected.art.naturalWidth>0 && selected.time>0;
+      return selected.time>0;
     });
     if(process.env.COBALT_SCREEN)await pages[0].screenshot({path:process.env.COBALT_SCREEN});
     const ids=await Promise.all(pages.map(p=>p.evaluate(()=>LeuraGame.getDiagnostics().matchID)));

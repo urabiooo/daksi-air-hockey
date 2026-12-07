@@ -124,6 +124,7 @@
     return {version:VERSION,balance:raw.balance,inventory,equipped,stats:{...raw.stats,level:Math.floor(raw.stats.xp/300)+1},history,receipts:raw.receipts.slice(),day:raw.day,rewardedToday:raw.rewardedToday};
   }
   function create(storage, options={}) {
+    const offer=item=>options.freeCosmetics?{...item,price:0}:item;
     const now=options.now || Date.now;
     let state=initial(), persistence=true, recovery=false;
     function load() {
@@ -151,7 +152,7 @@
       return clone({...state,persistence,recovery,localOnly:true,currency:'Тренировочные фишки',dailyLimit:DAILY_LIMIT});
     }
     function purchase(id) {
-      const item=byID.get(id);
+      const base=byID.get(id),item=base&&offer(base);
       if (!item) return fail('UNKNOWN_ITEM','Предмет не найден.');
       load();
       if (state.inventory.includes(id)) return fail('ALREADY_OWNED','Этот предмет уже в твоей коллекции.');
@@ -160,7 +161,7 @@
       return {ok:true,item:clone(item),spent:item.price,balance:state.balance,persistence};
     }
     function equip(id) {
-      const item=byID.get(id);
+      const base=byID.get(id),item=base&&offer(base);
       if (!item) return fail('UNKNOWN_ITEM','Предмет не найден.');
       load();
       if (!state.inventory.includes(id)) return fail('NOT_OWNED','Сначала добавь предмет в свою коллекцию.');
@@ -193,7 +194,7 @@
       state=parsed;recovery=false;persistence=true;save();return {ok:true,persistence};
     }
     function exportProgress(){return {kind:'leura-practice',exportedAt:now(),data:clone(state)};}
-    return {getState,purchase,equip,recordMatch,getCatalog,importProgress,exportProgress};
+    return {getState,purchase,equip,recordMatch,getCatalog:()=>getCatalog().map(offer),importProgress,exportProgress};
   }
   return {VERSION,STORAGE_KEY,DAILY_LIMIT,create,getCatalog};
 });

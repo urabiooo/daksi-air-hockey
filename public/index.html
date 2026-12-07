@@ -49,7 +49,7 @@
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.26.1</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.27.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -186,59 +186,9 @@
   </section>
   <section class="screen game-screen" id="game">
     <canvas id="courtBackdrop" aria-hidden="true" hidden></canvas>
-    <template id="glassArt">
-<img data-glass="01" src="assets/glass/01.webp" alt="">
-<img data-glass="02" src="assets/glass/02.webp" alt="">
-<img data-glass="03" src="assets/glass/03.webp" alt="">
-<img data-glass="04" src="assets/glass/04.webp" alt="">
-<img data-glass="05" src="assets/glass/05.webp" alt="">
-<img data-glass="06" src="assets/glass/06.webp" alt="">
-<img data-glass="07" src="assets/glass/07.webp" alt="">
-<img data-glass="08" src="assets/glass/08.webp" alt="">
-<img data-glass="09" src="assets/glass/09.webp" alt="">
-<img data-glass="10" src="assets/glass/10.webp" alt="">
-<img data-glass="11" src="assets/glass/11.webp" alt="">
-<img data-glass="12" src="assets/glass/12.webp" alt="">
-<img data-glass="13" src="assets/glass/13.webp" alt="">
-<img data-glass="14" src="assets/glass/14.webp" alt="">
-<img data-glass="15" src="assets/glass/15.webp" alt="">
-<img data-glass="16" src="assets/glass/16.webp" alt="">
-<img data-glass="17" src="assets/glass/17.webp" alt="">
-<img data-glass="18" src="assets/glass/18.webp" alt="">
-<img data-glass="19" src="assets/glass/19.webp" alt="">
-<img data-glass="20" src="assets/glass/20.webp" alt="">
-<img data-glass="21" src="assets/glass/21.webp" alt="">
-<img data-glass="22" src="assets/glass/22.webp" alt="">
-<img data-glass="23" src="assets/glass/23.webp" alt="">
-<img data-glass="24" src="assets/glass/24.webp" alt="">
-<img data-glass="25" src="assets/glass/25.webp" alt="">
-<img data-glass="26" src="assets/glass/26.webp" alt="">
-<img data-glass="27" src="assets/glass/27.webp" alt="">
-<img data-glass="28" src="assets/glass/28.webp" alt="">
-<img data-glass="29" src="assets/glass/29.webp" alt="">
-<img data-glass="30" src="assets/glass/30.webp" alt="">
-<img data-glass="31" src="assets/glass/31.webp" alt="">
-<img data-glass="32" src="assets/glass/32.webp" alt="">
-<img data-glass="33" src="assets/glass/33.webp" alt="">
-<img data-glass="34" src="assets/glass/34.webp" alt="">
-<img data-glass="35" src="assets/glass/35.webp" alt="">
-<img data-glass="36" src="assets/glass/36.webp" alt="">
-<img data-glass="37" src="assets/glass/37.webp" alt="">
-<img data-glass="38" src="assets/glass/38.webp" alt="">
-<img data-glass="39" src="assets/glass/39.webp" alt="">
-<img data-glass="40" src="assets/glass/40.webp" alt="">
-<img data-glass="41" src="assets/glass/41.webp" alt="">
-<img data-glass="42" src="assets/glass/42.webp" alt="">
-<img data-glass="chibi" src="assets/glass/chibi.webp" alt="">
-<img data-glass="lumi" src="assets/glass/lumi.webp" alt="">
-</template>
+    
 <template id="courtArt">
       <img data-puck-sheet src="assets/festival/faces.webp" alt="">
-      <img data-cabinet="solstice" src="assets/championship/midnight.webp" alt="">
-      <img data-cabinet="solstice-tall" src="assets/championship/midnight-tall.webp" alt="">
-      <img data-cabinet="pines" src="assets/courts/pines.webp" alt="">
-      <img data-cabinet="aurora" src="assets/courts/aurora.webp" alt="">
-      <img data-cabinet="gala" src="assets/courts/gala.webp" alt="">
     </template>
     <header class="game-hud"><button type="button" id="matchMenuToggle" aria-expanded="false" aria-controls="matchTools" aria-label="Меню матча">☰</button><div class="hud-side local"><b id="hudLocalName">ТЫ</b><small id="hudLocalDr">ТВОЯ БИТА</small></div><div class="score-stack"><div class="score"><span id="scoreBlue">0</span><i>:</i><span id="scoreRed">0</span></div><small><span id="matchTimer">—</span> · <span id="matchFormat">ДО 5 ГОЛОВ</span></small><em id="gameModeLabel">ТРЕНИРОВКА</em></div><div class="hud-side remote"><b id="opponentName">DAKSI AI</b><small id="hudOpponentKind">БОТ</small></div></header>
     <div class="board-wrap" id="boardWrap"><div id="rinkScore" aria-label="Счёт матча"><span id="rinkAway">0</span><button id="rinkMenu" type="button" aria-label="Пауза и меню матча" aria-controls="matchTools"><i></i><i></i></button><span id="rinkHome">0</span></div><div id="activityWarning" class="activity-warning" hidden role="status" aria-live="polite"></div><canvas id="gameCanvas" width="1000" height="1600" aria-label="Игровое поле. Управляйте битой в нижней половине мышью или пальцем."></canvas><div id="stickDock" aria-label="Джойстик управления битой"><div id="stickPad"><i></i></div></div><div class="countdown" id="countdown">ГОТОВ?</div><div class="match-intro" id="matchIntro" hidden aria-label="Представление игроков"><span class="intro-brand">LEURA</span><div id="matchIntroCards" class="versus-cards"></div><span class="intro-mode" id="introMode"></span></div><div class="goal-callout" id="goalCallout">ГОЛ!</div><div class="matchmaking-overlay show" id="matchmakingOverlay"><div class="matchmaking-card"><b id="matchmakingStatus">НАЧИНАЕМ МАТЧ</b><strong id="searchTimer">0.0 s</strong><small id="matchmakingHint">Матч против бота</small></div></div><div class="browser-pause" id="browserPause" hidden><div class="pause-card"><h2>ПАУЗА</h2><p>Матч продолжится, когда ты будешь готов.</p><button id="resumeBtn">ПРОДОЛЖИТЬ →</button><div class="rink-pause-actions"><button type="button" data-action="settings">Настройки</button><button id="rinkExit" type="button">В меню</button></div></div></div></div>
@@ -259,7 +209,7 @@
 <label>Чувствительность <output id="sensitivityValue">1.00×</output><input id="sensitivity" type="range" min="0.5" max="2" step="0.05" value="1"></label>
 <label class="setting-row touch-setting"><span><b>Бита выше пальца</b><small>Оставляет шайбу в поле зрения</small></span><select id="touchLift" aria-label="Расстояние биты над пальцем"><option value="0">Под пальцем</option><option value="24">24 px</option><option value="42" selected>42 px</option><option value="60">60 px</option></select></label>
 <label>Положение поля<select id="boardRotation"><option value="0">Твои ворота снизу · 0°</option><option value="90">Твои ворота слева · 90°</option><option value="180">Твои ворота сверху · 180°</option><option value="270">Твои ворота справа · 270°</option></select></label>
-<label>Сложность тренировки<select id="aiLevel"><option value="easy">Легко</option><option value="normal">Нормально</option><option value="hard">Сложно</option></select></label>
+<label>Сложность тренировки<select id="aiLevel"><option value="easy">Легко</option><option value="normal">Нормально</option><option value="club">Клубный · выше среднего</option><option value="hard">Сложно</option></select></label>
 <small>Для перемещения веди пальцем с удобной точки. В прямом режиме бита следует за указателем. При повороте поля счёт и меню остаются прямо.</small>
 </div></details>
 <details class="settings-group"><summary>Графика и эффекты</summary>

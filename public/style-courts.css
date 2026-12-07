@@ -18,19 +18,19 @@
 }
 #courtBackdrop[hidden] { display: none }
 #game[data-court="solstice"], #game[data-court="pines"] {
-  --court-floor: url('assets/courts/lodge-floor.webp');
+  --court-floor: repeating-linear-gradient(125deg,#233334 0 2px,#10171f 3px 26px);
   --court-base: #281f1b;
   --court-metal: #bca577;
   --court-panel: #172520;
 }
 #game[data-court="aurora"] {
-  --court-floor: url('assets/courts/ice-floor.webp');
+  --court-floor: repeating-linear-gradient(125deg,#153146 0 2px,#10171f 3px 26px);
   --court-base: #081b29;
   --court-metal: #8db7c7;
   --court-panel: #142630;
 }
 #game[data-court="gala"] {
-  --court-floor: url('assets/courts/parquet.webp');
+  --court-floor: repeating-linear-gradient(125deg,#332633 0 2px,#10171f 3px 26px);
   --court-base: #271c20;
   --court-metal: #c3a36b;
   --court-panel: #2b2027;

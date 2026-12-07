@@ -916,7 +916,7 @@ function createApp(options = {}) {
         }
         const id=randomUUID(),bots={};
         const average=Math.round(group.reduce((n,s)=>n+profiles.get(s.id).rating,0)/group.length);
-        while(group.length<size){const key=Modes.slots(size)[group.length],bot=MatchBots.profile(id,key,average);profiles.set(bot.id,bot);group.push({id:bot.id,isBot:true});}
+        while(group.length<size){const key=Modes.slots(size)[group.length],bot=MatchBots.profile(id,key,average,rule.ranked);profiles.set(bot.id,bot);group.push({id:bot.id,isBot:true});}
         // For four independent queued players, strongest + weakest face the middle pair.
         if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));

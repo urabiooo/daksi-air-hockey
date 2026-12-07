@@ -51,8 +51,8 @@
     const number = String(index+1).padStart(2,'0');
     const free = ['01','37','39'].includes(number);
     return {id:'arena-glass-'+number, type:'arena', name, collection, rarity:rarity[tier],
-      price:free?0:prices[tier], color:colors[tier], glass:number, motion,
-      description: motion ? 'Живой фон под стеклом. Персонаж реагирует на гол.' : 'Иллюстрация под стеклом из серии «'+collection+'».'};
+      price:free?0:prices[tier], color:colors[tier], glass:number, motion:motion||"kinetic",
+      description: 'Анимированная арена из серии «'+collection+'».'};
   });
   const byID = new Map(items.map(item=>[item.id,item]));
   const api = {items, find:id=>byID.get(id)};

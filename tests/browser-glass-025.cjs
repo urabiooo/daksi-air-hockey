@@ -26,7 +26,7 @@ const {createApp}=require('../server');
       assert.equal(await p.evaluate(()=>DaksiArena.getStyle().arenaId),'arena-glass-'+skin);
     }
     await p.reload();await p.locator('#botMatchBtn').click();
-    await p.waitForFunction(()=>LeuraGame.phase==='playing' && LeuraGlassMotion.select(DaksiArena.getStyle().arenaId).art.naturalWidth>0);
+    await p.waitForFunction(()=>LeuraGame.phase==='playing' && LeuraGlassMotion.select(DaksiArena.getStyle().arenaId).time>0);
     if(process.env.GLASS_SCREEN)await p.screenshot({path:process.env.GLASS_SCREEN});
     await p.locator('#rinkMenu').click();await p.locator('#resumeBtn').click();
     await p.close();

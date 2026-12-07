@@ -40,9 +40,9 @@
  function renderEditor(){
   const area=$('seasonFields');area.replaceChildren();shown(area,true);const top=mk('div',undefined,'editor-main');
   top.append(field('Название сезона',input(draft.title,v=>draft.title=v,'text',36)),field('Фон лобби',select(Object.entries(backgrounds),draft.background,v=>draft.background=v)));
-  const gates=group('Доступ к разделам');for(const [k,l] of [['shop','Покупки за лэйры'],['cases','Открытие кейсов'],['friends','Создание комнат']])gates.append(toggle(l,draft[k],v=>draft[k]=v));
+  const gates=group('Доступ к разделам');for(const [k,l] of [['freeCosmetics','Бесплатная косметика для теста'],['shop','Покупки за лэйры'],['cases','Открытие кейсов'],['friends','Создание комнат']])gates.append(toggle(l,draft[k],v=>draft[k]=v));
   const shop=group('Витрина и цены'),items=catalogue.items.map(i=>[i.id,i.name]);const search=input('',v=>{for(const row of shop.querySelectorAll('[data-search]'))row.hidden=!row.dataset.search.includes(v.toLocaleLowerCase('ru'));},'search');shop.append(field('Найти косметику',search));
-  for(const i of catalogue.items){const row=mk('div',undefined,'editor-item');row.dataset.search=i.name.toLocaleLowerCase('ru');row.append(toggle(i.name,!draft.hiddenItems.includes(i.id),v=>draft.hiddenItems=mark(draft.hiddenItems,i.id,v)),field('Лэйры',input(draft.prices[i.id]??i.price,v=>draft.prices[i.id]=v,'number',100000)));shop.append(row);}
+  for(const i of catalogue.items){const row=mk('div',undefined,'editor-item');row.dataset.search=i.name.toLocaleLowerCase('ru');row.append(toggle(i.name,!draft.hiddenItems.includes(i.id),v=>draft.hiddenItems=mark(draft.hiddenItems,i.id,v)),field('Лэйры',input(draft.prices[i.id]??i.regular_price??i.price,v=>draft.prices[i.id]=v,'number',100000)));shop.append(row);}
   const cases=group('Кейсы, состав и шансы'),section=mk('div');let bid=catalogue.boxes.find(b=>b.id==='winter')?.id||catalogue.boxes[0].id;
   const allBoxes=()=>[...catalogue.boxes,...draft.customBoxes.map(b=>({...catalogue.boxes.find(x=>x.id===b.model),...b}))];
   const picker=select(allBoxes().map(b=>[b.id,b.name]),bid,v=>{bid=v;choices();});

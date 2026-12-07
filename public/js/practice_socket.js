@@ -78,6 +78,7 @@
     function startFrame(seed, level = 'normal') {
       generation++;drill=['drill-accuracy','drill-banks','drill-defense','drill-power','drill-receive'].includes(level)?{kind:level.slice(6),label:({'drill-accuracy':'Точность: попади в мишень','drill-banks':'Отскоки: через борт в мишень','drill-defense':'Защита: отбей шайбу вверх','drill-power':'Ударь по шайбе с размаха'})[level],hits:0,attempts:0}:null; result = null;
       const ai = level === 'easy' ? {reactionTicks:47, speed:390, error:137, skill:.1}
+        : level === 'club' ? tactics.club
         : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
         : {reactionTicks:22, speed:825, error:56, skill:.6};
       moveBot = tactics.controller(physics, 'red', ai, Number(seed) >>> 0);

@@ -4,7 +4,7 @@
 'use strict';
 await window.LeuraTelegramReady;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-let storage;try{storage=localStorage}catch{}const economy=window.DaksiArenaEconomy.create(storage),bridge=window.DaksiArenaTelegram.init(window);
+let storage;try{storage=localStorage}catch{}const economy=window.DaksiArenaEconomy.create(storage,{freeCosmetics:true}),bridge=window.DaksiArenaTelegram.init(window);
 let shopRequest=0,localStyle={},paidStyle=null,filter='all',view='lobby',audio=null,toastTimer,restoreFocus=null;
 let settings={sound:true,haptic:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,touchLift:42};
 try{const old=JSON.parse(storage?.getItem('leura.settings')||'null');for(const k of ['sound','haptic','motion'])if(typeof old?.[k]==='boolean')settings[k]=old[k];if([0,24,42,60].includes(old?.touchLift))settings.touchLift=old.touchLift}catch{}
@@ -24,7 +24,7 @@ function impactSound(intensity){const now=performance.now();if(now-lastImpactSou
 function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
 const itemArt = window.LeuraStudio.itemArt;
-function card(item,state){const owned=state.inventory.includes(item.id),equipped=state.equipped[item.type]===item.id;return `<article data-gear-type="${item.type}" data-rarity="${item.rarity}" class="shop-card ${equipped?'is-equipped':''}" style="--item-color:${item.color}">${itemArt(item)}<div class="item-meta"><span class="item-type">${types[item.type]}</span><span class="item-rarity">${item.rarity}</span></div><h3 class="item-name">${item.name}</h3><p class="item-description">${item.description}</p><div class="item-bottom"><span class="item-price">${owned?'В коллекции':'◈ '+number(item.price)}</span><button class="item-buy" data-item="${item.id}" ${equipped?'disabled':''}>${equipped?'Надето ✓':owned?'Надеть':item.price===0?'Забрать':'Купить ↗'}</button></div></article>`}
+function card(item,state){const owned=state.inventory.includes(item.id),equipped=state.equipped[item.type]===item.id;return `<article data-gear-type="${item.type}" data-rarity="${item.rarity}" class="shop-card ${equipped?'is-equipped':''}" style="--item-color:${item.color}">${itemArt(item)}<div class="item-meta"><span class="item-type">${types[item.type]}</span><span class="item-rarity">${item.rarity}</span></div><h3 class="item-name">${item.name}</h3><p class="item-description">${item.description}</p><div class="item-bottom"><span class="item-price">${owned?'В коллекции':item.price===0?'Бесплатно':'◈ '+number(item.price)}</span><button class="item-buy" data-item="${item.id}" ${equipped?'disabled':''}>${equipped?'Надето ✓':owned?'Надеть':item.price===0?'Забрать бесплатно':'Купить ↗'}</button></div></article>`}
 function render(){const s=economy.getState();$$('[data-balance]').forEach(e=>e.textContent=number(s.balance));if($('#balanceValue'))$('#balanceValue').textContent=number(s.balance);
  if(view==='shop')$('#shopGrid').innerHTML=catalog.filter(i=>filter==='all'||i.type===filter||(filter==='glass'&&i.glass)).map(i=>card(i,s)).join('');
  if(view==='collection')$('#collectionGrid').innerHTML=catalog.filter(i=>s.inventory.includes(i.id)).map(i=>card(i,s)).join('');

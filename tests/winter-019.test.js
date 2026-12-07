@@ -5,7 +5,7 @@ const Season=require('../server/season-control'),{FriendRooms}=require('../serve
 for(const engine of ['sqlite','postgres'])test(engine+' season changes affect offers and real draws, with replay and concurrent saves',async()=>{
  const store=engine==='sqlite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
  try{await store.createUser({id:'owner',telegramId:'101',name:'Капитан'});
-  const config=Season.fresh();config.customBoxes=[{id:'custom-00190119',name:'Подарок капитана',model:'winter'}];config.weights['custom-00190119']=[{item_id:'surround-pines',weight:1}];config.weights.winter=[{item_id:'surround-gala',weight:1}];config.prices['paddle-ribbon']=12;
+  const config=Season.fresh();config.freeCosmetics=false;config.customBoxes=[{id:'custom-00190119',name:'Подарок капитана',model:'winter'}];config.weights['custom-00190119']=[{item_id:'surround-pines',weight:1}];config.weights.winter=[{item_id:'surround-gala',weight:1}];config.prices['paddle-ribbon']=12;
   const first=await Season.save(store,'owner',config,CATALOG,BOXES);
   const custom=await store.openBox('owner','custom-00190119','custom-box-019');assert.equal(custom.item.id,'surround-pines');assert.equal(custom.spent,0);
   const receipt=await store.openBox('owner','winter','open-0019');assert.equal(receipt.item.id,'surround-gala');assert.equal(receipt.spent,0);
@@ -50,5 +50,5 @@ test('controlled strikes, predictable tap and beginner-to-expert progression',()
  for(let i=0;i<hz*2;i++){P.step(m,1/hz,state=>{speed=Math.max(speed,Math.hypot(state.puck.vx,state.puck.vy));});}return [m.score.blue,m.score.red,m.puck.x,m.puck.y,speed];};
  const b=trace(30);for(const hz of [60,120,144]){const v=trace(hz);for(const [j,x] of v.entries())assert(Math.abs(x-b[j])<1e-5);}
  assert(b[4]>500&&b[4]<=c.puckMaxSpeed);assert((c.bottom-c.top)/c.puckCruiseSpeed>1);
- const low=Bots.profile('x','red',0),high=Bots.profile('x','red',1000000);assert(low.ai.speed<high.ai.speed*.4);assert(low.ai.reactionTicks>high.ai.reactionTicks*3);assert(low.ai.error>high.ai.error*3);assert.equal(low.is_bot,true);
+ const low=Bots.profile('x','red',0),high=Bots.profile('x','red',1000000);assert.deepEqual(low.ai,require('../public/js/tactics').club);assert(low.ai.speed<high.ai.speed);assert(low.ai.reactionTicks>high.ai.reactionTicks);assert(low.ai.error>high.ai.error);assert.equal(low.is_bot,true);
 });

@@ -4,7 +4,7 @@ const Tactics = require('../public/js/tactics');
 const Ranks = require('../public/js/ranks');
 
 // Virtual players live only in match metadata: no login, wallet or leaderboard row.
-function profile(matchId, slot, rating) {
+function profile(matchId, slot, rating, competitive=true) {
   rating = Math.max(0, Math.round(rating));
   const rank = Ranks.rank(rating);
   const skill = Math.min(1, (rank.tierIndex + (rank.division - 1) / rank.stages) / 9);
@@ -14,7 +14,11 @@ function profile(matchId, slot, rating) {
   const name=names[(hash+['blue','red','blue2','red2'].indexOf(slot)*3)%names.length];
   return {id:`bot_${matchId}_${slot}`,is_bot:true,name,
     rating,...rank,bot_level:level,title:level>6?'Мастер борта':level>3?'В игре':'Первый лёд',titleColor:'#89b9e5',avatar_url:'',
-    ai:{skill,reactionTicks:Math.round(46-39*skill),speed:400+1190*skill,error:122*(1-skill)+9}};
+    ai:!competitive?Tactics.club:{
+      skill:Tactics.club.skill+(1-Tactics.club.skill)*skill,
+      reactionTicks:Math.round(Tactics.club.reactionTicks-8*skill),
+      speed:Tactics.club.speed+290*skill,error:Tactics.club.error-21*skill
+    }};
 }
 function controller(bots) {
   const players = Object.entries(bots).map(([slot, bot]) =>

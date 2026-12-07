@@ -48,12 +48,13 @@
   function controller(physics, slot, ai, seed) {
     const C = physics.constants, blue = slot.startsWith('blue');
     const team = blue ? 'blue' : 'red', other = blue ? 'red' : 'blue';
-    let target, next = 0, goalSequence = -1;
+    let target, next = 0, goalSequence = -1, strokeSpeed=ai.speed;
     return function move(m) {
       const b = m[slot], c = m.board;
       const flipX = x => blue ? c.width-x : x, flipY = y => blue ? c.height-y : y;
       if (!target || m.tick >= next || goalSequence !== m.goalSequence) {
         goalSequence = m.goalSequence;
+        strokeSpeed=ai.speed;
         next = m.tick + ai.reactionTicks;
         const view = a => ({x:flipX(a.x), y:flipY(a.y)});
         const own = view(b), p = view(m.puck), mate = m[slot===team ? team+'2' : team];
@@ -66,6 +67,13 @@
         const danger = vy < -250 && guardTime >= 0 && guardTime <= .35+.65*ai.skill &&
           crossing > c.goalLeft-R && crossing < c.goalRight+R;
         let x = clamp(c.width/2+(p.x-c.width/2)*.4,c.goalLeft+25,c.goalRight-25), y = guardY;
+        // Singles players step up behind their own attack. A countershot can
+        // catch the mallet out of position while it recovers at its real speed.
+        if (!mate && p.y >= half && !danger) {
+          const pressure = clamp((p.y-half)/240,0,1);
+          x = c.width/2+(p.x-c.width/2)*(.4+.38*pressure);
+          y = guardY+(half-R-guardY)*pressure*(1.06-.40*ai.skill);
+        }
         if (mate && attacker && p.y >= half-40) {
           x = c.width/2 + (p.x >= c.width/2 ? 1 : -1)*c.goalWidth*.44;
           y = guardY + R*2.1;
@@ -89,6 +97,12 @@
           const behind=-(dx*ux+dy*uy), lateral=dx*uy-dy*ux;
           if (behind > (R+r)*.55 && Math.abs(lateral) < (R+r)*.48) {
             x=contact.x+ux*(R+r); y=contact.y+uy*(R+r);
+            // A clean backswing leads to a committed strike. The bot must
+            // finish the swing before picking a new target, just like a player.
+            if(behind>R+r && Math.abs(lateral)<(R+r)*.36){
+              strokeSpeed=Math.min(C.malletMaxSpeed,ai.speed*(1.20+.70*ai.skill));
+              next=m.tick+Math.min(44,Math.max(ai.reactionTicks,Math.ceil((behind+R)*C.tickRate/strokeSpeed)));
+            }
           } else {
             x=contact.x-ux*(R+r+22); y=contact.y-uy*(R+r+22);
             if (behind < 15 && distance(own,contact)<2.6*(R+r)) {
@@ -103,9 +117,9 @@
         target={x:flipX(clamp(x,c.left+R,c.right-R)),y:flipY(clamp(y,c.top+R,half-R))};
       }
       const dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy);
-      const k=d?Math.min(1,ai.speed/C.tickRate/d):0;
+      const k=d?Math.min(1,strokeSpeed/C.tickRate/d):0;
       physics.input(m,slot,{seq:b.seq+1,x:b.x+dx*k,y:b.y+dy*k});
     };
   }
-  return {shot, controller};
+  return {club:Object.freeze({reactionTicks:15,speed:1080,error:33,skill:.78}),shot, controller};
 });

@@ -55,7 +55,7 @@ test('real production HTTP server keeps progress across a restart and denies dev
   running.app.store.purchase('tg_42', item.id, 'production-purchase-key');
   running.app.store.equip('tg_42', item.id, 'production-equip-key');
   const before = running.app.store.user('tg_42');
-  assert(before.balance < 600); assert(before.owned.includes(item.id));
+  assert.equal(before.balance,600); assert(before.owned.includes(item.id));
   await running.close(); assert.deepEqual(child.signals, ['SIGTERM']);
   child = mockChild(); running = await startProduction(options);
   const after = running.app.store.user('tg_42');

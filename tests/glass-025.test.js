@@ -7,7 +7,7 @@ const {PGlite}=require('@electric-sql/pglite');
 const {poolFor}=require('./helpers/pglite');
 test('42 distinct glass arenas are both purchasable and obtainable from three free cases',()=>{
   const skins=CATALOG.filter(i=>i.glass),cases=BOXES.filter(b=>b.id.startsWith('glass-'));
-  assert.equal(skins.length,42);assert.equal(skins.filter(i=>i.motion).length,3);
+  assert.equal(skins.length,42);assert.equal(skins.filter(i=>i.motion).length,42);
   assert.equal(cases.length,3);
   for(const b of cases){assert.ok(b.free);assert.equal(b.price,0);assert.ok(Math.abs(1-b.rewards.reduce((s,r)=>s+r.probability,0))<1e-12);}
   assert.deepEqual(cases.flatMap(b=>b.rewards.map(r=>r.item_id)).sort(),skins.map(i=>i.id).sort());

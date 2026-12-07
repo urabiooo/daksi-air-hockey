@@ -274,5 +274,7 @@ body.circuit {--sec-gold:#895d1d;--sec-coral:#b83b2c;--sec-ice:#235990}
 .circuit #rewardModal[data-phase=waiting] .case-lid {opacity:0}
 .circuit #rewardModal .stage-model {max-height:100%}
 
-.item-art.glass-card{position:relative;background:#172037 url('assets/glass/cards.webp') var(--gx) var(--gy)/700% 600% no-repeat;aspect-ratio:1;overflow:hidden}
+.item-art.glass-card{position:relative;background:#172037;aspect-ratio:1;overflow:hidden}
 .glass-card span{position:absolute;left:5px;bottom:5px;background:#111725eb;color:#f1ecff;font:600 10px/1.5 system-ui;padding:2px 6px;border-radius:5px}
+
+.item-art.glass-card img{width:100%;height:100%;display:block;object-fit:cover}
