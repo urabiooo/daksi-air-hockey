@@ -2936,7 +2936,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
 
 /* Match camera and controls for the four-colour arcade rink. */
 #rinkScore,.rink-pause-actions{display:none}
-.circuit #game[data-court=neon].active{
+.circuit #game[data-layout=arcade].active{
  --available-w:calc(100vw - var(--match-left) - var(--match-right));
  --available-h:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom));
  --match-left:var(--arena-safe-left,0px);--match-right:var(--arena-safe-right,0px);
@@ -2945,23 +2945,23 @@ html[data-control=stick] #game.active #stickDock{display:block}
  padding:var(--match-top) var(--match-right) var(--match-bottom) var(--match-left);
  background:#000;border:0;
 }
-.circuit #game[data-court=neon]::before,.circuit #game[data-court=neon]::after{content:none}
-.circuit #game[data-court=neon] #boardWrap{
+.circuit #game[data-layout=arcade]::before,.circuit #game[data-layout=arcade]::after{content:none}
+.circuit #game[data-layout=arcade] #boardWrap{
  width:min(var(--available-w),calc(var(--available-h) * var(--board-ratio)));
  height:min(var(--available-h),calc(var(--available-w) / var(--board-ratio) * 1.18));
  flex:none;border:0;border-radius:0;background:#000;box-shadow:none
 }
-.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #boardWrap{
+.circuit #game[data-layout=arcade]:is([data-board-rotation="90"],[data-board-rotation="270"]) #boardWrap{
  width:min(var(--available-w),calc(var(--available-h) * var(--board-ratio) * 1.18));
  height:min(var(--available-h),calc(var(--available-w) / var(--board-ratio)))
 }
-.circuit #game[data-court=neon] #gameCanvas{border:0;border-radius:0;box-shadow:none;background:#000}
-.circuit #game[data-court=neon] .game-hud,.circuit #game[data-court=neon] #matchTools,
-.circuit #game[data-court=neon] #matchConnection[data-state=online]{display:none}
-.circuit #game[data-court=neon] #matchConnection:not([data-state=online]){
+.circuit #game[data-layout=arcade] #gameCanvas{border:0;border-radius:0;box-shadow:none;background:#000}
+.circuit #game[data-layout=arcade] .game-hud,.circuit #game[data-layout=arcade] #matchTools,
+.circuit #game[data-layout=arcade] #matchConnection[data-state=online]{display:none}
+.circuit #game[data-layout=arcade] #matchConnection:not([data-state=online]){
  position:absolute;top:var(--match-top);left:50%;transform:translateX(-50%);z-index:9;width:max-content;max-width:86%;background:#121924;color:#fff;
 }
-.circuit #game[data-court=neon] #rinkScore{
+.circuit #game[data-layout=arcade] #rinkScore{
  position:absolute;z-index:4;right:5.5%;top:50%;transform:translateY(-50%);
  height:25%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
  pointer-events:none;color:white;font:900 clamp(25px,7.5vw,42px)/1 system-ui,sans-serif;text-shadow:0 0 4px #9df2ff,0 0 10px #238eea;
@@ -2970,32 +2970,32 @@ html[data-control=stick] #game.active #stickDock{display:block}
 #rinkMenu{position:relative;pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;background:transparent}
 #rinkMenu::before{content:'';position:absolute;inset:5px;border-radius:50%;background:#061323;border:3px solid #edffff;box-shadow:0 0 4px #a0e8ff,0 0 9px #2088f3}
 #rinkMenu i{position:relative;height:13px;width:3px;border-radius:3px;background:#edffff}
-.circuit #game[data-court=neon].tools-open #matchTools{
+.circuit #game[data-layout=arcade].tools-open #matchTools{
  display:grid;grid-template-columns:1fr;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:12;
  width:min(240px,84vw);height:auto;padding:12px;gap:6px;border:1px solid #496273;border-radius:12px;background:#0d1822;
 }
-.circuit #game[data-court=neon] #matchTools button:not([hidden]){display:block;min-height:44px}
-.circuit #game[data-court=neon] .rink-pause-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
-.circuit #game[data-court=neon] .rink-pause-actions button{min-height:44px;flex:1}
-.circuit #game[data-court=neon] #goalCallout{top:73%;background:none;border:0;box-shadow:none;color:#fff;font:bold clamp(28px,8vw,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 4px #b7ffff,0 0 12px #26cfff;pointer-events:none}
-.circuit #game[data-court=neon] #goalCallout[data-scorer=remote]{top:27%;rotate:180deg;transform-origin:center}
-.circuit #game[data-court=neon] #perfReadout{position:absolute;bottom:var(--match-bottom);left:3%;z-index:4;pointer-events:none}
+.circuit #game[data-layout=arcade] #matchTools button:not([hidden]){display:block;min-height:44px}
+.circuit #game[data-layout=arcade] .rink-pause-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.circuit #game[data-layout=arcade] .rink-pause-actions button{min-height:44px;flex:1}
+.circuit #game[data-layout=arcade] #goalCallout{top:73%;background:none;border:0;box-shadow:none;color:#fff;font:bold clamp(28px,8vw,58px)/1 system-ui,sans-serif;letter-spacing:.08em;text-shadow:0 0 4px #b7ffff,0 0 12px #26cfff;pointer-events:none}
+.circuit #game[data-layout=arcade] #goalCallout[data-scorer=remote]{top:27%;rotate:180deg;transform-origin:center}
+.circuit #game[data-layout=arcade] #perfReadout{position:absolute;bottom:var(--match-bottom);left:3%;z-index:4;pointer-events:none}
 
-.circuit #game[data-court=neon][data-board-rotation="180"] #rinkScore{flex-direction:column-reverse}
-.circuit #game[data-court=neon][data-board-rotation="180"] #goalCallout[data-scorer=local]{top:27%;rotate:180deg}
-.circuit #game[data-court=neon][data-board-rotation="180"] #goalCallout[data-scorer=remote]{top:73%;rotate:0deg}
-.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore{
+.circuit #game[data-layout=arcade][data-board-rotation="180"] #rinkScore{flex-direction:column-reverse}
+.circuit #game[data-layout=arcade][data-board-rotation="180"] #goalCallout[data-scorer=local]{top:27%;rotate:180deg}
+.circuit #game[data-layout=arcade][data-board-rotation="180"] #goalCallout[data-scorer=remote]{top:73%;rotate:0deg}
+.circuit #game[data-layout=arcade]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore{
   left:50%;right:auto;top:auto;bottom:4%;height:auto;width:26%;min-width:120px;transform:translateX(-50%);flex-direction:row-reverse
 }
-.circuit #game[data-court=neon][data-board-rotation="270"] #rinkScore{flex-direction:row}
-.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore span{transform:none}
-.circuit #game[data-court=neon]:is([data-board-rotation="90"],[data-board-rotation="270"]) #goalCallout{top:35%;rotate:0deg}
-.circuit #game[data-court=neon].tools-open .game-hud{
+.circuit #game[data-layout=arcade][data-board-rotation="270"] #rinkScore{flex-direction:row}
+.circuit #game[data-layout=arcade]:is([data-board-rotation="90"],[data-board-rotation="270"]) #rinkScore span{transform:none}
+.circuit #game[data-layout=arcade]:is([data-board-rotation="90"],[data-board-rotation="270"]) #goalCallout{top:35%;rotate:0deg}
+.circuit #game[data-layout=arcade].tools-open .game-hud{
  display:grid;position:absolute;z-index:12;top:auto;bottom:calc(50% + min(122px,28dvh));left:50%;
  transform:translateX(-50%);width:min(340px,90vw);height:auto;min-height:48px;padding:6px;grid-template: auto / 1fr auto 1fr;
 }
-.circuit #game[data-court=neon].tools-open .game-hud > *{grid-row:auto;grid-column:auto}
-.circuit #game[data-court=neon].tools-open .game-hud #matchMenuToggle{display:none}
+.circuit #game[data-layout=arcade].tools-open .game-hud > *{grid-row:auto;grid-column:auto}
+.circuit #game[data-layout=arcade].tools-open .game-hud #matchMenuToggle{display:none}
 
 </style>
 </head>
@@ -3026,7 +3026,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.2</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.24.3</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -3194,7 +3194,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
 <details class="settings-group"><summary>Графика и эффекты</summary>
 <div class="comfort-settings">
 <label>Графика<select id="qualityMode"><option value="auto">Авто · адаптивное качество</option><option value="performance">Производительность</option><option value="quality">Чёткая графика</option></select></label>
-<label>Вид арены<select id="rinkStyle"><option value="collection">Классика LEURA · моя экипировка</option><option value="arcade-neon">Чёрный неон</option></select></label>
+<label>Вид арены<select id="rinkStyle"><option value="leura">LEURA · на весь экран</option><option value="classic-leura">Классика · верхнее табло</option><option value="arcade-neon">Чёрный неон</option></select></label>
 <label>Освещение стола<select id="tableLight"><option value="theme">Как тема приложения</option><option value="day">Дневное</option><option value="night">Вечернее</option></select></label>
 <label>Контраст объектов<input id="contrastToggle" type="checkbox"></label>
 <label>FPS и задержка<input id="metricsToggle" type="checkbox"></label>
@@ -5451,7 +5451,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.24.2',
+ version:'0.24.3',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -5494,6 +5494,7 @@ root.DaksiArenaRenderer={
    }
   }
   else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
+  if(s.arcade && s.phase==='countdown'){c.restore();return;}
   const puckScale=root.LeuraPhysics.constants.puckRadius/36;
   if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*puckScale,s.puck.y-60*puckScale,128*puckScale,128*puckScale);
   else{c.save();c.translate(s.puck.x-64*puckScale,s.puck.y-60*puckScale);c.scale(puckScale,puckScale);drawPuckMaterial(c,s.tableLight==='night');c.restore();}
@@ -6440,8 +6441,8 @@ render(null);
 </script><script>
 /* Local controls never change server physics or account balances. */
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraComfort=api;})(typeof window!=='undefined'?window:globalThis,()=>{
- const defaults={rinkStyle:'collection',appTheme:'black',tableLight:'theme',quality:'auto',control:'relative',sensitivity:1,showAvatars:true,showMetrics:false,volume:.7,caseAnimation:'full',aiLevel:'normal',quietCourt:false,highContrast:false,boardRotation:0};
- function normalize(v={}){return {rinkStyle:v.rinkStyle==='arcade-neon'?'arcade-neon':'collection',appTheme:['black','light','system'].includes(v.appTheme)?v.appTheme:'black',tableLight:['day','night'].includes(v.tableLight)?v.tableLight:'theme',quality:['auto','performance','quality'].includes(v.quality)?v.quality:'auto',control:['relative','direct','stick'].includes(v.control)?v.control:'relative',sensitivity:Number.isFinite(Number(v.sensitivity))?Math.max(.5,Math.min(2,Number(v.sensitivity))):1,showAvatars:v.showAvatars!==false,showMetrics:v.showMetrics===true,volume:Number.isFinite(Number(v.volume))?Math.max(0,Math.min(1,Number(v.volume))):.7,caseAnimation:['full','quick','instant'].includes(v.caseAnimation)?v.caseAnimation:'full',aiLevel:['easy','normal','hard'].includes(v.aiLevel)?v.aiLevel:'normal',quietCourt:v.quietCourt===true,highContrast:v.highContrast===true,boardRotation:[0,90,180,270].includes(Number(v.boardRotation))?Number(v.boardRotation):0};}
+ const defaults={rinkStyle:'leura',appTheme:'black',tableLight:'theme',quality:'auto',control:'relative',sensitivity:1,showAvatars:true,showMetrics:false,volume:.7,caseAnimation:'full',aiLevel:'normal',quietCourt:false,highContrast:false,boardRotation:0};
+ function normalize(v={}){return {rinkStyle:['arcade-neon','classic-leura'].includes(v.rinkStyle)?v.rinkStyle:'leura',appTheme:['black','light','system'].includes(v.appTheme)?v.appTheme:'black',tableLight:['day','night'].includes(v.tableLight)?v.tableLight:'theme',quality:['auto','performance','quality'].includes(v.quality)?v.quality:'auto',control:['relative','direct','stick'].includes(v.control)?v.control:'relative',sensitivity:Number.isFinite(Number(v.sensitivity))?Math.max(.5,Math.min(2,Number(v.sensitivity))):1,showAvatars:v.showAvatars!==false,showMetrics:v.showMetrics===true,volume:Number.isFinite(Number(v.volume))?Math.max(0,Math.min(1,Number(v.volume))):.7,caseAnimation:['full','quick','instant'].includes(v.caseAnimation)?v.caseAnimation:'full',aiLevel:['easy','normal','hard'].includes(v.aiLevel)?v.aiLevel:'normal',quietCourt:v.quietCourt===true,highContrast:v.highContrast===true,boardRotation:[0,90,180,270].includes(Number(v.boardRotation))?Number(v.boardRotation):0};}
  function move(start,origin,current,rect,sensitivity,w=1000,h=1600){return {x:start.x+(current.x-origin.x)*w/rect.width*sensitivity,y:start.y+(current.y-origin.y)*h/rect.height*sensitivity};}
  function predict(position,target,dt,max=2800){const dx=target.x-position.x,dy=target.y-position.y,d=Math.hypot(dx,dy),k=d?Math.min(1,max*Math.min(.05,Math.max(0,dt))/d):0;return {x:position.x+dx*k,y:position.y+dy*k};}
  return {defaults,normalize,move,predict};
@@ -6525,7 +6526,13 @@ if(typeof window!=='undefined')(()=>{
   const me=online()?.getProfile(),local=window.DaksiArena?.getPracticeEquipment?.();
   const id=practice?((me?.equipped?.surround!=='surround-club'&&me?.equipped?.surround)||local?.surround):me?.equipped?.surround;
   $('game').dataset.scene=['surround-pines','surround-auroralake','surround-gala'].includes(id)?id:'surround-club';
-  if(window.LeuraCourts)window.LeuraCourts.select(window.LeuraPreferences?.get().rinkStyle==='arcade-neon'?'neon':window.LeuraCourts.finishFor(id,current.background));
+  const style=window.LeuraPreferences?.get().rinkStyle;
+  const classic=style==='classic-leura';
+  $('game').dataset.layout=classic?'classic':'arcade';
+  if(window.LeuraCourts){
+    const court=style==='arcade-neon'?'neon':window.LeuraCourts.finishFor(id,classic?current.background:'club');
+    window.LeuraCourts.select(court);
+  }
  }
  function select(options,value,handler){const e=mk('select');for(const [v,t] of options){const o=mk('option',t);o.value=v;e.append(o);}e.value=value;e.onchange=()=>handler(e.value);return e;}
  function input(value,handler,type='text',max){const i=mk('input');i.type=type;i.value=value;if(max!=null)i[type==='number'?'max':'maxLength']=max;i.oninput=()=>handler(type==='number'?i.valueAsNumber:i.value);return i;}
@@ -6801,7 +6808,7 @@ function receive(m){
  if(m.type==='matched'){
   if(m.mode&&modes[m.mode]&&!practice()){selected=modes[m.mode];geometry(selected.map);}matchID=m.match_id;side=m.side;if(!practice())saveResume(matchID);if(requestedLeave&&socket?.readyState===1)socket.send(JSON.stringify({type:'leave'}));phase='countdown';inputSeq=0;lastTick=-1;lastInputSent=-Infinity;unacknowledged=[];networkClock.reset();motion.reset();resultSeen=false;
   set('hudOpponentKind',drill?'УПРАЖНЕНИЕ':practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'СОПЕРНИК');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent|| (practice()?'DAKSI AI':'Соперник'));
-  if(!m.reconnect&&(!practice()||gameScreen.dataset.court!=='neon'))window.LeuraCompetitive?.intro(m.players,side,practice(),selected.friendly||!selected.ranked,m.slot);
+  if(!m.reconnect&&(!practice()||gameScreen.dataset.layout!=='arcade'))window.LeuraCompetitive?.intro(m.players,side,practice(),selected.friendly||!selected.ranked,m.slot);
   $('#countdown').classList.add('show');set('countdown','ГОТОВ?');endSearch();connection(practice()?'Локальная игра':'Матч найден');return;
  }
  if(m.type==='disconnected'){showReconnecting(m.pause||{remaining_ms:(m.grace_seconds??30)*1000});return;}
@@ -6833,11 +6840,11 @@ function receive(m){
   if(!practice()&&m.opponent_rank)set('hudOpponentKind',m.opponent_rank+' · '+(m.opponent_rating??0)+' RP');
   showActivity(m);
   if(phase==='playing'){if(previousPhase!=='playing'){window.LeuraCompetitive?.hideIntro();endSearch();$('#countdown').classList.remove('show');}connection(practice()?'Локальная игра':rtt===null?'В сети':rtt+' мс RTT');}
-  else if(phase==='countdown'){endSearch();$('#countdown').classList.toggle('show',gameScreen.dataset.court!=='neon'||lastView.localScore+lastView.remoteScore===0);const count=m.countdown_remaining??m.countdown;set('countdown',Number.isFinite(count)?(count>3?'':String(Math.max(1,Math.ceil(count)))):'ГОТОВ?');}
+  else if(phase==='countdown'){endSearch();$('#countdown').classList.toggle('show',gameScreen.dataset.layout!=='arcade'||lastView.localScore+lastView.remoteScore===0);const count=m.countdown_remaining??m.countdown;set('countdown',Number.isFinite(count)?(count>3?'':String(Math.max(1,Math.ceil(count)))):'ГОТОВ?');}
   else if(phase==='paused'&&!practice())showReconnecting(m.pause);
   if(lastView.impactSeq>(prev?.impactSeq||0)&&phase==='playing'&&!B.paused)window.DaksiArena?.onImpact?.(lastView.impactIntensity);
   if(prev&&prev.matchID===lastView.matchID&&(prev.localScore!==lastView.localScore||prev.remoteScore!==lastView.remoteScore)){
-   const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',gameScreen.dataset.court==='neon'?'GOAL!':local?'ГОЛ!':'ГОЛ СОПЕРНИКА');$('#goalCallout').classList.add('show');after(650,()=>$('#goalCallout').classList.remove('show'));
+   const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',gameScreen.dataset.layout==='arcade'?'GOAL!':local?'ГОЛ!':'ГОЛ СОПЕРНИКА');$('#goalCallout').classList.add('show');after(650,()=>$('#goalCallout').classList.remove('show'));
   }return;
  }
  if(m.type==='result'){
@@ -6994,7 +7001,7 @@ function loop(now){
   const court=gameScreen.dataset.court;
   const nextKey=B.paused?[canvas.width,canvas.height,preferences.boardRotation,lastView?.tick,phase,court,preferences.highContrast,preferences.tableLight,document.documentElement.dataset.theme].join(':'):'';
   const cosmetics=style();
-  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,court,highContrast:preferences.highContrast,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,puckId:practice()?cosmetics?.puckId:rawSnapshot?.puck_skin,players:rawSnapshot?.players,style:cosmetics,reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
+  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,court,arcade:gameScreen.dataset.layout==='arcade',highContrast:preferences.highContrast,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,puckId:practice()?cosmetics?.puckId:rawSnapshot?.puck_skin,players:rawSnapshot?.players,style:cosmetics,reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
   drawKey=nextKey;
   if(phase==='playing'&&!B.paused){renderTimes.push(performance.now()-renderStart);if(renderTimes.length>600)renderTimes.shift();workTimes.push(performance.now()-workStart);if(workTimes.length>600)workTimes.shift();}
   if(pendingInputAt){inputFrames.push(Math.max(0,performance.now()-pendingInputAt));if(inputFrames.length>300)inputFrames.shift();pendingInputAt=0;}
@@ -7035,7 +7042,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.2',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.24.3',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

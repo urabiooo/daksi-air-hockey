@@ -24,7 +24,7 @@ async function run() {
       const page=await browser.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,deviceScaleFactor:1});
       page.on('pageerror',err=>errors.push(err.message));
       await page.addInitScript(token=>{
-        localStorage.setItem('leura.comfort',JSON.stringify({...JSON.parse(localStorage.getItem('leura.comfort')||'{}'),rinkStyle:'collection'}));
+        localStorage.setItem('leura.comfort',JSON.stringify({...JSON.parse(localStorage.getItem('leura.comfort')||'{}'),rinkStyle:'classic-leura'}));
         sessionStorage.setItem('leura.dev.session',token);
         const draw=CanvasRenderingContext2D.prototype.drawImage;
         window.stageImagesDrawn=0;
@@ -144,7 +144,7 @@ async function run() {
     report.checks.push('Image failure, playable fallback and retry verified');
     const offline=await browser.newContext({viewport:{width:390,height:844},offline:true});
     const filePage=await offline.newPage();
-    await filePage.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({rinkStyle:'collection'})));
+    await filePage.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({rinkStyle:'classic-leura'})));
     const remote=[];
     filePage.on('request',req=>{if(/^https?:/.test(req.url()))remote.push(req.url());});
     await filePage.goto(pathToFileURL(path.join(__dirname,'../LEURA_PLAY.html')).href);

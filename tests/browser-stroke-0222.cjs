@@ -15,17 +15,29 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       const p=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
       await p.addInitScript(token=>sessionStorage.setItem('leura.dev.session',token),app.store.session(user.id));
       await p.goto('http://127.0.0.1:'+app.address().port);
-      await p.locator('#quickMatchBtn:enabled').click();
-      await p.waitForFunction(()=>window.LeuraGame?.phase==='playing');
+      await p.locator('#quickMatchBtn:enabled').waitFor();
       return p;
     }));
+    await Promise.all(pages.map(p=>p.locator('#quickMatchBtn').click()));
+    await Promise.all(pages.map(p=>p.waitForFunction(()=>window.LeuraGame?.phase==='playing')));
+    const ids=await Promise.all(pages.map(p=>p.evaluate(()=>LeuraGame.getDiagnostics().matchID)));
+    assert.equal(ids[0],ids[1],'Both clients must play in the same match');
     const page=pages[0];
     await page.bringToFront();
     const side=await page.evaluate(()=>LeuraGame.getDiagnostics().side);
     const sign=side==='blue'?-1:1;
     const rect=await page.locator('#gameCanvas').boundingBox();
     const cdp=await page.context().newCDPSession(page);
-    const m=[...app.rooms.values()][0].physics;
+    const room=app.rooms.get(ids[0]);
+    const m=room.physics;
+    let sample=null;
+    const originalThink=room.think;
+    room.think=state=>{
+      originalThink?.(state);
+      if(sample && sample.speed===null && state.impactSeq>sample.seq){
+        sample.speed=Math.round(sign*state.puck.vy);
+      }
+    };
     const powers=[];
     for(const duration of [1000,310,105]){
       const startY=side==='blue'?m.board.height-330:330;
@@ -33,7 +45,7 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       Object.assign(m.puck,{x:500,y:startY+sign*350,vx:0,vy:0});
       m.slowTicks=0;m.horizontalTicks=0;m.serveNeeded=false;
       await wait(120);
-      const startSeq=m.impactSeq;
+      sample={seq:m.impactSeq,speed:null};
       const send=(type,progress)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{
         x:rect.x+rect.width/2,y:rect.y+rect.height*(m.board.height-330-300*progress)/m.board.height,id:1
       }]});
@@ -46,14 +58,14 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       }
       await send('touchEnd',1);
       await wait(75);
-      assert(m.impactSeq>startSeq,'Swipe missed the puck');
-      powers.push(Math.round(sign*m.puck.vy));
+      assert(sample.speed>0,'Expected a forward strike at first contact: '+sample.speed);
+      powers.push(sample.speed);
     }
     assert(powers[1]>powers[0]+120 && powers[2]>powers[1]+100,JSON.stringify(powers));
-    await page.locator('#matchMenuToggle').tap();
+    await page.locator('#rinkMenu').tap();
     await page.locator('#matchTools').waitFor();
     assert.equal(await page.evaluate(()=>LeuraGame.phase),'playing');
-    await page.locator('#matchMenuToggle').tap();
+    await page.locator('#rinkMenu').tap();
     // Stage a shot just across the line on the isolated server, then let the real
     // physics, score snapshots, restart countdown and result messages run.
     for(let goal=1;goal<=5;goal++){
@@ -62,10 +74,10 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       const y=side==='blue'?m.board.top-42:m.board.bottom+42;
       Object.assign(m.puck,{x:m.board.width/2,y,vx:0,vy:sign*1500});m.serveNeeded=false;
       if(goal<5){
-        await page.waitForFunction(g=>Number(document.querySelector('#scoreBlue').textContent)===g,goal);
-        await pages[1].waitForFunction(g=>Number(document.querySelector('#scoreRed').textContent)===g,goal);
+        await page.waitForFunction(g=>Number(document.querySelector('#rinkHome').textContent)===g,goal);
+        await pages[1].waitForFunction(g=>Number(document.querySelector('#rinkAway').textContent)===g,goal);
         await page.locator('#goalCallout.show').waitFor();
-        assert.equal(await page.locator('#goalCallout').innerText(),'ГОЛ!');
+        assert.equal(await page.locator('#goalCallout').innerText(),'GOAL!');
       }
     }
     await page.locator('#resultModal.show').waitFor();

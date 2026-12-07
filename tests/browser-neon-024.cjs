@@ -37,7 +37,7 @@ const {chromium}=require('playwright');
   await p.locator('#rinkMenu').click();await p.locator('#resumeBtn').click();
   await p.locator('#rinkMenu').click();await p.locator('.rink-pause-actions [data-action=settings]').click();
   await p.getByText('Графика и эффекты',{exact:true}).click();
-  await p.locator('#rinkStyle').selectOption('collection');
+  await p.locator('#rinkStyle').selectOption('classic-leura');
   assert.notEqual(await p.locator('#game').getAttribute('data-court'),'neon');
   await p.locator('#rinkStyle').selectOption('arcade-neon');
   await p.locator('[data-action=close-settings]:visible').first().click();
