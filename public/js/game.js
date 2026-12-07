@@ -30,7 +30,21 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 function rotation(){return window.LeuraPreferences?.get().boardRotation||0;}
-function boardLayout(){const size=Camera.rotatedSize(W,H,rotation());$('#game').dataset.boardRotation=rotation();$('#game').style.setProperty('--board-ratio',size.width/size.height);$('#boardWrap').style.aspectRatio=size.width+'/'+size.height;canvas.style.aspectRatio=size.width+'/'+size.height;canvas.setAttribute('aria-label','Игровое поле. Твоя половина: '+({0:'снизу',90:'слева',180:'сверху',270:'справа'})[rotation()]+'. Управляй битой пальцем или мышью.');resize();}
+function boardLayout(){
+ const angle=rotation(),world=Camera.rotatedSize(W,H,angle);
+ // Frame the playing surface plus its rails. The canvas still maps the full world
+ // so touch input, cabinet artwork and physics all use the same coordinates.
+ const railMargin=24;
+ const frame=Camera.rotatedSize(field.right-field.left+2*railMargin,field.bottom-field.top+2*railMargin,angle);
+ const wrap=$('#boardWrap');
+ gameScreen.dataset.boardRotation=angle;
+ gameScreen.style.setProperty('--board-ratio',frame.width/frame.height);
+ wrap.style.aspectRatio=frame.width+'/'+frame.height;
+ canvas.style.width=(100*world.width/frame.width)+'%';
+ canvas.style.height=(100*world.height/frame.height)+'%';
+ canvas.setAttribute('aria-label','Игровое поле. Твоя половина: '+({0:'снизу',90:'слева',180:'сверху',270:'справа'})[angle]+'. Управляй битой пальцем или мышью.');
+ resize();
+}
 function geometry(map){field=window.LeuraModes.geometry(map);W=field.width;H=field.height;boardLayout();}
 let roomCode=null,rematchCode=null,drill=null,pointerAnchor=null,adaptiveLow=false,drawKey='';
 let requestedLeave=false,practiceReceipt='',selected=modes.practice,phase='idle',socket=null,epoch=0,matchID='',side='blue',manualClose=false;
@@ -353,7 +367,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.2',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

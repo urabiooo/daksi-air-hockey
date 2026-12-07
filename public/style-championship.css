@@ -382,8 +382,10 @@ html[data-control=stick] #game.active #stickDock{display:block}
 @keyframes vault-light{0%,24%{opacity:0;transform:scale(.6)}45%{opacity:.54}100%{opacity:.12;transform:scale(1.15)}}
 
 #matchMenuToggle {display:none}
-@media (max-width:760px) and (orientation:portrait) {
+@media (max-width:849px) and (orientation:portrait) {
  .circuit #game.game-screen {
+   --match-top:max(2px,var(--arena-safe-top,env(safe-area-inset-top,0px)));
+   --match-bottom:max(2px,var(--arena-safe-bottom,env(safe-area-inset-bottom,0px)));
    --match-board-height:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 72px);
  }
  .circuit #game .game-hud {position:relative;padding-right:48px}
@@ -396,4 +398,13 @@ html[data-control=stick] #game.active #stickDock{display:block}
  }
  .circuit #game #matchTools button:not([hidden]) {display:flex;min-height:44px;width:100%}
  .circuit #game #matchTools #matchSettingsBtn span {display:inline}
+}
+
+/* The frame clips only empty canvas outside the rails. Keep overlays anchored to the frame. */
+.circuit #boardWrap {position:relative;overflow:hidden}
+.circuit #boardWrap #gameCanvas {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;max-height:none}
+@media (min-width:850px) and (min-height:521px) {
+ .circuit #game .board-wrap {
+   width:min(calc((var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom))*var(--board-ratio)),calc(100vw - 300px));
+ }
 }

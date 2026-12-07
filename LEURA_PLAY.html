@@ -2907,8 +2907,10 @@ html[data-control=stick] #game.active #stickDock{display:block}
 @keyframes vault-light{0%,24%{opacity:0;transform:scale(.6)}45%{opacity:.54}100%{opacity:.12;transform:scale(1.15)}}
 
 #matchMenuToggle {display:none}
-@media (max-width:760px) and (orientation:portrait) {
+@media (max-width:849px) and (orientation:portrait) {
  .circuit #game.game-screen {
+   --match-top:max(2px,var(--arena-safe-top,env(safe-area-inset-top,0px)));
+   --match-bottom:max(2px,var(--arena-safe-bottom,env(safe-area-inset-bottom,0px)));
    --match-board-height:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 72px);
  }
  .circuit #game .game-hud {position:relative;padding-right:48px}
@@ -2921,6 +2923,15 @@ html[data-control=stick] #game.active #stickDock{display:block}
  }
  .circuit #game #matchTools button:not([hidden]) {display:flex;min-height:44px;width:100%}
  .circuit #game #matchTools #matchSettingsBtn span {display:inline}
+}
+
+/* The frame clips only empty canvas outside the rails. Keep overlays anchored to the frame. */
+.circuit #boardWrap {position:relative;overflow:hidden}
+.circuit #boardWrap #gameCanvas {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:none;max-height:none}
+@media (min-width:850px) and (min-height:521px) {
+ .circuit #game .board-wrap {
+   width:min(calc((var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom))*var(--board-ratio)),calc(100vw - 300px));
+ }
 }
 
 </style>
@@ -2952,7 +2963,7 @@ html[data-control=stick] #game.active #stickDock{display:block}
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.23.1</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.23.2</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -5247,7 +5258,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.23.1',
+ version:'0.23.2',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -6469,7 +6480,21 @@ document.addEventListener('keydown',e=>{
  }
 },true);
 function rotation(){return window.LeuraPreferences?.get().boardRotation||0;}
-function boardLayout(){const size=Camera.rotatedSize(W,H,rotation());$('#game').dataset.boardRotation=rotation();$('#game').style.setProperty('--board-ratio',size.width/size.height);$('#boardWrap').style.aspectRatio=size.width+'/'+size.height;canvas.style.aspectRatio=size.width+'/'+size.height;canvas.setAttribute('aria-label','Игровое поле. Твоя половина: '+({0:'снизу',90:'слева',180:'сверху',270:'справа'})[rotation()]+'. Управляй битой пальцем или мышью.');resize();}
+function boardLayout(){
+ const angle=rotation(),world=Camera.rotatedSize(W,H,angle);
+ // Frame the playing surface plus its rails. The canvas still maps the full world
+ // so touch input, cabinet artwork and physics all use the same coordinates.
+ const railMargin=24;
+ const frame=Camera.rotatedSize(field.right-field.left+2*railMargin,field.bottom-field.top+2*railMargin,angle);
+ const wrap=$('#boardWrap');
+ gameScreen.dataset.boardRotation=angle;
+ gameScreen.style.setProperty('--board-ratio',frame.width/frame.height);
+ wrap.style.aspectRatio=frame.width+'/'+frame.height;
+ canvas.style.width=(100*world.width/frame.width)+'%';
+ canvas.style.height=(100*world.height/frame.height)+'%';
+ canvas.setAttribute('aria-label','Игровое поле. Твоя половина: '+({0:'снизу',90:'слева',180:'сверху',270:'справа'})[angle]+'. Управляй битой пальцем или мышью.');
+ resize();
+}
 function geometry(map){field=window.LeuraModes.geometry(map);W=field.width;H=field.height;boardLayout();}
 let roomCode=null,rematchCode=null,drill=null,pointerAnchor=null,adaptiveLow=false,drawKey='';
 let requestedLeave=false,practiceReceipt='',selected=modes.practice,phase='idle',socket=null,epoch=0,matchID='',side='blue',manualClose=false;
@@ -6792,7 +6817,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.23.2',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

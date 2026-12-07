@@ -79,7 +79,12 @@ async function run() {
       assert(actual.puckHitsCanvas);
       return actual;
     }
+    async function matchTools(p){
+      const toggle=p.locator('#matchMenuToggle');
+      if(await toggle.isVisible() && await toggle.getAttribute('aria-expanded')==='false')await toggle.click();
+    }
     async function configure(p,changes){
+      await matchTools(p);
       await p.locator('#matchSettingsBtn').click();
       for(const [field,value] of Object.entries(changes)){
         const el=p.locator('#'+field);
@@ -133,7 +138,7 @@ async function run() {
     await block.route('**/championship/midnight*.webp',route=>route.abort());
     await practice(block,'fallback');
     assert.equal(await block.evaluate(()=>window.LeuraGame.phase),'playing');await checks(block);
-    await block.locator('#leaveBtn').click();
+    await matchTools(block);await block.locator('#leaveBtn').click();
     await block.unroute('**/championship/midnight*.webp');await practice(block);await checks(block);await block.close();
     report.checks.push('Image failure, playable fallback and retry verified');
     const offline=await browser.newContext({viewport:{width:390,height:844},offline:true});
