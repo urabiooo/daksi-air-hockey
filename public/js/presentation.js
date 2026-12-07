@@ -147,7 +147,19 @@
    // Only a discontinuity can activate the limiter. All positions converge.
    const pads={...target.paddles};
    for(const key of Object.keys(pads)){
-    if(key!==slot)pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
+    if(key===slot)continue;
+    // Between packets a remote player's new input is unknown. Use two
+    // authoritative samples away from the puck; retain joint hit prediction nearby.
+    const a=packets.at(-2),b=latest;
+    if(!replay&&a&&a.paddles?.[key]&&b.paddles?.[key]&&b.tick>a.tick&&b.tick-a.tick<=8){
+     const u=Math.min(1,Math.max(0,(now-lastArrival)*rate/1000/(b.tick-a.tick)));
+     const recorded=mixBody(a.paddles[key],b.paddles[key],u);
+     const distance=Math.min(Math.hypot(target.puck.x-pads[key].x,target.puck.y-pads[key].y),
+                             Math.hypot(target.puck.x-recorded.x,target.puck.y-recorded.y));
+     const weight=Math.max(0,Math.min(1,(distance-180)/160))*Math.max(0,1-Math.max(0,now-lastArrival-45)/40);
+     pads[key]=mixBody(pads[key],recorded,weight);
+    }
+    pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
    }
    const limited=capMotion(previous.puck,target.puck,P.constants.puckMaxSpeed*dt*1.85);
    let puck=contactSafe(previous.puck,limited,previous.paddles?.[slot],pads[slot]);

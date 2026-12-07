@@ -43,7 +43,7 @@ async function main() {
       }
       await page.screenshot({path: path.join(output, 'lobby-' + width + '.jpg'), type:'jpeg', quality:85});
       const picker = page.locator('#clubModePicker');
-      if (await picker.getAttribute('open') === null) await picker.locator('summary').tap();
+      if (await picker.getAttribute('open') === null) await page.locator('#changeFormat').tap();
       await page.locator('[data-arena-mode="ricochet_duo"]').tap();
       assert.equal(await page.locator('#clubModeTitle').textContent(), 'Орбита команд');
       assert.equal(await page.locator('[data-arena-mode="ricochet_duo"]').getAttribute('aria-pressed'), 'true');

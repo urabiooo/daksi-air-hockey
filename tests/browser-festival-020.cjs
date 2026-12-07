@@ -40,6 +40,15 @@ const out=path.resolve(process.env.LEURA_BROWSER_QA_DIR||'/tmp/leura-festival-qa
     await a.waitForFunction(()=>LeuraOnline.getProfile().equipped.puck==='puck-fox');
     await a.reload();await a.waitForFunction(()=>window.LeuraOnline?.getProfile()?.equipped.puck==='puck-fox');
     assert.equal(await a.evaluate(()=>LeuraOnline.getProfile().balance),340);
+    await a.locator('.arena-nav [data-view=profile]').tap();
+    await a.locator('#passportGear button').first().waitFor();
+    await shot(a,'passport-mobile');
+    await a.locator('#arenaProfile .wardrobe-switch [data-view=collection]').tap();
+    await a.locator('[data-gear-filter=puck]').tap();
+    await a.locator('#onlineCollectionGrid [data-gear-type=puck]').first().waitFor();
+    assert.equal(await a.locator('#arenaCollection [data-gear-type]:not([data-gear-type=puck]):visible').count(),0);
+    await shot(a,'wardrobe-mobile');
+    await a.evaluate(()=>DaksiArena.navigate('lobby'));
     await b.evaluate(()=>LeuraOnline.openSection('shop'));await b.locator('#shopFaces').click();
     await b.waitForFunction(()=>document.querySelectorAll('#onlineShopGrid .puck-preview').length===16);
     await b.locator('#onlineShopGrid article').first().evaluate(e=>e.scrollIntoView({block:'start'}));await shot(b,'pucks-desktop');
@@ -56,6 +65,7 @@ const out=path.resolve(process.env.LEURA_BROWSER_QA_DIR||'/tmp/leura-festival-qa
     await a.waitForTimeout(700);await a.locator('#rewardSkip').click();await a.locator('#rewardClose').click();
     await a.evaluate(()=>DaksiArena.navigate('lobby'));await a.setViewportSize({width:320,height:568});
     await tabs.first().tap();
+    await a.locator('#arenaLobby').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
     const hit=await a.evaluate(()=>{
       const selectors=['#quickMatchBtn','#botMatchBtn','#friendOpen','.club-supply'];
       return selectors.map(selector=>{

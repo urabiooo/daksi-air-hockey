@@ -27,9 +27,16 @@
     if(!shelf||$('#arenaProfile').hidden)return;
     shelf.replaceChildren();
     const categories=[['puck','Шайба'],['paddle','Бита'],['surround','Окружение']];
-    if(!account||!catalog){const p=document.createElement('p');p.className='empty-state';p.textContent=account?'Загружаем экипировку…':'Коллекция аккаунта откроется после входа через Telegram.';shelf.append(p);return;}
+    const training=!account&&!window.Telegram?.WebApp?.initData;
+    const equipped=training?window.DaksiArena?.getPracticeEquipment():account?.equipped;
+    const items=training?window.DaksiArenaEconomy?.getCatalog():catalog?.items;
+    $('#passportGearTitle').textContent=training?'Тренировочная экипировка':'Экипировка';
+    if(!equipped||!items){
+      const p=document.createElement('p');p.className='empty-state';
+      p.textContent='Загружаем экипировку аккаунта…';shelf.append(p);return;
+    }
     for(const [type,name] of categories){
-      const item=catalog.items.find(i=>i.id===account.equipped?.[type]);
+      const item=items.find(i=>i.id===equipped[type]);
       if(!item)continue;
       const button=document.createElement('button');button.type='button';button.dataset.view='collection';
       button.innerHTML=window.LeuraStudio.itemArt(item);
@@ -38,6 +45,11 @@
     }
   }
   document.addEventListener('click',ev=>{
+    const filter=ev.target.closest('[data-gear-filter]');
+    if(filter){
+      $('#arenaCollection').dataset.filter=filter.dataset.gearFilter;
+      for(const button of all('[data-gear-filter]'))button.setAttribute('aria-pressed',String(button===filter));
+    }
     const tab=ev.target.closest('[data-club-tab]');
     if(tab)show(tab.dataset.clubTab,tab.dataset.tabKey);
     if(ev.target.closest('#findMyStage')){

@@ -301,3 +301,82 @@ html[data-theme=black] .circuit #home #arenaRating .stage-step.at-stage{backgrou
 .circuit #onlinePurchaseModal #onlinePurchaseCopy{color:var(--club-sub);font:500 14px/1.5 var(--headline)}
 .circuit #onlinePurchaseModal .purchase-actions button{min-height:46px;border-radius:10px;font:640 14px/1.15 var(--headline);text-transform:none}
 .circuit #onlinePurchaseModal #onlinePurchaseConfirm{background:#8ee5c9;color:#13392e;border:1px solid #90d4b9}
+
+/* Keep mode, start and both alternative ways to play in the same panel. */
+.circuit #arenaLobby .festival-match {display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.circuit #arenaLobby .festival-match .club-mode-picker:not([open]) {display:none}
+.circuit #arenaLobby .festival-match .club-mode-picker[open] {display:block;margin:0;grid-area:auto}
+.circuit #arenaLobby .festival-match .club-mode-picker summary {display:none}
+.circuit #arenaLobby .festival-match .club-mode-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:6px}
+.circuit #arenaLobby .festival-match .club-mode {min-height:54px;height:auto;padding:8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px}
+.circuit #arenaLobby .festival-match .club-mode :is(.club-map,.club-mode-check,small) {display:none}
+.circuit #arenaLobby .festival-match .club-mode strong {font-size:14px}
+.circuit #arenaLobby .club-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play) {grid-column:1/-1}
+.circuit #arenaLobby .club-actions .club-practice {width:100%;min-width:0;justify-content:flex-start;text-align:left}
+.circuit #arenaLobby .club-actions button[hidden] {display:none!important}
+.circuit #arenaLobby .club-secondary {grid-template-columns:repeat(2,minmax(0,1fr))}
+.circuit #arenaLobby .club-secondary .club-rank-shortcut {grid-column:auto}
+.circuit #arenaLobby #changeFormat {min-height:44px}
+.circuit #arenaLobby .club-feature:has(.club-mode-picker[open]) {align-items:start}
+@media(max-width:820px){
+ .circuit #arenaLobby .festival-match {order:0;padding:10px 13px 13px;gap:5px}
+ .circuit #arenaLobby .festival-showcase {order:1}
+ .circuit #arenaLobby .club-secondary .division-icon {display:none}
+ .circuit #arenaLobby .club-actions .club-practice {padding:8px;gap:6px}
+ .circuit #arenaLobby .club-actions .club-practice svg {width:17px;height:17px}
+}
+@media(max-width:760px){
+ .circuit #arenaLobby:not([hidden]) {grid-template-areas:"play" "extras" "news" "drills" "footer";gap:10px}
+ .circuit #arenaLobby .club-feature {display:contents}
+ .circuit #arenaLobby .festival-match {grid-area:play}
+ .circuit #arenaLobby .festival-showcase {grid-area:news}
+ .circuit #arenaLobby .club-secondary {grid-area:extras}
+}
+
+/* Keep touch controls inside the local end of the table, away from centre play. */
+#stickDock{display:none;pointer-events:none;position:absolute;left:8px;bottom:9px;z-index:2}
+html[data-control=stick] #game.active #stickDock{display:block}
+#stickPad{width:clamp(72px,19vw,96px);aspect-ratio:1;border:2px solid #b5dbc9aa;border-radius:50%;background:#10252cb8;pointer-events:auto;touch-action:none;display:grid;place-items:center;user-select:none}
+#stickPad i{width:36%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 25%,#c2ffdf,#559681);box-shadow:0 2px 6px #05181388;pointer-events:none}
+.circuit .wardrobe-switch{display:flex;gap:6px;margin:6px 0 12px}
+.circuit .wardrobe-switch button{flex:1;min-height:44px;background:var(--club-pane);color:var(--club-text);border:1px solid var(--club-line);border-radius:11px}
+.circuit .wardrobe-switch button[aria-current=page]{border-color:#6fbda4;color:var(--club-mint)}
+.circuit #home .server-card[data-rarity]{border-bottom:3px solid var(--rarity-color)}
+.circuit #home .shop-grid .item-meta .item-rarity,.circuit .gear-rarity{color:var(--rarity-color,var(--club-text));background:var(--club-pane);font-weight:700}
+.circuit .gear-group .shop-card{border-radius:14px}
+.circuit #rewardModal[data-phase=rolling] #caseOpeningStage{height:clamp(92px,21dvh,185px)}
+.circuit #rewardModal[data-phase=revealed] #rewardProduct:not([hidden]){animation:prize-arrival .36s ease-out both}
+@keyframes prize-arrival{from{opacity:.15;transform:translateY(12px) scale(.88)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.circuit #rewardModal #rewardProduct{animation:none!important}}
+.reduce-motion .circuit #rewardModal #rewardProduct{animation:none!important}
+.circuit .showcase-controls .story-tabs button{min-width:28px}
+@media(max-width:760px){.circuit #arenaLobby .feature-story h2{max-width:10ch}.circuit #arenaLobby .showcase-controls{bottom:3px;right:3px}}
+
+.circuit .gear-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.circuit .gear-filter button{border:1px solid var(--club-line);border-radius:24px;padding:8px 12px;min-height:44px;background:var(--club-pane);color:var(--club-text)}
+.circuit .gear-filter button[aria-pressed=true]{background:var(--club-mint);color:#11342b}
+#arenaCollection[data-filter="puck"] [data-gear-type]:not([data-gear-type="puck"]){display:none}
+#arenaCollection[data-filter="paddle"] [data-gear-type]:not([data-gear-type="paddle"]){display:none}
+#arenaCollection[data-filter="trail"] [data-gear-type]:not([data-gear-type="trail"]){display:none}
+#arenaCollection[data-filter="arena"] [data-gear-type]:not([data-gear-type="arena"]){display:none}
+#arenaCollection[data-filter="surround"] [data-gear-type]:not([data-gear-type="surround"]){display:none}
+@media (max-width:760px) and (orientation:portrait){
+.circuit #game.game-screen{padding-inline:max(2px,var(--arena-safe-left,0px)) max(2px,var(--arena-safe-right,0px));--match-board-height:calc(var(--arena-viewport-height,100dvh) - var(--match-top) - var(--match-bottom) - 117px)}
+.circuit #game .game-hud{height:50px;min-height:50px;flex-basis:50px}
+}
+.circuit .shop-card[data-rarity="Редкая"]{ --rarity-color:#79d7ff;border-bottom:3px solid var(--rarity-color)}
+.circuit .shop-card[data-rarity="Эпическая"]{ --rarity-color:#c6a9ff;border-bottom:3px solid var(--rarity-color)}
+.circuit .shop-card[data-rarity="Легендарная"]{ --rarity-color:#ffb57d;border-bottom:3px solid var(--rarity-color)}
+.circuit .shop-card[data-rarity="Мифическая"]{ --rarity-color:#ee8ea6;border-bottom:3px solid var(--rarity-color)}
+.circuit .shop-card[data-rarity="Базовая"]{ --rarity-color:#b9cbda;border-bottom:3px solid var(--rarity-color)}
+
+#arenaCollection[data-filter="puck"] .shop-grid:has([data-gear-type]):not(:has([data-gear-type="puck"]))::after,
+#arenaCollection[data-filter="paddle"] .shop-grid:has([data-gear-type]):not(:has([data-gear-type="paddle"]))::after,
+#arenaCollection[data-filter="trail"] .shop-grid:has([data-gear-type]):not(:has([data-gear-type="trail"]))::after,
+#arenaCollection[data-filter="arena"] .shop-grid:has([data-gear-type]):not(:has([data-gear-type="arena"]))::after,
+#arenaCollection[data-filter="surround"] .shop-grid:has([data-gear-type]):not(:has([data-gear-type="surround"]))::after{content:"Пока нет предметов этой категории.";grid-column:1/-1;color:var(--club-sub);padding:16px 8px}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion) .circuit #caseOpeningStage.opened::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 62%,var(--case-color,#a7f4e4),transparent 64%);animation:vault-light 1.15s ease-out both}
+}
+@keyframes vault-light{0%,24%{opacity:0;transform:scale(.6)}45%{opacity:.54}100%{opacity:.12;transform:scale(1.15)}}

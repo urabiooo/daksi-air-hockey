@@ -54,3 +54,17 @@ test('A stretched remote update cannot pull the opposing mallet through the visi
     assert(red.y>=late.board.top+P.constants.malletRadius);
   }
 });
+
+test('Distant remote mallets interpolate real packets, while a close approach uses the live pose',()=>{
+  for(const near of [false,true]){
+    const view=createMatchPresentation(),a=fixture();
+    a.paddles.red={...a.paddles.red,x:300,y:180};
+    a.puck={...a.puck,x:300,y:near?320:700};
+    const b={...a,tick:a.tick+4,paddles:{...a.paddles,red:{...a.paddles.red,x:312}}};
+    const span=4000/P.constants.tickRate;
+    view.accept(a,0);view.sample(a,0);view.accept(b,span);
+    assert.equal(view.sample(b,span).paddles.red.x,near?312:300);
+    assert.equal(view.sample(b,span*1.5).paddles.red.x,near?312:306);
+    assert.equal(view.sample(b,span*2).paddles.red.x,312);
+  }
+});
