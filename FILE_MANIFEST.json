@@ -162,8 +162,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5021379,
-      "sha256": "c2bb6637af6213d76da3f9c1491bf9824d6636674f6e8274a256118b36a01f56"
+      "bytes": 5021378,
+      "sha256": "caeee27cb451e962357eedc981bf50217a414df897cac4b088440f7ca14a5460"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -1677,8 +1677,8 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 36991,
-      "sha256": "de2d1d2f97da16801b9db36996fc4e9f45a2fa69ce758ec729f44139120ab986"
+      "bytes": 36990,
+      "sha256": "ed2be61ac491c3304b2124f786190216aaf85455579d968eb64edf4aa01b317f"
     },
     {
       "path": "public/js/reward_animation.js",
