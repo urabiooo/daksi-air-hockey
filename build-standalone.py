@@ -2,6 +2,8 @@
 import base64
 import functools
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent
@@ -29,3 +31,4 @@ html = re.sub(r'src="(assets/[\w./-]+\.webp)"', lambda m: 'src="' + asset_uri(m[
 html = re.sub(r'<script src="([^"]+)"></script>', script, html)
 (root / 'LEURA_PLAY.html').write_text(html)
 print('Built LEURA_PLAY.html:', (root / 'LEURA_PLAY.html').stat().st_size, 'bytes')
+subprocess.run([sys.executable, str(root / 'scripts' / 'update-manifest.py')], check=True)
