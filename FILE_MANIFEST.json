@@ -1,5 +1,5 @@
 {
-  "version": "0.27.0",
+  "version": "0.28.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -9,6 +9,11 @@
       "path": ".env.example",
       "bytes": 596,
       "sha256": "8b153d0758ae4a2c6299e002aaa555b96ac723e5c29622b75557105946c49d29"
+    },
+    {
+      "path": ".github/workflows/arena-rebuild.yml",
+      "bytes": 1295,
+      "sha256": "695f38fdeb8a9a5f26d51855a7eb23322d66bf025b7fe232e9aa38fe04f0d1c2"
     },
     {
       "path": ".gitignore",
@@ -146,14 +151,19 @@
       "sha256": "5023f3c5716ca9872dc5f51f5beb04fc5c89fdfb06ce3689ccb9b4158ba69d01"
     },
     {
+      "path": "CHECK_028_RU.md",
+      "bytes": 1879,
+      "sha256": "3caa09a1c637e3ca58698731f3cd8277f199b4b5d35db91ece9cfc92f6d71ab1"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5019774,
-      "sha256": "19663e0a0a62f67e0df2145f06c539039282e4eba6ebaffbdcc25b3842195c2a"
+      "bytes": 5021379,
+      "sha256": "c2bb6637af6213d76da3f9c1491bf9824d6636674f6e8274a256118b36a01f56"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -272,8 +282,8 @@
     },
     {
       "path": "build-standalone.py",
-      "bytes": 1254,
-      "sha256": "e0a3b3ebc686d9fe64234eb50ba6e78e0b47f537ae2f34aee25513740ee76c39"
+      "bytes": 1374,
+      "sha256": "f6d1479687495d4bf209fb00d8c201ca9ce5a6f2bfd83d07684e74813076bef9"
     },
     {
       "path": "deploy/schema.sql",
@@ -766,6 +776,26 @@
       "sha256": "0acbe58173df3ddfd19fa819a4c8bf21961d6a2bd37ade0979aff812c7411495"
     },
     {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
+      "bytes": 42952,
+      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
+      "bytes": 97036,
+      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
+      "bytes": 44416,
+      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
+      "bytes": 52686,
+      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
+    },
+    {
       "path": "docs/screenshots/015/LEURA_0_15_arena.jpg",
       "bytes": 43047,
       "sha256": "656011e3005cf85648af8ef3e72018819f19c7afac2c96a61b90869af22a459a"
@@ -1251,26 +1281,6 @@
       "sha256": "3a6edd3f61ef5b2e2c7c23ad2cdd9d67d3e326edbec1adbe9ae2e0e61f523ab2"
     },
     {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
-      "bytes": 42952,
-      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
-      "bytes": 97036,
-      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
-      "bytes": 44416,
-      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
-      "bytes": 52686,
-      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
-    },
-    {
       "path": "docs/source-preservation-0123.json",
       "bytes": 183,
       "sha256": "95586c6158a95275c32deaa1ad2f0c79ef28729ad3057bde9f029720a6a242a3"
@@ -1383,12 +1393,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "38ef83cc9e88699aac29e7773c2cf785b5588ddaa00fda42da8a36d0fcd3adf1"
+      "sha256": "71168b4f1ecf4c70576931979e7576387166a299cb3a61820cd0c47d8a499310"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "1af99d5c72850d3b42ec97fa1e6aae3125e91f88c8b5699700886bdd7f0949e4"
+      "sha256": "085e7feda39f0bbdef6704a4fe4239344054f6f00f0b45044a77028ab78ca011"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1622,8 +1632,8 @@
     },
     {
       "path": "public/js/glass_motion.js",
-      "bytes": 9079,
-      "sha256": "16a6f45dfec5aabfb769f3e957fe6642907c5bf360f71ba55e115dace212393b"
+      "bytes": 5665,
+      "sha256": "8b9121524b57e95fd4de2473e1d5218c5ac091992785cc926bc225f4e037f380"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1667,8 +1677,8 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 31972,
-      "sha256": "ca58b1a9e4a4d5120c942572271f72935a7bb6fd74eece96e3ca1601bb9579e0"
+      "bytes": 36991,
+      "sha256": "de2d1d2f97da16801b9db36996fc4e9f45a2fa69ce758ec729f44139120ab986"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -1931,6 +1941,11 @@
       "sha256": "9dff90c10e3aa6e177dd125567c212f28ed343448c4d04181c90ad2a7d4127f8"
     },
     {
+      "path": "scripts/update-manifest.py",
+      "bytes": 1475,
+      "sha256": "ea13e58a96b6a660a25d61fe1f242b480adf437569ed5fbe754d6a1b79f37277"
+    },
+    {
       "path": "server/bot-launch.js",
       "bytes": 1268,
       "sha256": "a4356fb2c22dc792b957c72492720ca2a6cf6346261ab0e9c7d36007873ce0ea"
@@ -2046,6 +2061,11 @@
       "sha256": "8b44df5ce079705996004816ad081a0ec28f62436c604ff8542d743820bbc828"
     },
     {
+      "path": "tests/arena-rebuild-028.test.js",
+      "bytes": 1527,
+      "sha256": "b2fb168ad12ecbbad05edca88d7df814381f20a460c2d7ac2c95d92cb9433485"
+    },
+    {
       "path": "tests/arena-style-0242.test.js",
       "bytes": 808,
       "sha256": "a057b857a1d665bf4a5ab4355492f5ca4ea171252eda5ff73e6a1fa1bd759327"
@@ -2127,8 +2147,8 @@
     },
     {
       "path": "tests/browser-motion-027.cjs",
-      "bytes": 1592,
-      "sha256": "ad1eb44da708ef08b0592dc9a20bbccc3eda9a373075f7d4fab831e6e0c81bea"
+      "bytes": 2571,
+      "sha256": "a5f459048e9e32d429e3ad6818b23ef1abd4eba6b67b8664bfe19525df229f20"
     },
     {
       "path": "tests/browser-neon-024.cjs",
