@@ -468,10 +468,101 @@ function neonDisc(c,p,r,tint,puck){
  if(cached)c.drawImage(cached,p.x-extent,p.y-extent,extent*2,extent*2);
  else{c.save();c.translate(p.x-extent,p.y-extent);c.scale(scale,scale);paint(c);c.restore();}
 }
+function drawCourtCornerDetails(c,f,theme,accent,quiet){
+ if(quiet)return;
+ const u=Math.min(1.08,(f.right-f.left)/900),opacity=.62;
+ for(const [x,y,dx,dy] of [[f.left+10,f.top+10,1,1],[f.right-10,f.top+10,-1,1],[f.left+10,f.bottom-10,1,-1],[f.right-10,f.bottom-10,-1,-1]]){
+  c.save();c.translate(x,y);c.scale(dx*u,dy*u);
+  if(theme.id==='ice-pulse'){
+   pathStroke(c,[[8,72],[8,26],[25,8],[72,8]],alpha(accent,opacity),2.2);
+   pathStroke(c,[[19,42],[8,31],[-3,42]],alpha(theme.palette.line,.55),1.5);
+   line(c,8,31,8,53,alpha(theme.palette.line,.55),1.5);
+  }else if(theme.id==='red-strike'){
+   pathStroke(c,[[8,70],[8,28],[28,8],[72,8]],alpha(accent,opacity),3);
+   line(c,22,54,54,22,alpha(theme.palette.foil,.62),3);
+   line(c,34,58,58,34,alpha(accent,.46),2);
+  }else if(theme.id==='neon-grid'){
+   pathStroke(c,[[8,70],[8,28],[28,8],[70,8]],alpha(accent,opacity),2.5);
+   for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+    c.fillStyle=alpha(theme.palette.foil,.40);c.fillRect(22+col*10,22+row*10,2.2,2.2);
+   }
+  }else if(theme.id==='champion'){
+   pathStroke(c,[[8,70],[8,28],[28,8],[70,8]],alpha(accent,opacity),2.4);
+   pathStroke(c,[[22,48],[39,31],[56,48],[39,65],[22,48]],alpha(theme.palette.foil,.56),1.7);
+   disk(c,39,48,3,alpha(accent,.72));
+  }else{
+   pathStroke(c,[[8,70],[8,28],[28,8],[70,8]],alpha(accent,opacity),2.7);
+   pathStroke(c,[[22,57],[38,41],[54,57]],alpha(theme.palette.foil,.60),2);
+   line(c,38,41,38,60,alpha(accent,.55),1.7);
+  }
+  c.restore();
+ }
+}
+function drawPremiumTable(c,s,theme,colors){
+ const {W,H,field:f}=s,p=theme.palette,night=s.tableLight!=='day',quiet=!!s.highContrast;
+ const accent=mix(p.accent,color(colors.arena,p.accent),.20),foil=p.foil;
+ const surfaceTop=night?p.surfaceTop:mix(p.surfaceTop,'#edf3f4',.70);
+ const surfaceBottom=night?p.surfaceBottom:mix(p.surfaceBottom,'#d7e3e7',.62);
+ const x=f.left,y=f.top,w=f.right-f.left,h=f.bottom-f.top,cx=(f.left+f.right)/2,cy=(f.top+f.bottom)/2;
+ const frameX=x-27,frameY=y-29,frameW=w+54,frameH=h+58;
+ const outside=c.createLinearGradient(0,0,W,H);
+ outside.addColorStop(0,p.floor);outside.addColorStop(1,mix(p.floor,'#000000',.30));
+ c.fillStyle=outside;c.fillRect(0,0,W,H);
+ const frame=c.createLinearGradient(frameX,frameY,frameX+frameW,frameY+frameH);
+ frame.addColorStop(0,mix(p.frame,p.foil,.12));frame.addColorStop(.48,p.frame);frame.addColorStop(1,mix(p.frame,p.rail,.52));
+ c.save();c.shadowColor='#00000080';c.shadowBlur=22;c.shadowOffsetY=8;
+ rounded(c,frameX,frameY,frameW,frameH,25);c.fillStyle=frame;c.fill();c.restore();
+ rounded(c,frameX,frameY,frameW,frameH,25);c.lineWidth=2.4;c.strokeStyle=alpha(p.foil,.38);c.stroke();
+ rounded(c,x-15,y-15,w+30,h+30,16);c.fillStyle=p.rail;c.fill();
+ rounded(c,x-12,y-12,w+24,h+24,13);c.lineWidth=2;c.strokeStyle=alpha(accent,.48);c.stroke();
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ const surface=c.createLinearGradient(x,y,x+w,y+h);
+ surface.addColorStop(0,surfaceTop);surface.addColorStop(.52,mix(surfaceTop,surfaceBottom,.45));surface.addColorStop(1,surfaceBottom);
+ c.fillStyle=surface;c.fillRect(x,y,w,h);
+ const edge=c.createLinearGradient(x,0,x+w,0);
+ edge.addColorStop(0,alpha(accent,night?.12:.08));edge.addColorStop(.12,alpha(accent,.018));
+ edge.addColorStop(.88,alpha(accent,.018));edge.addColorStop(1,alpha(accent,night?.12:.08));
+ c.fillStyle=edge;c.fillRect(x,y,w,h);
+ if(!quiet){
+  // Material grain stays near the rails; the central play lane remains visually quiet.
+  c.strokeStyle=alpha(p.line,night?.065:.11);c.lineWidth=1;
+  for(let i=0;i<7;i++){
+   const yy=y+h*(.08+i*.025);
+   line(c,x+10,yy,x+w*.10,yy,alpha(p.line,.14),1);
+   line(c,x+w*.90,yy,x+w-10,yy,alpha(p.line,.14),1);
+   line(c,x+10,y+h-yy+y,x+w*.10,y+h-yy+y,alpha(p.line,.14),1);
+   line(c,x+w*.90,y+h-yy+y,x+w-10,y+h-yy+y,alpha(p.line,.14),1);
+  }
+ }
+ paintEnd(c,f,f.top,false,REMOTE);paintEnd(c,f,f.bottom,true,HOME);
+ line(c,x,cy,cx-(w*.145),cy,alpha(p.line,quiet?.78:.48),2.6);
+ line(c,cx+(w*.145),cy,f.right,cy,alpha(p.line,quiet?.78:.48),2.6);
+ disk(c,cx,cy,w*.145,null,alpha(accent,quiet?.78:.60),2.8);
+ disk(c,cx,cy,w*.145-9,null,alpha(p.line,.30),1.4);
+ disk(c,cx,cy,3.5,accent);
+ drawCourtCornerDetails(c,f,theme,accent,quiet);
+ for(const o of f.obstacles||[])bumper(c,o);
+ c.restore();
+ // The rail path follows the exact collision boundary and leaves both goal mouths open.
+ railPath(c,f);c.lineJoin='round';c.lineWidth=23;c.strokeStyle='#07101b';c.stroke();
+ railPath(c,f);c.lineWidth=12;c.strokeStyle=p.rail;c.stroke();
+ railPath(c,f);c.lineWidth=4.5;c.strokeStyle=p.frame;c.stroke();
+ railPath(c,f);c.lineWidth=1.6;c.strokeStyle=alpha(p.foil,.58);c.stroke();
+ for(const xx of [x,f.right]){
+  const sign=xx===x?1:-1;
+  line(c,xx-sign*4,y+14,xx-sign*4,f.bottom-14,alpha(accent,.48),1.6);
+  for(const yy of [y+18,f.bottom-18]){
+   disk(c,xx+sign*13,yy,4,p.floor,alpha(p.foil,.65),1.2);
+   disk(c,xx+sign*13,yy,1.4,p.foil);
+  }
+ }
+ goal(c,{...f,height:H},f.top,false,REMOTE);
+ goal(c,{...f,height:H},f.bottom,true,HOME);
+}
 function tableSurface(c,s,colors) {
  if(s.court==='neon'){neonSurface(c,s);return;}
- const finish=root.LeuraCourts?.finish(s.court);
- if(finish)drawSeasonTable(c,s,colors,finish);
+ const theme=root.LeuraGlassMotion?.select(s.style?.arenaId)||root.LeuraGlassMotion?.select('arena-graphite');
+ if(theme)drawPremiumTable(c,s,theme,colors);
  else (s.tableLight==='night'?drawSurface:daylightSurface)(c,s,colors);
 }
 
@@ -610,7 +701,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.27.0',
+ version:'0.28.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -619,7 +710,6 @@ root.DaksiArenaRenderer={
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);}
-  root.LeuraGlassMotion?.animate(c,s);
   if(s.court==='neon'){
    const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
    const home='#ff1523',away='#54ff00';
