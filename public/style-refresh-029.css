@@ -1,0 +1,74 @@
+/* LEURA 0.29 — preserve the club's existing navigation, with a tighter blue esports identity. */
+html[data-theme=black] body.circuit{
+ --club-bg:#080f1c;--club-pane:#111e30;--club-inset:#0b1525;--club-line:#293d57;
+ --club-text:#edf5ff;--club-sub:#a6bad2;--club-mint:#63d7ff;--club-link:#79dfff;
+ --white:#111e30;--chalk:#080f1c;--ink:#edf5ff;--secondary:#a6bad2;--seam:#293d57;--night:#07101d;
+}
+html[data-theme=black] .circuit #home .arena-sidebar{background:#091324;border-color:#263b55}
+html[data-theme=black] .circuit #home .arena-nav .nav-link{color:#a6bbd1}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active{background:#173655;color:#d9f7ff}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active svg{color:#70e1ff;filter:drop-shadow(0 0 5px #47b9ef55)}
+html[data-theme=black] .circuit #home .arena-topbar{background:#0b1524}
+html[data-theme=black] .circuit #home .page-heading h1{letter-spacing:-.04em}
+html[data-theme=black] .circuit #arenaLobby .festival-match{background:radial-gradient(ellipse at 75% 15%,#203e65,transparent 58%),linear-gradient(145deg,#111f36,#0c1729);border-color:#355476}
+.circuit #arenaLobby .festival-match{padding:15px;gap:8px;justify-content:flex-start}
+.circuit #arenaLobby .match-rink-glyph{position:relative;isolation:isolate;width:clamp(124px,38%,180px);height:145px;aspect-ratio:auto;right:auto;top:auto;margin:8px auto 4px;transform:perspective(340px) rotateX(32deg);border:3px solid #90defb;border-top-color:#ff8c9a;z-index:0;border-radius:17px;background:radial-gradient(ellipse at 50% 30%,#243f68,#0e253d 85%);box-shadow:0 0 15px #71cdf744,inset 0 0 14px #55b4ff33,0 8px 0 #07101f;pointer-events:none}
+.circuit #arenaLobby .match-rink-glyph::before,.circuit #arenaLobby .match-rink-glyph::after,.circuit #arenaLobby .match-rink-glyph i,.circuit #arenaLobby .match-rink-glyph b{border-color:#8bb5df88}
+.circuit #arenaLobby .match-rink-glyph i,.circuit #arenaLobby .match-rink-glyph b{background:transparent}
+.hero-mallet,.hero-puck{position:absolute;border-radius:50%;aspect-ratio:1;z-index:1;box-shadow:0 3px 4px #0009,inset 0 0 0 3px #ffffff38}
+.hero-mallet{width:24%;background:radial-gradient(circle at 35% 30%,#e0f9ff,#17a3d8 40%,#095c97)}
+.hero-mallet.home{left:16%;bottom:16%}.hero-mallet.away{right:15%;top:16%;background:radial-gradient(circle at 35% 30%,#ffe8da,#f05e69 40%,#942139)}
+.hero-puck{width:9%;left:56%;top:48%;background:#eef6ff}
+.circuit #arenaLobby .festival-match #clubModeTitle{font-size:clamp(26px,3vw,44px);letter-spacing:-.04em}
+.circuit #arenaLobby #changeFormat{min-height:44px;background:#1a2c46;border:1px solid #426182;color:#e5f3ff;border-radius:10px}
+.circuit #arenaLobby #chosenModeName{color:#86e3ff}
+.circuit #arenaLobby .club-actions{padding:5px 0 0;background:transparent;gap:9px}
+.circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play){min-height:58px;background:linear-gradient(115deg,#166ba8,#33c4ed);border:1px solid #77dcff;color:#fff;box-shadow:0 4px 16px #188fbd33;font-weight:800}
+.circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play) :is(small,svg){color:#e2f5ff}
+.circuit #arenaLobby .club-actions .club-practice{background:#14263e;color:#eef6ff;border-color:#345172;min-height:48px}
+.circuit #arenaLobby .festival-match .club-mode-picker{background:var(--club-inset);border-color:var(--club-line)}
+.circuit #arenaLobby .festival-match .club-mode{min-height:70px;padding:10px;color:var(--club-text);background:var(--club-pane);border:1px solid var(--club-line);border-radius:11px}
+.circuit #arenaLobby .festival-match .club-mode .club-format{color:var(--club-sub);font-size:10px}
+.circuit #arenaLobby .festival-match .club-mode[aria-pressed=true]{border-color:#52bbeb;background:#173650;color:#fff;box-shadow:inset 0 0 0 1px #52bbeb55}
+.circuit #arenaLobby .club-secondary>*{border-radius:15px;min-height:76px}
+.circuit #home .club-tabs,.circuit #home .supply-tabs{gap:4px}
+.circuit #home .club-tabs button,.circuit #home .supply-tabs button,.circuit #home .wardrobe-switch button{min-height:44px;border-radius:9px}
+html[data-theme=black] .circuit #home .club-tabs button[aria-pressed=true],html[data-theme=black] .circuit #arenaOnline .supply-tabs button.active{background:#173655;color:#b9efff;border-color:#55c7f0}
+.circuit #home .shop-card{border-radius:14px;overflow:hidden}
+.circuit #home .shop-card .item-buy{min-height:42px}
+.circuit #home .custom-bg-entry{display:flex;align-items:center;gap:12px;width:100%;text-align:left;color:var(--club-text);background:var(--club-pane);border:1px solid var(--club-line);border-radius:14px;padding:12px;min-height:64px;box-shadow:none}
+.custom-bg-entry .custom-bg-icon{background:linear-gradient(140deg,#16446a,#26315c);border:1px solid #487ca0;color:#a6e9ff;border-radius:11px;width:44px;height:44px;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.custom-bg-entry span:nth-child(2){flex:1;min-width:0}.custom-bg-entry b,.custom-bg-entry small{display:block}.custom-bg-entry b{font-size:16px}.custom-bg-entry small{color:var(--club-sub);font-size:12px}.custom-bg-entry svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+.circuit #arenaLobby:not([hidden]){grid-template-areas:"play play" "extras extras" "custom custom" "drills drills" "footer footer"}
+.circuit #arenaLobby .custom-bg-entry{grid-area:custom}
+#customBackgroundDialog[hidden]{display:none!important}
+#customBackgroundDialog .custom-bg-dialog{width:min(720px,calc(100vw - 24px));max-width:720px;max-height:calc(100dvh - 28px);overflow:auto;border-radius:19px;border:1px solid var(--club-line);background:var(--club-pane);color:var(--club-text);padding:16px}
+#customBackgroundDialog .section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px;gap:8px}
+#customBackgroundTitle{margin:0;color:var(--club-text);font-size:24px;letter-spacing:-.04em}
+.custom-bg-note{font-size:12px;color:var(--club-sub);margin:0 0 12px}
+.custom-bg-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+#customBackgroundPreview{display:block;width:100%;height:auto;max-height:58dvh;object-fit:contain;aspect-ratio:320/520;border-radius:12px;background:#0d192e}
+.custom-bg-controls{display:flex;flex-direction:column;gap:10px;min-width:0}
+.custom-bg-upload{position:relative;display:flex;flex-direction:column;padding:11px;gap:3px;background:var(--club-inset);border:1px dashed #5785a7;border-radius:10px;min-height:54px;color:var(--club-text);cursor:pointer;font-weight:650}
+.custom-bg-upload small{font-size:11px;color:var(--club-sub);font-weight:400}.custom-bg-upload input{width:100%;font-size:11px}
+.custom-bg-range{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px;font-size:13px;font-weight:500;color:var(--club-text)}
+.custom-bg-range input{width:100%;min-height:25px;accent-color:#36b9eb}.custom-bg-range output{color:var(--club-sub);font-size:12px}
+.custom-bg-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--club-text);min-height:34px}.custom-bg-toggle input{accent-color:#36b9eb}
+#customBackgroundStatus{font-size:12px;color:var(--club-sub);margin:0;min-height:16px}
+.custom-bg-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.custom-bg-buttons button{border-radius:10px;min-height:46px;color:var(--club-text);border:1px solid var(--club-line);background:var(--club-inset);font-weight:650;font-size:13px;padding:8px}
+#customBackgroundApply{background:#147cad;border-color:#4bc6ed;color:#fff}
+#customBackgroundApply:disabled{opacity:.5}
+@media(max-width:760px){
+ .circuit #arenaLobby:not([hidden]){grid-template-areas:"play" "extras" "custom" "news" "drills" "footer";gap:10px}
+ .circuit #arenaLobby .festival-match{padding:10px 12px 12px;gap:5px}
+ .circuit #arenaLobby .match-rink-glyph{height:125px;width:135px;margin:6px auto}
+ .circuit #home .arena-nav .nav-link{min-width:0;min-height:52px;padding:6px 3px;gap:3px;font-size:10px}
+ .circuit #home .arena-nav .nav-link svg{width:22px;height:22px}
+ .circuit #home .arena-nav .nav-link.active{border-radius:10px}
+ .circuit #home .arena-nav{padding:4px 5px;gap:3px}
+ .circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play){min-height:54px}
+ .custom-bg-layout{grid-template-columns:1fr;gap:10px}#customBackgroundPreview{max-height:33dvh;width:100%;height:33dvh}
+ .custom-bg-controls{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.custom-bg-entry,.club-play,.nav-link{transition:none!important}}

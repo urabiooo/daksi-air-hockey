@@ -519,6 +519,8 @@ function drawPremiumTable(c,s,theme,colors){
  const surface=c.createLinearGradient(x,y,x+w,y+h);
  surface.addColorStop(0,surfaceTop);surface.addColorStop(.52,mix(surfaceTop,surfaceBottom,.45));surface.addColorStop(1,surfaceBottom);
  c.fillStyle=surface;c.fillRect(x,y,w,h);
+ const custom=!!root.LeuraCustomBackground?.paint(c,s);
+ const mark=custom?'#dceeff':p.line;
  const edge=c.createLinearGradient(x,0,x+w,0);
  edge.addColorStop(0,alpha(accent,night?.12:.08));edge.addColorStop(.12,alpha(accent,.018));
  edge.addColorStop(.88,alpha(accent,.018));edge.addColorStop(1,alpha(accent,night?.12:.08));
@@ -535,12 +537,12 @@ function drawPremiumTable(c,s,theme,colors){
   }
  }
  paintEnd(c,f,f.top,false,REMOTE);paintEnd(c,f,f.bottom,true,HOME);
- line(c,x,cy,cx-(w*.145),cy,alpha(p.line,quiet?.78:.48),2.6);
- line(c,cx+(w*.145),cy,f.right,cy,alpha(p.line,quiet?.78:.48),2.6);
- disk(c,cx,cy,w*.145,null,alpha(accent,quiet?.78:.60),2.8);
- disk(c,cx,cy,w*.145-9,null,alpha(p.line,.30),1.4);
+ line(c,x,cy,cx-(w*.145),cy,alpha(mark,custom?.84:quiet?.78:.48),2.6);
+ line(c,cx+(w*.145),cy,f.right,cy,alpha(mark,custom?.84:quiet?.78:.48),2.6);
+ disk(c,cx,cy,w*.145,null,alpha(custom?mark:accent,custom?.84:quiet?.78:.60),2.8);
+ disk(c,cx,cy,w*.145-9,null,alpha(mark,.30),1.4);
  disk(c,cx,cy,3.5,accent);
- drawCourtCornerDetails(c,f,theme,accent,quiet);
+ if(!custom)drawCourtCornerDetails(c,f,theme,accent,quiet);
  for(const o of f.obstacles||[])bumper(c,o);
  c.restore();
  // The rail path follows the exact collision boundary and leaves both goal mouths open.
@@ -558,17 +560,6 @@ function drawPremiumTable(c,s,theme,colors){
  }
  goal(c,{...f,height:H},f.top,false,REMOTE);
  goal(c,{...f,height:H},f.bottom,true,HOME);
-}
-// Illustration and moving decorative layers are drawn below all game objects.
-function drawLivingSurface(c,s,now){
- if(!root.LeuraLivingArenas?.paint(c,s,now))return;
- const f=s.field,x=f.left,y=f.top,w=f.right-x,h=f.bottom-y,cx=x+w/2,cy=y+h/2;
- c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
- paintEnd(c,f,f.top,false,REMOTE);paintEnd(c,f,f.bottom,true,HOME);
- line(c,x,cy,cx-w*.145,cy,'#d7efff94',2.6);
- line(c,cx+w*.145,cy,f.right,cy,'#d7efff94',2.6);
- disk(c,cx,cy,w*.145,null,'#d7efff94',2.8);disk(c,cx,cy,3.5,'#c7e9f4');
- for(const o of f.obstacles||[])bumper(c,o);c.restore();
 }
 function tableSurface(c,s,colors) {
  if(s.court==='neon'){neonSurface(c,s);return;}
@@ -600,7 +591,7 @@ function buildCache(c,s,state,colors){
  const night=s.tableLight==='night';
  const width=Math.max(240,Math.min(1000,c.canvas?.width||s.W)),height=Math.round(width*s.H/s.W);
  const glass=root.LeuraGlassMotion?.select(s.style?.arenaId);
- const f=s.field,key=[glass?.id,width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast].join('|');
+ const f=s.field,key=[glass?.id,width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast,root.LeuraCustomBackground?.key(s)||''].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
   const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
@@ -712,7 +703,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.28.0',
+ version:'0.29.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -721,7 +712,6 @@ root.DaksiArenaRenderer={
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);}
-  drawLivingSurface(c,s,now);
   if(s.court==='neon'){
    const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
    const home='#ff1523',away='#54ff00';

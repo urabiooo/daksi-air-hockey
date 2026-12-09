@@ -73,7 +73,6 @@
     c.closePath();
   }
   function poster(id){
-    if(root.LeuraLivingArenas&&!root.LeuraLivingArenas.staticPreview)return root.LeuraLivingArenas.poster(id);
     const theme=resolve(id);
     if(posters.has(theme.id))return posters.get(theme.id);
     if(!root.document?.createElement)return '';

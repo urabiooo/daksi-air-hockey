@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="style-case-017.css">
   <link rel="stylesheet" href="style-club.css">
   <link rel="stylesheet" href="style-studio.css"><link rel="stylesheet" href="style-winter.css"><link rel="stylesheet" href="style-courts.css"><link rel="stylesheet" href="style-festival.css"><link rel="stylesheet" href="style-championship.css">
+  <link rel="stylesheet" href="style-refresh-029.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -49,7 +50,7 @@
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
         <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.27.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.29.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -61,7 +62,7 @@
           <section class="club-feature" aria-labelledby="clubModeTitle">
             <section class="festival-match" aria-label="Подготовка к матчу">
               <div class="match-format"><span id="chosenModeName">Рейтинг · 1 × 1</span><button type="button" id="changeFormat" aria-expanded="false" aria-controls="clubModePicker">Сменить режим <span aria-hidden="true">⌄</span></button></div>
-              <div class="match-rink-glyph" aria-hidden="true"><i></i><b></b></div><h1 id="clubModeTitle">Дуэль</h1><div class="match-map"><span id="chosenMap">Центральный корт</span><span class="poster-rule">До 5 голов · 3 минуты</span></div>
+              <div class="match-rink-glyph" aria-hidden="true"><i></i><b></b><span class="hero-mallet away"></span><span class="hero-mallet home"></span><span class="hero-puck"></span></div><h1 id="clubModeTitle">Дуэль</h1><div class="match-map"><span id="chosenMap">Центральный корт</span><span class="poster-rule">До 5 голов · 3 минуты</span></div>
           <details class="club-mode-picker" id="clubModePicker">
             <summary><span><strong id="arenaModesTitle">Выбор режима</strong></span><span class="club-picker-value" id="clubPickerValue">Дуэль</span><span class="club-chevron" aria-hidden="true"></span></summary>
             <div class="club-mode-grid">
@@ -121,7 +122,7 @@
               </article>
 <article class="feature-slide" data-slide="teams" aria-label="Командная арена" hidden><img class="feature-visual" src="assets/championship/midnight.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Командная арена</h2><button class="story-link" data-story="duo">Выбрать 2 × 2 ↗</button></div></article>
 <article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя раздевалка</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
-              <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Коллекция полей</p><h2>Герои<br>под стеклом</h2><button class="story-link" data-story="glass">Выбрать поле ↗</button></div></article>
+              <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Твой стиль</p><h2>Свой<br>фон</h2><button class="story-link" data-custom-background-open type="button">Создать фон ↗</button></div></article>
               <div class="showcase-controls"><button class="showcase-toggle" aria-label="Приостановить витрину" aria-pressed="false">Ⅱ</button><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button><button aria-label="Герои под стеклом" aria-pressed="false"></button></div></div>
             </section>
 
@@ -132,7 +133,7 @@
 
             <button class="club-rank-shortcut" data-view="rating"><span class="division-icon"><svg aria-hidden="true"><use href="#i-rank"/></svg></span><span class="club-rank-copy"><small id="lobbyStage">Рейтинг</small><b id="lobbyRank">Твой дивизион</b><small id="lobbyRankInfo">Подключаем аккаунт…</small><span class="lobby-stage-track"><span id="lobbyStageProgress"></span></span></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </section>
-          <div id="seasonLinks" hidden></div><section class="club-drills" aria-labelledby="clubDrillsTitle">
+          <button class="custom-bg-entry" data-custom-background-open type="button"><span class="custom-bg-icon" aria-hidden="true">▧</span><span><b>Свой фон</b><small>Поставь любимое фото на лёд</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div id="seasonLinks" hidden></div><section class="club-drills" aria-labelledby="clubDrillsTitle">
             <h2 id="clubDrillsTitle">Тренажёры</h2>
             <div class="club-drill-grid">
               <button data-drill="receive"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Приём и бросок</b><small>Погаси подачу и забей</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -152,12 +153,12 @@
           <div class="shop-grid" id="shopGrid" aria-live="polite"></div>
           <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><h2>Магазин аккаунта</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
         </main>
-        <main class="arena-view" id="arenaCollection" hidden><div class="page-heading"><div><h1>Раздевалка</h1></div></div><div class="wardrobe-switch"><button data-view="profile">Паспорт</button><button data-view="collection" aria-current="page">Раздевалка</button></div><div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button><button type="button" data-gear-filter="surround" aria-pressed="false">Окружение</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
+        <main class="arena-view" id="arenaCollection" hidden><div class="page-heading"><div><h1>Раздевалка</h1></div><button class="outline-button" type="button" data-custom-background-open>Свой фон ↗</button></div><div class="wardrobe-switch"><button data-view="profile">Паспорт</button><button data-view="collection" aria-current="page">Раздевалка</button></div><div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button><button type="button" data-gear-filter="surround" aria-pressed="false">Окружение</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
         <main class="arena-view" id="arenaProfile" hidden>
           <div class="page-heading"><h1>Профиль</h1><button id="ownerProfile" class="outline-button" data-view="admin" hidden>Управление клубом</button></div>
           <div class="wardrobe-switch"><button data-view="profile" aria-current="page">Паспорт</button><button data-view="collection">Раздевалка</button></div><section class="passport"><div class="passport-person"><span id="passportAvatar" class="passport-avatar" aria-hidden="true">Л</span><div><p class="passport-caption">Игрок клуба</p><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div></div><div class="passport-league"><div><small>Текущий ранг</small><strong id="passportLeague">—</strong><span id="passportRating">— RP</span></div><div class="profile-emblem" aria-hidden="true"></div></div></section>
           <div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="profile" data-tab-key="overview" aria-pressed="true">Обзор</button><button type="button" data-club-tab="profile" data-tab-key="titles" aria-pressed="false">Титулы</button><button type="button" data-club-tab="profile" data-tab-key="practice" aria-pressed="false">Тренировки</button></div>
-          <section data-club-panel="profile/overview"><div class="section-heading"><h2>В матчах</h2></div><div class="online-stats" id="profileCompetitiveStats"></div><div class="section-heading"><h2 id="passportGearTitle">Экипировка</h2><button class="text-link" data-view="collection">Вся коллекция ↗</button></div><div id="passportGear" class="passport-gear"></div><div class="trophy-shelf" id="seasonTrophies" hidden></div><details class="account-details"><summary>Аккаунт и подключение</summary><div class="profile-account" id="onlineProfileCard"><div><strong id="profileOnlineTitle">Подключение…</strong><p id="profileOnlineCopy">Подключаем аккаунт…</p></div><button class="outline-button" data-view="rating">Мой рейтинг ↗</button></div><p class="telegram-identity-note" id="telegramIdentityNote" hidden></p></details><div id="profilePuck" hidden></div><div id="displayGear" hidden></div></section>
+          <section data-club-panel="profile/overview"><div class="section-heading"><h2>В матчах</h2></div><div class="online-stats" id="profileCompetitiveStats"></div><div class="section-heading"><h2 id="passportGearTitle">Экипировка</h2><button class="text-link" data-view="collection">Вся коллекция ↗</button></div><div id="passportGear" class="passport-gear"></div><button class="custom-bg-entry" data-custom-background-open type="button"><span class="custom-bg-icon" aria-hidden="true">▧</span><span><b>Свой фон</b><small>Редактор оформления поля</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div class="trophy-shelf" id="seasonTrophies" hidden></div><details class="account-details"><summary>Аккаунт и подключение</summary><div class="profile-account" id="onlineProfileCard"><div><strong id="profileOnlineTitle">Подключение…</strong><p id="profileOnlineCopy">Подключаем аккаунт…</p></div><button class="outline-button" data-view="rating">Мой рейтинг ↗</button></div><p class="telegram-identity-note" id="telegramIdentityNote" hidden></p></details><div id="profilePuck" hidden></div><div id="displayGear" hidden></div></section>
           <section data-club-panel="profile/titles" hidden><div class="section-heading"><h2>Титулы и достижения</h2></div><div class="achievement-grid" id="achievementGrid"></div></section>
           <section data-club-panel="profile/practice" hidden><div class="section-heading"><h2>Личная тренировка</h2></div><div class="profile-stats" id="profileStats"></div><div class="section-heading"><h2>Последние тренировки</h2></div><div class="match-history" id="matchHistory"></div><button class="text-link" data-view="shop">Тренировочный магазин ↗</button></section>
         </main>
@@ -188,16 +189,6 @@
     <canvas id="courtBackdrop" aria-hidden="true" hidden></canvas>
     
 <template id="courtArt">
-      <img data-living-scene="1" src="assets/living/01.webp" alt="">
-      <img data-living-scene="2" src="assets/living/02.webp" alt="">
-      <img data-living-scene="3" src="assets/living/03.webp" alt="">
-      <img data-living-scene="4" src="assets/living/04.webp" alt="">
-      <img data-living-scene="5" src="assets/living/05.webp" alt="">
-      <img data-living-scene="6" src="assets/living/06.webp" alt="">
-      <img data-living-scene="7" src="assets/living/07.webp" alt="">
-      <img data-living-scene="8" src="assets/living/08.webp" alt="">
-      <img data-living-scene="9" src="assets/living/09.webp" alt="">
-      <img data-living-scene="10" src="assets/living/10.webp" alt="">
       <img data-puck-sheet src="assets/festival/faces.webp" alt="">
     </template>
     <header class="game-hud"><button type="button" id="matchMenuToggle" aria-expanded="false" aria-controls="matchTools" aria-label="Меню матча">☰</button><div class="hud-side local"><b id="hudLocalName">ТЫ</b><small id="hudLocalDr">ТВОЯ БИТА</small></div><div class="score-stack"><div class="score"><span id="scoreBlue">0</span><i>:</i><span id="scoreRed">0</span></div><small><span id="matchTimer">—</span> · <span id="matchFormat">ДО 5 ГОЛОВ</span></small><em id="gameModeLabel">ТРЕНИРОВКА</em></div><div class="hud-side remote"><b id="opponentName">DAKSI AI</b><small id="hudOpponentKind">БОТ</small></div></header>
@@ -213,7 +204,25 @@
 <div class="room-heading"><h3>Состав</h3><span id="friendCount"></span></div><ul id="friendRoster"></ul><button id="roomAction" class="solid-button"></button>
 <div class="room-tools"><button id="shareFriend" class="outline-button">Пригласить</button><button id="leaveFriend" class="outline-button">Выйти</button></div></div>
 <p id="friendStatus" role="status" aria-live="polite"></p></div></div><div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">Результат матча</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><button id="resultCases" hidden>ПОСМОТРЕТЬ КЕЙСЫ</button><button id="rematchBtn" hidden>РЕВАНШ · БЕЗ RP</button><button id="playAgainBtn">ДРУГОЙ СОПЕРНИК →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div></div>
-  <div class="arena-dialog" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-card"><div class="section-heading"><h2 id="settingsTitle" tabindex="-1">Настройки</h2><button class="icon-button" data-action="close-settings" aria-label="Закрыть настройки">×</button></div><label class="theme-choice">Тема приложения<select id="appTheme"><option value="black">Чёрная</option><option value="light">Светлая</option><option value="system">Как на устройстве</option></select></label><details class="settings-group" open><summary>Управление и поле</summary>
+  <div class="arena-dialog" id="customBackgroundDialog" hidden role="dialog" aria-modal="true" aria-labelledby="customBackgroundTitle">
+ <div class="settings-card custom-bg-dialog">
+  <div class="section-heading"><h2 id="customBackgroundTitle" tabindex="-1">Создай свой фон</h2><button type="button" id="customBackgroundClose" class="icon-button" aria-label="Закрыть">×</button></div>
+  <p class="custom-bg-note">Фото видно только тебе. Оно не загружается на сервер и не влияет на игру.</p>
+  <div class="custom-bg-layout"><canvas id="customBackgroundPreview" width="320" height="520" aria-label="Предпросмотр игрового поля"></canvas>
+   <div class="custom-bg-controls">
+    <label class="custom-bg-upload"><span>Загрузить изображение</span><small>JPG, PNG, WebP · до 15 МБ</small><input type="file" id="customBackgroundFile" accept="image/jpeg,image/png,image/webp"></label>
+    <label class="custom-bg-range">Масштаб <output id="customZoomValue"></output><input type="range" id="customZoom" min="100" max="200" value="100"></label>
+    <label class="custom-bg-range">По горизонтали <input type="range" id="customX" min="0" max="100" value="50"></label>
+    <label class="custom-bg-range">По вертикали <input type="range" id="customY" min="0" max="100" value="50"></label>
+    <label class="custom-bg-range">Затемнение <output id="customDimValue"></output><input type="range" id="customDim" min="0" max="75" value="35"></label>
+    <label class="custom-bg-toggle"><input type="checkbox" id="customEnabled" checked> Использовать мой фон</label>
+    <p id="customBackgroundStatus" role="status" aria-live="polite"></p>
+    <div class="custom-bg-buttons"><button type="button" id="customBackgroundReset">Удалить фон</button><button type="button" id="customBackgroundApply">Применить</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="arena-dialog" id="settingsModal" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="settings-card"><div class="section-heading"><h2 id="settingsTitle" tabindex="-1">Настройки</h2><button class="icon-button" data-action="close-settings" aria-label="Закрыть настройки">×</button></div><label class="theme-choice">Тема приложения<select id="appTheme"><option value="black">Чёрная</option><option value="light">Светлая</option><option value="system">Как на устройстве</option></select></label><details class="settings-group" open><summary>Управление и поле</summary>
 <div class="comfort-settings">
 <label>Управление<select id="controlMode"><option value="relative">Движением пальца · без скачка</option><option value="stick">Виртуальный джойстик</option><option value="direct">Бита под указателем</option></select></label>
 <label>Чувствительность <output id="sensitivityValue">1.00×</output><input id="sensitivity" type="range" min="0.5" max="2" step="0.05" value="1"></label>
@@ -255,7 +264,7 @@
 </div>
 <!-- TELEGRAM_SDK -->
 
-<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/glass_catalog.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/glass_motion.js"></script><script src="js/living_arenas.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
+<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/glass_catalog.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/glass_motion.js"></script><script src="js/custom_background.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
 <script src="js/social.js"></script><script src="js/season_ui.js"></script><script src="js/festival.js"></script>
 <script src="js/game.js"></script><script src="js/telegram_bridge.js"></script><script src="js/arena_ui.js"></script><script src="js/clubhouse.js"></script>
 <!-- Go runtime license:

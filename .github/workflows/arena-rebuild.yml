@@ -1,7 +1,7 @@
-name: LEURA 0.28 verification
+name: LEURA 0.29 verification
 on:
   push:
-    branches: [feat/arena-rebuild-028]
+    branches: [feat/custom-background-ui-029]
   workflow_dispatch:
 permissions:
   contents: write
@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/arena-rebuild-028
+          ref: feat/custom-background-ui-029
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -27,6 +27,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: python build-standalone.py
       - run: node tests/browser-motion-027.cjs
+      - run: node tests/browser-custom-029.cjs
       - name: Commit standalone build and release manifest
         run: |
           git config user.name "github-actions[bot]"
@@ -35,6 +36,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Standalone build and manifest are already current."
           else
-            git commit -m "Build LEURA 0.28.0 standalone and manifest"
-            git push origin HEAD:feat/arena-rebuild-028
+            git commit -m "Build LEURA 0.29.0 standalone and manifest"
+            git push origin HEAD:feat/custom-background-ui-029
           fi
