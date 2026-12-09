@@ -1,5 +1,5 @@
 {
-  "version": "0.28.0",
+  "version": "0.29.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -12,8 +12,8 @@
     },
     {
       "path": ".github/workflows/arena-rebuild.yml",
-      "bytes": 1295,
-      "sha256": "695f38fdeb8a9a5f26d51855a7eb23322d66bf025b7fe232e9aa38fe04f0d1c2"
+      "bytes": 1363,
+      "sha256": "e97a5b9780c761d95609caedab98c8e4aeb079fd4c636ee58698091f4305cf11"
     },
     {
       "path": ".gitignore",
@@ -162,8 +162,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5807972,
-      "sha256": "7c8dded4c47a21e115927e2d7f9d027298e7cda6193c22bc83258e8b4c7a048a"
+      "bytes": 5040851,
+      "sha256": "97dcb73c5e8fa496f9b76dd668159711eaa61dbdb697f2eb273e45d8a72ead6f"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -1393,12 +1393,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "71168b4f1ecf4c70576931979e7576387166a299cb3a61820cd0c47d8a499310"
+      "sha256": "f4d22cdfc9ffda7b2b00a54e327076ad36de222b1f0fec2f4b376bb62f57ffda"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "085e7feda39f0bbdef6704a4fe4239344054f6f00f0b45044a77028ab78ca011"
+      "sha256": "f9c5c83dcbbe5b8a551929c29b70a4662ee3c358dca53a627e35caaf26ec7149"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1567,8 +1567,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 53625,
-      "sha256": "c6945368bec2ed92f935f2a5763ee85d44d4878dc1d77610696421c20071ab2c"
+      "bytes": 55811,
+      "sha256": "b9acf5873bfdbb2ad31b49da69bbc2574b8de45db6f782f95a4f0ad4619786ce"
     },
     {
       "path": "public/js/arena_ui.js",
@@ -1627,13 +1627,13 @@
     },
     {
       "path": "public/js/glass_catalog.js",
-      "bytes": 4245,
-      "sha256": "b004ecfe6ac0b5b1e808665c77a5656e401d08955e985ad21a77c01a0ab4f943"
+      "bytes": 3776,
+      "sha256": "32f50c7a109590725d63779a7a44f8ca3e45fd38f1db1d74f72f28ed506fbde9"
     },
     {
       "path": "public/js/glass_motion.js",
-      "bytes": 5776,
-      "sha256": "bf4909fc5b78297dc89dcabdc9e25922fba0de88907705a8fc7f22bd3e8355ef"
+      "bytes": 5665,
+      "sha256": "8b9121524b57e95fd4de2473e1d5218c5ac091992785cc926bc225f4e037f380"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1677,8 +1677,8 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 37609,
-      "sha256": "a61ace88e7a297eb01305dbfcadff658dd0318288c7347dd0284f446d865f485"
+      "bytes": 37172,
+      "sha256": "30d1867dc6d7fc3a5b93a30d343a9306055ee31413623b953117e705f251f3b6"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -2147,8 +2147,8 @@
     },
     {
       "path": "tests/browser-motion-027.cjs",
-      "bytes": 2281,
-      "sha256": "e7c4826128dc582640e33967f9de7e33a2c27a8651cfcd2873166c0e10968274"
+      "bytes": 2571,
+      "sha256": "645a3d7e72b8fd5efd3819f35a76979fa78a1e8360ee00fbfd09e976be8bd6ce"
     },
     {
       "path": "tests/browser-neon-024.cjs",
