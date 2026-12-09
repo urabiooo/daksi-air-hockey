@@ -559,6 +559,17 @@ function drawPremiumTable(c,s,theme,colors){
  goal(c,{...f,height:H},f.top,false,REMOTE);
  goal(c,{...f,height:H},f.bottom,true,HOME);
 }
+// Illustration and moving decorative layers are drawn below all game objects.
+function drawLivingSurface(c,s,now){
+ if(!root.LeuraLivingArenas?.paint(c,s,now))return;
+ const f=s.field,x=f.left,y=f.top,w=f.right-x,h=f.bottom-y,cx=x+w/2,cy=y+h/2;
+ c.save();c.beginPath();c.rect(x,y,w,h);c.clip();
+ paintEnd(c,f,f.top,false,REMOTE);paintEnd(c,f,f.bottom,true,HOME);
+ line(c,x,cy,cx-w*.145,cy,'#d7efff94',2.6);
+ line(c,cx+w*.145,cy,f.right,cy,'#d7efff94',2.6);
+ disk(c,cx,cy,w*.145,null,'#d7efff94',2.8);disk(c,cx,cy,3.5,'#c7e9f4');
+ for(const o of f.obstacles||[])bumper(c,o);c.restore();
+}
 function tableSurface(c,s,colors) {
  if(s.court==='neon'){neonSurface(c,s);return;}
  const theme=root.LeuraGlassMotion?.select(s.style?.arenaId)||root.LeuraGlassMotion?.select('arena-graphite');
@@ -710,6 +721,7 @@ root.DaksiArenaRenderer={
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);}
+  drawLivingSurface(c,s,now);
   if(s.court==='neon'){
    const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
    const home='#ff1523',away='#54ff00';
