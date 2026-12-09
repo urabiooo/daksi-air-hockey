@@ -162,8 +162,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5021378,
-      "sha256": "caeee27cb451e962357eedc981bf50217a414df897cac4b088440f7ca14a5460"
+      "bytes": 5807972,
+      "sha256": "7c8dded4c47a21e115927e2d7f9d027298e7cda6193c22bc83258e8b4c7a048a"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -1567,8 +1567,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 52891,
-      "sha256": "4b64b910e97dabf6fd5c0e4bc3f68d2344493e1bc4021b0131dceb0dbfdacb4b"
+      "bytes": 53625,
+      "sha256": "c6945368bec2ed92f935f2a5763ee85d44d4878dc1d77610696421c20071ab2c"
     },
     {
       "path": "public/js/arena_ui.js",
@@ -1627,13 +1627,13 @@
     },
     {
       "path": "public/js/glass_catalog.js",
-      "bytes": 3776,
-      "sha256": "32f50c7a109590725d63779a7a44f8ca3e45fd38f1db1d74f72f28ed506fbde9"
+      "bytes": 4245,
+      "sha256": "b004ecfe6ac0b5b1e808665c77a5656e401d08955e985ad21a77c01a0ab4f943"
     },
     {
       "path": "public/js/glass_motion.js",
-      "bytes": 5665,
-      "sha256": "8b9121524b57e95fd4de2473e1d5218c5ac091992785cc926bc225f4e037f380"
+      "bytes": 5776,
+      "sha256": "bf4909fc5b78297dc89dcabdc9e25922fba0de88907705a8fc7f22bd3e8355ef"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1677,8 +1677,8 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 36990,
-      "sha256": "ed2be61ac491c3304b2124f786190216aaf85455579d968eb64edf4aa01b317f"
+      "bytes": 37609,
+      "sha256": "a61ace88e7a297eb01305dbfcadff658dd0318288c7347dd0284f446d865f485"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -2147,8 +2147,8 @@
     },
     {
       "path": "tests/browser-motion-027.cjs",
-      "bytes": 2571,
-      "sha256": "a5f459048e9e32d429e3ad6818b23ef1abd4eba6b67b8664bfe19525df229f20"
+      "bytes": 2281,
+      "sha256": "e7c4826128dc582640e33967f9de7e33a2c27a8651cfcd2873166c0e10968274"
     },
     {
       "path": "tests/browser-neon-024.cjs",
