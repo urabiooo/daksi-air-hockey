@@ -1,4 +1,4 @@
-name: LEURA case reel verification
+name: LEURA case reel and real preview verification
 on:
   push:
     branches: [feat/case-reel-029]
