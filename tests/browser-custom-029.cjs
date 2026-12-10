@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
-try{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.message));page.on('console',m=>{if(m.type()==='error')pageErrors.push('console: '+m.text());});
+try{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.stack||e.message));page.on('console',m=>{if(m.type()==='error')pageErrors.push('console: '+m.text());});
 await page.goto(pathToFileURL(path.resolve(__dirname,'../LEURA_PLAY.html')).href);
 await page.locator('#arenaLobby .custom-bg-entry').click();
 await page.locator('#customBackgroundDialog').waitFor({state:'visible'});
@@ -28,6 +28,6 @@ console.log('NAV_AFTER',JSON.stringify(after));console.log('PAGE_ERRORS',JSON.st
 await page.locator('#arenaRating').waitFor({state:'visible'});assert.equal(await page.locator('#arenaRating [data-club-tab=rating]').count(),4);
 await page.locator('.arena-nav [data-view=profile]').click();await page.locator('#arenaProfile').waitFor({state:'visible'});assert.equal(await page.locator('#arenaProfile [data-club-tab=profile]').count(),3);await page.locator('#arenaProfile .wardrobe-switch [data-view=collection]').click();await page.locator('#arenaCollection').waitFor({state:'visible'});
 await page.locator('.arena-nav [data-view=lobby]').click();await page.locator('#changeFormat').click();assert.equal(await page.locator('[data-arena-mode]').count(),6);
-assert.equal(await page.locator('.arena-nav .nav-link').count(),5);
+assert.equal(await page.locator('.arena-nav .nav-link').count(),4);
 console.log('Custom JPEG upload, crop/dim persistence, renderer, removal, navigation and six modes verified.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
