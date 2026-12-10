@@ -1,4 +1,4 @@
-name: LEURA 0.30 UI verification
+name: LEURA 0.30 UI verification · frontend syntax fix
 on:
   push:
     branches: [main]
