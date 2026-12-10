@@ -10,11 +10,12 @@ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.wi
 await page.locator('#customBackgroundFile').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
 await page.waitForFunction(()=>document.querySelector('#customBackgroundStatus').textContent.includes('Фото готово'));
 await page.locator('#customDim').fill('20');
+await page.locator('#customBrightness').fill('20');
 await page.locator('#customBackgroundApply').click();
 await page.waitForFunction(()=>document.querySelector('#customBackgroundDialog').hidden);
 const verify=async()=>await page.evaluate(()=>{
-const L=window.LeuraCustomBackground;const c=document.createElement('canvas');c.width=100;c.height=160;const ctx=c.getContext('2d');const s={field:{left:0,top:0,right:100,bottom:160},court:'club'};const saved=JSON.parse(localStorage.getItem('leura.custom-background.v1'));return {paint:L.paint(ctx,s),pixel:[...ctx.getImageData(50,80,1,1).data],quiet:L.paint(ctx,{...s,highContrast:true}),saved:!!saved?.src,dim:saved?.dim,key:L.key(s)};});
-const first=await verify();assert(first.paint&&first.saved&&first.key);assert.equal(first.dim,20);assert.equal(first.quiet,false);assert(first.pixel[0]>100&&first.pixel[2]>100);
+const L=window.LeuraCustomBackground;const c=document.createElement('canvas');c.width=100;c.height=160;const ctx=c.getContext('2d');const s={field:{left:0,top:0,right:100,bottom:160},court:'club'};const saved=JSON.parse(localStorage.getItem('leura.custom-background.v1'));return {paint:L.paint(ctx,s),pixel:[...ctx.getImageData(50,80,1,1).data],quiet:L.paint(ctx,{...s,highContrast:true}),saved:!!saved?.src,dim:saved?.dim,brightness:saved?.brightness,key:L.key(s)};});
+const first=await verify();assert(first.paint&&first.saved&&first.key);assert.equal(first.dim,20);assert.equal(first.brightness,20);assert.equal(first.quiet,false);assert(first.pixel[0]>100&&first.pixel[2]>100);
 await page.reload();await page.waitForFunction(()=>window.LeuraCustomBackground?.key({field:{},court:'club'}));assert((await verify()).paint);
 const rendered=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=390;c.height=624;const ctx=c.getContext('2d');ctx.scale(.39,.39);const s={W:1000,H:1600,field:{left:56,right:944,top:78,bottom:1522,goalLeft:350,goalRight:650,post:18},local:{x:500,y:1270},remote:{x:500,y:330},puck:{x:500,y:800,vx:0,vy:0},phase:'playing',reduced:true,tableLight:'night',court:'club',matchID:'custom',style:{arenaId:'arena-graphite'}};window.DaksiArenaRenderer.draw(ctx,s);return [...ctx.getImageData(160,400,1,1).data];});assert(rendered[0]>80&&rendered[2]>80,'Custom photo was not painted by the game renderer');
 await page.locator('#arenaLobby .custom-bg-entry').click();await page.locator('#customBackgroundReset').click();await page.locator('#customBackgroundApply').click();assert.equal(await page.evaluate(()=>localStorage.getItem('leura.custom-background.v1')),null);
