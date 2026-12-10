@@ -24,3 +24,11 @@ Branch: `feat/leura-ui-redesign-030`
 - First browser run exposed a frontend startup syntax error (`Unexpected token ')'`). A syntax-check step and browser stack diagnostics are now in CI; do not merge or deploy until the exact source error and all browser tests are resolved.
 
 - Draft review opened as PR #2; CI must be green before the PR is marked ready or merged.
+
+## Release verification — 2026-12-10
+- All npm unit tests passed.
+- All frontend JavaScript files passed `node --check`.
+- Standalone build completed successfully.
+- Motion, custom-background, and six-screen Playwright suites passed at 390px and 1360px.
+- Standalone HTML and manifest are published as the `leura-030-standalone-release` workflow artifact; screenshots are in `leura-030-ui-screenshots`.
+- CI no longer pushes generated files back into the source branch, avoiding the previous non-fast-forward race.
