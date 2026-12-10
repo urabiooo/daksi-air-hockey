@@ -1,7 +1,7 @@
 name: LEURA case reel and real preview verification
 on:
   push:
-    branches: [feat/case-reel-029]
+    branches: [feat/case-reel-029, fix/case-reel-visible-029]
   workflow_dispatch:
 permissions:
   contents: read
