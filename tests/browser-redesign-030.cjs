@@ -64,7 +64,7 @@ const {pathToFileURL}=require('node:url');
    await page.locator('#arenaProfile [data-custom-background-open]').click();
    await page.locator('#customBackgroundDialog').waitFor({state:'visible'});
    const editor=await page.locator('#customBackgroundDialog .custom-bg-dialog').boundingBox();
-   assert(editor&&editor.width>=viewport.width-24,'Background editor must occupy the mobile viewport or fit the desktop viewport.');
+   assert(editor&&(viewport.mobile?editor.width>=viewport.width-24:editor.width>500&&editor.width<viewport.width),'Background editor must fill mobile width and remain a useful desktop panel.');
    await page.screenshot({path:path.join(artifacts,viewport.mobile?'06-background-mobile.png':'06-background-desktop.png'),fullPage:false});
    await page.locator('#customBackgroundClose').click();
    await page.locator('#customBackgroundDialog').waitFor({state:'hidden'});
