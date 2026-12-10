@@ -48,7 +48,7 @@ function animationHarness({waapi=true,duration=2000}={}){
 
 test('Case animation pauses in background, resizes while rolling AND after settling, then releases listeners',()=>{
  const h=animationHarness();h.frame(0);h.frame(16);assert.equal(h.animations.length,2);h.hidden(true);assert(h.animations.every(a=>a.paused));h.hidden(false);assert(h.animations.every(a=>!a.paused));
- h.reel.clientWidth=300;h.resize();assert.equal(h.animations[0].keyframes[1].transform,'translateX(-2920px)');
+ h.reel.clientWidth=300;h.resize();assert.equal(h.animations[0].keyframes.at(-1).transform,'translateX(-2920px)');
  h.animations[0].onfinish();assert.equal(h.completed,1);assert.equal(h.progress.style.width,'100%');
  h.reel.clientWidth=600;h.resize();assert.equal(h.track.style.transform,'translateX(-2770px)');
  h.controller.finish();assert.equal(h.completed,1);h.controller.dispose();assert.equal(h.listeners.size,0);assert.equal(h.visibility.size,0);assert(h.observers.every(o=>o.stopped));
