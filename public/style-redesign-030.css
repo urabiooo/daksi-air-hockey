@@ -1,0 +1,301 @@
+/* LEURA 0.30 — six-screen navy / cyan visual system */
+html[data-theme=black] body.circuit{--club-bg:#07111f;--club-pane:#101e32;--club-inset:#0b1729;--club-line:#29415f;--club-text:#edf5ff;--club-sub:#9fb5ce;--club-mint:#67dcff;--club-link:#78ddff;--club-gold:#ffc978;--white:#101e32;--chalk:#07111f;--ink:#edf5ff;--secondary:#9fb5ce;--seam:#29415f;--night:#07111f;--signal:#62d8ff;--paper:#edf5ff;--muted:#9fb5ce;--lime:#62d8ff}
+html[data-theme=black] .circuit #home,html[data-theme=black] .circuit #home .arena-main,html[data-theme=black] .circuit #home .arena-content{background:radial-gradient(ellipse at 78% 0%,#142b49 0%,#09172a 38%,#07111f 78%);color:#edf5ff}
+html[data-theme=black] .circuit #home .arena-sidebar{background:#081426;border-color:#203955;box-shadow:8px 0 28px #02091455}
+html[data-theme=black] .circuit #home .arena-topbar{background:#0b192b;border-color:#29415f}
+html[data-theme=black] .circuit #home .arena-nav .nav-link{color:#a8bdd4;background:transparent}
+html[data-theme=black] .circuit #home .arena-nav .nav-link:hover{background:#132a43;color:#f3f8ff}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active{background:linear-gradient(100deg,#123b5a,#10243b);color:#f2fbff;box-shadow:inset 0 0 0 1px #39749a66}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active:before{background:#64dfff;box-shadow:0 0 12px #64dfff}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active svg{color:#75e5ff;filter:drop-shadow(0 0 5px #56caff66)}
+html[data-theme=black] .circuit #home .sidebar-settings,html[data-theme=black] .circuit #home .topbar-location{color:#b6cce1}
+html[data-theme=black] .circuit #home .wallet-button{background:#10243b;border-color:#355778;color:#edf7ff}
+html[data-theme=black] .circuit #home .wallet-button .coin-icon{background:linear-gradient(145deg,#ffe18a,#c78e35);border-color:#ffe5a3;color:#51360b}
+html[data-theme=black] .circuit #home .page-heading h1,html[data-theme=black] .circuit #home .section-heading h2,html[data-theme=black] .circuit #home .catalog-heading h2{color:#f1f7ff}
+html[data-theme=black] .circuit #home button:focus-visible,html[data-theme=black] .circuit #home a:focus-visible{outline:2px solid #70e0ff;outline-offset:3px}
+.circuit #home .arena-view{max-width:1320px}
+.circuit #arenaLobby:not([hidden]){display:grid;grid-template-columns:minmax(0,1.55fr) minmax(250px,.82fr);grid-template-areas:"hero extras" "custom extras" "drills drills" "footer footer";gap:15px;align-content:start}
+.circuit #arenaLobby .club-feature{grid-area:hero;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:13px;min-width:0;overflow:visible;border:0;background:transparent}
+html[data-theme=black] .circuit #arenaLobby .festival-match{position:relative;isolation:isolate;min-width:0;min-height:330px;padding:20px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:12px;border:1px solid #315778;border-radius:19px;color:#f1f7ff;background:radial-gradient(ellipse at 85% 20%,#1c4b70 0%,transparent 54%),linear-gradient(145deg,#142d4a,#0d2038 58%,#111d37);box-shadow:0 16px 34px #020a1766,inset 0 0 0 1px #8edfff0a}
+.circuit #arenaLobby .match-format{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.circuit #arenaLobby .match-format>span{font:750 10px/1.2 var(--headline);letter-spacing:.09em;color:#78e1ff;text-transform:uppercase}
+.circuit #arenaLobby #changeFormat{min-height:36px;padding:7px 11px;border:1px solid #47799b;border-radius:9px;background:#122c48;color:#d9f4ff;font:650 11px var(--headline)}
+.circuit #arenaLobby .festival-match #clubModeTitle{position:relative;z-index:1;margin:14px 0 0;max-width:72%;font:850 clamp(34px,4.1vw,62px)/.98 var(--headline);letter-spacing:-.065em;color:#f5faff;text-wrap:balance}
+.circuit #arenaLobby .match-map{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin:0;color:#b4cbe0;font-size:11px}
+.circuit #arenaLobby .poster-rule{display:inline-flex;align-items:center;min-height:25px;padding:4px 9px;border:1px solid #47718d;border-radius:7px;background:#10243c;color:#d2e8f6;font-size:10px}
+.circuit #arenaLobby .match-rink-glyph{position:absolute;right:13px;top:76px;width:34%;height:205px;aspect-ratio:auto;z-index:0;transform:perspective(480px) rotateX(27deg) rotateZ(8deg);border:2px solid #6adfffaa;border-radius:15px;background:linear-gradient(180deg,#173e5e,#0d2845);box-shadow:0 0 22px #39c9ff35,inset 0 0 18px #51caff18;overflow:hidden;pointer-events:none}
+.circuit #arenaLobby .match-rink-glyph:before,.circuit #arenaLobby .match-rink-glyph:after,.circuit #arenaLobby .match-rink-glyph i,.circuit #arenaLobby .match-rink-glyph b{border-color:#8adfff77}
+.circuit #arenaLobby .match-rink-glyph .hero-mallet{width:24%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid #b7f0ff;background:radial-gradient(circle at 32% 25%,#eaffff,#25bce9 48%,#075c91);box-shadow:0 4px 9px #020915aa,0 0 15px #4edcff88}
+.circuit #arenaLobby .match-rink-glyph .hero-mallet.away{background:radial-gradient(circle at 32% 25%,#fff0ed,#ff7887 48%,#8d233e);border-color:#ffc0c6}
+.circuit #arenaLobby .match-rink-glyph .hero-puck{width:9%;height:auto;aspect-ratio:1;border-radius:50%;background:#f6fbff;border:2px solid #c7eaff}
+.circuit #arenaLobby .mode-summary-strip{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:74%;padding:9px 12px;border:1px solid #365b7a;border-radius:11px;background:#0c1e33d9}
+.circuit #arenaLobby .mode-summary-strip>div{display:grid;gap:3px}
+.circuit #arenaLobby .mode-summary-strip span{font-size:8px;letter-spacing:.12em;color:#8daac7}
+.circuit #arenaLobby .mode-summary-strip strong{font:750 15px/1.1 var(--headline);color:#f2f8ff}
+.circuit #arenaLobby .mode-summary-strip small{font-size:9px;color:#70ddff}
+.circuit #arenaLobby .mode-summary-count{white-space:nowrap}
+.circuit #arenaLobby .club-actions{position:relative;z-index:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0;margin-top:auto}
+.circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play){grid-column:1/-1;min-height:57px;border-radius:12px;background:linear-gradient(110deg,#087ec4,#29c9ee);border:1px solid #79e5ff;color:#fff;box-shadow:0 6px 18px #087fc044;font:760 15px var(--headline)}
+.circuit #arenaLobby .club-actions .club-play small{color:#d8f8ff;font-size:10px}
+.circuit #arenaLobby .club-actions .club-practice{min-height:48px;justify-content:center;padding:8px 10px;border:1px solid #355878;border-radius:10px;background:#102640;color:#e1f4ff}
+.circuit #arenaLobby .club-actions .club-practice small{color:#9eb9d1}
+.circuit #arenaLobby .club-rule{margin:0;padding:7px 0 0;color:#a5bdd5;font-size:10px;line-height:1.45;border-top:1px solid #31506c}
+.circuit #arenaLobby .club-load-status{color:#7eb8d7;font-size:10px}
+.circuit #arenaLobby .festival-showcase{position:relative;min-width:0;min-height:330px;height:100%;border:1px solid #315778;border-radius:19px;overflow:hidden;background:#10233a;box-shadow:0 16px 34px #020a1766}
+.circuit #arenaLobby .feature-slide{position:absolute;inset:0;overflow:hidden;background:linear-gradient(145deg,#1a4568,#0d1c32)}
+.circuit #arenaLobby .feature-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.08) contrast(1.04);opacity:.8}
+.circuit #arenaLobby .feature-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07111fdd,#07111f88 55%,#07111f22),linear-gradient(0deg,#07111fd9,transparent 62%);pointer-events:none}
+.circuit #arenaLobby .feature-story{position:absolute;z-index:1;left:18px;right:16px;bottom:36px;color:#f3f8ff}
+.circuit #arenaLobby .feature-kicker{display:flex;gap:8px;align-items:center;color:#a8c7e2;font:700 9px var(--headline);letter-spacing:.12em;text-transform:uppercase}
+.circuit #arenaLobby .feature-kicker b{color:#70e0ff}
+.circuit #arenaLobby .feature-story h2{font:850 clamp(27px,3vw,42px)/.98 var(--headline);letter-spacing:-.055em;margin:12px 0 14px}
+.circuit #arenaLobby .story-link{min-height:40px;padding:8px 12px;border:1px solid #5b91b8;border-radius:9px;background:#102d4a;color:#e8f7ff;font:650 11px var(--headline)}
+.circuit #arenaLobby .showcase-controls{position:absolute;z-index:3;right:12px;bottom:10px;display:flex;align-items:center;gap:9px}
+.circuit #arenaLobby .showcase-toggle{width:30px;height:30px;border:1px solid #6595b7;border-radius:50%;background:#0b1d33;color:#bfefff}
+.circuit #arenaLobby .story-tabs button{width:7px;height:7px;min-width:7px;padding:0;border:1px solid #9bbbd4;border-radius:50%;background:#d5e6f3}
+.circuit #arenaLobby .story-tabs button[aria-pressed=true]{width:20px;background:#63ddff;border-color:#63ddff;border-radius:8px;box-shadow:0 0 10px #63ddff88}
+.circuit #arenaLobby .club-secondary{grid-area:extras;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-content:start}
+.circuit #arenaLobby .club-secondary>*{position:relative;min-height:145px;padding:18px;border:1px solid #2c4d6e;border-radius:16px;background:linear-gradient(145deg,#122b47,#0c1b30);color:#edf7ff;overflow:hidden}
+.circuit #arenaLobby .club-secondary .club-shortcut{display:flex;align-items:flex-end;text-align:left}
+.circuit #arenaLobby .club-secondary .shortcut-copy b{font:780 25px var(--headline);color:#f4f9ff}
+.circuit #arenaLobby .club-secondary .shortcut-copy small{display:block;color:#9fb8d0;font-size:11px;margin-top:5px}
+.circuit #arenaLobby .club-secondary .vault-shortcut{width:112px;right:8px;bottom:-3px;opacity:.9}
+.circuit #arenaLobby .club-secondary .club-rank-shortcut{display:flex;align-items:center;gap:12px;text-align:left;min-height:135px}
+.circuit #arenaLobby .club-secondary .club-rank-copy{min-width:0;display:grid;gap:6px}
+.circuit #arenaLobby .club-secondary .club-rank-copy small{color:#9fb8d0}
+.circuit #arenaLobby .club-secondary .club-rank-copy b{font:760 17px var(--headline);color:#f3f8ff}
+.circuit #arenaLobby .club-secondary .lobby-stage-track{height:6px;background:#071426;border-radius:10px;overflow:hidden}
+.circuit #arenaLobby .club-secondary .lobby-stage-track>span{display:block;height:100%;background:linear-gradient(90deg,#1d9bdc,#71e2ff);border-radius:10px}
+.circuit #arenaLobby>.custom-bg-entry{grid-area:custom;max-width:100%;background:linear-gradient(100deg,#102844,#0c1c31);border-color:#2e5273}
+.circuit #arenaLobby .club-drills{grid-area:drills;margin-top:2px;padding:15px;border:1px solid #29415f;border-radius:16px;background:#0c1a2c}
+.circuit #arenaLobby .club-drills h2{font:750 19px var(--headline);color:#eaf5ff;margin:0 0 12px}
+.circuit #arenaLobby .club-drill-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.circuit #arenaLobby .club-drill-grid button{display:flex;align-items:center;gap:8px;min-width:0;min-height:65px;padding:9px;border:1px solid #294663;border-radius:11px;background:#10243c;color:#e4f2ff;text-align:left}
+.circuit #arenaLobby .club-drill-grid button>span{min-width:0;display:grid;gap:4px}
+.circuit #arenaLobby .club-drill-grid button b{font-size:11px}
+.circuit #arenaLobby .club-drill-grid button small{font-size:9px;color:#9eb7d0}
+.circuit #arenaLobby .arena-footer{grid-area:footer;color:#8ea7c0;border-color:#233c58}
+.circuit #arenaLobby .arena-footer button{color:#9db9d2}
+
+/* Screen 2 — existing mode state is moved, not duplicated. */
+.circuit #arenaModes:not([hidden]){display:block;max-width:1180px;margin:0 auto}
+.circuit #arenaModes .mode-page-heading{align-items:flex-end;margin-bottom:17px}
+.circuit #arenaModes .mode-page-lead{margin:7px 0 0;color:#9fb6cf;font-size:12px;line-height:1.5}
+.circuit #arenaModes .mode-back{min-height:42px;padding:8px 13px;border:1px solid #345674;border-radius:10px;background:#0f2138;color:#d9efff}
+.circuit #arenaModes .mode-current-card{padding:16px 18px;margin-bottom:17px;border:1px solid #315b7e;border-radius:15px;background:radial-gradient(ellipse at 90% 0%,#1c4a70,transparent 58%),linear-gradient(120deg,#132c49,#0d1d33)}
+.circuit #arenaModes .mode-current-label{font:700 9px var(--headline);letter-spacing:.14em;color:#8cb3d2}
+.circuit #arenaModes .mode-current-main{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px}
+.circuit #arenaModes .mode-current-main>div{min-width:0}
+.circuit #arenaModes .mode-current-main strong{display:block;font:800 clamp(24px,3vw,36px)/1.05 var(--headline);color:#f2f9ff}
+.circuit #arenaModes .mode-current-main p{margin:6px 0 0;color:#a8bfd6;font-size:11px;line-height:1.45}
+.circuit #arenaModes .mode-current-tag{flex-shrink:0;padding:8px 11px;border:1px solid #4383a9;border-radius:9px;background:#102a46;color:#79e1ff;font:750 10px var(--headline)}
+.circuit #arenaModes .mode-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.circuit #arenaModes .mode-group{min-width:0;padding:12px;border:1px solid #263f5b;border-radius:15px;background:linear-gradient(155deg,#0f2036,#0b192c)}
+.circuit #arenaModes .mode-group-head{display:flex;align-items:center;gap:10px;margin:1px 0 11px}
+.circuit #arenaModes .mode-group-head>span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #3c6d91;border-radius:9px;background:#143451;color:#7be2ff;font:800 10px var(--headline)}
+.circuit #arenaModes .mode-group-head>div{display:grid;gap:2px}
+.circuit #arenaModes .mode-group-head b{font:740 15px var(--headline);color:#eff7ff}
+.circuit #arenaModes .mode-group-head small{font-size:10px;color:#91abc5}
+.circuit #arenaModes .club-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.circuit #arenaModes .club-mode{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:0;min-height:155px;padding:11px;border:1px solid #294663;border-radius:12px;background:linear-gradient(150deg,#152c47,#0d1d32);color:#eaf4ff;text-align:left;overflow:hidden}
+.circuit #arenaModes .club-mode:hover{border-color:#58c8ef;transform:translateY(-2px);background:linear-gradient(150deg,#1b3c5e,#10233d)}
+.circuit #arenaModes .club-mode.selected{border-color:#68dcff;background:linear-gradient(145deg,#17466a,#102945);box-shadow:inset 0 0 0 1px #68dcff55,0 0 18px #39bfff1c}
+.circuit #arenaModes .club-mode .club-map{width:56px;height:30px;margin:0 0 4px;border-color:#75dfff66;background-color:#112e4c}
+.circuit #arenaModes .club-mode .club-format{font:750 9px var(--headline);letter-spacing:.07em;color:#73dfff;text-transform:uppercase}
+.circuit #arenaModes .club-mode strong{font:750 14px/1.2 var(--headline);color:#f4f8ff}
+.circuit #arenaModes .club-mode small{font-size:10px;color:#9db6ce}
+.circuit #arenaModes .club-mode-check{position:absolute;right:8px;top:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#0d2035;border:1px solid #3c6887;color:#a9c5da}
+.circuit #arenaModes .club-mode.selected .club-mode-check{background:#63dfff;color:#072034;border-color:#b6f3ff}
+.circuit #arenaModes .mode-page-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:15px}
+.circuit #arenaModes .mode-page-play{min-height:54px;display:flex;align-items:center;justify-content:space-between;padding:12px 17px;border:1px solid #78e5ff;border-radius:12px;background:linear-gradient(105deg,#087dc1,#2ac7ed);color:#fff;box-shadow:0 7px 20px #087bbf33;font:780 16px var(--headline)}
+.circuit #arenaModes .mode-page-actions>.outline-button{min-height:54px;padding:10px 15px;border:1px solid #345574;border-radius:12px;background:#0f2138;color:#c9e3f5}
+
+/* Screen 3 — store categories; the server shop and training shop remain separate. */
+html[data-theme=black] .circuit #arenaShop .shop-banner,html[data-theme=black] .circuit #arenaOnline .online-shop-intro{color:#eff8ff;background:radial-gradient(ellipse at 82% 5%,#1b5680,transparent 52%),linear-gradient(125deg,#153b61,#10223d 68%,#101c33);border:1px solid #315a7c;box-shadow:0 12px 28px #020a1766}
+html[data-theme=black] .circuit #arenaShop .shop-banner h2,html[data-theme=black] .circuit #arenaOnline .online-shop-intro h2{color:#f3f9ff}
+html[data-theme=black] .circuit #arenaShop .shop-banner p,html[data-theme=black] .circuit #arenaOnline .online-shop-intro p{color:#b5cce1}
+.circuit #arenaShop .store-switch{padding:5px;border:1px solid #294765;border-radius:12px;background:#0a192c}
+.circuit #arenaShop .store-switch button{min-height:43px;border-radius:9px;color:#a8bfd5}
+.circuit #arenaShop .store-switch button.active{background:#173c5c;color:#eaf8ff;box-shadow:inset 0 0 0 1px #4c8ab2}
+.circuit #arenaShop .shop-filters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:3px}
+.circuit #arenaShop .shop-filters button{min-height:40px;padding:8px 13px;border:1px solid #2c4967;border-radius:10px;background:#0f2035;color:#a9c1d8;white-space:nowrap}
+.circuit #arenaShop .shop-filters button.active{background:#17466b;border-color:#59cfff;color:#e8f9ff}
+.circuit #arenaOnline .supply-tabs{display:flex!important;gap:7px;margin:10px 0 15px;padding:5px;border:1px solid #294765;border-radius:13px;background:#0a192c;overflow-x:auto;scrollbar-width:none}
+.circuit #arenaOnline .supply-tabs button{display:flex!important;flex:1 1 0;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:46px;padding:8px 9px;border:1px solid transparent;border-radius:9px;background:transparent;color:#a7bfd5;font:700 11px var(--headline);white-space:nowrap}
+.circuit #arenaOnline .supply-tabs button svg{width:17px;height:17px;color:#8db7d4}
+.circuit #arenaOnline .supply-tabs button.active{background:linear-gradient(110deg,#123c5e,#174a70);border-color:#4388b3;color:#effaff;box-shadow:0 3px 12px #06182a66}
+.circuit #arenaOnline .supply-tabs button.active svg{color:#75e4ff}
+.circuit #arenaOnline[data-supply=cases] .supply-tabs{display:flex!important}
+.circuit #arenaOnline .online-shop-intro{border-radius:15px;padding:clamp(16px,2.2vw,25px);min-height:130px}
+.circuit #arenaOnline .catalog-toolbar :is(input,select){min-height:42px;border:1px solid #2c4a68;border-radius:9px;background:#0d2037;color:#e9f5ff}
+.circuit #arenaOnline .shop-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.circuit #arenaOnline .shop-card,.circuit #arenaShop .shop-card{border:1px solid #294663;border-radius:13px;background:linear-gradient(150deg,#12243b,#0b192b);box-shadow:0 8px 20px #02091455}
+.circuit #arenaOnline .shop-card:hover,.circuit #arenaShop .shop-card:hover{border-color:#5dcdf2;transform:translateY(-2px)}
+.circuit #arenaOnline .shop-card .item-art,.circuit #arenaShop .shop-card .item-art{border-bottom:1px solid #2c4965;background:radial-gradient(ellipse at 50% 80%,#23608a44,transparent 65%),linear-gradient(145deg,#1a3554,#0b1b30)}
+.circuit #arenaOnline .item-name,.circuit #arenaShop .item-name{color:#eff7ff}
+.circuit #arenaOnline .item-description,.circuit #arenaShop .item-description{color:#a6bdd4}
+.circuit #arenaOnline .item-price,.circuit #arenaShop .item-price{color:#ffe0a1}
+.circuit #arenaOnline .item-buy,.circuit #arenaShop .item-buy{min-height:39px;border:1px solid #4b95bd!important;border-radius:9px;background:#153e5e!important;color:#bceeff!important}
+.circuit #arenaOnline .case-card,.circuit #arenaOnline .studio-case{border:1px solid #315574;border-radius:14px;background:#0f2036;color:#eaf5ff}
+.circuit #arenaOnline .case-preview{background:#122b47;border-color:#315574}
+.circuit #arenaOnline .gift-form,.circuit #arenaOnline .gift-intro,.circuit #arenaOnline .online-callout{border:1px solid #315574;border-radius:13px;background:#10233c;color:#e9f5ff}
+.circuit #arenaOnline .gift-form :is(input,select){min-height:44px;border:1px solid #355675;border-radius:9px;background:#0a1a2e;color:#edf7ff}
+
+/* Screen 4 — rating. */
+html[data-theme=black] .circuit #arenaRating .rating-hero{background:radial-gradient(ellipse at 15% 0%,#1a5279,transparent 65%),linear-gradient(115deg,#153a5e,#0e1e35 72%);border:1px solid #3b7195;border-radius:17px}
+.circuit #arenaRating .rating-hero h2,.circuit #arenaRating .rating-hero .rank-value strong{color:#f1f8ff}
+.circuit #arenaRating .rating-hero .rank-copy,.circuit #arenaRating .rating-hero .rank-copy small{color:#a9c5dc}
+.circuit #arenaRating .rating-hero .rank-value strong{font:850 clamp(25px,3.5vw,40px)/1 var(--headline)}
+.circuit #arenaRating .rank-progress{background:#07162a;border:1px solid #294a69;border-radius:12px;overflow:hidden}
+.circuit #arenaRating .rank-progress>span{background:linear-gradient(90deg,#148bd0,#6ce2ff);box-shadow:0 0 12px #52d4ff55}
+.circuit #arenaRating .online-stats{gap:10px}
+.circuit #arenaRating .online-stat{background:linear-gradient(145deg,#142b47,#0d1c30);border:1px solid #2d4c6b;border-top:2px solid #4d9bc6;border-radius:12px;padding:13px}
+.circuit #arenaRating .online-stat strong{color:#f2f8ff;font:800 24px var(--headline)}
+.circuit #arenaRating .online-stat span{color:#9fb8d0}
+.circuit #arenaRating .club-tabs,.circuit #arenaProfile .club-tabs{display:flex;gap:6px;margin:15px 0;padding:5px;border:1px solid #2b4967;border-radius:12px;background:#0a192c}
+.circuit #arenaRating .club-tabs button,.circuit #arenaProfile .club-tabs button{flex:1;min-height:43px;padding:8px;border:1px solid transparent;border-radius:8px;color:#a9bfd4;font:700 11px var(--headline)}
+.circuit #arenaRating .club-tabs button[aria-pressed=true],.circuit #arenaProfile .club-tabs button[aria-pressed=true]{background:#17456a;border-color:#4a8fb8;color:#edfbff}
+.circuit #arenaRating .leaderboard-table,.circuit #arenaRating .rating-history-row,.circuit #arenaRating .rank-stop{border-color:#2a4867;background:#10223a;color:#eaf4ff;border-radius:11px}
+.circuit #arenaRating .leader-row{border-bottom:1px solid #263f5b;color:#eaf4ff}
+.circuit #arenaRating .leader-row.header{background:#152d49;color:#a9c0d6}
+.circuit #arenaRating .leader-row.self{background:#153d5c;box-shadow:inset 3px 0 #63dcff}
+
+/* Screen 5 — profile and wardrobe. */
+.circuit #arenaProfile .passport,.circuit #arenaProfile .profile-cover{border:1px solid #315a7a;border-radius:17px;background:radial-gradient(ellipse at 85% 5%,#1b4d73,transparent 62%),linear-gradient(120deg,#142f4e,#0c1c32);color:#eff7ff;box-shadow:0 12px 26px #02091455}
+.circuit #arenaProfile .passport h2,.circuit #arenaProfile .profile-cover h2{color:#f3f9ff}
+.circuit #arenaProfile .passport small,.circuit #arenaProfile .passport p,.circuit #arenaProfile .profile-cover p{color:#a8c1d9}
+.circuit #arenaProfile .passport .profile-emblem{border-color:#5db9e3;color:#81e4ff;background:#0e2945}
+.circuit #arenaProfile .profile-stats{gap:9px;margin:14px 0 20px}
+.circuit #arenaProfile .profile-stats>div,.circuit #arenaProfile .stat-card{border:1px solid #2c4b69;border-radius:12px;background:linear-gradient(145deg,#132943,#0d1b30);color:#eef6ff}
+.circuit #arenaProfile .profile-stats strong,.circuit #arenaProfile .profile-stats b{color:#f1f8ff}
+.circuit #arenaProfile .profile-stats small,.circuit #arenaProfile .profile-stats span{color:#9fb8d1}
+.circuit #arenaProfile .passport-gear button,.circuit #arenaProfile .title-card,.circuit #arenaProfile .history-row{border:1px solid #2c4b69;border-radius:11px;background:#10233c;color:#edf6ff}
+.circuit #arenaProfile .passport-gear button strong{color:#f0f7ff}
+.circuit #arenaProfile .passport-gear button small{color:#9db9d2}
+.circuit #arenaProfile .title-card.selected{border-color:#68dfff;box-shadow:0 0 0 1px #68dfff33}
+.circuit #arenaProfile .wardrobe-switch button{background:#10233c;border:1px solid #2c4b69;color:#b4c9dd}
+.circuit #arenaProfile .wardrobe-switch button[aria-current=page]{background:#17456a;border-color:#62d8ff;color:#effaff}
+
+/* Screen 6 — custom background editor. */
+#customBackgroundDialog[hidden]{display:none!important}
+#customBackgroundDialog{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:#020916d9;backdrop-filter:blur(12px)}
+#customBackgroundDialog .custom-bg-dialog{width:min(780px,calc(100vw - 32px));max-width:780px;max-height:calc(100dvh - 32px);overflow:auto;padding:20px;border:1px solid #345b7b;border-radius:18px;background:linear-gradient(145deg,#10243c,#09172a);color:#edf6ff;box-shadow:0 24px 90px #000b}
+#customBackgroundDialog .section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+#customBackgroundTitle{margin:0;color:#f2f8ff;font:800 25px/1.1 var(--headline);letter-spacing:-.04em}
+#customBackgroundDialog .custom-bg-back{display:flex;align-items:center;gap:5px;min-height:42px;padding:8px 12px;border:1px solid #345b7b;border-radius:9px;background:#102a46;color:#d9f3ff;font:650 12px var(--headline)}
+#customBackgroundDialog .custom-bg-note{margin:0 0 14px;color:#a7bfd6;font-size:12px;line-height:1.5}
+#customBackgroundDialog .custom-bg-layout{display:grid;grid-template-columns:minmax(200px,.82fr) minmax(0,1.18fr);gap:18px;align-items:start}
+#customBackgroundPreview{display:block;width:100%;height:auto;max-height:66dvh;aspect-ratio:320/520;object-fit:contain;border:1px solid #3b6587;border-radius:13px;background:#09182b;box-shadow:0 10px 28px #02091499}
+#customBackgroundDialog .custom-bg-controls{display:flex;flex-direction:column;gap:11px;min-width:0}
+#customBackgroundDialog .custom-bg-upload{display:flex;flex-direction:column;gap:4px;padding:13px;border:1px dashed #5591b9;border-radius:11px;background:#102b47;color:#eff8ff;cursor:pointer}
+#customBackgroundDialog .custom-bg-upload small{color:#9fb9d2;font-size:11px}
+#customBackgroundDialog .custom-bg-upload input{width:100%;font-size:11px}
+#customBackgroundDialog .custom-bg-range{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;color:#dceaf6;font-size:12px}
+#customBackgroundDialog .custom-bg-range output{color:#79dfff;font-variant-numeric:tabular-nums}
+#customBackgroundDialog .custom-bg-range input{width:100%;min-height:27px;accent-color:#58d5ff}
+#customBackgroundDialog .custom-bg-toggle{display:flex;align-items:center;gap:9px;min-height:35px;color:#dceaf6;font-size:12px}
+#customBackgroundDialog .custom-bg-toggle input{accent-color:#58d5ff}
+#customBackgroundStatus{min-height:18px;margin:0;color:#9fc4df;font-size:11px}
+#customBackgroundDialog .custom-bg-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#customBackgroundDialog .custom-bg-buttons button{min-height:46px;padding:8px 12px;border:1px solid #345b7b;border-radius:10px;background:#10243c;color:#e3f4ff;font:700 12px var(--headline)}
+#customBackgroundDialog #customBackgroundApply{border-color:#6be4ff;background:linear-gradient(110deg,#087fc1,#2ac6eb);color:#fff}
+#customBackgroundDialog #customBackgroundApply:disabled{opacity:.5}
+.circuit #home .custom-bg-entry{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 13px;border:1px solid #2f5271;border-radius:13px;background:#10243b;color:#eaf5ff;text-align:left}
+.circuit #home .custom-bg-entry .custom-bg-icon{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border:1px solid #477ba0;border-radius:11px;background:#173e5f;color:#85e5ff;font-size:25px}
+.circuit #home .custom-bg-entry span:nth-child(2){flex:1;min-width:0}
+.circuit #home .custom-bg-entry b,.circuit #home .custom-bg-entry small{display:block}
+.circuit #home .custom-bg-entry b{font:750 15px var(--headline)}
+.circuit #home .custom-bg-entry small{margin-top:3px;color:#9db8d2;font-size:11px}
+.circuit #home .custom-bg-entry>svg{width:19px;height:19px;color:#84e2ff}
+@media(max-width:1000px){
+ .circuit #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "custom" "drills" "footer"}
+ .circuit #arenaLobby .club-secondary{grid-template-columns:repeat(2,minmax(0,1fr)}
+ .circuit #arenaLobby .club-secondary>*{min-height:110px}
+ .circuit #arenaLobby .club-feature{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
+ .circuit #arenaModes .mode-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .circuit #arenaModes .mode-group:last-child{grid-column:1/-1}
+}
+@media(max-width:700px){
+ .circuit #home .arena-content{padding:16px 13px calc(86px + env(safe-area-inset-bottom))}
+ .circuit #home .arena-topbar{height:calc(66px + env(safe-area-inset-top));min-height:calc(66px + env(safe-area-inset-top));padding:max(10px,env(safe-area-inset-top)) 14px 8px}
+ .circuit #home .topbar-right{gap:8px}
+ .circuit #home .wallet-button{min-width:94px;padding:6px 8px}
+ .circuit #home .arena-sidebar{background:#07111ff2;border-top:1px solid #29415f;backdrop-filter:blur(18px)}
+ .circuit #home .arena-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+ .circuit #home .arena-nav .nav-link{min-height:53px;padding:5px 3px;gap:4px;color:#9fb8d1}
+ .circuit #home .arena-nav .nav-link span{font-size:10px}
+ .circuit #home .arena-nav .nav-link.active{background:transparent;color:#eaf8ff}
+ .circuit #home .arena-nav .nav-link.active:before{inset:0 28% auto;width:44%;height:3px;background:#65ddff;box-shadow:0 0 9px #65ddff}
+ .circuit #arenaLobby:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "custom" "drills" "footer";gap:11px}
+ .circuit #arenaLobby .club-feature{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .circuit #arenaLobby .festival-match{min-height:280px;padding:15px;border-radius:15px;gap:9px}
+ .circuit #arenaLobby .festival-match #clubModeTitle{font-size:clamp(34px,10vw,48px);max-width:72%;margin-top:13px}
+ .circuit #arenaLobby .match-rink-glyph{right:9px;top:75px;width:34%;height:170px}
+ .circuit #arenaLobby .mode-summary-strip{max-width:77%;padding:8px 10px}
+ .circuit #arenaLobby .club-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .circuit #arenaLobby .club-actions .club-play{min-height:54px}
+ .circuit #arenaLobby .festival-showcase{min-height:205px;height:205px;border-radius:15px}
+ .circuit #arenaLobby .club-secondary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .circuit #arenaLobby .club-secondary>*{min-height:100px;padding:12px;border-radius:12px}
+ .circuit #arenaLobby .club-secondary .club-rank-shortcut{min-height:100px}
+ .circuit #arenaLobby .club-secondary .shortcut-copy b{font-size:19px}
+ .circuit #arenaLobby .club-secondary .vault-shortcut{width:77px}
+ .circuit #arenaLobby .club-drills{padding:12px}
+ .circuit #arenaLobby .club-drill-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .circuit #arenaLobby .club-drill-grid button{min-height:58px}
+ .circuit #arenaModes .mode-page-heading{align-items:flex-start;margin-bottom:12px}
+ .circuit #arenaModes .page-heading h1{font-size:27px}
+ .circuit #arenaModes .mode-page-lead{font-size:11px;max-width:29ch}
+ .circuit #arenaModes .mode-current-card{padding:13px;margin-bottom:12px}
+ .circuit #arenaModes .mode-current-main{align-items:flex-start}
+ .circuit #arenaModes .mode-current-main strong{font-size:25px}
+ .circuit #arenaModes .mode-current-tag{font-size:8px;padding:7px 8px}
+ .circuit #arenaModes .mode-groups{grid-template-columns:minmax(0,1fr);gap:9px}
+ .circuit #arenaModes .mode-group:last-child{grid-column:auto}
+ .circuit #arenaModes .mode-group{padding:10px;border-radius:12px}
+ .circuit #arenaModes .club-mode{min-height:132px;padding:9px}
+ .circuit #arenaModes .club-mode strong{font-size:12px}
+ .circuit #arenaModes .mode-page-actions{grid-template-columns:minmax(0,1fr);gap:7px;margin-top:11px}
+ .circuit #arenaOnline .supply-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px}
+ .circuit #arenaOnline .supply-tabs button{min-width:0;min-height:53px;flex-direction:column;gap:3px;padding:5px 2px;font-size:9px}
+ .circuit #arenaOnline .supply-tabs button svg{width:17px;height:17px}
+ .circuit #arenaOnline .shop-grid,.circuit #arenaShop .shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .circuit #arenaOnline .shop-card .item-art,.circuit #arenaShop .shop-card .item-art{aspect-ratio:1.4;height:auto}
+ .circuit #arenaOnline .item-meta,.circuit #arenaShop .item-meta{padding:10px}
+ .circuit #arenaOnline .item-name,.circuit #arenaShop .item-name{font-size:13px;margin:6px 10px 8px}
+ .circuit #arenaOnline .item-description,.circuit #arenaShop .item-description{font-size:10px;min-height:0;margin:0 10px 8px}
+ .circuit #arenaOnline .item-bottom,.circuit #arenaShop .item-bottom{padding:8px 10px 10px;flex-wrap:wrap}
+ .circuit #arenaOnline .item-buy,.circuit #arenaShop .item-buy{width:100%;float:none}
+ .circuit #arenaRating .rating-hero{grid-template-columns:54px minmax(0,1fr) auto;padding:12px;gap:8px}
+ .circuit #arenaRating .rating-hero .rank-mark{width:52px}
+ .circuit #arenaRating .rating-hero h2,.circuit #arenaRating .rating-hero .rank-value strong{font-size:22px}
+ .circuit #arenaRating .online-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .circuit #arenaRating .online-stat{padding:9px 6px;min-width:0}
+ .circuit #arenaRating .online-stat strong{font-size:18px}
+ .circuit #arenaRating .online-stat span{font-size:9px}
+ .circuit #arenaRating .club-tabs,.circuit #arenaProfile .club-tabs{gap:3px;padding:4px}
+ .circuit #arenaRating .club-tabs button,.circuit #arenaProfile .club-tabs button{min-height:40px;padding:6px 3px;font-size:9px}
+ .circuit #arenaProfile .passport{padding:13px;gap:9px}
+ .circuit #arenaProfile .passport-person{gap:8px}
+ .circuit #arenaProfile .passport .profile-emblem{width:60px}
+ .circuit #arenaProfile .profile-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .circuit #arenaProfile .profile-stats>div{padding:13px}
+ .circuit #arenaProfile .profile-stats strong,.circuit #arenaProfile .profile-stats b{font-size:24px}
+ .circuit #arenaOnline .online-shop-intro{padding:14px;min-height:112px}
+ .circuit #arenaShop .shop-banner{min-height:175px;padding:17px}
+ #customBackgroundDialog{padding:0;place-items:stretch;background:#07111f}
+ #customBackgroundDialog .custom-bg-dialog{display:flex;flex-direction:column;width:100vw;max-width:none;height:100dvh;max-height:100dvh;padding:calc(12px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:0;overflow-y:auto;box-shadow:none}
+ #customBackgroundDialog .section-heading{margin-bottom:6px}
+ #customBackgroundTitle{font-size:23px}
+ #customBackgroundDialog .custom-bg-note{font-size:11px;margin-bottom:9px}
+ #customBackgroundDialog .custom-bg-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(210px,37dvh) auto;gap:10px}
+ #customBackgroundPreview{height:100%;width:auto;max-width:100%;max-height:none;margin:0 auto}
+ #customBackgroundDialog .custom-bg-controls{gap:7px}
+ #customBackgroundDialog .custom-bg-upload{padding:9px;gap:2px}
+ #customBackgroundDialog .custom-bg-range{font-size:11px}
+ #customBackgroundDialog .custom-bg-range input{min-height:22px}
+ #customBackgroundDialog .custom-bg-toggle{min-height:29px}
+ #customBackgroundDialog .custom-bg-buttons button{min-height:43px}
+}
+@media(max-width:380px){.circuit #arenaLobby .festival-match{min-height:266px;padding:12px}.circuit #arenaLobby .festival-match #clubModeTitle{font-size:33px}.circuit #arenaModes .club-mode{min-height:123px}.circuit #arenaModes .mode-current-tag{font-size:7px}.circuit #arenaOnline .supply-tabs button{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.circuit #home .arena-nav .nav-link,.circuit #home .custom-bg-entry,.circuit #arenaModes .club-mode{transition:none!important}}
