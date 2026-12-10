@@ -283,7 +283,7 @@
     stage.innerHTML='<div class="stage-model vault-stage" aria-hidden="true">'+vaultArt(box)+vaultArt(box,true)+'</div>';$('#rewardAgain').hidden=true;
     modal.dataset.caseModel=window.LeuraStudio.model(box?.model||box?.id);
     $('#rewardProduct').hidden=true;
-    stage.hidden=false;
+    stage.hidden=!pending;
     stage.classList.remove('opened');
     $('#rewardProgress').style.width='100%';$('#rewardProgress').style.transform='scaleX(0)';
     $('#rewardRarity').textContent=box?.name||'Кейс';
@@ -519,7 +519,7 @@
       function finish(){rewardFinish=null;
         $('#rewardModal').dataset.phase='revealed';
         $('#rewardProduct').innerHTML=art(result.item);
-        $('#rewardProduct').hidden=false;
+        $('#rewardProduct').hidden=true;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
         reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
         $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Уже в коллекции. Бесплатный дубликат не начисляет лэйры.':`Уже в коллекции. Компенсация: +${num(result.refund)} лэйров.`):'Предмет уже в твоей коллекции. Надень его и выходи на арену.';

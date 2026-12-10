@@ -1,0 +1,5 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const {fraction,create}=require('../public/js/reward_animation');
+test('reel accelerates then decelerates smoothly without overshoot',()=>{assert.equal(fraction(0),0);assert.equal(fraction(1),1);let last=0;for(let i=1;i<=1000;i++){const x=fraction(i/1000);assert(x>=last&&x<=1);last=x}assert(fraction(.10)-fraction(.05)>fraction(.05));assert(fraction(.5)-fraction(.45)>fraction(.95)-fraction(.9));});
+test('instant and skip center the server-issued item and finish once',()=>{const children=Array.from({length:24},(_,i)=>({offsetLeft:i*108,offsetWidth:100}));const track={children,style:{}},reel={clientWidth:320},tile=children[18],progress={style:{}},stage={style:{}};const host={addEventListener(){},removeEventListener(){},requestAnimationFrame(){return 1},cancelAnimationFrame(){}};const doc={addEventListener(){},removeEventListener(){}};let finishes=0;const x=create({reel,track,tile,progress,stage,duration:0,onFinish(){finishes++}},host,doc);assert.equal(track.style.transform,'translateX(-1834px)');x.finish();assert.equal(finishes,1);x.dispose();});

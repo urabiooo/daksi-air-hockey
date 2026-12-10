@@ -5,9 +5,11 @@
 })(typeof window!=='undefined'?window:globalThis,function(){
   'use strict';
   // Presentation only. The supplied target is an already-issued server receipt.
+  // Integrate a short acceleration followed by smooth deceleration, without overshoot.
+  function fraction(t){t=Math.max(0,Math.min(1,t));const ramp=.12,tail=1-ramp,area=ramp/2+tail/3;return t<ramp?t*t/(2*ramp*area):(ramp/2+tail/3*(1-Math.pow((1-t)/tail,3)))/area;}
   function create({reel,track,tile,progress,stage,duration,onFinish},host=window,doc=document){
     let finished=false,disposed=false,animation=null,meter=null,frame=null,previous=null,elapsed=0;
-    const total=duration+350;
+    const total=duration;
     let watchdog=null, visibleSince=null, remaining=total;
     function stopWatchdog(){
       if(watchdog!==null)host.clearTimeout(watchdog);
@@ -21,17 +23,18 @@
       // Some embedded browsers lose the finish event after a foreground change.
       watchdog=host.setTimeout(finish,Math.max(0,remaining)+170);
     }
-    let distance=0;
-    function measure(){distance=reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;}
+    let distance=0,start=0;
+    function measure(){start=reel.clientWidth/2-(track.children[2]||track.children[0]||tile).offsetLeft-(track.children[2]||track.children[0]||tile).offsetWidth/2;distance=reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;}
     measure();
-    const place=(fraction=1)=>{track.style.transform=`translateX(${distance*fraction}px)`;};
-    const keyframes=()=>[{transform:'translateX(0px)'},{transform:`translateX(${distance}px)`}];
+    const position=t=>start+(distance-start)*fraction(t);
+    const place=(t=1)=>{track.style.transform=`translateX(${position(t)}px)`;};
+    const keyframes=()=>Array.from({length:61},(_,i)=>({offset:i/60,transform:`translateX(${position(i/60)}px)`}));
     function resize(){
       if(disposed)return;
       measure();
       if(finished)place();
       else if(animation)animation.effect?.setKeyframes?.(keyframes());
-      else if(elapsed)place(1-Math.pow(1-Math.min(1,Math.max(0,elapsed-350)/duration),5));
+      else place(duration?elapsed/duration:1);
     }
     function finish(){
       if(finished||disposed)return;
@@ -47,8 +50,7 @@
       if(!doc.hidden){
         if(previous!==null)elapsed+=Math.max(0,now-previous);
         previous=now;
-        const fraction=Math.min(1,Math.max(0,elapsed-350)/duration);
-        place(1-Math.pow(1-fraction,5));progress.style.transform='scaleX('+Math.min(1,elapsed/total)+')';
+        place(Math.min(1,elapsed/duration));progress.style.transform='scaleX('+Math.min(1,elapsed/total)+')';
         if(elapsed>=total){finish();return;}
       }else previous=null;
       frame=host.requestAnimationFrame(fallback);
@@ -68,10 +70,10 @@
       if(finished||disposed)return;
       frame=host.requestAnimationFrame(()=>{
         frame=null;if(finished||disposed)return;
-        measure();stage.classList.add('opened');
+        measure();place(0);stage.classList.add('opened');
         if(track.animate&&progress.animate){
           try{
-            animation=track.animate(keyframes(),{duration,delay:350,easing:'cubic-bezier(.28,.05,.13,1)',fill:'forwards'});
+            animation=track.animate(keyframes(),{duration,easing:'linear',fill:'forwards'});
             meter=progress.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:total,fill:'forwards'});
             if(![animation,meter].every(a=>a?.play&&a.pause&&a.cancel))throw Error('Partial animation support');
             animation.onfinish=finish;
@@ -91,5 +93,5 @@
       host.removeEventListener('resize',resize);doc.removeEventListener('visibilitychange',visibility);
     }};
   }
-  return {create};
+  return {create,fraction};
 });

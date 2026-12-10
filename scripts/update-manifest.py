@@ -15,6 +15,9 @@ NEW_TRACKED_FILES = (
     "tests/arena-rebuild-028.test.js",
     "tests/browser-motion-027.cjs",
     ".github/workflows/arena-rebuild.yml",
+    ".github/workflows/case-reel.yml",
+    "tests/case-reel.test.js",
+    "tests/browser-case-reel.cjs",
 )
 
 

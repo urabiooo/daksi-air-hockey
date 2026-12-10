@@ -72,3 +72,24 @@ html[data-theme=black] .circuit #home .club-tabs button[aria-pressed=true],html[
  .custom-bg-controls{gap:7px}
 }
 @media(prefers-reduced-motion:reduce){.custom-bg-entry,.club-play,.nav-link{transition:none!important}}
+
+/* Case reel only: keep the rest of LEURA 0.29 unchanged. */
+.circuit #rewardModal .reward-dialog{width:min(560px,100%);display:grid;grid-template-columns:minmax(0,1fr);overflow:auto}
+.circuit #rewardModal .case-opening-stage[hidden],.circuit #rewardModal .reward-product[hidden]{display:none!important}
+.circuit #rewardModal[data-phase=waiting] .reward-reel{visibility:hidden}
+.circuit #rewardModal .reward-reel{position:relative;isolation:isolate;height:clamp(144px,25vh,210px);overflow:hidden;border:1px solid #44556a;border-radius:10px;background:#101a29;box-shadow:inset 0 0 22px #0007;}
+html[data-theme=black] .circuit #rewardModal .reward-reel{background:#101a29;border-color:#44556a}
+.circuit #rewardModal .reward-track{position:absolute;top:0;left:0;height:100%;width:max-content;display:flex;align-items:center;gap:8px;padding:0;will-change:transform}
+.circuit #rewardModal .reward-tile,html[data-theme=black] .circuit #rewardModal .reward-tile{box-sizing:border-box;flex:0 0 clamp(92px,26vw,124px);width:clamp(92px,26vw,124px);height:82%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;padding:6px 4px 7px;border:1px solid #43536b;border-bottom:3px solid var(--rarity-color);border-radius:7px;background:linear-gradient(155deg,#27354b,#172335);color:#eaf2fc;overflow:hidden;}
+.circuit #rewardModal .reward-tile .item-art{height:64%;min-height:0;flex:1 1 auto;width:100%;margin:0;border-radius:4px;overflow:hidden}
+.circuit #rewardModal .reward-tile b,.circuit #rewardModal .reward-tile small,html[data-theme=black] .circuit #rewardModal .reward-tile b,html[data-theme=black] .circuit #rewardModal .reward-tile small{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#eaf2fc;font-size:11px;line-height:1.2}
+.circuit #rewardModal .reward-tile small,html[data-theme=black] .circuit #rewardModal .reward-tile small{font-size:9px;color:var(--rarity-color)}
+.circuit #rewardModal .reward-pointer,html[data-theme=black] .circuit #rewardModal .reward-pointer{position:absolute;z-index:5;top:0;bottom:0;left:50%;height:auto;width:2px;transform:translateX(-50%);border:0;background:#e7effa;box-shadow:0 0 6px #fff5;pointer-events:none;filter:none;}
+.circuit #rewardModal .reward-pointer::before,.circuit #rewardModal .reward-pointer::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;}
+.circuit #rewardModal .reward-pointer::before{top:0;border-top:8px solid #e7effa}
+.circuit #rewardModal .reward-pointer::after{bottom:0;border-bottom:8px solid #e7effa}
+.circuit #rewardModal .reward-reel::before,.circuit #rewardModal .reward-reel::after,html[data-theme=black] .circuit #rewardModal .reward-reel::before,html[data-theme=black] .circuit #rewardModal .reward-reel::after{pointer-events:none;width:8%;z-index:4;background:linear-gradient(90deg,#101a29c9,transparent);}
+.circuit #rewardModal .reward-reel::after,html[data-theme=black] .circuit #rewardModal .reward-reel::after{background:linear-gradient(90deg,#101a29c9,transparent);transform:scaleX(-1)}
+.circuit #rewardModal .reward-reel.settled .chosen,html[data-theme=black] .circuit #rewardModal .reward-reel.settled .chosen{border:2px solid var(--rarity-color);border-bottom-width:3px;box-shadow:inset 0 0 14px #fff1;}
+.circuit #rewardModal .reward-reel.settled .reward-track{will-change:auto}
+@media(max-height:500px){.circuit #rewardModal .reward-reel{height:115px;min-height:100px}.circuit #rewardModal .reward-tile{height:82%}}
