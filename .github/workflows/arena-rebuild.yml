@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - run: npm ci
       - run: npm test
+      - name: Syntax-check browser scripts
+        run: for file in public/js/*.js; do node --check "$file"; done
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python build-standalone.py
