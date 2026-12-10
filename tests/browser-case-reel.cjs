@@ -4,4 +4,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
 await p.evaluate(()=>{void window.LeuraOnline.openSection('cases');});
 await p.waitForFunction(()=>document.querySelector('#rewardModal').dataset.phase==='revealed',{},{timeout:10000});
 const demo=await p.evaluate(()=>{const reel=document.querySelector('#rewardReel'),tile=reel.querySelector('.chosen'),a=tile.getBoundingClientRect(),r=reel.getBoundingClientRect();return {title:document.querySelector('#rewardTitle').textContent,card:tile.querySelector('b').textContent,center:Math.abs(a.left+a.width/2-r.left-r.width/2),productHidden:document.querySelector('#rewardProduct').hidden,close:!document.querySelector('#rewardClose').disabled};});
-assert(demo.title.includes(demo.card),JSON.stringify(demo));assert(demo.center<2&&demo.productHidden&&demo.close,JSON.stringify(demo));await p.close();}console.log('Case reel moves and stops on the actual selected tile at 360, 390, 1360 px.');}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+assert(demo.title.includes(demo.card),JSON.stringify(demo));assert(demo.center<2&&demo.productHidden&&demo.close,JSON.stringify(demo));await p.close();}console.log('Case reel moves and stops on the actual selected tile at 360, 390, 1360 px.');}
+const reduced=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+await reduced.goto(pathToFileURL(path.resolve(__dirname,'../LEURA_PLAY.html')).href);
+assert.equal(await reduced.evaluate(()=>window.LeuraPreferences.get().caseAnimation),'full');
+await reduced.evaluate(()=>window.LeuraOnline.openSection('cases'));
+await reduced.waitForFunction(()=>document.querySelector('#rewardModal').dataset.phase==='rolling'&&document.querySelector('#rewardReel .reward-track'));
+const motion=await reduced.evaluate(async()=>{const track=document.querySelector('#rewardReel .reward-track');const before=getComputedStyle(track).transform;await new Promise(r=>setTimeout(r,250));return {before,after:getComputedStyle(track).transform};});
+assert.notEqual(motion.before,motion.after,'real case preview must move even when OS requests reduced motion');
+await reduced.waitForFunction(()=>document.querySelector('#rewardModal').dataset.phase==='revealed',{},{timeout:7000});
+const actual=await reduced.evaluate(()=>{const reel=document.querySelector('#rewardReel'),tile=reel.querySelector('.chosen'),a=tile.getBoundingClientRect(),r=reel.getBoundingClientRect();return {center:Math.abs(a.left+a.width/2-r.left-r.width/2),title:document.querySelector('#rewardTitle').textContent,card:tile.querySelector('b').textContent};});
+assert(actual.center<2,JSON.stringify(actual));assert(actual.title.includes(actual.card),JSON.stringify(actual));await reduced.close();
+}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

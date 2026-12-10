@@ -510,8 +510,9 @@
     $('#rewardTitle').textContent=preview?'Предпросмотр':'Открытие кейса';
     $('#rewardCopy').textContent=preview?'Пример без выдачи предмета.':'Награда сохранена в коллекции.';
     const prefs=window.LeuraPreferences?.get()||{};
-    const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||document.documentElement.classList.contains('reduce-motion');
-    const duration=reduced||prefs.caseAnimation==='instant'?0:prefs.caseAnimation==='quick'?2000:5000;
+    // Case roulette is an explicit player-requested effect. Do not let OS reduced-motion
+    // or a stale legacy `instant` preference silently turn the requested reel off.
+    const duration=prefs.caseAnimation==='quick'?2000:5000;
     // A second tap on the old confirm position must not skip the opening.
     skipUnlockAt=performance.now()+500;
     const track=reel.querySelector('.reward-track'),tile=track.children[target];
