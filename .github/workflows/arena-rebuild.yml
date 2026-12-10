@@ -5,6 +5,8 @@ on:
     paths-ignore:
       - LEURA_PLAY.html
       - FILE_MANIFEST.json
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,6 +40,7 @@ jobs:
           path: artifacts/*.png
           if-no-files-found: ignore
       - name: Package standalone release
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: leura-030-standalone-release
