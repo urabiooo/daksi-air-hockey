@@ -4,16 +4,16 @@
  if(typeof module==='object'&&module.exports)module.exports=api;else root.LeuraCustomBackground=api;
 })(typeof window!=='undefined'?window:globalThis,function(root){
  'use strict';
- const STORAGE='leura.custom-background.v1', defaults=()=>({src:'',enabled:true,zoom:100,x:50,y:50,brightness:0,dim:35});
+ const STORAGE='leura.custom-background.v1', defaults=()=>({src:'',enabled:true,zoom:100,x:50,y:50,dim:35});
  const clamp=(n,min,max,fallback)=>Number.isFinite(Number(n))?Math.max(min,Math.min(max,Number(n))):fallback;
- function normalize(v){v=v&&typeof v==='object'?v:{};return {src:typeof v.src==='string'&&v.src.length<1800000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src)?v.src:'',enabled:v.enabled!==false,zoom:clamp(v.zoom,100,200,100),x:clamp(v.x,0,100,50),y:clamp(v.y,0,100,50),brightness:clamp(v.brightness,-50,50,0),dim:clamp(v.dim,0,75,35)};}
+ function normalize(v){v=v&&typeof v==='object'?v:{};return {src:typeof v.src==='string'&&v.src.length<1800000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v.src)?v.src:'',enabled:v.enabled!==false,zoom:clamp(v.zoom,100,200,100),x:clamp(v.x,0,100,50),y:clamp(v.y,0,100,50),dim:clamp(v.dim,0,75,35)};}
  function cover(iw,ih,w,h,opts){if(![iw,ih,w,h].every(n=>Number.isFinite(n)&&n>0))return null;const ratio=Math.max(w/iw,h/ih)*opts.zoom/100;const sw=w/ratio,sh=h/ratio;return {sx:(iw-sw)*opts.x/100,sy:(ih-sh)*opts.y/100,sw,sh};}
  let active=defaults(),image=null,revision=0,draft=null,draftImage=null,opener=null,epoch=0,busy=false;
  const doc=root.document;
  const el=id=>doc?.getElementById(id);
  function decode(src){return new Promise((resolve,reject)=>{const img=new root.Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Не удалось прочитать изображение.'));img.src=src;});}
  function usable(s){return !!s?.field&&!s.highContrast&&s.court!=='neon';}
- function draw(c,f,opts,img){if(!opts.enabled||!img)return false;const x=f.left,y=f.top,w=f.right-x,h=f.bottom-y;const crop=cover(img.naturalWidth,img.naturalHeight,w,h,opts);if(!crop)return false;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.filter='brightness('+(100+opts.brightness)+'%)';c.drawImage(img,crop.sx,crop.sy,crop.sw,crop.sh,x,y,w,h);c.filter='none';c.fillStyle='rgba(0,8,22,'+opts.dim/100+')';c.fillRect(x,y,w,h);c.restore();return true;}
+ function draw(c,f,opts,img){if(!opts.enabled||!img)return false;const x=f.left,y=f.top,w=f.right-x,h=f.bottom-y;const crop=cover(img.naturalWidth,img.naturalHeight,w,h,opts);if(!crop)return false;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,crop.sx,crop.sy,crop.sw,crop.sh,x,y,w,h);c.fillStyle='rgba(0,8,22,'+opts.dim/100+')';c.fillRect(x,y,w,h);c.restore();return true;}
  function paint(c,s){return usable(s)&&draw(c,s.field,active,image);}
  function key(s){return usable(s)&&active.enabled&&image?'custom:'+revision:'';}
  function changed(){revision++;root.dispatchEvent?.(new Event('leura:custom-background'));}
@@ -26,9 +26,9 @@
   c.beginPath();c.arc(w/2,h/2,44,0,Math.PI*2);c.stroke();
   for(const [y,color] of [[12,'#ff7382'],[h-12,'#59d9ff']]){c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.moveTo(w*.32,y);c.lineTo(w*.68,y);c.stroke();}
   for(const [x,y,r,a,b] of [[w*.65,h*.25,25,'#ffc1b7','#c1394c'],[w*.33,h*.78,25,'#c7f7ff','#1375bc'],[w*.52,h*.55,9,'#ffffff','#777f92']]){const g=c.createRadialGradient(x-r*.25,y-r*.35,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=g;c.fill();c.strokeStyle=a;c.lineWidth=1.8;c.stroke();}
-  el('customZoomValue').value=draft.zoom+'%';el('customBrightnessValue').value=(draft.brightness>0?'+':'')+draft.brightness+'%';el('customDimValue').value=draft.dim+'%';
+  el('customZoomValue').value=draft.zoom+'%';el('customDimValue').value=draft.dim+'%';
  }
- const fields={customZoom:'zoom',customX:'x',customY:'y',customBrightness:'brightness',customDim:'dim',customEnabled:'enabled'};
+ const fields={customZoom:'zoom',customX:'x',customY:'y',customDim:'dim',customEnabled:'enabled'};
  function status(t){el('customBackgroundStatus').textContent=t;}
  function sync(){for(const [id,k] of Object.entries(fields)){const input=el(id);if(k==='enabled')input.checked=draft[k];else input.value=draft[k];}preview();}
  function open(button){if(!doc||!el('customBackgroundDialog').hidden)return;epoch++;busy=false;opener=button;draft={...active};draftImage=image;el('customBackgroundFile').value='';el('customBackgroundApply').disabled=false;status('');sync();el('customBackgroundDialog').hidden=false;el('customBackgroundTitle').focus();root.DaksiArena?.setBack(close);}

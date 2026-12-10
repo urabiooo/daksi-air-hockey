@@ -1,21 +1,19 @@
-name: LEURA 0.30 UI verification
+name: LEURA 0.29 verification
 on:
   push:
-    branches: [release/leura-0.30.0]
-    paths-ignore:
-      - LEURA_PLAY.html
-      - FILE_MANIFEST.json
-  pull_request:
-    branches: [main]
+    branches: [feat/custom-background-ui-029]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: feat/custom-background-ui-029
+          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -25,27 +23,19 @@ jobs:
           python-version: "3.12"
       - run: npm ci
       - run: npm test
-      - name: Syntax-check browser scripts
-        run: for file in public/js/*.js; do node --check "$file"; done
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python build-standalone.py
       - run: node tests/browser-motion-027.cjs
       - run: node tests/browser-custom-029.cjs
-      - run: node tests/browser-redesign-030.cjs
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: leura-030-ui-screenshots
-          path: artifacts/*.png
-          if-no-files-found: ignore
-      - name: Package standalone release
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: leura-030-standalone-release
-          path: |
-            LEURA_PLAY.html
-            FILE_MANIFEST.json
-          if-no-files-found: error
-          retention-days: 14
+      - name: Commit standalone build and release manifest
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LEURA_PLAY.html FILE_MANIFEST.json
+          if git diff --cached --quiet; then
+            echo "Standalone build and manifest are already current."
+          else
+            git commit -m "Build LEURA 0.29.0 standalone and manifest"
+            git push origin HEAD:feat/custom-background-ui-029
+          fi

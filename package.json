@@ -1,6 +1,6 @@
 {
   "name": "leura-by-daksi",
-  "version": "0.30.0",
+  "version": "0.29.0",
   "description": "LEURA Telegram Mini App and browser air hockey — shared 120 Hz physics and authoritative PvP",
   "main": "server/index.js",
   "directories": {

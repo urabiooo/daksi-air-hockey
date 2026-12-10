@@ -15,10 +15,6 @@ NEW_TRACKED_FILES = (
     "tests/arena-rebuild-028.test.js",
     "tests/browser-motion-027.cjs",
     ".github/workflows/arena-rebuild.yml",
-    "public/style-redesign-030.css",
-    "tests/browser-redesign-030.cjs",
-    "docs/superpowers/specs/2026-12-10-leura-six-screen-ui.md",
-    "docs/superpowers/plans/2026-12-10-leura-ui-redesign-030.md",
 )
 
 

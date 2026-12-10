@@ -13,8 +13,8 @@
     window.DaksiArena?.restoreBack();
   }
   function markNav(){
-    const online=!$('#arenaOnline').hidden,modes=!$('#arenaModes').hidden,collection=!$('#arenaCollection').hidden;
-    const active=online?'shop':modes?'lobby':collection?'profile':
+    const online=!$('#arenaOnline').hidden, cases=online&&$('#arenaOnline').dataset.supply==='cases';
+    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'profile':
       ['lobby','shop','rating','profile'].find(k=>!$('#arena'+k[0].toUpperCase()+k.slice(1)).hidden);
     for(const b of all('.arena-nav .nav-link')){
       const selected=(b.dataset.view||b.dataset.openSection)===active;
@@ -56,7 +56,7 @@
       const tier=$('#rankRoad details.current');if(tier){tier.open=true;tier.querySelector('summary').focus({preventScroll:true});tier.scrollIntoView({block:'start'});}
     }
     const mode=ev.target.closest('[data-arena-mode]');
-    if(mode){window.DaksiArena?.navigate('lobby');$('#changeFormat')?.focus({preventScroll:true});}
+    if(mode){const picker=$('#clubModePicker');picker.open=false;$('#changeFormat').focus({preventScroll:true});$('#changeFormat').scrollIntoView({block:'nearest'});}
   });
   document.addEventListener('keydown',ev=>{
     const b=ev.target.closest('[data-club-tab]');if(!b)return;
