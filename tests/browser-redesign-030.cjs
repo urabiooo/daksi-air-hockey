@@ -32,7 +32,7 @@ const {pathToFileURL}=require('node:url');
 
    await page.locator('.arena-nav [data-view=shop]').click();
    await page.locator('#arenaShop').waitFor({state:'visible'});
-   await page.locator('#arenaShop [data-view=online]').click();
+   await page.locator('#arenaShop .store-switch [data-view=online]').click();
    await page.locator('#arenaOnline').waitFor({state:'visible'});
    assert.equal(await page.locator('#arenaOnline .supply-tabs [data-supply]').count(),4,'Shop must expose items, cases, currency and gifts.');
    for(const name of ['items','cases','wallet','gifts']){
