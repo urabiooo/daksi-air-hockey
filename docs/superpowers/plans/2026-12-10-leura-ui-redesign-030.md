@@ -17,3 +17,8 @@ Branch: `feat/leura-ui-redesign-030`
 - Do not edit database schema, server match rules, physics, player IDs, ranks, balances, inventory, purchase/reward APIs or Telegram authentication.
 - Do not delete additional assets beyond the previously removed animated backgrounds.
 - Do not deploy an unverified commit. Render auto-deploy is disabled; deployment is a deliberate final step after CI passes.
+
+
+## Current implementation status
+- Dedicated modes screen, four-item primary navigation, four shop categories, cyan/navy visual system, and mobile full-screen background editor have been implemented on the feature branch.
+- First browser run exposed a frontend startup syntax error (`Unexpected token ')'`). A syntax-check step and browser stack diagnostics are now in CI; do not merge or deploy until the exact source error and all browser tests are resolved.
