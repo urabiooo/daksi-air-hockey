@@ -10,7 +10,7 @@
   function create({reel,track,tile,progress,stage,duration,onFinish},host=window,doc=document){
     let finished=false,disposed=false,animation=null,meter=null,frame=null,previous=null,elapsed=0;
     const total=duration;
-    let watchdog=null, visibleSince=null, remaining=total;
+    let watchdog=null, visibleSince=null, remaining=total+350;
     function stopWatchdog(){
       if(watchdog!==null)host.clearTimeout(watchdog);
       watchdog=null;
@@ -24,7 +24,7 @@
       watchdog=host.setTimeout(finish,Math.max(0,remaining)+170);
     }
     let distance=0,start=0;
-    function measure(){start=reel.clientWidth/2-(track.children[2]||track.children[0]||tile).offsetLeft-(track.children[2]||track.children[0]||tile).offsetWidth/2;distance=reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;}
+    function measure(){const first=track.children?.[2]||track.children?.[0];start=first?reel.clientWidth/2-first.offsetLeft-first.offsetWidth/2:0;distance=reel.clientWidth/2-tile.offsetLeft-tile.offsetWidth/2;}
     measure();
     const position=t=>start+(distance-start)*fraction(t);
     const place=(t=1)=>{track.style.transform=`translateX(${position(t)}px)`;};
