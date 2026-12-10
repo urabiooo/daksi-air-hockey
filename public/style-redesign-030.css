@@ -42,6 +42,11 @@ html[data-theme=black] .circuit #arenaLobby .festival-match{position:relative;is
 .circuit #arenaLobby .club-rule{margin:0;padding:7px 0 0;color:#a5bdd5;font-size:10px;line-height:1.45;border-top:1px solid #31506c}
 .circuit #arenaLobby .club-load-status{color:#7eb8d7;font-size:10px}
 .circuit #arenaLobby .festival-showcase{position:relative;min-width:0;min-height:330px;height:100%;border:1px solid #315778;border-radius:19px;overflow:hidden;background:#10233a;box-shadow:0 16px 34px #020a1766}
+.circuit #arenaLobby .festival-match{position:relative;z-index:2}
+.circuit #arenaLobby .festival-showcase{z-index:1;pointer-events:none}
+.circuit #arenaLobby .feature-slide,.circuit #arenaLobby .feature-visual{pointer-events:none}
+.circuit #arenaLobby .feature-story,.circuit #arenaLobby .feature-story .story-link,.circuit #arenaLobby .showcase-controls{pointer-events:auto}
+.circuit #arenaLobby>.custom-bg-entry{position:relative;z-index:5;grid-area:custom}
 .circuit #arenaLobby .feature-slide{position:absolute;inset:0;overflow:hidden;background:linear-gradient(145deg,#1a4568,#0d1c32)}
 .circuit #arenaLobby .feature-visual{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(1.08) contrast(1.04);opacity:.8}
 .circuit #arenaLobby .feature-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#07111fdd,#07111f88 55%,#07111f22),linear-gradient(0deg,#07111fd9,transparent 62%);pointer-events:none}
