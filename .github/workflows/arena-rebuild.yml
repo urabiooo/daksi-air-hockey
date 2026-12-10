@@ -1,18 +1,21 @@
-name: LEURA 0.29 verification
+name: LEURA 0.30 UI verification
 on:
   push:
-    branches: [feat/custom-background-ui-029]
+    branches: [feat/leura-ui-redesign-030]
+    paths-ignore:
+      - LEURA_PLAY.html
+      - FILE_MANIFEST.json
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/custom-background-ui-029
+          ref: feat/leura-ui-redesign-030
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +31,13 @@ jobs:
       - run: python build-standalone.py
       - run: node tests/browser-motion-027.cjs
       - run: node tests/browser-custom-029.cjs
+      - run: node tests/browser-redesign-030.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leura-030-ui-screenshots
+          path: artifacts/*.png
+          if-no-files-found: ignore
       - name: Commit standalone build and release manifest
         run: |
           git config user.name "github-actions[bot]"
@@ -36,6 +46,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Standalone build and manifest are already current."
           else
-            git commit -m "Build LEURA 0.29.0 standalone and manifest"
-            git push origin HEAD:feat/custom-background-ui-029
+            git commit -m "Build LEURA 0.30.0 standalone and manifest"
+            git push origin HEAD:feat/leura-ui-redesign-030
           fi
