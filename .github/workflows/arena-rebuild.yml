@@ -1,7 +1,10 @@
-name: LEURA pull-request verification
+name: LEURA 0.30 UI verification
 on:
-  pull_request:
-    branches: [main]
+  push:
+    branches: [release/leura-0.30.0]
+    paths-ignore:
+      - LEURA_PLAY.html
+      - FILE_MANIFEST.json
   workflow_dispatch:
 permissions:
   contents: read
@@ -31,6 +34,15 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: leura-pr-verification-screenshots
+          name: leura-030-ui-screenshots
           path: artifacts/*.png
           if-no-files-found: ignore
+      - name: Package standalone release
+        uses: actions/upload-artifact@v4
+        with:
+          name: leura-030-standalone-release
+          path: |
+            LEURA_PLAY.html
+            FILE_MANIFEST.json
+          if-no-files-found: error
+          retention-days: 14
