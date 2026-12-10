@@ -18,6 +18,9 @@ NEW_TRACKED_FILES = (
     ".github/workflows/case-reel.yml",
     "tests/case-reel.test.js",
     "tests/browser-case-reel.cjs",
+    "public/style-cosmetics-029.css",
+    "tests/browser-cosmetics-029.cjs",
+    ".github/workflows/cosmetics-029.yml",
 )
 
 

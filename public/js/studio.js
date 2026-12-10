@@ -32,5 +32,48 @@
       '-preview" style="--item-color:' + color + ';--finish:' + finish +
       '"><div class="model-' + type + '"><i></i><b></b></div></div>';
   }
-  root.LeuraStudio = {model, itemArt};
+  // Cosmetic showcase is presentation only; it never issues purchases or alters inventory.
+  const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeColor=value=>/^#[0-9a-f]{6}$/i.test(value||'')?value:'#72bce8';
+  const typeNames={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Арена',surround:'Окружение'};
+  const rarityRank={'Базовая':0,'Редкая':1,'Эпическая':2,'Легендарная':3,'Мифическая':4};
+  const showcases=new WeakMap();
+  function renderShowcase(host,items,options={}){
+    if(!host)return;
+    const sorted=Array.from(items||[]).filter(x=>x&&x.id).sort((a,b)=>(rarityRank[b.rarity]??0)-(rarityRank[a.rarity]??0));
+    const previous=showcases.get(host);
+    const selected=sorted.find(x=>x.id===previous?.id)||sorted[0];
+    host.hidden=!selected;
+    if(!selected){host.replaceChildren();showcases.delete(host);return;}
+    showcases.set(host,{id:selected.id,items:sorted,options});
+    const e=htmlEscape,owned=Array.isArray(options.owned)&&options.owned.includes(selected.id);
+    const equipped=options.equipped?.[selected.type]===selected.id;
+    const price=owned?'В коллекции':selected.price===0?'Бесплатно':'◈ '+new Intl.NumberFormat('ru-RU').format(Number(selected.price)||0);
+    const action=options.online?'data-inspect-item':'data-item';
+    const label=options.online?'Рассмотреть':equipped?'Надето ✓':owned?'Надеть':'Выбрать';
+    host.dataset.rarity=selected.rarity;
+    host.dataset.featuredId=selected.id;
+    host.style.setProperty('--item-color',safeColor(selected.color));
+    host.innerHTML='<div class="cosmetic-hero-art">'+itemArt(selected)+'<div class="cosmetic-hero-stamp" aria-hidden="true">LEURA <span>STUDIO</span></div></div>'+
+      '<div class="cosmetic-hero-info"><div class="cosmetic-kicker">КОЛЛЕКЦИЯ LEURA <span> / </span> '+e(typeNames[selected.type]||'Предмет')+'</div><h2>'+e(selected.name)+'</h2>'+
+      '<div class="cosmetic-rarity-tag"><i aria-hidden="true"></i>'+e(selected.rarity||'Базовая')+'</div><p>'+e(selected.description)+'</p>'+
+      (selected.collection?'<div class="cosmetic-series"><span>Серия</span><b>'+e(selected.collection)+'</b></div>':'')+
+      '<div class="cosmetic-hero-actions"><span class="cosmetic-price">'+e(price)+'</span><button type="button" class="cosmetic-action" '+action+'="'+e(selected.id)+'" '+(!options.online&&equipped?'disabled':'')+'>'+label+'</button></div>'+
+      '<div class="cosmetic-carousel"><button type="button" data-cosmetic-step="-1" aria-label="Предыдущий предмет" '+(sorted.length<2?'disabled':'')+'>‹</button><span aria-live="polite">'+(sorted.indexOf(selected)+1)+' / '+sorted.length+'</span><button type="button" data-cosmetic-step="1" aria-label="Следующий предмет" '+(sorted.length<2?'disabled':'')+'>›</button></div></div>';
+  }
+  function syncCategory(value){
+    root.document.querySelectorAll('[data-cosmetic-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cosmeticFilter===value)));
+  }
+  root.document.addEventListener('click',event=>{
+    const chip=event.target.closest('[data-cosmetic-filter]');
+    if(chip){const select=root.document.getElementById('catalogType');if(select){select.value=chip.dataset.cosmeticFilter;select.dispatchEvent(new Event('input',{bubbles:true}));syncCategory(select.value);}return;}
+    const step=event.target.closest('[data-cosmetic-step]');if(!step)return;
+    const host=step.closest('.cosmetic-showcase'),state=host&&showcases.get(host);
+    if(!state||state.items.length<2)return;
+    const i=state.items.findIndex(x=>x.id===state.id),direction=Number(step.dataset.cosmeticStep)===-1?-1:1;
+    state.id=state.items[(i+direction+state.items.length)%state.items.length].id;
+    renderShowcase(host,state.items,state.options);
+    host.querySelector('[data-cosmetic-step="'+direction+'"]')?.focus({preventScroll:true});
+  });
+  root.LeuraStudio = {model, itemArt, renderShowcase, syncCategory};
 })(window);
