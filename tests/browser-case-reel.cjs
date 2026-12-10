@@ -8,7 +8,7 @@ assert(demo.title.includes(demo.card),JSON.stringify(demo));assert(demo.center<2
 const reduced=await b.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
 await reduced.goto(pathToFileURL(path.resolve(__dirname,'../LEURA_PLAY.html')).href);
 assert.equal(await reduced.evaluate(()=>window.LeuraPreferences.get().caseAnimation),'full');
-await reduced.evaluate(()=>window.LeuraOnline.openSection('cases'));
+await reduced.evaluate(()=>{void window.LeuraOnline.openSection('cases');});
 await reduced.waitForFunction(()=>document.querySelector('#rewardModal').dataset.phase==='rolling'&&document.querySelector('#rewardReel .reward-track'));
 const motion=await reduced.evaluate(async()=>{const track=document.querySelector('#rewardReel .reward-track');const before=getComputedStyle(track).transform;await new Promise(r=>setTimeout(r,250));return {before,after:getComputedStyle(track).transform};});
 assert.notEqual(motion.before,motion.after,'real case preview must move even when OS requests reduced motion');
