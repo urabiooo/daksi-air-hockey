@@ -1,4 +1,4 @@
-name: LEURA 0.30 UI verification · showcase hit-testing fix
+name: LEURA 0.30 UI verification · shop selector fix
 on:
   push:
     branches: [main]
