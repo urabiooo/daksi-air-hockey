@@ -58,15 +58,8 @@
  }
  window.LeuraShowcase={configure};
  if(window.LeuraSeason?.getConfig?.())configure(window.LeuraSeason.getConfig());
- const picker=document.getElementById('clubModePicker'),formatButton=document.getElementById('changeFormat');
- picker.addEventListener('toggle',()=>formatButton.setAttribute('aria-expanded',String(picker.open)));
- formatButton.onclick=()=>{
-   picker.open=!picker.open;
-   if(picker.open)picker.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
- };
- picker.addEventListener('keydown',e=>{
-   if(e.key==='Escape'){e.preventDefault();picker.open=false;formatButton.focus();}
- });
+ const formatButton=document.getElementById('changeFormat');
+ formatButton?.setAttribute('aria-controls','arenaModes');
  stage.addEventListener('click',async e=>{
    const action=e.target.closest('[data-story]')?.dataset.story;if(!action)return;
    if(action==='duo'){document.querySelector('[data-arena-mode=duo]').click();return;}
