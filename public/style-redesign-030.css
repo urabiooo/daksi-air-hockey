@@ -1,4 +1,4 @@
-/* LEURA 0.30 — six-screen navy / cyan visual system */
+/* LEURA 0.30 — six-screen navy / cyan visual system. Responsive acceptance run follows. */
 html[data-theme=black] body.circuit{--club-bg:#07111f;--club-pane:#101e32;--club-inset:#0b1729;--club-line:#29415f;--club-text:#edf5ff;--club-sub:#9fb5ce;--club-mint:#67dcff;--club-link:#78ddff;--club-gold:#ffc978;--white:#101e32;--chalk:#07111f;--ink:#edf5ff;--secondary:#9fb5ce;--seam:#29415f;--night:#07111f;--signal:#62d8ff;--paper:#edf5ff;--muted:#9fb5ce;--lime:#62d8ff}
 html[data-theme=black] .circuit #home,html[data-theme=black] .circuit #home .arena-main,html[data-theme=black] .circuit #home .arena-content{background:radial-gradient(ellipse at 78% 0%,#142b49 0%,#09172a 38%,#07111f 78%);color:#edf5ff}
 html[data-theme=black] .circuit #home .arena-sidebar{background:#081426;border-color:#203955;box-shadow:8px 0 28px #02091455}
