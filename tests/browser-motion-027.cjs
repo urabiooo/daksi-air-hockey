@@ -26,7 +26,7 @@ const {pathToFileURL}=require('node:url'),path=require('node:path');
    });
    return {version:R.version,itemCount:catalog.length,themes,mappedCount:mapped.length,renders};
   });
-  assert.equal(report.version,'0.29.0');
+  assert.equal(report.version,'0.30.0');
   assert.equal(report.themes.length,5,JSON.stringify(report.themes));
   assert.equal(report.mappedCount,42);
   assert.equal(new Set(report.renders.map(item=>item.first)).size,5,'The five arena systems must have visibly distinct court renders.');
