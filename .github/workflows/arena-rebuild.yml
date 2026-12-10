@@ -1,24 +1,16 @@
-name: LEURA 0.30 UI verification · shop selector fix
+name: LEURA pull-request verification
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
-    paths-ignore:
-      - LEURA_PLAY.html
-      - FILE_MANIFEST.json
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: feat/leura-ui-redesign-030
-          token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -39,17 +31,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: leura-030-ui-screenshots
+          name: leura-pr-verification-screenshots
           path: artifacts/*.png
           if-no-files-found: ignore
-      - name: Commit standalone build and release manifest
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add LEURA_PLAY.html FILE_MANIFEST.json
-          if git diff --cached --quiet; then
-            echo "Standalone build and manifest are already current."
-          else
-            git commit -m "Build LEURA 0.30.0 standalone and manifest"
-            git push origin HEAD:feat/leura-ui-redesign-030
-          fi
