@@ -378,6 +378,7 @@ if(!$('#perfReadout')){const el=document.createElement('div');el.id='perfReadout
 $('#rematchBtn').onclick=async()=>{if(!rematchCode)return;const b=$('#rematchBtn');b.disabled=true;try{await window.LeuraSocial.join(rematchCode);}catch(e){notify(e.message);}finally{b.disabled=false;}};
 for(const b of document.querySelectorAll('[data-drill]'))b.onclick=()=>start('practice',null,null,'drill-'+b.dataset.drill);
 $('#quickMatchBtn').onclick=()=>start(selectedArena);
+$('#modePlayBtn')?.addEventListener('click',()=>start($('#quickMatchBtn').disabled?'practice':selectedArena));
 const modePicker = $('#clubModePicker');
 for (const button of document.querySelectorAll('[data-arena-mode]')) {
   button.onclick = () => {
@@ -390,6 +391,11 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
     $('#chosenModeName').textContent = mode.tag;
     $('#clubModeTitle').textContent = mode.name;
     $('#clubPickerValue').textContent = mode.name;
+    $('#modePageSelected').textContent = mode.name;
+    $('#modePageDescription').textContent = mode.description;
+    $('#modePageTag').textContent = mode.tag.toUpperCase();
+    $('#modeSummaryTag').textContent = mode.tag.toUpperCase();
+    const modePlayLabel=$('#modePlayBtn .mode-play-label');if(modePlayLabel)modePlayLabel.textContent=$('#quickMatchBtn').disabled?'Тренировка с ИИ':'Играть';
     $('#quickMatchBtn small').textContent = mode.ranked ? 'До +8 RP за победу' : 'Без изменения рейтинга';
     $('#chosenMap').textContent = window.LeuraModes.maps[mode.map].name;
     $('#modeRules').textContent = mode.description;
@@ -399,7 +405,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.27.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.30.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
