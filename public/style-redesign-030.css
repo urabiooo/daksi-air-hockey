@@ -209,7 +209,7 @@ html[data-theme=black] .circuit #arenaRating .rating-hero{background:radial-grad
 .circuit #home .custom-bg-entry>svg{width:19px;height:19px;color:#84e2ff}
 @media(max-width:1000px){
  .circuit #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "custom" "drills" "footer"}
- .circuit #arenaLobby .club-secondary{grid-template-columns:repeat(2,minmax(0,1fr)}
+ .circuit #arenaLobby .club-secondary{grid-template-columns:repeat(2,minmax(0,1fr))}
  .circuit #arenaLobby .club-secondary>*{min-height:110px}
  .circuit #arenaLobby .club-feature{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)}
  .circuit #arenaModes .mode-groups{grid-template-columns:repeat(2,minmax(0,1fr))}
