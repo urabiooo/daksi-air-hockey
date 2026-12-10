@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),path=require('node:path');
 const {pathToFileURL}=require('node:url');
 (async()=>{const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
-try{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+try{const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});const pageErrors=[];page.on('pageerror',e=>pageErrors.push(e.stack||e.message));page.on('console',m=>{if(m.type()==='error')pageErrors.push('console: '+m.text());});
 await page.goto(pathToFileURL(path.resolve(__dirname,'../LEURA_PLAY.html')).href);
 await page.locator('#arenaLobby .custom-bg-entry').click();
 await page.locator('#customBackgroundDialog').waitFor({state:'visible'});
@@ -10,17 +10,19 @@ const png=await page.evaluate(()=>{const c=document.createElement('canvas');c.wi
 await page.locator('#customBackgroundFile').setInputFiles({name:'test.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
 await page.waitForFunction(()=>document.querySelector('#customBackgroundStatus').textContent.includes('Фото готово'));
 await page.locator('#customDim').fill('20');
+await page.locator('#customBrightness').fill('20');
 await page.locator('#customBackgroundApply').click();
 await page.waitForFunction(()=>document.querySelector('#customBackgroundDialog').hidden);
 const verify=async()=>await page.evaluate(()=>{
-const L=window.LeuraCustomBackground;const c=document.createElement('canvas');c.width=100;c.height=160;const ctx=c.getContext('2d');const s={field:{left:0,top:0,right:100,bottom:160},court:'club'};const saved=JSON.parse(localStorage.getItem('leura.custom-background.v1'));return {paint:L.paint(ctx,s),pixel:[...ctx.getImageData(50,80,1,1).data],quiet:L.paint(ctx,{...s,highContrast:true}),saved:!!saved?.src,dim:saved?.dim,key:L.key(s)};});
-const first=await verify();assert(first.paint&&first.saved&&first.key);assert.equal(first.dim,20);assert.equal(first.quiet,false);assert(first.pixel[0]>100&&first.pixel[2]>100);
+const L=window.LeuraCustomBackground;const c=document.createElement('canvas');c.width=100;c.height=160;const ctx=c.getContext('2d');const s={field:{left:0,top:0,right:100,bottom:160},court:'club'};const saved=JSON.parse(localStorage.getItem('leura.custom-background.v1'));return {paint:L.paint(ctx,s),pixel:[...ctx.getImageData(50,80,1,1).data],quiet:L.paint(ctx,{...s,highContrast:true}),saved:!!saved?.src,dim:saved?.dim,brightness:saved?.brightness,key:L.key(s)};});
+const first=await verify();assert(first.paint&&first.saved&&first.key);assert.equal(first.dim,20);assert.equal(first.brightness,20);assert.equal(first.quiet,false);assert(first.pixel[0]>100&&first.pixel[2]>100);
 await page.reload();await page.waitForFunction(()=>window.LeuraCustomBackground?.key({field:{},court:'club'}));assert((await verify()).paint);
 const rendered=await page.evaluate(()=>{const c=document.createElement('canvas');c.width=390;c.height=624;const ctx=c.getContext('2d');ctx.scale(.39,.39);const s={W:1000,H:1600,field:{left:56,right:944,top:78,bottom:1522,goalLeft:350,goalRight:650,post:18},local:{x:500,y:1270},remote:{x:500,y:330},puck:{x:500,y:800,vx:0,vy:0},phase:'playing',reduced:true,tableLight:'night',court:'club',matchID:'custom',style:{arenaId:'arena-graphite'}};window.DaksiArenaRenderer.draw(ctx,s);return [...ctx.getImageData(160,400,1,1).data];});assert(rendered[0]>80&&rendered[2]>80,'Custom photo was not painted by the game renderer');
 await page.locator('#arenaLobby .custom-bg-entry').click();await page.locator('#customBackgroundReset').click();await page.locator('#customBackgroundApply').click();assert.equal(await page.evaluate(()=>localStorage.getItem('leura.custom-background.v1')),null);
-await page.locator('.arena-nav [data-view=rating]').click();await page.locator('#arenaRating').waitFor({state:'visible'});assert.equal(await page.locator('#arenaRating [data-club-tab=rating]').count(),4);
+await page.locator('.arena-nav [data-view=rating]').click();
+await page.locator('#arenaRating').waitFor({state:'visible'});assert.equal(await page.locator('#arenaRating [data-club-tab=rating]').count(),4);
 await page.locator('.arena-nav [data-view=profile]').click();await page.locator('#arenaProfile').waitFor({state:'visible'});assert.equal(await page.locator('#arenaProfile [data-club-tab=profile]').count(),3);await page.locator('#arenaProfile .wardrobe-switch [data-view=collection]').click();await page.locator('#arenaCollection').waitFor({state:'visible'});
-await page.locator('.arena-nav [data-view=lobby]').click();await page.locator('#changeFormat').click();assert.equal(await page.locator('[data-arena-mode]').count(),6);
-assert.equal(await page.locator('.arena-nav .nav-link').count(),5);
+await page.locator('.arena-nav [data-view=lobby]').click();await page.locator('#changeFormat').click();await page.locator('#arenaModes').waitFor({state:'visible'});assert.equal(await page.locator('#arenaModes [data-arena-mode]').count(),6);
+assert.equal(await page.locator('.arena-nav .nav-link').count(),4);assert.deepEqual(pageErrors,[]);
 console.log('Custom JPEG upload, crop/dim persistence, renderer, removal, navigation and six modes verified.');
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
