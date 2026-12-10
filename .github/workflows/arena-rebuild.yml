@@ -1,7 +1,7 @@
 name: LEURA 0.30 UI verification
 on:
   push:
-    branches: [feat/leura-ui-redesign-030]
+    branches: [main]
   pull_request:
     branches: [main]
     paths-ignore:
@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref_name }}
+          ref: feat/leura-ui-redesign-030
           token: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-node@v4
         with:
@@ -51,5 +51,5 @@ jobs:
             echo "Standalone build and manifest are already current."
           else
             git commit -m "Build LEURA 0.30.0 standalone and manifest"
-            git push origin HEAD:${{ github.ref_name }}
+            git push origin HEAD:feat/leura-ui-redesign-030
           fi
