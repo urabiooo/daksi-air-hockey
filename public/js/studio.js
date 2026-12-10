@@ -64,7 +64,7 @@
   function syncCategory(value){
     root.document.querySelectorAll('[data-cosmetic-filter]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.cosmeticFilter===value)));
   }
-  root.document.addEventListener('click',event=>{
+  root.document?.addEventListener('click',event=>{
     const chip=event.target.closest('[data-cosmetic-filter]');
     if(chip){const select=root.document.getElementById('catalogType');if(select){select.value=chip.dataset.cosmeticFilter;select.dispatchEvent(new Event('input',{bubbles:true}));syncCategory(select.value);}return;}
     const step=event.target.closest('[data-cosmetic-step]');if(!step)return;

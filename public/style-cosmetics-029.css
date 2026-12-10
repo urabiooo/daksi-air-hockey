@@ -127,3 +127,10 @@ html[data-theme] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .s
  .circuit #home .cosmetic-legend span{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) *{animation-duration:0s!important;transition-duration:0s!important}}
+
+/* Preserve the wardrobe's existing category visibility rules. */
+.circuit #home #arenaCollection[data-filter="puck"] .shop-card[data-gear-type]:not([data-gear-type="puck"]),
+.circuit #home #arenaCollection[data-filter="paddle"] .shop-card[data-gear-type]:not([data-gear-type="paddle"]),
+.circuit #home #arenaCollection[data-filter="trail"] .shop-card[data-gear-type]:not([data-gear-type="trail"]),
+.circuit #home #arenaCollection[data-filter="arena"] .shop-card[data-gear-type]:not([data-gear-type="arena"]),
+.circuit #home #arenaCollection[data-filter="surround"] .shop-card[data-gear-type]:not([data-gear-type="surround"]){display:none!important}

@@ -38,7 +38,7 @@ const {pathToFileURL}=require('node:url');
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  const fixture=fs.readFileSync('LEURA_PLAY.html','utf8');
  const items=[{id:'puck-panther',name:'Ониксовая пантера',description:'Золотая маска',type:'puck',rarity:'Легендарная',price:1150,color:'#e7b45b'},{id:'paddle-ion',name:'ION / Original',description:'Электрический синий',type:'paddle',rarity:'Базовая',price:0,color:'#58c9ff'},{id:'trail-photon',name:'PHOTON / Blue',description:'Световой шлейф',type:'trail',rarity:'Редкая',price:200,color:'#63d9ff'}];
- const user={id:'fixture',name:'Тест',rating:0,balance:500,owned:[],equipped:{},stats:{},dev:true};
+ const user={id:'fixture',name:'Тест',rating:0,balance:100,owned:[],equipped:{},stats:{},dev:true};
  await page.route('http://127.0.0.1:18789/**',async route=>{const url=new URL(route.request().url());const headers={'Access-Control-Allow-Origin':'*'};if(url.pathname==='/')return route.fulfill({contentType:'text/html',body:fixture});if(url.pathname==='/api/health')return route.fulfill({json:{ok:true},headers});if(url.pathname==='/api/dev/session')return route.fulfill({json:{token:'test-session',user},headers});if(url.pathname==='/api/me')return route.fulfill({json:user,headers});if(url.pathname==='/api/shop')return route.fulfill({json:{items,boxes:[],packs:[],payments_enabled:false},headers});return route.fulfill({status:404,json:{error:'Fixture route not found'},headers});});
  await page.goto('http://127.0.0.1:18789/');
  await page.locator('.arena-nav [data-view=shop]').click();
