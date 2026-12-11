@@ -134,3 +134,104 @@ html[data-theme] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .s
 .circuit #home #arenaCollection[data-filter="trail"] .shop-card[data-gear-type]:not([data-gear-type="trail"]),
 .circuit #home #arenaCollection[data-filter="arena"] .shop-card[data-gear-type]:not([data-gear-type="arena"]),
 .circuit #home #arenaCollection[data-filter="surround"] .shop-card[data-gear-type]:not([data-gear-type="surround"]){display:none!important}
+
+
+/* UI polish: paint only, keep DOM, button order, sizing, grid and game assets intact. */
+html[data-theme=black] .circuit #home{
+ --club-bg:#090f1d;--club-pane:#111e32;--club-inset:#0b1525;--club-line:#344963;
+ --club-text:#edf5ff;--club-sub:#b0c2d8;--club-link:#84ddff;
+}
+html[data-theme=black] .circuit #home :is(.arena-main,.arena-content){
+ background:radial-gradient(ellipse at 82% 0%,#1a2a46 0%,transparent 48%),linear-gradient(155deg,#0d1729,#080f1c);
+}
+html[data-theme=black] .circuit #home :is(.arena-topbar,.arena-sidebar,.arena-nav){
+ background:linear-gradient(160deg,#17263b,#0c1726);border-color:#344b67;
+}
+html[data-theme=black] .circuit #home .arena-nav .nav-link{
+ color:#aabed5;border-radius:10px;
+}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active{
+ color:#e7faff;background:linear-gradient(160deg,#215270,#122943);box-shadow:inset 0 0 0 1px #77d7ff70,0 2px 9px #0005;
+}
+html[data-theme=black] .circuit #home .arena-nav .nav-link.active svg{
+ color:#a0e9ff;filter:drop-shadow(0 0 4px #45caff88);
+}
+html[data-theme=black] .circuit #home .wallet-button{
+ background:linear-gradient(145deg,#243951,#102033);border-color:#4b6580;box-shadow:inset 0 1px #ffffff18,0 2px 5px #0005;
+}
+html[data-theme=black] .circuit #home .coin-icon{
+ background:linear-gradient(145deg,#fff1ad,#e0a647);color:#4b2b08;box-shadow:0 0 7px #ffc76444;
+}
+html[data-theme=black] .circuit #home :is(.topbar-settings,.sidebar-settings){
+ color:#d5e5f4;border-color:#435d79;
+}
+html[data-theme=black] .circuit #arenaLobby .festival-match{
+ background:radial-gradient(ellipse at 85% 12%,#355b8555,transparent 58%),linear-gradient(150deg,#1d304b,#0d192b 80%);
+ border-color:#54718f;border-radius:14px;box-shadow:0 5px 16px #02071166,inset 0 1px #ffffff12;
+}
+html[data-theme=black] .circuit #arenaLobby .festival-match #clubModeTitle{
+ color:#f3f8ff;text-shadow:0 2px 8px #0005;
+}
+html[data-theme=black] .circuit #arenaLobby #changeFormat{
+ background:linear-gradient(155deg,#243b56,#15283e);color:#e1f3ff;border-color:#527496;border-radius:8px;
+}
+html[data-theme=black] .circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play){
+ background:linear-gradient(145deg,#2caddb,#146fa8 57%,#284a9d);border-color:#8de3ff;border-radius:10px;
+ box-shadow:inset 0 1px #ffffff50,inset 0 -3px #0e427377,0 4px 12px #0b96d044;
+ text-shadow:0 1px 3px #0a396c;
+}
+html[data-theme=black] .circuit #arenaLobby .club-actions .club-practice,
+html[data-theme=black] .circuit #arenaLobby .festival-match .club-mode,
+html[data-theme=black] .circuit #arenaLobby .club-drill-grid button{
+ background:linear-gradient(150deg,#233750,#14243b);border-color:#405e7d;color:#eef6ff;border-radius:9px;box-shadow:inset 0 1px #ffffff12;
+}
+html[data-theme=black] .circuit #arenaLobby .club-mode[aria-pressed=true]{
+ background:linear-gradient(145deg,#235674,#17344d);border-color:#77dfff;box-shadow:inset 0 0 0 1px #77dfff38;
+}
+html[data-theme=black] .circuit #arenaLobby .club-practice small,
+html[data-theme=black] .circuit #arenaLobby .club-drill-grid small{color:#b4cadf}
+html[data-theme=black] .circuit #arenaLobby :is(.festival-showcase,.club-shortcut,.club-rank-shortcut,.custom-bg-entry,.club-drills){
+ border-color:#45617e;border-radius:12px;box-shadow:0 3px 12px #02071155,inset 0 1px #ffffff0f;
+}
+html[data-theme=black] .circuit #arenaLobby :is(.club-shortcut,.club-rank-shortcut,.custom-bg-entry,.club-drills){
+ background:linear-gradient(150deg,#1b304a,#101d30);color:#edf6ff;
+}
+html[data-theme=black] .circuit #home .page-heading h1{
+ color:#f4f8ff;text-shadow:0 2px 6px #0004;
+}
+html[data-theme=black] .circuit #home :is(.store-switch,.club-tabs,.supply-tabs,.wardrobe-switch,.shop-filters,.cosmetic-categories){
+ background:#101c2e;border-color:#354c65;border-radius:10px;
+}
+html[data-theme=black] .circuit #home :is(.store-switch,.club-tabs,.supply-tabs,.wardrobe-switch,.shop-filters,.cosmetic-categories) button{
+ color:#c1d3e6;border-color:#3a5470;border-radius:8px;background:linear-gradient(145deg,#20344c,#14243a);
+}
+html[data-theme=black] .circuit #home :is(.store-switch,.club-tabs,.supply-tabs,.wardrobe-switch,.shop-filters,.cosmetic-categories) button:is(.active,[aria-pressed=true],[aria-current=page]){
+ color:#e6fbff;border-color:#77d8f8;background:linear-gradient(145deg,#235c7a,#17354f);box-shadow:inset 0 1px #c9f4ff33;
+}
+html[data-theme=black] .circuit #home #arenaRating .rating-hero,
+html[data-theme=black] .circuit #home #arenaProfile .passport{
+ background:radial-gradient(ellipse at 15% 0%,#36517d77,transparent 60%),linear-gradient(145deg,#1b2c47,#101a2d);
+ color:#f0f7ff;border-color:#58749c;box-shadow:0 5px 15px #03081766,inset 0 1px #ffffff18;
+}
+html[data-theme=black] .circuit #home :is(.online-stat,.profile-stats>div,.season-panel,.leaderboard-panel,.rank-journey,.account-details,.achievement-grid>*,.trophy-shelf){
+ background:linear-gradient(155deg,#1a2c43,#101d30);border-color:#3a526f;color:#eaf4ff;
+}
+html[data-theme=black] .circuit #home :is(.leader-row,.rating-history-row,.rank-stop){
+ border-color:#344e6a;
+}
+html[data-theme=black] .circuit #home .leader-row.self{background:#1b3d56;color:#e6faff;}
+html[data-theme=black] .circuit #home :is(.case-card,.studio-case,.gift-intro,.gift-form,.wallet-intro,.online-callout){
+ background:linear-gradient(150deg,#1d2e47,#111d30);border-color:#456080;color:#edf5ff;box-shadow:0 3px 12px #03071155;
+}
+html[data-theme=black] .circuit #home :is(.solid-button,.outline-button,.item-buy,.cosmetic-action,.story-link){
+ border-radius:8px;
+}
+html[data-theme=black] .circuit #settingsModal :is(.settings-card,.settings-group),
+html[data-theme=black] .circuit #rewardModal .reward-dialog,
+html[data-theme=black] .circuit #onlinePurchaseModal .purchase-dialog,
+html[data-theme=black] .circuit #customBackgroundDialog .custom-bg-dialog{
+ background:linear-gradient(150deg,#20334e,#101c2f);border-color:#476582;color:#eef5ff;
+}
+html[data-theme=black] .circuit #settingsModal .settings-group summary{color:#d8e9f9}
+html[data-theme=black] .circuit #home button:focus-visible,
+html[data-theme=black] .circuit #settingsModal button:focus-visible{outline:2px solid #9de9ff;outline-offset:2px}
