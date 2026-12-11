@@ -134,3 +134,25 @@ html[data-theme] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .s
 .circuit #home #arenaCollection[data-filter="trail"] .shop-card[data-gear-type]:not([data-gear-type="trail"]),
 .circuit #home #arenaCollection[data-filter="arena"] .shop-card[data-gear-type]:not([data-gear-type="arena"]),
 .circuit #home #arenaCollection[data-filter="surround"] .shop-card[data-gear-type]:not([data-gear-type="surround"]){display:none!important}
+
+/* LEURA 0.29: original identity, paint-only polish. No geometry changes. */
+.circuit #home :is(.arena-topbar,.arena-sidebar){box-shadow:inset 0 1px 0 #ffffff09,0 3px 12px #00000014}
+.circuit #home .arena-nav .nav-link.active{box-shadow:inset 0 0 0 1px #ffffff12,inset 0 1px 0 #ffffff12,0 2px 6px #0000001a}
+.circuit #home .arena-nav .nav-link svg{filter:drop-shadow(0 1px 1px #00000020)}
+.circuit #home .arena-nav .nav-link.active svg{filter:drop-shadow(0 1px 3px #63d7ff40)}
+.circuit #home .wallet-button{box-shadow:inset 0 1px 0 #ffffff18,0 2px 5px #00000020}
+.circuit #home .coin-icon{box-shadow:inset 0 1px 0 #ffffff60,0 2px 3px #00000030}
+.circuit #home :is(.icon-button,.topbar-settings){box-shadow:inset 0 1px 0 #ffffff12,0 2px 5px #00000012}
+.circuit #arenaLobby .festival-match{box-shadow:inset 0 1px 0 #ffffff16,0 6px 18px #00000024}
+.circuit #arenaLobby .festival-match #clubModeTitle{text-shadow:0 2px 3px #00000020}
+.circuit #arenaLobby .club-actions :is(.club-play,.club-telegram-play){background-image:linear-gradient(180deg,#ffffff15,transparent 46%,#00000012),linear-gradient(115deg,#166ba8,#33c4ed);box-shadow:inset 0 1px 0 #ffffff40,inset 0 -2px 0 #00000018,0 4px 12px #188fbd33;text-shadow:0 1px 2px #00000030}
+.circuit #arenaLobby :is(#changeFormat,.club-practice,.club-mode,.club-drill-grid button),.circuit #home :is(.store-switch,.club-tabs,.supply-tabs,.wardrobe-switch,.shop-filters,.cosmetic-categories) button{box-shadow:inset 0 1px 0 #ffffff13,0 2px 5px #00000014}
+.circuit #arenaLobby :is(.club-shortcut,.club-rank-shortcut,.custom-bg-entry,.festival-showcase,.club-drills),.circuit #home :is(.rating-hero,.passport,.online-stat,.profile-stats>div,.leaderboard-panel,.rank-journey,.case-card,.studio-case,.gift-intro,.gift-form,.wallet-intro,.online-callout){box-shadow:inset 0 1px 0 #ffffff12,0 4px 12px #0000001f}
+html[data-theme=black] .circuit #arenaLobby :is(.club-shortcut,.custom-bg-entry,.club-drills){background-image:linear-gradient(160deg,#ffffff05,transparent 60%)}
+html[data-theme=black] .circuit #home :is(.club-tabs,.supply-tabs,.wardrobe-switch,.shop-filters,.cosmetic-categories) button:is(.active,[aria-pressed=true],[aria-current=page]){box-shadow:inset 0 1px 0 #ffffff20,inset 0 -1px 0 #63d7ff25,0 2px 5px #00000018}
+.circuit #home :is(.item-buy,.cosmetic-action,.solid-button,.outline-button,.story-link){box-shadow:inset 0 1px 0 #ffffff1a,0 2px 5px #00000018}
+.circuit #home :is(.shop-card,.cosmetic-showcase){box-shadow:inset 0 1px 0 #ffffff12,0 4px 12px #00000024}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) :is(.shop-help,.shop-help-link,.earn-link,.shop-toolbar a,.shop-toolbar button:not([data-shop-filter])){color:var(--club-link,#79dfff)}
+html[data-theme=black] .circuit #home .page-heading h1{text-shadow:0 1px 3px #00000025}
+.circuit :is(#settingsModal .settings-card,#rewardModal .reward-dialog,#onlinePurchaseModal .purchase-dialog,#customBackgroundDialog .custom-bg-dialog){box-shadow:inset 0 1px 0 #ffffff18,0 12px 36px #00000038}
+.circuit #home button:focus-visible,.circuit #settingsModal button:focus-visible{outline:2px solid var(--club-link,#79dfff);outline-offset:2px}

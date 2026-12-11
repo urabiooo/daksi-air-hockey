@@ -1,7 +1,7 @@
 name: LEURA cosmetics verification
 on:
   push:
-    branches: [feat/cosmetics-029]
+    branches: [feat/cosmetics-029, feat/original-style-polish-029]
   workflow_dispatch:
 permissions:
   contents: read
