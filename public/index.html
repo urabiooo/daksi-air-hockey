@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="style-studio.css"><link rel="stylesheet" href="style-winter.css"><link rel="stylesheet" href="style-courts.css"><link rel="stylesheet" href="style-festival.css"><link rel="stylesheet" href="style-championship.css">
   <link rel="stylesheet" href="style-refresh-029.css">
   <link rel="stylesheet" href="style-cosmetics-029.css">
+  <link rel="stylesheet" href="style-approved-029.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -64,7 +65,25 @@
           <section class="club-feature" aria-labelledby="clubModeTitle">
             <section class="festival-match" aria-label="Подготовка к матчу">
               <div class="match-format"><span id="chosenModeName">Рейтинг · 1 × 1</span><button type="button" id="changeFormat" aria-expanded="false" aria-controls="clubModePicker">Сменить режим <span aria-hidden="true">⌄</span></button></div>
-              <div class="match-rink-glyph" aria-hidden="true"><i></i><b></b><span class="hero-mallet away"></span><span class="hero-mallet home"></span><span class="hero-puck"></span></div><h1 id="clubModeTitle">Дуэль</h1><div class="match-map"><span id="chosenMap">Центральный корт</span><span class="poster-rule">До 5 голов · 3 минуты</span></div>
+              <div class="match-rink-glyph premium-rink" aria-hidden="true"><svg class="premium-rink-art" viewBox="0 0 360 205" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="lr-ice" x1="0" y1="0" x2="0.8" y2="1"><stop stop-color="#214e78"/><stop offset=".46" stop-color="#102c50"/><stop offset="1" stop-color="#09213a"/></linearGradient>
+<linearGradient id="lr-edge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffabb9"/><stop offset=".26" stop-color="#a6eaff"/><stop offset=".72" stop-color="#47c8fa"/><stop offset="1" stop-color="#7ff8ff"/></linearGradient>
+<linearGradient id="lr-base" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1b4c6a"/><stop offset=".48" stop-color="#09283e"/><stop offset="1" stop-color="#030d17"/></linearGradient>
+<radialGradient id="lr-blue" cx=".28" cy=".2" r=".83"><stop stop-color="#edffff"/><stop offset=".23" stop-color="#72e4ff"/><stop offset=".6" stop-color="#0b9ed6"/><stop offset="1" stop-color="#075079"/></radialGradient>
+<radialGradient id="lr-red" cx=".28" cy=".16" r=".86"><stop stop-color="#fff5ed"/><stop offset=".23" stop-color="#ff9fa9"/><stop offset=".63" stop-color="#ed4861"/><stop offset="1" stop-color="#86243e"/></radialGradient>
+<radialGradient id="lr-glow"><stop stop-color="#41cfff" stop-opacity=".36"/><stop offset="1" stop-color="#41cfff" stop-opacity="0"/></radialGradient>
+<radialGradient id="lr-puck" cx=".3" cy=".18" r=".8"><stop stop-color="#fff"/><stop offset=".65" stop-color="#e4f6ff"/><stop offset="1" stop-color="#729ab4"/></radialGradient>
+<pattern id="lr-texture" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5 5 0" stroke="#bce6ff" stroke-opacity=".065" stroke-width=".6"/><circle cx="2" cy="3" r=".36" fill="#fff" opacity=".14"/></pattern>
+<clipPath id="lr-surface"><path d="M99 18 Q106 12 119 12 H241 Q255 12 261 23 L302 158 Q310 181 283 184 H77 Q50 181 58 158 L99 18Z"/></clipPath>
+<filter id="lr-soft"><feGaussianBlur stdDeviation="7"/></filter><filter id="lr-rim"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<ellipse cx="180" cy="180" rx="173" ry="25" fill="url(#lr-glow)"/><ellipse cx="180" cy="188" rx="133" ry="12" fill="#010810" opacity=".85" filter="url(#lr-soft)"/>
+<path d="M99 26 Q106 20 119 20 H241 Q255 20 261 31 L302 166 Q312 193 283 197 H77 Q48 193 58 166Z" fill="url(#lr-base)" stroke="#071a2a" stroke-width="2"/>
+<path d="M99 18 Q106 12 119 12 H241 Q255 12 261 23 L302 158 Q310 181 283 184 H77 Q50 181 58 158 L99 18Z" fill="url(#lr-ice)" stroke="#4edbff" stroke-width="7" filter="url(#lr-rim)" opacity=".75"/>
+<g clip-path="url(#lr-surface)"><rect x="45" y="7" width="270" height="180" fill="url(#lr-ice)"/><rect x="45" y="7" width="270" height="180" fill="url(#lr-texture)"/><path d="M77 98H283" stroke="#8ac4ed" stroke-opacity=".58" stroke-width="2"/><ellipse cx="180" cy="98" rx="44" ry="34" fill="none" stroke="#8bc1e5" stroke-width="2" opacity=".64"/><ellipse cx="180" cy="13" rx="34" ry="24" fill="none" stroke="#8bc1e5" stroke-width="2" opacity=".64"/><ellipse cx="180" cy="184" rx="56" ry="34" fill="none" stroke="#8bc1e5" stroke-width="2" opacity=".64"/><path d="M135 12h90M111 184h138" stroke="#b4e8ff" stroke-opacity=".42" stroke-width="2"/></g>
+<path d="M99 18 Q106 12 119 12 H241 Q255 12 261 23 L302 158 Q310 181 283 184 H77 Q50 181 58 158 L99 18Z" fill="none" stroke="url(#lr-edge)" stroke-width="4"/><path d="M105 20Q112 17 121 17H240" stroke="#ffe0e4" stroke-width="1.1" fill="none"/>
+<g transform="translate(220 58)"><ellipse cy="9" rx="25" ry="14" fill="#000" opacity=".55" filter="url(#lr-rim)"/><ellipse cy="5" rx="23" ry="16" fill="#76243a"/><ellipse rx="23" ry="16" fill="url(#lr-red)" stroke="#ffb5c0" stroke-width="1.2"/><ellipse cx="-7" cy="-7" rx="8" ry="3" fill="#fff" opacity=".28"/></g>
+<g transform="translate(132 135)"><ellipse cy="11" rx="29" ry="18" fill="#000" opacity=".6" filter="url(#lr-rim)"/><ellipse cy="6" rx="27" ry="19" fill="#064568"/><ellipse rx="27" ry="19" fill="url(#lr-blue)" stroke="#9befff" stroke-width="1.4"/><ellipse cx="-9" cy="-8" rx="10" ry="4" fill="#fff" opacity=".3"/></g>
+<g transform="translate(193 101)"><ellipse cy="5" rx="12" ry="7" fill="#000" opacity=".45"/><ellipse cy="3" rx="11" ry="7" fill="#7397ab"/><ellipse rx="11" ry="7" fill="url(#lr-puck)" stroke="#e8faff" stroke-width=".8"/></g></svg></div><h1 id="clubModeTitle">Дуэль</h1><div class="match-map"><span id="chosenMap">Центральный корт</span><span class="poster-rule">До 5 голов · 3 минуты</span></div>
           <details class="club-mode-picker" id="clubModePicker">
             <summary><span><strong id="arenaModesTitle">Выбор режима</strong></span><span class="club-picker-value" id="clubPickerValue">Дуэль</span><span class="club-chevron" aria-hidden="true"></span></summary>
             <div class="club-mode-grid">
