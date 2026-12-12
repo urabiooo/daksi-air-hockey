@@ -4,20 +4,17 @@
  const stage=document.querySelector('.festival-showcase');
  if(!stage)return;
  const slides=[...stage.querySelectorAll('[data-slide]')],tabs=[...stage.querySelectorAll('.story-tabs button')];
- const toggle=stage.querySelector('.showcase-toggle'),lobby=document.getElementById('arenaLobby');
- const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- let active=0,allowed=slides.map(()=>true),manualPause=null,focused=false,touch=null,timer;
+ const lobby=document.getElementById('arenaLobby');
+ const ROTATION_MS=3500;
+ let active=0,allowed=slides.map(()=>true),focused=false,touch=null,timer;
  function advance(step){let n=active;for(let i=0;i<slides.length;i++){n=(n+step+slides.length)%slides.length;if(allowed[n]){show(n);return;}}}
  function schedule(){
    clearTimeout(timer);
-   const reduced=reduce.matches||document.documentElement.classList.contains('reduce-motion');
-   const paused=manualPause??reduced;
-   toggle.setAttribute('aria-pressed',String(paused));
-   toggle.textContent=paused?'▷':'Ⅱ';
-   toggle.setAttribute('aria-label',paused?'Продолжить витрину':'Приостановить витрину');
-   if(!paused&&!focused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
-     timer=setTimeout(()=>advance(1),5500);
-   toggle.hidden=allowed.filter(Boolean).length<2;
+   // Automatic cycle is the normal behavior. Only suspend while hidden or while
+   // a keyboard user is interacting with a slide; reduced motion uses instant changes.
+   if(!focused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
+     timer=setTimeout(()=>advance(1),ROTATION_MS);
+   stage.querySelector('.showcase-controls').hidden=allowed.filter(Boolean).length<2;
  }
  function show(index){
    if(!allowed[index])return;
@@ -26,12 +23,8 @@
    schedule();
  }
  tabs.forEach((tab,i)=>tab.addEventListener('click',()=>show(i)));
- toggle.addEventListener('click',()=>{
-   manualPause=toggle.getAttribute('aria-pressed')!=='true';
-   schedule();
- });
  function trackFocus(){
-   focused=Boolean(stage.querySelector(':focus-visible:not(.showcase-toggle)'));
+   focused=Boolean(stage.querySelector(':focus-visible'));
    schedule();
  }
  stage.addEventListener('focusin',trackFocus);
@@ -41,7 +34,6 @@
  stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
  stage.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advance(e.key==='ArrowRight'?1:-1);tabs[active].focus({preventScroll:true});}});
  document.addEventListener('visibilitychange',schedule);
- reduce.addEventListener?.('change',schedule);
  let visibleState='';
  function visibilityState(){
    const value=[lobby.hidden,stage.getClientRects().length>0,document.documentElement.classList.contains('reduce-motion')].join('/');
