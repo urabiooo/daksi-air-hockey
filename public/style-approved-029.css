@@ -120,8 +120,8 @@ html[data-theme=black] .circuit #home .shop-card .item-buy:disabled{background:#
  .circuit #home .cosmetic-hero-stamp{font-size:10px;bottom:7px;left:8px}
  .circuit #home .cosmetic-hero-stamp span{font-size:7px}
  .circuit #home .cosmetic-series{font-size:10px;gap:5px}
- .circuit #home .cosmetic-hero-art .puck-face{height:auto;max-height:none;max-width:95%;width:92%}
- .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .cosmetic-hero-art .puck-face{height:auto;width:92%;max-width:95%;max-height:none}
+ .circuit #home .cosmetic-hero-art .puck-face{height:clamp(112px,36vw,155px);max-height:none;max-width:95%;width:clamp(112px,36vw,155px)}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .cosmetic-hero-art .puck-face{height:clamp(112px,36vw,155px);width:clamp(112px,36vw,155px);max-width:95%;max-height:none}
 }
 @media(max-width:350px){.circuit #home .cosmetic-showcase{grid-template-columns:minmax(0,1fr)}.circuit #home .cosmetic-hero-art,.circuit #home .cosmetic-hero-info{grid-column:1;grid-row:auto}.circuit #home .cosmetic-hero-art .item-art{height:160px!important;min-height:160px}}
 @media(prefers-reduced-motion:reduce){.circuit #home button,.circuit #home .arena-view{transition:none!important;animation:none!important}}
