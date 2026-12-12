@@ -32,3 +32,47 @@ html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollecti
 html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-meta{min-width:0}
 html[data-theme=black] .circuit #home #arenaShop .shop-toolbar .subtle-button{text-shadow:0 1px 2px #0005}
 @media(max-width:760px){.circuit #arenaLobby .festival-match .premium-rink{width:100%;max-width:330px}.circuit #arenaLobby .festival-match{gap:5px}.circuit #arenaLobby .story-tabs button{min-width:32px}.circuit #home .cosmetic-hero-art .item-art{min-height:170px}}
+
+/* Actual decorative crops of the approved concept, no baked-in UI or prices. */
+.circuit #arenaLobby .festival-match .premium-rink{position:relative;isolation:isolate;border-radius:10px;overflow:hidden}
+.circuit #arenaLobby .premium-rink .concept-rink-photo{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:1}
+html[data-theme=black] .circuit #arenaLobby .festival-match .premium-rink{border-color:#5bc9ef75;box-shadow:0 4px 14px #0007,0 0 12px #17bce625}
+html[data-theme=black] .circuit #arenaLobby .festival-match{background:radial-gradient(ellipse at 50% 25%,#164e7566,transparent 58%),linear-gradient(145deg,#102c44,#071a29 75%);border-color:#4d8bad}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) :is(.cosmetic-hero-art,.shop-card) :is(.puck-preview,.studio-art)::before{
+ background: url('assets/studio/concept-plinth-029.webp') center/100% 100% no-repeat;
+ border:0;border-radius:50% / 32%;height:18%;left:5%;right:5%;bottom:8%;
+ box-shadow:0 4px 8px #0007,0 0 12px #2bcfff3b;
+}
+html[data-theme=black] .circuit #home .cosmetic-hero-art .puck-preview::before{height:20%;bottom:9%}
+html[data-theme=black] .circuit #home .cosmetic-showcase{background:var(--sig-wave),radial-gradient(ellipse at 76% 34%,#286c9466,transparent 62%),linear-gradient(145deg,#102c43,#061725);background-size:100% 100%}
+html[data-theme=black] .circuit #home .cosmetic-hero-art .item-art:is(.puck-preview,.studio-art){background:transparent!important}
+html[data-theme=black] .circuit #home .cosmetic-hero-info{background:transparent}
+html[data-theme=black] .circuit #home .cosmetic-hero-stamp{opacity:.65}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-grid .shop-card{border-color:color-mix(in srgb,var(--tier) 56%,#315a78);background:radial-gradient(ellipse at 50% 19%,#24557866,transparent 66%),linear-gradient(145deg,#102d43,#071b2c);box-shadow:inset 0 1px #ceeaff26,0 3px 8px #0005}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art{background-color:transparent;border-bottom-color:#48779733}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-meta{align-items:flex-start}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-rarity{border-radius:8px;box-shadow:inset 0 1px #ffffff10}
+html[data-theme=black] .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-buy:not(:disabled){background:linear-gradient(180deg,#52cce8,#0a8fb6 22%,#07516f 78%,#159bbd)!important;box-shadow:inset 0 1px #d0fbffb0,0 2px 6px #0005!important}
+html[data-theme=black] .circuit #home #arenaShop .shop-filters{background:transparent;border-color:transparent;box-shadow:none;padding-inline:0}
+html[data-theme=black] .circuit #home #arenaShop .shop-filters button{background:var(--sig-secondary);border-color:#47718b}
+html[data-theme=black] .circuit #home #arenaShop .shop-filters button.active{background:var(--sig-primary);border-color:#92ebff;color:#fff}
+html[data-theme=black] .circuit #home .cosmetic-legend span{font-weight:600}
+html[data-theme=black] .circuit #home .cosmetic-legend span[data-rarity="Мифическая"]{color:#f7d5e8}
+@media(max-width:760px){
+ .circuit #arenaLobby .festival-match .premium-rink{aspect-ratio:2.05;max-width:390px}
+ .circuit #arenaLobby .premium-rink .premium-rink-art{height:100%;width:100%;object-fit:cover}
+ .circuit #arenaLobby .festival-match{gap:5px}
+ .circuit #home .cosmetic-showcase{margin-block:8px}
+ .circuit #home .cosmetic-hero-art .item-art{min-height:152px}
+ .circuit #home .cosmetic-hero-info{gap:5px;padding-top:9px}
+ .circuit #home .cosmetic-hero-footer{padding-block:6px 8px}
+ .circuit #home #arenaShop .shop-toolbar{gap:5px;margin-block:4px}
+ .circuit #home #arenaShop .shop-filters button{min-height:36px}
+ .circuit #home #arenaShop .shop-toolbar .subtle-button{min-height:36px;padding-block:6px}
+ .circuit #home .cosmetic-legend{margin-block:2px 4px;padding-block:4px}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-rarity{font-size:9px;white-space:normal}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-name{margin-block:4px}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-description{margin-bottom:5px}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-bottom{padding-top:5px}
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-buy{min-height:40px}
+}
