@@ -880,14 +880,12 @@ function createApp(options = {}) {
     }));
     return {missing, remaining_ms: missing.length ? Math.min(...missing.map(p => p.remaining_ms)) : 0};
   }
-  function clientSnapshot(room, player) {
+  function clientSnapshot(room, player, activity) {
     const side=Modes.team(player),state=Physics.snapshot(room.physics,player);
-    const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==side).map(([,v])=>v);
-    return {...state,puck_skin:room.puckFaces[room.physics.goalSequence % room.puckFaces.length],kind:'human',opponent:opponents.map(p=>p.name).join(' + '),
-      opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),
-      opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel,
+    room.opponentMeta ||= Object.fromEntries(['blue','red'].map(team=>{const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==team).map(([,v])=>v);return [team,{opponent:opponents.map(p=>p.name).join(' + '),opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel}];}));
+    return {...state,puck_skin:room.puckFaces[room.physics.goalSequence % room.puckFaces.length],kind:'human',...room.opponentMeta[side],
       players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
-      bot_count:Object.keys(room.bots).length,activity:{limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)},
+      bot_count:Object.keys(room.bots).length,activity:activity||{limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)},
       ...(room.paused?{pause:pauseState(room)}:{}),connection:room.paused?'reconnecting':'connected'};
   }
   let matchmaking = false;
@@ -1080,18 +1078,21 @@ function createApp(options = {}) {
       if (now - room.lastSnapshot >= 1000 / 30) {
         // Keep the 30 Hz deadline aligned even when the 8 ms timer wakes late. Send at most one current state.
         room.lastSnapshot = now - (now - room.lastSnapshot) % (1000 / 30);
+        const activity={limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)};
         for (const id of room.ids) {
           const slot = slots.get(id);
-          safeSend(slot?.ws, clientSnapshot(room, slot.player||slot.side));
+          if(slot?.ws?.readyState!==WebSocket.OPEN||slot.ws.bufferedAmount>=4096)continue;
+          safeSend(slot.ws, clientSnapshot(room, slot.player||slot.side,activity));
         }
       }
     }
     if (now - lastMatchmake > 1000) {
       lastMatchmake = now;
       background(matchmake());
+      const wall=Date.now();
+      for (const [t, v] of tickets) if (v.expires < wall) tickets.delete(t);
+      for (const [k, v] of rate) if (v.until < wall) rate.delete(k);
     }
-    for (const [t, v] of tickets) if (v.expires < Date.now()) tickets.delete(t);
-    for (const [k, v] of rate) if (v.until < Date.now()) rate.delete(k);
   }
   const timer = setInterval(tick, 8);
   const heartbeat = setInterval(() => {

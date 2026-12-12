@@ -151,6 +151,9 @@
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
     cachedStyle.arenaId = cachedEquipment?.arena;
+    cachedStyle.paddleId = cachedEquipment?.paddle;
+    cachedStyle.trailId = cachedEquipment?.trail;
+    cachedStyle.surroundId = cachedEquipment?.surround || 'surround-club';
     cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
     return cachedStyle;
   }
@@ -423,6 +426,7 @@
     try {
       const result=await request(path,{method:'POST',headers:{'Idempotency-Key':key},body});
       clearOperation(signature);
+      if(path==='/api/shop/equip')window.dispatchEvent(new Event('leura:equipped-account'));
       // A fresh case receipt carries the committed account. Start its opening
       // immediately, even when the subsequent inventory read is slow.
       if(path==='/api/boxes/open'){

@@ -289,7 +289,8 @@ function pointer(e, flush=false){
 }
 function sendInput(now,flush=false){
  if(!pendingInput||!socket||socket.readyState!==1||!matchID)return;
- if(!flush&&!practice()&&now-lastInputSent<1000/60-.5)return;
+ // Keep only the newest target when a congested connection is draining.
+ if(!flush&&!practice()&&(now-lastInputSent<1000/60-.5||socket.bufferedAmount>=2048))return;
  lastInputSent=now;const world=C.toWorldPoint(side,pendingInput,W,H);socket.send(JSON.stringify({type:'input',protocol:1,match_id:matchID,seq:++inputSeq,x:world.x,y:world.y}));if (!practice()) {
   const tick = Math.max(lastTick, lastTick + Math.floor(networkClock.age(now)*120) - 1);
   unacknowledged.push({...world,seq:inputSeq,tick});
@@ -332,8 +333,8 @@ function update(now){
 
 function style(){
  const online=window.LeuraOnline;
- if(!practice() || (window.Telegram?.WebApp?.initData && online?.getProfile()))return online?.getStyle?.();
- return window.DaksiArena?.getStyle();
+ if(!practice())return online?.getStyle?.();
+ return window.DaksiArena?.getPracticeStyle?.()||window.DaksiArena?.getStyle();
 }
 let last=performance.now(), frameHandle=null;
 function scheduleDraw() {
@@ -399,7 +400,7 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
   };
 }
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.27.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.29.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show'))return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#playAgainBtn'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

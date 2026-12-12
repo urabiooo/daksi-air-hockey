@@ -19,14 +19,13 @@
   if(feature){display.dataset.scene=feature.id;const copy=mk('div');copy.append(mk('small',feature.rarity+' · Окружение'),mk('b',feature.name));display.append(copy);}
  }
  function equipScene(practice){
-  const me=online()?.getProfile(),local=window.DaksiArena?.getPracticeEquipment?.();
-  const id=practice?((me?.equipped?.surround!=='surround-club'&&me?.equipped?.surround)||local?.surround):me?.equipped?.surround;
+  const id=practice?window.DaksiArena?.getPracticeStyle?.()?.surroundId:online()?.getStyle?.()?.surroundId;
   $('game').dataset.scene=['surround-pines','surround-auroralake','surround-gala'].includes(id)?id:'surround-club';
   const style=window.LeuraPreferences?.get().rinkStyle;
   const classic=style==='classic-leura';
   $('game').dataset.layout=classic?'classic':'arcade';
   if(window.LeuraCourts){
-    const court=style==='arcade-neon'?'neon':window.LeuraCourts.finishFor(id,classic?current.background:'club');
+    const court=style==='arcade-neon'&&(!id||id==='surround-club')?'neon':window.LeuraCourts.finishFor(id,classic?current.background:'club');
     window.LeuraCourts.select(court);
   }
  }

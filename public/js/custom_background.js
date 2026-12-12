@@ -12,7 +12,7 @@
  const doc=root.document;
  const el=id=>doc?.getElementById(id);
  function decode(src){return new Promise((resolve,reject)=>{const img=new root.Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error('Не удалось прочитать изображение.'));img.src=src;});}
- function usable(s){return !!s?.field&&!s.highContrast&&s.court!=='neon';}
+ function usable(s){return !!s?.field&&!s.highContrast;}
  function draw(c,f,opts,img){if(!opts.enabled||!img)return false;const x=f.left,y=f.top,w=f.right-x,h=f.bottom-y;const crop=cover(img.naturalWidth,img.naturalHeight,w,h,opts);if(!crop)return false;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,crop.sx,crop.sy,crop.sw,crop.sh,x,y,w,h);c.fillStyle='rgba(0,8,22,'+opts.dim/100+')';c.fillRect(x,y,w,h);c.restore();return true;}
  function paint(c,s){return usable(s)&&draw(c,s.field,active,image);}
  function key(s){return usable(s)&&active.enabled&&image?'custom:'+revision:'';}

@@ -25,6 +25,7 @@ NEW_TRACKED_FILES = (
     "public/assets/studio/concept-rink-029.webp",
     "public/assets/studio/concept-plinth-029.webp",
     "tests/browser-concept-art.cjs",
+    "tests/browser-match-equipment.cjs",
     "tests/browser-artwork-carousel.cjs",
     "tests/browser-signature-ui.cjs",
     "tests/browser-approved-visual.cjs",

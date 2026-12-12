@@ -561,8 +561,11 @@ function drawPremiumTable(c,s,theme,colors){
  goal(c,{...f,height:H},f.top,false,REMOTE);
  goal(c,{...f,height:H},f.bottom,true,HOME);
 }
+function customArena(s){return Boolean(s.style?.arenaId&&s.style.arenaId!=='arena-graphite'||root.LeuraCustomBackground?.key(s));}
+function customPuck(s){return Boolean(s.puckId&&s.puckId!==root.LeuraPucks?.starter&&root.LeuraPucks?.find(s.puckId));}
+function customPaddle(s,p){const id=s.players?.[p?.slot]?.paddle||(p?.own?s.style?.paddleId:null);return Boolean(id&&id!=='paddle-ion');}
 function tableSurface(c,s,colors) {
- if(s.court==='neon'){neonSurface(c,s);return;}
+ if(s.court==='neon'&&!customArena(s)){neonSurface(c,s);return;}
  const theme=root.LeuraGlassMotion?.select(s.style?.arenaId)||root.LeuraGlassMotion?.select('arena-graphite');
  if(theme)drawPremiumTable(c,s,theme,colors);
  else (s.tableLight==='night'?drawSurface:daylightSurface)(c,s,colors);
@@ -589,14 +592,15 @@ function paintPuck(c,night,atlas,face){
 }
 function buildCache(c,s,state,colors){
  const night=s.tableLight==='night';
- const width=Math.max(240,Math.min(1000,c.canvas?.width||s.W)),height=Math.round(width*s.H/s.W);
+ const rotated=Number(s.rotation||0)%180!==0;
+ const displayWidth=(rotated?c.canvas?.height:c.canvas?.width)||s.W;
+ const width=Math.max(240,Math.min(s.reduced?650:1000,displayWidth)),height=Math.round(width*s.H/s.W);
  const glass=root.LeuraGlassMotion?.select(s.style?.arenaId);
  const f=s.field,key=[glass?.id,width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast,root.LeuraCustomBackground?.key(s)||''].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
   const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
  }
- if(s.court==='neon')return;
  if(!state.localSprite||state.localKey!==colors.paddle){state.localKey=colors.paddle;state.localSprite=sprite(192,ctx=>drawMalletMaterial(ctx,colors.paddle,HOME));state.spriteBuilds++;}
  if(!state.remoteSprite){state.remoteSprite=sprite(192,ctx=>drawMalletMaterial(ctx,REMOTE,REMOTE));state.spriteBuilds++;}
  const face=root.LeuraPucks?.find(s.puckId||root.LeuraPucks.starter), atlas=atlasForPucks();
@@ -708,36 +712,25 @@ root.DaksiArenaRenderer={
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
   const state=getState(c),now=Number.isFinite(s.now)?s.now:(root.performance?.now?.()||Date.now());
-  buildCache(c,s,state,colors);if(s.court!=='neon')updateEffects(state,s,now);state.frames++;
+  buildCache(c,s,state,colors);updateEffects(state,s,now);state.frames++;
+  state.equipment={arena:s.style?.arenaId||null,paddle:s.style?.paddleId||null,trail:s.style?.trailId||null,surround:s.style?.surroundId||null,puck:s.puckId||null,neon:s.court==='neon',customSurface:customArena(s)};
   c.save();c.globalAlpha=1;c.globalCompositeOperation='source-over';
   if(root.LeuraCourts?.finish(s.court))c.clearRect(0,0,s.W,s.H);
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);}
-  if(s.court==='neon'){
-   const {malletRadius,puckRadius}=root.LeuraPhysics.constants;
-   const home='#ff1523',away='#54ff00';
-   if(s.paddles?.length){
-    for(const p of s.paddles){
-     neonDisc(c,p,malletRadius,p.ally?home:away,false);
-     if(p.ally&&s.paddles.length>2)drawTeamLabel(c,p,s);
-    }
-   }else{neonDisc(c,s.remote,malletRadius,away,false);neonDisc(c,s.local,malletRadius,home,false);}
-   if(s.drill?.target)disk(c,s.drill.target.x,s.drill.target.y,64,null,'#bdff95',5);
-   if(s.phase!=='countdown')neonDisc(c,s.puck,puckRadius,'#ffda08',true);
-   c.restore();return;
-  }
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
-  if(!s.reduced){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
+  if(!s.reduced&&(s.court!=='neon'||(s.style?.trailId&&s.style.trailId!=='trail-clean'))){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();
   if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,HOME,5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
-  if(s.paddles?.length && (s.players||s.paddles.length>2)){
+  if(s.paddles?.length && (s.players||s.paddles.length>2||s.court==='neon')){
    state.mallets ||= new Map();
    const roster=root.LeuraOnline?.getCatalog()?.items;
    for(const paddle of s.paddles){
-    const team=paddle.ally?HOME:REMOTE, id=s.players?.[paddle.slot]?.paddle;
-    const key=[id,team,paddle.own?colors.paddle:''].join('|');
+    const team=paddle.ally?HOME:REMOTE, id=s.players?.[paddle.slot]?.paddle||(paddle.own?s.style?.paddleId:null);
+    if(s.court==='neon'&&!customPaddle(s,paddle)){neonDisc(c,paddle,root.LeuraPhysics.constants.malletRadius,paddle.ally?'#ff1523':'#54ff00',false);if(paddle.ally&&s.paddles.length>2)drawTeamLabel(c,paddle,s);continue;}
+    const selected=id&&id!=='paddle-ion'?roster?.find(item=>item.id===id):null;
+    const tint=selected?color(selected.color,team):paddle.ally?colors.paddle:REMOTE;
+    const key=[id,team,tint].join('|');
     if(!state.mallets.has(key)){
-      const selected=id&&id!=='paddle-ion'?roster?.find(item=>item.id===id):null;
-      const tint=selected?color(selected.color,team):paddle.ally?colors.paddle:REMOTE;
       const material=tint===REMOTE&&team===REMOTE?state.remoteSprite:tint===colors.paddle&&team===HOME?state.localSprite:sprite(192,ctx=>drawMalletMaterial(ctx,tint,team));
       state.mallets.set(key,{tint,material});
     }
@@ -745,14 +738,19 @@ root.DaksiArenaRenderer={
     if(paddle.ally&&s.paddles.length>2)drawTeamLabel(c,paddle,s);
    }
   }
-  else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
-  if(s.arcade && s.phase==='countdown'){c.restore();return;}
+  else if(s.court==='neon'){
+    const radius=root.LeuraPhysics.constants.malletRadius;
+    neonDisc(c,s.remote,radius,'#54ff00',false);
+    if(customPaddle(s,{own:true}))drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);else neonDisc(c,s.local,radius,'#ff1523',false);
+  }else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
+  if((s.arcade||s.court==='neon') && s.phase==='countdown'){c.restore();return;}
+  if(s.court==='neon'&&!customPuck(s)){neonDisc(c,s.puck,root.LeuraPhysics.constants.puckRadius,'#ffda08',true);c.restore();return;}
   const puckScale=root.LeuraPhysics.constants.puckRadius/36;
   if(state.puckSprite)c.drawImage(state.puckSprite,s.puck.x-64*puckScale,s.puck.y-60*puckScale,128*puckScale,128*puckScale);
   else{c.save();c.translate(s.puck.x-64*puckScale,s.puck.y-60*puckScale);c.scale(puckScale,puckScale);drawPuckMaterial(c,s.tableLight==='night');c.restore();}
   c.restore();
  },
  reset(c){states.delete(c);},
- inspect(c){const s=states.get(c);return s?{frames:s.frames,puckFace:s.puckFace,trailSamples:s.points.length,activeImpacts:s.impacts.length,lastImpactSeq:s.lastImpact,surfaceBuilds:s.surfaceBuilds,spriteBuilds:s.spriteBuilds,surfacePixels:s.surface?s.surface.width*s.surface.height:0}:null;}
+ inspect(c){const s=states.get(c);return s?{frames:s.frames,puckFace:s.puckFace,trailSamples:s.points.length,activeImpacts:s.impacts.length,lastImpactSeq:s.lastImpact,surfaceBuilds:s.surfaceBuilds,spriteBuilds:s.spriteBuilds,surfacePixels:s.surface?s.surface.width*s.surface.height:0,equipment:s.equipment}:null;}
 };
 })(typeof window!=='undefined'?window:globalThis);
