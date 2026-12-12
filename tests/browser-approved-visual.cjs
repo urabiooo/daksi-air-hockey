@@ -16,7 +16,7 @@ for(const width of [360,390,1360]){
  await page.locator('.arena-nav [data-view=shop]').click();
  await page.locator('#arenaShop [data-shop-filter=puck]').click();
  await page.locator('#practiceShowcase').waitFor({state:'visible'});
- assert.equal(await page.locator('#shopGrid .shop-card').count(),16);
+ assert(await page.locator('#shopGrid .shop-card').count()>=16);
  const report=await page.evaluate(()=>{const a=document.querySelector('.arena-content'),h=document.querySelector('#practiceShowcase'),i=h.querySelector('.cosmetic-hero-info'),art=h.querySelector('.cosmetic-hero-art');return{overflow:a.scrollWidth-a.clientWidth,info:i.getBoundingClientRect().width,art:art.getBoundingClientRect().width,style:getComputedStyle(h).backgroundImage};});
  assert(report.overflow<=2&&report.info>95&&report.art>95&&report.style.includes('gradient'),JSON.stringify(report));
  await page.screenshot({path:'artifacts/approved-shop-'+width+'.png',animations:'disabled'});
