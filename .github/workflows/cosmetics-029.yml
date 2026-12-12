@@ -1,7 +1,7 @@
 name: LEURA cosmetics verification
 on:
   push:
-    branches: [feat/cosmetics-029, feat/original-style-polish-029]
+    branches: [feat/cosmetics-029, feat/original-style-polish-029, feat/finish-ui-029]
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +24,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: python build-standalone.py
+      - run: node tests/browser-finish-ui.cjs
       - run: node tests/browser-cosmetics-029.cjs
       - run: node tests/browser-custom-029.cjs
       - run: node tests/browser-case-reel.cjs
