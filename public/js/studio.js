@@ -58,7 +58,7 @@
       '<div class="cosmetic-hero-info"><div class="cosmetic-kicker">КОЛЛЕКЦИЯ LEURA <span> / </span> '+e(typeNames[selected.type]||'Предмет')+'</div><h2>'+e(selected.name)+'</h2>'+
       '<div class="cosmetic-rarity-tag"><i aria-hidden="true"></i>'+e(selected.rarity||'Базовая')+'</div><p>'+e(selected.description)+'</p>'+
       (selected.collection?'<div class="cosmetic-series"><span>Серия</span><b>'+e(selected.collection)+'</b></div>':'')+
-      '<div class="cosmetic-hero-actions"><span class="cosmetic-price">'+e(price)+'</span><button type="button" class="cosmetic-action" '+action+'="'+e(selected.id)+'" '+(!options.online&&equipped?'disabled':'')+'>'+label+'</button></div>'+
+      '</div><div class="cosmetic-hero-footer"><div class="cosmetic-hero-actions"><span class="cosmetic-price">'+e(price)+'</span><button type="button" class="cosmetic-action" '+action+'="'+e(selected.id)+'" '+(!options.online&&equipped?'disabled':'')+'>'+label+'</button></div>'+
       '<div class="cosmetic-carousel"><button type="button" data-cosmetic-step="-1" aria-label="Предыдущий предмет" '+(sorted.length<2?'disabled':'')+'>‹</button><span aria-live="polite">'+(sorted.indexOf(selected)+1)+' / '+sorted.length+'</span><button type="button" data-cosmetic-step="1" aria-label="Следующий предмет" '+(sorted.length<2?'disabled':'')+'>›</button></div></div>';
   }
   function syncCategory(value){

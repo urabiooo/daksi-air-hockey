@@ -20,6 +20,8 @@ NEW_TRACKED_FILES = (
     "tests/browser-case-reel.cjs",
     "public/style-cosmetics-029.css",
     "public/style-approved-029.css",
+    "public/style-signature-029.css",
+    "tests/browser-signature-ui.cjs",
     "tests/browser-approved-visual.cjs",
     "tests/browser-cosmetics-029.cjs",
     "tests/browser-finish-ui.cjs",
