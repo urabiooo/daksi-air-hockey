@@ -1,0 +1,31 @@
+name: LEURA verified rewards and missions
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'public/js/**'
+      - 'public/index.html'
+      - 'tests/missions-030.test.js'
+      - '.github/workflows/rewards-030.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --check public/js/live_rewards_030.js
+      - run: node --check public/js/engagement_upgrade.js
+      - run: node --check public/js/online_ui.js
+      - run: node --check server/index.js
+      - run: node --check server/store.js
+      - run: node --check server/postgres-store.js
