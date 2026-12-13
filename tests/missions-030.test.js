@@ -97,3 +97,33 @@ test('competitive outfit presets save server-owned gear, restore it, and reject 
   assert.equal(store.user(id).balance,600);
  }finally{store.close();}
 });
+
+test('PostgreSQL path keeps mission claims, shards and account outfits authoritative',async()=>{
+ const {PGlite}=require('@electric-sql/pglite');
+ const {poolFor}=require('./helpers/pglite');
+ const {createPostgresStore}=require('../server/postgres-store');
+ const store=await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+ try{
+  const id='postgres-mission-user';
+  await store.createUser({id,dev:true});
+  const ts=Date.now();
+  for(let i=0;i<2;i++){
+   await store.db.prepare('INSERT INTO history(match_id,user_id,data,created_at) VALUES(?,?,?,?)')
+    .run('pg-mission-'+i,id,JSON.stringify(record({at:ts-i*1000})),ts-i*1000);
+  }
+  assert.equal((await store.getMissions(id,ts)).tasks[2].completed,true);
+  const grant=await store.claimMission(id,'goals_five','pg-claim-goals-01');
+  assert.equal(grant.reward.amount,20);
+  assert.equal((await store.user(id)).stats.fragments,20);
+  assert.equal((await store.claimMission(id,'goals_five','pg-claim-goals-01')).duplicate_request,true);
+  assert.equal((await store.saveOutfit(id,0,'pg-save-outfit-01')).user.stats.loadouts[0].gear.paddle,'paddle-ion');
+  await store.purchase(id,'paddle-nova','pg-purchase-nova-01');
+  await store.equip(id,'paddle-nova','pg-equip-nova-01');
+  assert.equal((await store.applyOutfit(id,0,'pg-apply-outfit-01')).user.equipped.paddle,'paddle-ion');
+  const box={id:'pg-test-rare',price:0,rewards:[{item_id:'puck-apex',probability:1}]};
+  const reward=await store.tx(()=>store.awardBox(id,box,{currency:'reward',spent:0}));
+  assert.equal(reward.duplicate,true);
+  assert.equal(reward.fragments,2);
+  assert.equal((await store.user(id)).stats.fragments,22);
+ }finally{await store.close();}
+});
