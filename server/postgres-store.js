@@ -337,6 +337,38 @@ async function createPostgresStore(options = {}) {
     }));
   }
 
+
+  async function saveOutfit(id,slot,key){return await idempotent(id,key,{action:'save_outfit',slot},async()=>{
+    if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),types=['puck','paddle','trail','arena'],gear={};
+    for(const type of types){
+      const itemId=u.equipped[type],item=CATALOG.find(x=>x.id===itemId);
+      if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'Нельзя сохранить комплект: часть предметов отсутствует.');
+      gear[type]=itemId;
+    }
+    const slots=Array.isArray(u.stats.loadouts)?u.stats.loadouts.slice(0,3):[null,null,null];
+    while(slots.length<3)slots.push(null);
+    slots[slot]={gear,at:Date.now()};
+    u.stats.loadouts=slots;
+    await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+    await audit(id,'outfit_save',String(slot),{gear});
+    return {ok:true,slot,user:await user(id)};
+  });}
+  async function applyOutfit(id,slot,key){return await idempotent(id,key,{action:'apply_outfit',slot},async()=>{
+    if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),gear=u.stats.loadouts?.[slot]?.gear;
+    if(!gear||typeof gear!=='object')fail(409,'В этом слоте ещё нет комплекта.');
+    for(const type of ['puck','paddle','trail','arena']){
+      const itemId=gear[type],item=CATALOG.find(x=>x.id===itemId);
+      if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'В комплекте есть предмет, которого уже нет в коллекции.');
+    }
+    await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify({...u.equipped,...gear}),id);
+    await audit(id,'outfit_apply',String(slot),{gear});
+    return {ok:true,slot,user:await user(id)};
+  });}
+
   async function getMissions(id,at=Date.now()){
     const u=await user(id);if(!u)fail(404,'Игрок не найден.');
     const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
@@ -490,6 +522,8 @@ async function createPostgresStore(options = {}) {
     getMissions,
     claimMission,
     craftItem,
+    saveOutfit,
+    applyOutfit,
     leaderboard,
     users,
     ban,
