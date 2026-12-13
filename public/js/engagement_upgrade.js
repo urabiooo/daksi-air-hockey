@@ -91,6 +91,26 @@ function renderCollection(){
  '<div class="leura-collection-track"><i style="width:'+percent+'%"></i></div>'+
  '<small>'+(got===ids.length?'Все предметы собраны ✓':'Открой кейс, чтобы пополнить коллекцию')+'</small>';
 }
+const featuredSets=[
+ {title:'Зверята',symbol:'🐾',ids:['puck-fox','puck-corgi','puck-axolotl','puck-frog']},
+ {title:'Легенды',symbol:'🐉',ids:['puck-panther','puck-dragon','puck-mask','puck-globe']},
+ {title:'Космос и стиль',symbol:'🌙',ids:['puck-moon','puck-koi','puck-vinyl','puck-pop']},
+ {title:'Энергия',symbol:'⚡',ids:['puck-turbine','puck-ninja','puck-apex','puck-lucky']}
+];
+function setsGallery(items,owned){
+ const ids=new Set(items.map(item=>item.id));
+ const cards=featuredSets.map(set=>{
+  const pool=set.ids.filter(id=>ids.has(id));
+  if(!pool.length)return '';
+  const count=pool.filter(id=>owned.has(id)).length,pct=Math.round(100*count/pool.length);
+  const title='<strong>'+set.symbol+' '+escape(set.title)+'</strong>';
+  const pieces=pool.map(id=>'<i class="'+(owned.has(id)?'collected':'')+'" title="'+escape(items.find(item=>item.id===id)?.name||id)+'" aria-label="'+escape(items.find(item=>item.id===id)?.name||id)+(owned.has(id)?' — в коллекции':' — не получено')+'"></i>').join('');
+  return '<article class="leura-featured-set"><div class="leura-featured-set-head">'+title+'<span>'+count+'/'+pool.length+'</span></div>'+
+   '<div class="leura-featured-pieces">'+pieces+'</div><div class="leura-collection-track"><i style="width:'+pct+'%"></i></div>'+
+   '<small>'+(count===pool.length?'Серия собрана ✓':'Не хватает '+(pool.length-count)+' предметов')+'</small></article>';
+ }).filter(Boolean).join('');
+ return cards?'<section class="leura-featured-sets"><div class="leura-featured-title"><h4>Тематические серии</h4><small>Собирай оформления шайб</small></div><div class="leura-featured-grid">'+cards+'</div></section>':'';
+}
 function renderPath(){
  ensure();const host=$('#leuraPlayerPath'),me=stat();
  if(!host)return;
@@ -103,6 +123,7 @@ function renderPath(){
  '<div class="leura-path-grid">'+level('Сыгранные матчи',s.matches,[1,10,50,100])+
  level('Победы',s.wins,[1,5,20,50])+level('Забитые голы',s.goalsFor,[5,25,100,250])+
  '<div class="leura-path-goal"><div class="leura-path-top"><strong>Коллекция предметов</strong><span>'+format(ownedCount)+' / '+format(total)+'</span></div><div class="leura-path-line"><span style="width:'+(total?Math.round(100*ownedCount/total):0)+'%"></span></div><small>Уже в твоей коллекции</small></div></div>'+
+ setsGallery(catalog?.items||[],owned)+
  '<p class="leura-path-note">Это достижения и цели, не отдельные выплаты. Кейсы и лэйры начисляются по правилам сервера.</p>';
 }
 function refresh(){ensure();renderVault();renderCollection();renderPath();}
