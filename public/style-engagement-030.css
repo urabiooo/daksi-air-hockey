@@ -1,0 +1,56 @@
+/* LEURA 0.30: progress presentation; retains original navigation, tabs and match controls. */
+#leuraResultJourney,#leuraVaultJourney,#leuraPlayerPath{box-sizing:border-box}
+#leuraResultJourney[hidden],#leuraVaultJourney[hidden],#leuraPlayerPath[hidden]{display:none!important}
+#leuraResultJourney{display:grid;gap:8px;width:100%;margin:1px 0 7px;padding:13px;border:1px solid #477995;border-radius:12px;background:linear-gradient(130deg,#102b40,#193453);color:#eaf7ff}
+#leuraResultJourney .leura-result-heading{font-size:13px;letter-spacing:.03em;color:#d4f7ff}
+#leuraResultJourney p{font-size:12px;line-height:1.55;color:#b9d1df;margin:0;text-align:center}
+.leura-drop-earned{display:flex;align-items:center;justify-content:center;gap:9px;padding:10px;border:1px solid #c9a265;border-radius:10px;background:linear-gradient(120deg,#66502d,#493b38,#29334e);box-shadow:0 0 26px #e3b75923}
+.leura-drop-earned>span{font-size:24px;color:#ffe4a3;animation:leura-glitter 1.8s ease-in-out infinite}
+.leura-drop-earned strong{font-size:13px;color:#ffeac0;letter-spacing:.04em}
+.leura-pity-copy,.leura-vault-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:#bad7eb}
+.leura-pity-copy b,.leura-vault-head strong{color:#f4fdff;font-weight:800}
+.leura-drop-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;width:100%;min-height:12px;margin:6px 0}
+.leura-drop-steps i{display:block;height:11px;border:1px solid #51748d;border-radius:99px;background:#193146;box-shadow:inset 0 1px 3px #020d1b70}
+.leura-drop-steps i.filled{background:linear-gradient(90deg,#50bedc,#c3effe);border-color:#8ae0e9;box-shadow:0 0 8px #48c8e380}
+#resultModal.leura-result-victory .result-card{border-color:#78cdbd;box-shadow:0 16px 70px #0008,0 0 35px #65e9c124}
+#resultModal.leura-result-victory #resultTitle{text-shadow:0 0 21px #8df9b55e}
+#resultModal.leura-result-victory .result-score{animation:leura-score-pop .4s cubic-bezier(.15,.65,.25,1.3) both}
+#leuraVaultJourney{display:grid;gap:6px;padding:14px 14px 12px;border:1px solid #426d8e;border-radius:12px;background:linear-gradient(125deg,#162d45,#122238);margin:12px 0}
+#leuraVaultJourney .leura-vault-head span{font-size:11px;color:#a6d8dd}
+#leuraVaultJourney p{font-size:12px;line-height:1.5;color:#b8cddd;margin:0}
+#leuraVaultJourney p b{color:#e4fcff}
+.leura-caption{display:block;font-size:12px;color:#b9cadb;line-height:1.6}
+.leura-vault-collection{display:grid;gap:7px;border-radius:10px;border:1px solid #355d76;background:#142b40;padding:10px 12px;margin:11px 0 6px}
+.leura-vault-collection>span{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#c7e2ee}
+.leura-vault-collection strong{color:#e7faff}
+.leura-vault-collection small{font-size:11px;color:#adcbd7}
+.leura-collection-track{height:7px;border-radius:99px;background:#0b1c2c;overflow:hidden}
+.leura-collection-track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4fbeec,#91f0ca);transition:width .38s}
+#leuraPlayerPath{display:grid;gap:13px;padding:14px;margin-bottom:16px;border:1px solid #426886;border-radius:12px;background:linear-gradient(125deg,#142c40,#17253d)}
+#leuraPlayerPath header>span{font-size:10px;letter-spacing:.12em;color:#80deee;font-weight:800}
+#leuraPlayerPath header h3{margin:5px 0 3px;font-size:19px;color:#f5fbff}
+#leuraPlayerPath header p{margin:0;color:#afc6d9;font-size:12px;line-height:1.5}
+.leura-path-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.leura-path-goal{display:grid;gap:9px;padding:12px;min-width:0;border:1px solid #405f79;border-radius:10px;background:linear-gradient(140deg,#1d3a53,#14263a)}
+.leura-path-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;font-size:12px;color:#e5f6ff}
+.leura-path-top strong{font-weight:770}
+.leura-path-top span{font-size:10px;color:#8bd5e9}
+.leura-path-goal small{font-size:11px;color:#bbd1df}
+.leura-path-line{height:7px;background:#0b1f30;border-radius:99px;overflow:hidden}
+.leura-path-line span{display:block;height:100%;background:linear-gradient(90deg,#43a5db,#77e9cb);border-radius:99px;transition:width .3s ease}
+.leura-path-goal.complete{border-color:#68b1a3}
+.leura-path-goal.complete .leura-path-line span{background:#a2e3bf}
+.leura-path-note{font-size:11px;line-height:1.55;color:#a6c4d2;margin:0}
+@keyframes leura-glitter{0%,100%{transform:rotate(-8deg) scale(1);opacity:.85}50%{transform:rotate(8deg) scale(1.12);opacity:1}}
+@keyframes leura-score-pop{0%{transform:scale(.88);opacity:.5}100%{transform:scale(1);opacity:1}}
+@media(max-width:480px){
+ #leuraResultJourney{padding:10px 11px;gap:6px}
+ #leuraResultJourney .leura-result-heading{font-size:12px}
+ .leura-pity-copy{flex-wrap:wrap}
+ .leura-path-grid{grid-template-columns:1fr}
+ #leuraPlayerPath{padding:12px}
+}
+@media(max-height:750px){#resultModal .result-card{max-height:calc(100dvh - 26px);overflow-y:auto;overscroll-behavior:contain}}
+@media(prefers-reduced-motion:reduce){.leura-drop-earned>span,#resultModal.leura-result-victory .result-score{animation:none!important}.leura-path-line span,.leura-collection-track i{transition:none!important}}
+html.reduce-motion .leura-drop-earned>span,html.reduce-motion #resultModal.leura-result-victory .result-score{animation:none!important}
+html.reduce-motion .leura-path-line span,html.reduce-motion .leura-collection-track i{transition:none!important}
