@@ -21,6 +21,15 @@ function ensure(){
   const before=lobby.querySelector('.club-secondary');
   if(before)before.after(section);else lobby.append(section);
  }
+ const wardrobe=$('#cozyWardrobe');
+ if(wardrobe&&!$('#leuraOnlineOutfits')){
+  const section=document.createElement('section');
+  section.id='leuraOnlineOutfits';
+  section.className='leura-online-outfits';
+  section.innerHTML='<div class="leura-today-heading"><div><span class="leura-today-kicker">ДЛЯ СЕТЕВЫХ МАТЧЕЙ</span><h3>Любимые комплекты аккаунта</h3><p>Три сохранённых образа. Доступны при следующем входе через Telegram.</p></div></div>'+
+   '<div class="leura-outfit-slots" id="leuraOutfitSlots"></div>';
+  wardrobe.append(section);
+ }
  const collection=$('#arenaCollection');
  if(collection&&!$('#leuraCrafting')){
   const section=document.createElement('section');section.id='leuraCrafting';section.className='leura-crafting';
@@ -82,6 +91,38 @@ async function claim(id,button){
  }catch(e){toast(e.message);}
  finally{busy=false;renderMissions();renderCraft();}
 }
+function renderOutfits(){
+ ensure();
+ const host=$('#leuraOutfitSlots');if(!host)return;
+ const user=getUser(),catalog=online()?.getCatalog?.();
+ if(!user){host.innerHTML='<div class="leura-empty">Войди через Telegram, чтобы сохранять сетевые комплекты.</div>';return;}
+ const items=catalog?.items||[],slots=Array.isArray(user.stats?.loadouts)?user.stats.loadouts:[];
+ host.innerHTML=Array.from({length:3},(_,i)=>{
+  const gear=slots[i]?.gear,labels=gear?['puck','paddle','trail','arena'].map(type=>items.find(x=>x.id===gear[type])?.name).filter(Boolean):[];
+  return '<article class="leura-outfit-slot"><span class="leura-today-kicker">ОБРАЗ '+(i+1)+'</span>'+
+   '<strong>'+(gear?'Сохранённый комплект':'Пустой слот')+'</strong>'+
+   '<p>'+(gear?escape(labels.join(' · ')||'Экипировка аккаунта'):'Сохрани текущий стиль сетевых матчей.')+'</p>'+
+   '<div class="leura-outfit-actions"><button data-leura-save-outfit="'+i+'" type="button">Сохранить</button>'+
+   (gear?'<button data-leura-apply-outfit="'+i+'" type="button">Надеть</button>':'')+'</div></article>';
+ }).join('');
+}
+async function outfitOperation(kind,index,button){
+ if(busy||craftingBusy||![0,1,2].includes(index))return;
+ const user=getUser();if(!user)return;
+ craftingBusy=true;button.disabled=true;
+ const url=kind==='save'?'/api/collection/outfits/save':'/api/collection/outfits/apply';
+ const pending='leura.outfit.'+user.id+'.'+kind+'.'+index;
+ let key;try{key=sessionStorage.getItem(pending);}catch{}
+ if(!key){key=crypto.randomUUID?.()||('outfit:'+Date.now()+':'+Math.random().toString(36).slice(2));try{sessionStorage.setItem(pending,key);}catch{}}
+ try{
+  await online().request(url,{method:'POST',headers:{'Idempotency-Key':key},body:{slot:index}});
+  try{sessionStorage.removeItem(pending);}catch{}
+  await online().refresh();
+  if(kind==='apply')window.dispatchEvent(new Event('leura:equipped-account'));
+  toast(kind==='save'?'Комплект '+(index+1)+' сохранён в аккаунте.':'Комплект '+(index+1)+' надет для сетевых матчей.');
+ }catch(e){if(e.status>=400&&e.status<500){try{sessionStorage.removeItem(pending);}catch{}}toast(e.message);}
+ finally{craftingBusy=false;renderOutfits();}
+}
 function candidateItems(){
  const catalog=online()?.getCatalog?.(),u=getUser();
  if(!catalog||!u)return [];
@@ -139,14 +180,16 @@ document.addEventListener('click',e=>{
  if(!button)return;
  if(button.dataset.leuraClaim){void claim(button.dataset.leuraClaim,button);return;}
  if(button.dataset.leuraCraft){void craft(button.dataset.leuraCraft,button);return;}
+ if(button.hasAttribute('data-leura-save-outfit')){void outfitOperation('save',Number(button.dataset.leuraSaveOutfit),button);return;}
+ if(button.hasAttribute('data-leura-apply-outfit')){void outfitOperation('apply',Number(button.dataset.leuraApplyOutfit),button);return;}
  if(button.hasAttribute('data-leura-reload')){void load();return;}
  if(button.hasAttribute('data-leura-more')){showAll=!showAll;renderCraft();return;}
  if(button.dataset.view==='collection')queueMicrotask(renderCraft);
 });
-window.addEventListener('leura:account',()=>{renderCraft();void load();});
-window.addEventListener('leura:catalog',()=>{renderCraft();void load();});
+window.addEventListener('leura:account',()=>{renderCraft();renderOutfits();void load();});
+window.addEventListener('leura:catalog',()=>{renderCraft();renderOutfits();void load();});
 document.addEventListener('leura:match-result',()=>{setTimeout(()=>void load(),650);});
-window.LeuraQuests={load,renderMissions,renderCraft};
-ensure();renderMissions();renderCraft();
+window.LeuraQuests={load,renderMissions,renderCraft,renderOutfits};
+ensure();renderMissions();renderCraft();renderOutfits();
 void load();
 })();
