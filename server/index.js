@@ -28,6 +28,7 @@ const MatchBots = require('./match-bots');
 const Activity = require('./match-activity');
 const {snapshotEncoder} = require('../public/js/client_helpers');
 const Cup = require('./cup');
+const Missions = require('./missions');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function json(res, status, data) {
@@ -316,6 +317,7 @@ function createApp(options = {}) {
         matchmaking:{bot_after_seconds:botWaitMs/1000,bot_rating:true,afk_seconds:Activity.LIMIT_MS/1000},
         drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
         items: CATALOG.map(i=>Season.itemOffer(i,live)),
+        crafting:{enabled:true,costs:Missions.craftingCosts,fragments_from_earned_duplicates:true},
         boxes: Season.baseBoxes(BOXES,live).map(b=>Season.boxOffer(b,live)).filter(Boolean).sort((a,b)=>Number(b.id==='winter')-Number(a.id==='winter')),
         packs,
         ranks: Ranks.TIERS,
@@ -401,6 +403,7 @@ function createApp(options = {}) {
           if (route === '/api/boxes/history') return json(res, 200, {
             history: await store.boxHistory(u.id)
           });
+          if (route === '/api/missions') return json(res,200,await store.getMissions(u.id));
           if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');return json(res,200,{config:await loadSeason(),items:CATALOG,boxes:BOXES});}
           if (route === '/api/admin/users') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
@@ -457,6 +460,8 @@ function createApp(options = {}) {
           if (route === '/api/profile/title') return json(res, 200, await store.equipTitle(u.id, b.title_id, key));
           if (route === '/api/shop/equip') return json(res, 200, await store.equip(u.id, b.item_id, key));
           if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true));
+          if (route === '/api/missions/claim') return json(res,200,await store.claimMission(u.id,b.mission_id,key));
+          if (route === '/api/collection/craft') return json(res,200,await store.craftItem(u.id,b.item_id,key));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
           if (route === '/api/admin/ban') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
