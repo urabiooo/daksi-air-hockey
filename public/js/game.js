@@ -229,6 +229,8 @@ function requestLeave(){
  leave();
 }
 const stickPad=$('#stickPad'),stickKnob=stickPad.firstElementChild;
+// Pointer gestures belong to the game, not browser page scrolling/zooming.
+canvas.style.touchAction='none';stickPad.style.touchAction='none';
 let stickId=null,stickAxis={x:0,y:0},stickTarget=null;
 function resetStick(){
  const id=stickId;stickId=null;stickTarget=null;stickAxis={x:0,y:0};stickKnob.style.transform='';
@@ -298,9 +300,13 @@ function sendInput(now,flush=false){
  }
  pendingInput=null;
 }
-canvas.addEventListener('pointerdown',e=>{if(window.LeuraPreferences.get().control==='stick'||activePointer!==null||e.button!==0||B.paused||!['playing','countdown'].includes(phase))return;activePointer=e.pointerId;canvas.setPointerCapture?.(e.pointerId);pointer(e);});
+canvas.addEventListener('pointerdown',e=>{if(window.LeuraPreferences.get().control==='stick'||activePointer!==null||e.button!==0||B.paused||!['playing','countdown'].includes(phase))return;activePointer=e.pointerId;try{canvas.setPointerCapture?.(e.pointerId);}catch{/* Some embedded WebViews do not support capture. */}pointer(e);});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId===activePointer)pointer(e);});
-canvas.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){pointer(e,true);const sampleAt=pendingInputAt;stopInput();pendingInputAt=sampleAt;}});
+canvas.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){pointer(e,true);stopInput();}});
+// Keep drag control responsive when an embedded WebView loses pointer capture.
+window.addEventListener('pointermove',e=>{if(e.pointerId===activePointer&&!canvas.contains(e.target))pointer(e);},{passive:false});
+window.addEventListener('pointerup',e=>{if(e.pointerId===activePointer){pointer(e,true);stopInput();}});
+window.addEventListener('pointercancel',e=>{if(e.pointerId===activePointer)stopInput();});
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===activePointer)stopInput();});
 window.addEventListener('blur',stopInput);
 function visibility(isHidden){
