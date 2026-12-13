@@ -72,7 +72,9 @@
       section.setAttribute('aria-label','Достижения в тренировках');
       section.innerHTML = '<div class="cozy-heading"><div><span class="cozy-eyebrow">МОЙ ПУТЬ</span><h3>Достижения в тренировках</h3><p>Цели открываются за реальные завершённые тренировочные матчи.</p></div></div><div class="cozy-goals" id="cozyGoals"></div>';
       const history = panel.querySelector('#matchHistory');
-      if (history) history.before(section);
+      const historyHeading = history?.previousElementSibling;
+      if (historyHeading?.classList.contains('section-heading')) historyHeading.before(section);
+      else if (history) history.before(section);
       else panel.append(section);
     }
     if (!observersReady) {
@@ -213,7 +215,9 @@
       preview={scope,id:button.dataset.cozyPreview};
       refresh();$('#cozyWardrobe')?.scrollIntoView({block:'start',behavior:'smooth'});
     } else if (button.dataset.cozyEquipPractice) {
-      const result=window.DaksiArena?.equipPracticeSet?.({[itemsFor('practice').find(x=>x.id===button.dataset.cozyEquipPractice)?.type]:button.dataset.cozyEquipPractice});
+      const selected=itemsFor('practice').find(x=>x.id===button.dataset.cozyEquipPractice);
+      if (!selected || !kinds.includes(selected.type)) {notify('Этот предмет недоступен.');return;}
+      const result=window.DaksiArena?.equipPracticeSet?.({[selected.type]:selected.id});
       notify(result?.ok?'Экипировка выбрана для тренировок.':result?.error||'Не удалось надеть предмет.');
       refresh();
     } else if (button.hasAttribute('data-cozy-save')) saveSlot(Number(button.dataset.cozySave));
