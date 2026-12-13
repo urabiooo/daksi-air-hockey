@@ -259,6 +259,7 @@
     ).join('');
     const starsDisabled = !catalog.payments_enabled || !me || me.dev ||
       typeof window.Telegram?.WebApp?.openInvoice !== 'function' || activeInvoices.has('box:'+box.id);
+    const earnedButton=inventory>0?'<button class="case-earned-action" data-open-earned-box="'+escape(box.id)+'">Открыть заработанный · '+num(inventory)+'</button>':'';
     const stars = box.free ? '' : '<button class="stars-box-button" data-buy-box="'+escape(box.id)+'" '+
       (starsDisabled ? 'disabled' : '')+'>★ '+num(box.stars)+' Stars</button>';
     const faceIds=box.id==='faces'?['puck-axolotl','puck-mask','puck-pop']:box.id==='pitlane'?['puck-turbine','puck-panther','puck-vinyl']:[];
@@ -271,7 +272,7 @@
       <div class="case-equipment"><div class="case-heading"><h4>Внутри кейса</h4><small>${options.length} ${options.length===1?'предмет':options.length<5?'предмета':'предметов'}</small></div>
         <div class="case-contents">${contents}</div>
         <div class="case-actions"><button data-open-box="${escape(box.id)}" ${me ? '' : 'disabled'}>${title}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
-        <button class="case-demo" data-preview-box="${escape(box.id)}">Предпросмотр</button></div>${stars}
+        <button class="case-demo" data-preview-box="${escape(box.id)}">Предпросмотр</button>${earnedButton}</div>${stars}
         <div class="owned-case-count">${isFree ? 'Без списания лэйров' : 'Баланс: '+num(me?.balance)} · Сохранено кейсов: ${num(inventory)}</div>
         <details class="case-odds"><summary>Вероятности выпадения</summary>${odds}</details>
       </div></article>`;
@@ -495,11 +496,12 @@
     }
     showPurchase({product:item,title:item.name,copy:`${item.description || item.rarity} · ${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:item.price===0?'Забрать бесплатно':'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
   }
-  function openBox(id) {
+  function openBox(id,forceEarned=false) {
     if(!me||rewardBusy||purchaseBusy||rewardRequestPending)return;
     const box=catalog?.boxes?.find(b=>b.id===id);if(!box)return;
-    const owned=!box.free&&me.stats?.cases?.[id]>0;
-    showPurchase({box,title:'Открыть '+box.name+'?',copy:box.free?'Бесплатное открытие. Косметика сохранится в коллекции; дубликат не даёт лэйров. Заработанные кейсы не расходуются.':owned?'Кейс заработан в матче. Лэйры не списываются. Возможные награды и вероятности — на карточке.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned},button:box.free?'Открыть бесплатно':owned?'Открыть заработанный кейс':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result)});
+    const owned=(forceEarned||!box.free)&&me.stats?.cases?.[id]>0;
+    if(forceEarned&&!owned){notify('Этот заработанный кейс уже открыт.');return;}
+    showPurchase({box,title:'Открыть '+box.name+'?',copy:owned?'Это твой заработанный кейс. Он будет списан после открытия; за повтор предмета начислятся фрагменты.':box.free?'Бесплатное тестовое открытие. Заработанные кейсы сохраняются; дубликаты здесь не дают фрагментов или лэйров.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned},button:owned?'Открыть заработанный кейс':box.free?'Открыть бесплатно':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result)});
   }
   async function revealReward(result,{replay=false,recovered=false,preview=false,demoBox=null}={}) {
     if(rewardBusy)return;
@@ -529,7 +531,7 @@
         $('#rewardProduct').hidden=true;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
         reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
-        $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Уже в коллекции. Бесплатный дубликат не начисляет лэйры.':`Уже в коллекции. Компенсация: +${num(result.refund)} лэйров.`):'Предмет уже в твоей коллекции. Надень его и выходи на арену.';
+        $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Повтор из бесплатного тестового открытия: без фрагментов и лэйров.':`Повтор! +${num(result.fragments||0)} фрагментов и +${num(result.refund||0)} лэйров.`):'Новый предмет сохранён в коллекции. Надень его и выходи на арену.';
         if(recovered||result.duplicate_request)$('#rewardCopy').textContent+=' Награда восстановлена из истории, повторного списания нет.';
         $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${String(result.id).slice(0,8)}`;
         const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=!preview&&(me?.owned||[]).includes(result.item.id);
@@ -643,6 +645,7 @@
       selectedBox=button.dataset.pickCase;renderCases();chooseCaseView(true,true);
     }
     if(button.dataset.openBox)openBox(button.dataset.openBox);
+    if(button.dataset.openEarnedBox)openBox(button.dataset.openEarnedBox,true);
     if(button.dataset.previewBox&&!rewardBusy){const box=catalog?.boxes.find(b=>b.id===button.dataset.previewBox),item=catalog?.items.find(i=>i.id===box?.rewards[0]?.item_id);if(item)revealReward({id:'preview-'+box.id,at:Date.now(),box_id:box.id,item,currency:'preview',spent:0},{preview:true});}
     if(button.dataset.replayReward&&!rewardBusy){const result=caseReceipts.get(button.dataset.replayReward);if(result)revealReward(result,{replay:true});}
     if(button.dataset.buyPack)payPack(button.dataset.buyPack);
