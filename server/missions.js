@@ -40,4 +40,4 @@ function claimStats(stats,id,stat){
  }
  return task.reward;
 }
-module.exports={TASKS,eligible,status,rewardDuplicate,craftCost,claimStats};
+module.exports={TASKS,eligible,status,rewardDuplicate,craftCost,claimStats,craftingCosts};
