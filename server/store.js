@@ -1,6 +1,7 @@
 'use strict';
 const Cup = require('./cup');
 const Season = require('./season-control');
+const Missions = require('./missions');
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
@@ -118,11 +119,13 @@ function createStore(filename='data/leura.sqlite'){
   const roll=randomInt(1000000)/1000000;let total=0;
   const reward=box.rewards.find(r=>(total+=r.probability)>roll)||box.rewards.at(-1),item=CATALOG.find(i=>i.id===reward.item_id);
   const duplicate=u.owned.includes(item.id),refund=duplicate&&currency!=='promo'?Math.floor(item.price*.25):0;
+  const fragments=duplicate?Missions.rewardDuplicate(item,currency):0;
+  if(fragments)u.stats.fragments=Math.min(1000000000,Math.max(0,Number(u.stats.fragments)||0)+fragments);
   if(!duplicate)u.owned.push(item.id);
-  db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost,refund,JSON.stringify(u.owned),id);
-  const result={ok:true,id:randomUUID(),at:Date.now(),box_id:box.id,item,duplicate,refund,probability:reward.probability,currency,spent,order_id};
+  db.prepare('UPDATE users SET balance=balance-?+?,owned=?,stats=? WHERE id=?').run(cost,refund,JSON.stringify(u.owned),JSON.stringify(u.stats),id);
+  const result={ok:true,id:randomUUID(),at:Date.now(),box_id:box.id,item,duplicate,refund,fragments,probability:reward.probability,currency,spent,order_id};
   db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id,id,JSON.stringify(result),result.at);
-  audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,currency,spent,order_id});return result;
+  audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,fragments,currency,spent,order_id});return result;
  }
  function openBox(id,boxId,key,useInventory=false){return idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(Season.read(db)));if(!box)fail(404,'Ящик не найден.');
@@ -159,6 +162,36 @@ function createStore(filename='data/leura.sqlite'){
  });}
  function history(id){return db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>{const m=JSON.parse(r.data);if(!m.opponent_ids||m.opponent_ids.length===1)m.opponent=displayName(row(m.opponent_id)||{name:m.opponent});return m;});}
  function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
+
+ function getMissions(id,at=Date.now()){
+  const u=user(id);if(!u)fail(404,'Игрок не найден.');
+  const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
+  const records=db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(id,lower).map(r=>JSON.parse(r.data));
+  return Missions.status(u.stats,records,at);
+ }
+ function claimMission(id,missionId,key){return idempotent(id,key,{action:'mission',missionId},()=>{
+  const u=user(id),at=Date.now(),status=getMissions(id,at);
+  const grant=Missions.claimStats(u.stats,missionId,status);
+  if(!grant)fail(409,'Задание ещё не выполнено или награда уже получена.','mission_unavailable');
+  const coins=grant.kind==='layrs'?grant.amount:0;
+  db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(coins,JSON.stringify(u.stats),id);
+  audit(id,'daily_mission',missionId,{day:status.day,grant});
+  return {ok:true,mission_id:missionId,reward:grant,user:user(id),missions:getMissions(id,at)};
+ });}
+ function craftItem(id,itemId,key){return idempotent(id,key,{action:'craft',itemId},()=>{
+  const u=user(id),item=CATALOG.find(x=>x.id===itemId);
+  const cost=Missions.craftCost(item);
+  if(!item||!cost||!['puck','paddle','trail','arena'].includes(item.type))fail(400,'Этот предмет нельзя собрать из фрагментов.');
+  if(u.owned.includes(itemId))fail(409,'Этот предмет уже есть в коллекции.');
+  const season=Season.parse(Season.read(db)),offer=Season.itemOffer(item,season);
+  if(!offer.for_sale)fail(409,'Этот предмет временно недоступен.');
+  if((Number(u.stats.fragments)||0)<cost)fail(409,'Не хватает фрагментов.','not_enough_fragments');
+  u.stats.fragments-=cost;u.owned.push(itemId);
+  db.prepare('UPDATE users SET stats=?,owned=? WHERE id=?').run(JSON.stringify(u.stats),JSON.stringify(u.owned),id);
+  audit(id,'craft',itemId,{fragments:cost});
+  return {ok:true,item,cost,user:user(id)};
+ });}
+
  function leaderboard(dev){return db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev)).map((r,i)=>{const u=user(r.id);return {rank:i+1,id:u.id,name:u.name,display_name:u.name,avatar_url:u.avatar_url,rating:u.rating,dr:u.rating,league:u.league,division:u.division,stats:u.stats,matches:u.matches,wins:u.wins,title:u.title,rankLabel:u.rankLabel,color:u.color,stageOrdinal:u.stageOrdinal};});}
  function users(q=''){return db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%'+q+'%','%'+q+'%').map(r=>user(r.id));}
  function ban(actor,id,banned,reason,key){return idempotent(actor,key,{action:'ban',id,banned,reason},()=>{if(!row(id))fail(404,'Игрок не найден.');if(actor===id)fail(400,'Нельзя заблокировать свой аккаунт.');db.prepare('UPDATE users SET banned=? WHERE id=?').run(Number(banned),id);audit(actor,banned?'ban':'unban',id,{reason});return {ok:true,user:user(id)};});}
@@ -188,6 +221,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getMissions,claimMission,craftItem,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
