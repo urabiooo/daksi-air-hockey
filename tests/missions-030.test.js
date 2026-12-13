@@ -74,3 +74,26 @@ test('SQLite mission claims, crafting, earned duplicates and idempotent receipts
   assert.throws(()=>store.craftItem(id,'puck-fox','craft-fox-claim-02'),/уже есть/);
  }finally{store.close();}
 });
+
+test('competitive outfit presets save server-owned gear, restore it, and reject empty slots',()=>{
+ const store=createStore(':memory:');
+ try{
+  const id='outfit-test-user';
+  store.createUser({id,dev:true});
+  const first=store.saveOutfit(id,0,'outfit-save-first-01');
+  assert.equal(first.slot,0);
+  assert.equal(first.user.stats.loadouts[0].gear.paddle,'paddle-ion');
+  assert.equal(store.saveOutfit(id,0,'outfit-save-first-01').duplicate_request,true);
+  store.purchase(id,'paddle-nova','outfit-buy-nova-01');
+  store.equip(id,'paddle-nova','outfit-equip-nova-01');
+  assert.equal(store.user(id).equipped.paddle,'paddle-nova');
+  const second=store.saveOutfit(id,1,'outfit-save-second-01');
+  assert.equal(second.user.stats.loadouts[1].gear.paddle,'paddle-nova');
+  const worn=store.applyOutfit(id,0,'outfit-apply-first-01');
+  assert.equal(worn.user.equipped.paddle,'paddle-ion');
+  assert.equal(store.applyOutfit(id,1,'outfit-apply-second-01').user.equipped.paddle,'paddle-nova');
+  assert.throws(()=>store.applyOutfit(id,2,'outfit-apply-empty-01'),/нет комплекта/);
+  assert.equal(store.user(id).stats.loadouts.length,3);
+  assert.equal(store.user(id).balance,600);
+ }finally{store.close();}
+});
