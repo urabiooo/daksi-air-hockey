@@ -163,6 +163,36 @@ function createStore(filename='data/leura.sqlite'){
  function history(id){return db.prepare('SELECT data FROM history WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>{const m=JSON.parse(r.data);if(!m.opponent_ids||m.opponent_ids.length===1)m.opponent=displayName(row(m.opponent_id)||{name:m.opponent});return m;});}
  function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
 
+
+ function saveOutfit(id,slot,key){return idempotent(id,key,{action:'save_outfit',slot},()=>{
+  if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
+  const u=user(id),types=['puck','paddle','trail','arena'],gear={};
+  for(const type of types){
+   const itemId=u.equipped[type],item=CATALOG.find(x=>x.id===itemId);
+   if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'Нельзя сохранить комплект: часть предметов отсутствует.');
+   gear[type]=itemId;
+  }
+  const slots=Array.isArray(u.stats.loadouts)?u.stats.loadouts.slice(0,3):[null,null,null];
+  while(slots.length<3)slots.push(null);
+  slots[slot]={gear,at:Date.now()};
+  u.stats.loadouts=slots;
+  db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+  audit(id,'outfit_save',String(slot),{gear});
+  return {ok:true,slot,user:user(id)};
+ });}
+ function applyOutfit(id,slot,key){return idempotent(id,key,{action:'apply_outfit',slot},()=>{
+  if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
+  const u=user(id),gear=u.stats.loadouts?.[slot]?.gear;
+  if(!gear||typeof gear!=='object')fail(409,'В этом слоте ещё нет комплекта.');
+  for(const type of ['puck','paddle','trail','arena']){
+   const itemId=gear[type],item=CATALOG.find(x=>x.id===itemId);
+   if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'В комплекте есть предмет, которого уже нет в коллекции.');
+  }
+  db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify({...u.equipped,...gear}),id);
+  audit(id,'outfit_apply',String(slot),{gear});
+  return {ok:true,slot,user:user(id)};
+ });}
+
  function getMissions(id,at=Date.now()){
   const u=user(id);if(!u)fail(404,'Игрок не найден.');
   const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
@@ -221,6 +251,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getMissions,claimMission,craftItem,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getMissions,claimMission,craftItem,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
