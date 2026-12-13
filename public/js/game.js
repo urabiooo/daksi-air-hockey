@@ -199,6 +199,14 @@ function receive(m){
   if(!rankResult.hidden){const r=m.record;rankResult.replaceChildren();const strong=document.createElement('strong');strong.textContent=r.rankAfter;const line=document.createElement('span');line.textContent=`${r.ratingBefore} → ${r.ratingAfter} RP`;const detail=document.createElement('small');detail.textContent=(r.rankBefore!==r.rankAfter?'Новая стадия · ':'')+`+${r.reward} лэйров`;rankResult.append(strong,line,detail);}
   if(!practice()){const r=m.record;$('#arenaReward').textContent=r&&!m.void&&!m.friendly?`+${r.reward} лэйров`+(r.drop?' · КЕЙС «'+({club:'ИМПУЛЬС',neon:'НЕОН',elite:'ЭЛИТА'}[r.drop.box_id]||r.drop.box_id)+'» В КОЛЛЕКЦИИ':` · До гарантированного кейса: ${5-(r.dropProgress||0)} полных наградных матчей`):'';$('#resultCases').hidden=!r?.drop;}
   if(practice())window.DaksiArena?.onResult(result);else{window.LeuraOnline?.refresh().catch(()=>{});document.dispatchEvent(new CustomEvent('leura:match-end',{detail:result}));}
+  // Presentation-only event: all rewards, drops and ratings came from the verified result packet.
+  document.dispatchEvent(new CustomEvent('leura:match-result',{detail:{
+   matchId:result.id,win:result.win,draw:result.draw,scoreFor:score,scoreAgainst:against,
+   mode:practice()?'practice':selected.mode,practice:practice(),void:!!m.void,friendly:!!m.friendly,
+   record:m.record?{reward:m.record.reward,drop:m.record.drop,dropProgress:m.record.dropProgress,
+    ratingBefore:m.record.ratingBefore,ratingAfter:m.record.ratingAfter}:null,
+   localReward:practice()?result.reward?.reward||0:0
+  }}));
   after(220,()=>{$('#resultModal').classList.add('show');$('#playAgainBtn').focus();});connection('Матч завершён');
  }
 }
