@@ -123,7 +123,7 @@ function movePlayers(m,dt){
 function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
   const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
-  if(squared>=minimum*minimum)return;
+  if(squared>minimum*minimum)return; // A closing puck touching the mallet exactly at the boundary still collides.
   const distance=Math.sqrt(squared);
   // Exactly coincident circles use an incoming-velocity normal, then a fixed
   // vertical normal. Never divide by zero or choose a random separation.
@@ -159,7 +159,7 @@ function walls(m) {
   const c=board(m),p = m.puck, r = C.puckRadius;
   const retention = c.wallRestitution ?? C.wallRestitution;
   // Scale both components together so a straight rail mirrors the angle of incidence.
-  if (p.x < c.left+r || p.x > c.right-r) {
+  if (p.x <= c.left+r || p.x >= c.right-r) {
     const left = p.x < c.left+r;
     p.x = left ? c.left+r : c.right-r;
     if (left ? p.vx < 0 : p.vx > 0) {
@@ -167,7 +167,7 @@ function walls(m) {
       p.vx *= -retention; p.vy *= retention;
     }
   }
-  if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y < c.top+r || p.y > c.bottom-r)) {
+  if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y <= c.top+r || p.y >= c.bottom-r)) {
     const top = p.y < c.top+r;
     p.y = top ? c.top+r : c.bottom-r;
     if (top ? p.vy < 0 : p.vy > 0) {
