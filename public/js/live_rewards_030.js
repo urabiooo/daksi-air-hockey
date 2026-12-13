@@ -7,7 +7,7 @@ const escape=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>'
 const nice=n=>new Intl.NumberFormat('ru-RU').format(Math.max(0,Number(n)||0));
 const safe=s=>/^#[0-9a-f]{6}$/i.test(s||'')?s:'#58c9ff';
 const online=()=>window.LeuraOnline;
-let state=null,loading=false,busy=false,craftingBusy=false,showAll=false,requestEpoch=0;
+let state=null,missionError='',loading=false,busy=false,craftingBusy=false,showAll=false,requestEpoch=0;
 const icons={play_two:'🎮',goals_five:'🎯',win_two:'🏆'};
 const rewardText=r=>r?.kind==='layrs'?'+'+nice(r.amount)+' лэйров':r?.kind==='fragments'?'+'+nice(r.amount)+' фрагментов':r?.kind==='case'?'Кейс «Импульс»':'Награда';
 const getUser=()=>online()?.getProfile?.();
@@ -45,7 +45,7 @@ function renderMissions(){
  ensure();const host=$('#leuraMissions');if(!host)return;
  const user=getUser();
  if(!user){host.innerHTML='<div class="leura-empty">Задания доступны в сетевом аккаунте Telegram. Тренировка работает отдельно.</div>';return;}
- if(!state){host.innerHTML='<div class="leura-empty">Загружаем достижения сегодняшнего дня…</div>';return;}
+ if(!state){host.innerHTML='<div class="leura-empty">'+(missionError?escape(missionError):'Загружаем достижения сегодняшнего дня…')+'</div>';return;}
  host.innerHTML=state.tasks.map(missionMarkup).join('');
  const done=state.tasks.filter(t=>t.claimed).length,heading=$('#leuraToday .leura-today-heading h2');
  if(heading)heading.textContent='Сегодня на льду · '+done+'/'+state.tasks.length;
@@ -64,8 +64,8 @@ async function load(){
   await client.ready;
   if(!getUser()){state=null;return;}
   const result=await client.request('/api/missions');
-  if(epoch===requestEpoch)state=result;
- }catch(e){if(epoch===requestEpoch){state=null;const host=$('#leuraMissions');if(host)host.innerHTML='<div class="leura-empty">Задания недоступны: '+escape(e.message)+'</div>';}}
+  if(epoch===requestEpoch){state=result;missionError='';}
+ }catch(e){if(epoch===requestEpoch){state=null;missionError='Задания недоступны: '+e.message;}}
  finally{loading=false;if(epoch===requestEpoch)renderMissions();}
 }
 async function claim(id,button){
