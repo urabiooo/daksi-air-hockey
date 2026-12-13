@@ -1,4 +1,4 @@
-name: LEURA verified rewards and missions
+name: LEURA verified rewards, missions and outfits
 on:
   push:
     branches: [main]
@@ -25,6 +25,7 @@ jobs:
       - run: npm test
       - run: node --check public/js/live_rewards_030.js
       - run: node --check public/js/engagement_upgrade.js
+      - run: node --check public/js/cozy_upgrade.js
       - run: node --check public/js/online_ui.js
       - run: node --check server/index.js
       - run: node --check server/store.js
