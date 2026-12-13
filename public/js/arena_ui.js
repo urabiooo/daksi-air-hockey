@@ -22,8 +22,11 @@ const catalog=economy.getCatalog(),types={puck:'ШАЙБА',paddle:'БИТА',tr
 const number=n=>new Intl.NumberFormat('ru-RU').format(n);
 function toast(text){const e=$('#toast');e.textContent=text;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
 function tone(f=520,length=.07){if(!settings.sound||!audio)return;try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(Math.max(.001,.06*(window.LeuraPreferences?.get().volume??.7)),audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+length);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+length)}catch{}}
-let lastImpactSound=0;
-function impactSound(intensity){const now=performance.now();if(now-lastImpactSound<75||intensity<.12)return;lastImpactSound=now;tone(180+Math.min(1,intensity)*160,.025);}
+let lastImpactSound=0,lastImpactHaptic=-Infinity;
+function impactSound(intensity){const now=performance.now();if(now-lastImpactSound<75||intensity<.12)return;lastImpactSound=now;tone(180+Math.min(1,intensity)*160,.025);
+ // Rare tactile feedback for strong contact; throttle to avoid vibrating constantly on rails.
+ if(settings.haptic&&intensity>=.62&&now-lastImpactHaptic>=550){lastImpactHaptic=now;bridge.haptic('light');}
+}
 function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
 const itemArt = window.LeuraStudio.itemArt;
