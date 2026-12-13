@@ -1,0 +1,54 @@
+/* LEURA 0.30 — visible daily challenges and crafting without navigation changes. */
+#leuraToday,#leuraCrafting{display:grid;gap:12px;padding:clamp(14px,2.4vw,20px);margin:14px 0;border:1px solid #477f9f;border-radius:16px;background:linear-gradient(145deg,#173951 0%,#13293f 54%,#142239 100%);box-shadow:0 12px 30px #030e1c44}
+.leura-today-heading{display:flex;align-items:start;justify-content:space-between;gap:11px}
+.leura-today-kicker{display:block;color:#94def4;font-size:10px;font-weight:850;letter-spacing:.13em}
+.leura-today-heading h2{color:#f3faff;font-weight:850;font-size:clamp(21px,3vw,26px);margin:4px 0 2px;letter-spacing:-.03em}
+.leura-today-heading p{color:#bbd1e0;font-size:12px;line-height:1.55;margin:0}
+.leura-mini-refresh{flex:0 0 35px;min-height:35px;border-radius:9px;color:#c5f4ff;background:#234b6b;border:1px solid #5685a4;font-weight:800;font-size:20px;cursor:pointer}
+.leura-missions-list{display:grid;gap:8px}
+.leura-mission{display:grid;grid-template-columns:42px minmax(0,1fr) 91px;align-items:center;gap:10px;border:1px solid #446887;background:#0e2235b8;border-radius:12px;padding:11px 12px;min-width:0}
+.leura-mission-symbol{display:grid;place-items:center;width:40px;height:40px;font-size:20px;border-radius:10px;background:linear-gradient(135deg,#264f70,#1b3156);border:1px solid #6188a1}
+.leura-mission-content{min-width:0;display:grid;gap:5px}
+.leura-mission-content strong{font-size:13px;font-weight:850;color:#f5fcff;line-height:1.3}
+.leura-mission-content p{margin:0;color:#b6cadd;font-size:11px;line-height:1.4}
+.leura-mission-content small{color:#a7dce9;font-size:10px;font-weight:750}
+.leura-mission-track{height:6px;border-radius:99px;background:#0b1828;overflow:hidden}
+.leura-mission-track span{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#4c9fe1,#7eeae6);transition:width .25s ease}
+.leura-mission>button{padding:9px 7px;min-height:39px;border:1px solid #5e96aa;border-bottom:3px solid #28566a;border-radius:9px;background:linear-gradient(150deg,#257ba0,#124b68);color:#eafaff;font-size:11px;font-weight:850;white-space:nowrap;cursor:pointer}
+.leura-mission.ready{border-color:#a1dbbf;box-shadow:0 0 20px #6ddda81b}
+.leura-mission.ready>button{background:linear-gradient(150deg,#a4f5c5,#62caaf);border-color:#b9ffda;border-bottom-color:#448c79;color:#093638;animation:leura-claim-ready 2.4s ease-in-out infinite}
+.leura-mission>button:disabled{background:#274155;border-color:#416680;border-bottom:1px solid #416680;color:#a8bed0;cursor:default;animation:none}
+.leura-mission.done{border-color:#326f6f;background:#153b40a0}
+.leura-mission.done .leura-mission-symbol{background:#285e5a}
+.leura-mission.done>button{background:#25534b;color:#b4e8d4}
+.leura-empty{padding:15px 11px;font-size:12px;color:#b9d1db;line-height:1.5;text-align:center;border-radius:9px;border:1px dashed #416684}
+.leura-fragment-balance{display:grid;justify-items:end;gap:2px;flex-shrink:0;border:1px solid #765b9a;border-radius:11px;padding:9px 12px;background:linear-gradient(145deg,#3b3261,#1e314d)}
+.leura-fragment-balance b{font-size:23px;line-height:1;color:#e5ccff;font-variant-numeric:tabular-nums}
+.leura-fragment-balance small{font-size:10px;color:#ddc7f6}
+.leura-craft-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.leura-craft-card{display:flex;flex-direction:column;gap:7px;min-width:0;border:1px solid #416986;background:#10293f;border-radius:11px;padding:10px;overflow:hidden}
+.leura-craft-art{height:115px;display:grid;place-items:center;background:radial-gradient(circle at center,color-mix(in srgb,var(--item-glow) 24%,transparent),transparent 65%),#0d2136;border-radius:9px;overflow:hidden}
+.leura-craft-art .item-art{width:100%;height:100%;border:0;margin:0;padding:0;background:transparent}
+.leura-craft-art .puck-face{width:75px;height:75px}
+.leura-craft-fallback{font-size:45px;color:#b4e9f8}
+.leura-craft-card strong{font-size:12px;line-height:1.25;color:#effaff;overflow-wrap:anywhere;flex:1}
+.leura-craft-card small{font-size:10px;color:#bad0df}
+.leura-craft-card>button{min-height:37px;border:1px solid #6b8dbc;border-radius:9px;padding:7px 5px;background:#214f78;color:#d9ecff;font-weight:800;font-size:11px;cursor:pointer}
+.leura-craft-card>button:disabled{background:#1b344a;border-color:#416480;color:#9eb8ce;cursor:default}
+.leura-more-items{width:100%;padding:11px;background:#244862;color:#d6f9ff;border:1px solid #628da5;border-radius:10px;font-weight:800;cursor:pointer}
+@keyframes leura-claim-ready{0%,100%{box-shadow:0 0 0 #53deaa00}50%{box-shadow:0 0 18px #67e9b470}}
+@media(max-width:850px){.leura-craft-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){
+ #leuraToday,#leuraCrafting{padding:12px;margin:12px 0}
+ .leura-mission{grid-template-columns:32px minmax(0,1fr) 81px;padding:8px;gap:7px}
+ .leura-mission-symbol{width:31px;height:35px;font-size:17px}
+ .leura-mission>button{min-height:35px;font-size:10px}
+ .leura-mission-content p{font-size:10px}
+ .leura-craft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .leura-craft-art{height:115px}
+ .leura-fragment-balance{padding:8px}
+ .leura-fragment-balance b{font-size:19px}
+}
+@media(min-width:560px) and (max-width:680px){.leura-craft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.leura-mission.ready>button{animation:none!important}.leura-mission-track span{transition:none!important}}
+html.reduce-motion .leura-mission.ready>button{animation:none!important}
