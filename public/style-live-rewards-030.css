@@ -52,3 +52,8 @@
 @media(min-width:560px) and (max-width:680px){.leura-craft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.leura-mission.ready>button{animation:none!important}.leura-mission-track span{transition:none!important}}
 html.reduce-motion .leura-mission.ready>button{animation:none!important}
+
+/* The earned case sits beside the existing free test and preview buttons. */
+#supplyCases .case-actions button.case-earned-action{flex:1 1 100%;min-height:44px;border:1px solid #d3b27e;border-bottom:3px solid #93734d;border-radius:10px;padding:10px 12px;background:linear-gradient(145deg,#8e6636,#584630);color:#fff3d4;font-weight:850;font-size:12px;box-shadow:0 6px 15px #57391745}
+#supplyCases .case-actions button.case-earned-action:active{transform:translateY(2px);box-shadow:none}
+#supplyCases .case-earned-action:focus-visible,#leuraToday button:focus-visible,#leuraCrafting button:focus-visible{outline:2px solid #bdfaff;outline-offset:3px}
