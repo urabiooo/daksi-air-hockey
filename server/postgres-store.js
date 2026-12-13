@@ -1,6 +1,7 @@
 'use strict';
 const Cup = require('./cup');
 const Season = require('./season-control');
+const Missions = require('./missions');
 
 // PostgreSQL implementation of the same LEURA economy rules as store.js.
 const {
@@ -211,8 +212,10 @@ async function createPostgresStore(options = {}) {
       item = CATALOG.find(i => i.id === reward.item_id);
     const duplicate = u.owned.includes(item.id),
       refund = duplicate && currency !== 'promo' ? Math.floor(item.price * .25) : 0;
+    const fragments=duplicate?Missions.rewardDuplicate(item,currency):0;
+    if(fragments)u.stats.fragments=Math.min(1000000000,Math.max(0,Number(u.stats.fragments)||0)+fragments);
     if (!duplicate) u.owned.push(item.id);
-    await db.prepare('UPDATE users SET balance=balance-?+?,owned=? WHERE id=?').run(cost, refund, JSON.stringify(u.owned), id);
+    await db.prepare('UPDATE users SET balance=balance-?+?,owned=?,stats=? WHERE id=?').run(cost, refund, JSON.stringify(u.owned),JSON.stringify(u.stats), id);
     const result = {
       ok: true,
       id: randomUUID(),
@@ -221,6 +224,7 @@ async function createPostgresStore(options = {}) {
       item,
       duplicate,
       refund,
+      fragments,
       probability: reward.probability,
       currency,
       spent,
@@ -231,6 +235,7 @@ async function createPostgresStore(options = {}) {
       boxId: box.id,
       item_id: item.id,
       refund,
+      fragments,
       currency,
       spent,
       order_id
@@ -331,6 +336,38 @@ async function createPostgresStore(options = {}) {
       };
     }));
   }
+
+  async function getMissions(id,at=Date.now()){
+    const u=await user(id);if(!u)fail(404,'Игрок не найден.');
+    const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
+    const records=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(id,lower)).map(r=>JSON.parse(r.data));
+    return Missions.status(u.stats,records,at);
+  }
+  async function claimMission(id,missionId,key){return await idempotent(id,key,{action:'mission',missionId},async()=>{
+    // Different idempotency keys still serialize all account reward mutations.
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),at=Date.now(),state=await getMissions(id,at);
+    const grant=Missions.claimStats(u.stats,missionId,state);
+    if(!grant)fail(409,'Задание ещё не выполнено или награда уже получена.','mission_unavailable');
+    const coins=grant.kind==='layrs'?grant.amount:0;
+    await db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(coins,JSON.stringify(u.stats),id);
+    await audit(id,'daily_mission',missionId,{day:state.day,grant});
+    return {ok:true,mission_id:missionId,reward:grant,user:await user(id),missions:await getMissions(id,at)};
+  });}
+  async function craftItem(id,itemId,key){return await idempotent(id,key,{action:'craft',itemId},async()=>{
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),item=CATALOG.find(x=>x.id===itemId),cost=Missions.craftCost(item);
+    if(!item||!cost||!['puck','paddle','trail','arena'].includes(item.type))fail(400,'Этот предмет нельзя собрать из фрагментов.');
+    if(u.owned.includes(itemId))fail(409,'Этот предмет уже есть в коллекции.');
+    const season=Season.parse(await Season.read(db)),offer=Season.itemOffer(item,season);
+    if(!offer.for_sale)fail(409,'Этот предмет временно недоступен.');
+    if((Number(u.stats.fragments)||0)<cost)fail(409,'Не хватает фрагментов.','not_enough_fragments');
+    u.stats.fragments-=cost;u.owned.push(itemId);
+    await db.prepare('UPDATE users SET stats=?,owned=? WHERE id=?').run(JSON.stringify(u.stats),JSON.stringify(u.owned),id);
+    await audit(id,'craft',itemId,{fragments:cost});
+    return {ok:true,item,cost,user:await user(id)};
+  });}
+
   async function users(q = '') {
     return await Promise.all((await db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%' + q + '%', '%' + q + '%')).map(async r => await user(r.id)));
   }
@@ -450,6 +487,9 @@ async function createPostgresStore(options = {}) {
     finishMatch,
     history,
     boxHistory,
+    getMissions,
+    claimMission,
+    craftItem,
     leaderboard,
     users,
     ban,
