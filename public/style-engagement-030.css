@@ -54,3 +54,19 @@
 @media(prefers-reduced-motion:reduce){.leura-drop-earned>span,#resultModal.leura-result-victory .result-score{animation:none!important}.leura-path-line span,.leura-collection-track i{transition:none!important}}
 html.reduce-motion .leura-drop-earned>span,html.reduce-motion #resultModal.leura-result-victory .result-score{animation:none!important}
 html.reduce-motion .leura-path-line span,html.reduce-motion .leura-collection-track i{transition:none!important}
+
+
+/* Four thematic collectible series: 2-column dashboard, single-column on narrow phones. */
+.leura-featured-sets{display:grid;gap:11px;padding-top:5px;border-top:1px solid #406580}
+.leura-featured-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.leura-featured-title h4{font-size:15px;margin:0;color:#e8faff}
+.leura-featured-title small{color:#a7bfce;font-size:11px}
+.leura-featured-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.leura-featured-set{min-width:0;display:grid;gap:8px;padding:12px;border:1px solid #466a87;border-radius:10px;background:linear-gradient(145deg,#1b3b56,#13283f)}
+.leura-featured-set-head{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#effcff;font-size:12px}
+.leura-featured-set-head span{font-size:12px;color:#9be0ed;font-weight:800}
+.leura-featured-set>small{font-size:11px;color:#b1cdda}
+.leura-featured-pieces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.leura-featured-pieces i{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#102334;outline:1px dashed #56748a;box-shadow:inset 0 0 9px #0005}
+.leura-featured-pieces i.collected{background:radial-gradient(circle at 35% 20%,#c2fff0,#4dc2d9 35%,#236f98 72%);outline:1px solid #a9eeee;box-shadow:0 0 10px #6ddaca55}
+@media(max-width:480px){.leura-featured-grid{grid-template-columns:1fr}}
