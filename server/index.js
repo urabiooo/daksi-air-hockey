@@ -462,6 +462,8 @@ function createApp(options = {}) {
           if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true));
           if (route === '/api/missions/claim') return json(res,200,await store.claimMission(u.id,b.mission_id,key));
           if (route === '/api/collection/craft') return json(res,200,await store.craftItem(u.id,b.item_id,key));
+          if (route === '/api/collection/outfits/save') return json(res,200,await store.saveOutfit(u.id,b.slot,key));
+          if (route === '/api/collection/outfits/apply') return json(res,200,await store.applyOutfit(u.id,b.slot,key));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
           if (route === '/api/admin/ban') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
