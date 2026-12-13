@@ -1,0 +1,54 @@
+/* LEURA personal wardrobe & calm motion, cosmetic-only. */
+#cozyWardrobe,#cozyMilestones{color:#eaf4ff}
+#cozyWardrobe{display:grid;gap:14px;margin:18px 0 24px;padding:clamp(14px,2.4vw,25px);border:1px solid #47749a81;border-radius:15px;background:linear-gradient(145deg,#13263b 0%,#152b44 55%,#111f35 100%);box-shadow:0 12px 35px #06132630}
+.cozy-heading{display:flex;align-items:end;justify-content:space-between;gap:14px}
+.cozy-heading h2,.cozy-heading h3{margin:4px 0;color:#f5fbff;font-weight:800;letter-spacing:-.02em}
+.cozy-heading h2{font-size:clamp(21px,3vw,30px)}
+.cozy-heading h3{font-size:clamp(17px,2vw,22px)}
+.cozy-heading p{margin:3px 0 0;color:#afc5da;font-size:13px;line-height:1.55}
+.cozy-eyebrow{font-size:10px;font-weight:750;letter-spacing:.14em;color:#89d7ee;text-transform:uppercase}
+#cozyWardrobe .cozy-preview{display:grid;grid-template-columns:minmax(155px,35%) 1fr;gap:clamp(12px,2.5vw,25px);padding:clamp(11px,2vw,19px);border-radius:12px;border:1px solid #456581;background:radial-gradient(circle at 20% 20%,#2a608b55,transparent 58%),linear-gradient(135deg,#102235,#0c192c)}
+#cozyWardrobe .cozy-preview-art{display:flex;justify-content:center;align-items:center;min-height:180px;border:1px solid #ffffff20;border-radius:12px;background:radial-gradient(circle at center,color-mix(in srgb,var(--cozy-color) 20%,transparent),transparent 65%),#0c1826}
+#cozyWardrobe .cozy-preview-art .item-art{width:90%;max-width:260px;min-height:155px;height:180px;margin:auto;border:0;background:transparent}
+#cozyWardrobe .cozy-preview-art .puck-face{width:min(136px,50%);height:auto;aspect-ratio:1}
+.cozy-preview-copy{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;min-width:0}
+.cozy-preview-copy h3{margin:0;color:#f9fcff;font-size:clamp(20px,3vw,30px);line-height:1.1;overflow-wrap:anywhere}
+.cozy-preview-copy p{margin:0;color:#b9cddd;font-size:13px;line-height:1.6}
+.cozy-preview-copy .cozy-rarity{display:inline-flex;padding:5px 9px;border-radius:99px;background:#294361;border:1px solid #5b86a0;color:#def5ff;font-size:11px}
+.cozy-preview-actions{margin-top:5px}
+#cozyWardrobe button,.cozy-goal button{font:700 12px/1.3 inherit;cursor:pointer}
+#cozyWardrobe .cozy-primary{min-height:43px;padding:10px 17px;border-radius:10px;border:1px solid #83e9ed;background:linear-gradient(140deg,#91f0f3,#57c4d9);color:#082237;font-weight:800;box-shadow:0 4px 0 #236c80,0 11px 20px #0004}
+#cozyWardrobe .cozy-primary:disabled{background:#304b5e;border-color:#567184;color:#d6e0e8;box-shadow:none;cursor:default}
+.cozy-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.cozy-slot{display:flex;flex-direction:column;gap:7px;min-width:0;padding:14px;border:1px solid #3c617f;border-radius:11px;background:linear-gradient(150deg,#1b3853,#12263c)}
+.cozy-slot strong{font-size:15px;color:#f6fbff}
+.cozy-slot p{font-size:11px;line-height:1.55;color:#adc5d8;min-height:38px;flex:1;margin:0;overflow-wrap:anywhere}
+.cozy-slot-actions{display:flex;gap:6px;flex-wrap:wrap}
+#cozyWardrobe .cozy-slot-actions button{padding:9px 10px;min-height:35px;border:1px solid #5c90ac;border-radius:8px;color:#e3f6ff;background:#284862;font-weight:700}
+#cozyWardrobe .cozy-slot-actions button[data-cozy-apply]{border-color:#85cadb;background:#2c6076;color:#f2ffff}
+#cozyWardrobe .cozy-slot-actions button[data-cozy-clear]{margin-left:auto;background:#24374a;border-color:#566b7f;font-size:17px}
+#arenaCollection .shop-card .cozy-inspect{display:block;width:calc(100% - 16px);min-height:34px;margin:9px 8px 8px!important;padding:7px 10px;background:#1a3b54!important;color:#d4f4ff!important;border:1px solid #548ca9!important;border-radius:8px!important;font:700 12px/1.2 inherit;text-align:center;cursor:pointer}
+#arenaCollection .shop-card .cozy-inspect:focus-visible,#cozyWardrobe button:focus-visible{outline:2px solid #b8fcff;outline-offset:3px}
+#cozyMilestones{margin:16px 0 22px;padding:clamp(14px,2vw,22px);border:1px solid #3c6485;border-radius:14px;background:linear-gradient(155deg,#162d45,#101e30)}
+.cozy-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.cozy-goal,.cozy-next-level{display:flex;flex-direction:column;gap:11px;min-width:0;padding:13px 15px;border:1px solid #4d7190;border-radius:10px;background:#1c344b}
+.cozy-next-level{grid-column:1/-1;background:linear-gradient(120deg,#1e4a5e,#243854)}
+.cozy-next-level>div:first-child,.cozy-goal-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cozy-next-level strong,.cozy-goal-head strong{font-weight:780;color:#f8fbff;font-size:14px}
+.cozy-next-level span,.cozy-goal-head span,.cozy-goal small{font-size:11px;color:#afc9df}
+.cozy-goal-track{height:8px;background:#0d2133;border-radius:99px;border:1px solid #345774;overflow:hidden}
+.cozy-goal-track>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#4caed0,#91f2ea);transition:width .34s cubic-bezier(.15,.7,.25,1)}
+.cozy-goal.is-done{border-color:#68aeab;background:#1a454e}
+.cozy-goal.is-done .cozy-goal-track>span{background:#a1e5b7}
+.arena-view:not([hidden]){animation:cozy-view-in .22s cubic-bezier(.18,.72,.24,1) both}
+@keyframes cozy-view-in{from{opacity:.55;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@media (hover:hover){#cozyWardrobe button:not(:disabled),#arenaCollection .shop-card .cozy-inspect,.arena-nav button,.club-actions button{transition:transform .14s ease,filter .14s ease,box-shadow .14s ease}
+#cozyWardrobe button:not(:disabled):hover,#arenaCollection .shop-card .cozy-inspect:hover{transform:translateY(-2px);filter:brightness(1.12)}
+#cozyWardrobe button:not(:disabled):active,#arenaCollection .shop-card .cozy-inspect:active{transform:translateY(1px)}}
+@media (max-width:700px){#cozyWardrobe .cozy-preview{grid-template-columns:minmax(0,1fr)}#cozyWardrobe .cozy-preview-art{min-height:165px}#cozyWardrobe .cozy-preview-art .item-art{height:160px;min-height:150px}
+.cozy-slots{grid-template-columns:1fr}.cozy-goals{grid-template-columns:1fr}
+.cozy-slot p{min-height:0}#cozyWardrobe{margin-top:10px}
+.cozy-next-level>div:first-child,.cozy-goal-head{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.arena-view:not([hidden]){animation:none!important}#cozyWardrobe button,.cozy-goal-track>span,.arena-nav button,.club-actions button{animation:none!important;transition:none!important}}
+html.reduce-motion .arena-view:not([hidden]){animation:none!important}
+html.reduce-motion #cozyWardrobe button,html.reduce-motion .cozy-goal-track>span{transition:none!important}
