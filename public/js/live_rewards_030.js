@@ -19,7 +19,7 @@ function ensure(){
   section.innerHTML='<header class="leura-today-heading"><div><span class="leura-today-kicker">LEURA / ЕЖЕДНЕВНЫЕ ЦЕЛИ</span><h2>Сегодня на льду</h2><p>Играй, выполняй задания и забирай настоящие награды.</p></div><button type="button" class="leura-mini-refresh" data-leura-reload aria-label="Обновить задания">↻</button></header>'+
    '<div class="leura-missions-list" id="leuraMissions"><div class="leura-empty">Подключаем задания…</div></div>';
   const before=lobby.querySelector('.club-secondary');
-  if(before)before.before(section);else lobby.append(section);
+  if(before)before.after(section);else lobby.append(section);
  }
  const collection=$('#arenaCollection');
  if(collection&&!$('#leuraCrafting')){
@@ -49,6 +49,9 @@ function renderMissions(){
  host.innerHTML=state.tasks.map(missionMarkup).join('');
  const done=state.tasks.filter(t=>t.claimed).length,heading=$('#leuraToday .leura-today-heading h2');
  if(heading)heading.textContent='Сегодня на льду · '+done+'/'+state.tasks.length;
+ const shortcut=$('#arenaLobby .club-supply .shortcut-copy small');
+ const left=5-Math.min(4,Math.max(0,Number(getUser()?.stats?.dropPity)||0));
+ if(shortcut)shortcut.textContent='До кейса: '+left+' матч.';
 }
 async function load(){
  ensure();
@@ -118,14 +121,17 @@ async function craft(id,button){
  const item=candidateItems().find(item=>item.id===id);if(!item)return;
  craftingBusy=true;button.disabled=true;
  const user=getUser();
- const key='craft:'+id+':'+user.id;
+ const pending='leura.craft.pending.'+user.id+'.'+id;
+ let key;try{key=sessionStorage.getItem(pending);}catch{}
+ if(!key){key=crypto.randomUUID?.()||('craft:'+Date.now()+':'+Math.random().toString(36).slice(2));try{sessionStorage.setItem(pending,key);}catch{}}
  try{
   const result=await online().request('/api/collection/craft',{method:'POST',headers:{'Idempotency-Key':key},body:{item_id:id}});
+  try{sessionStorage.removeItem(pending);}catch{}
   toast('Создан предмет: '+result.item.name+' · −'+nice(result.cost)+' фрагментов');
   await online().refresh();
   window.DaksiArena?.onReward?.();
   renderCraft();
- }catch(e){toast(e.message);}
+ }catch(e){if(e.status>=400&&e.status<500){try{sessionStorage.removeItem(pending);}catch{}}toast(e.message);}
  finally{craftingBusy=false;renderCraft();}
 }
 document.addEventListener('click',e=>{
