@@ -26,6 +26,12 @@
   <link rel="stylesheet" href="style-approved-029.css">
   <link rel="stylesheet" href="style-signature-029.css">
   <link rel="stylesheet" href="style-artwork-029.css">
+<style>
+#arenaLobby .club-feature{display:flex;flex-direction:column;gap:14px}
+#arenaLobby .festival-showcase{width:100%;min-width:0;box-sizing:border-box;order:-1}
+#arenaLobby .festival-match{width:100%;min-width:0;box-sizing:border-box}
+[data-shop-filter="surround"],[data-gear-filter="surround"],#catalogType option[value="surround"],#shopGrid [data-type="surround"],#catalogGrid [data-type="surround"]{display:none!important}
+</style>
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -65,6 +71,24 @@
       <div class="arena-content">
         <main class="arena-view" id="arenaLobby">
           <section class="club-feature" aria-labelledby="clubModeTitle">
+            <section class="festival-showcase" aria-roledescription="карусель" aria-label="Витрина клуба">
+              <article class="feature-slide night-slide" data-slide="season" aria-label="Зимний корт">
+                <img class="feature-visual" src="assets/festival/cover.webp" alt="" width="1200" height="800" fetchpriority="high">
+                <div class="feature-story"><p class="feature-kicker"><span>Сезон 01</span><b id="seasonName">Полярная ночь</b></p><h2>Полночь<br>на льду</h2><button type="button" class="story-link" data-story="court">Опробовать корт <span aria-hidden="true">↗</span></button></div>
+              </article>
+              <article class="feature-slide faces-slide" data-slide="faces" aria-label="Коллекция шайб" hidden>
+                <div class="face-lineup" aria-hidden="true"><i class="puck-face" style="--fx:0%;--fy:0%"></i><i class="puck-face" style="--fx:33.333%;--fy:33.333%"></i><i class="puck-face" style="--fx:66.667%;--fy:33.333%"></i></div>
+                <div class="feature-story"><p class="feature-kicker"><span>Коллекция</span></p><h2>Лица<br>льда</h2><button type="button" class="story-link" data-story="shop">Смотреть шайбы <span aria-hidden="true">↗</span></button></div>
+              </article>
+              <article class="feature-slide masks-slide" data-slide="cases" aria-label="Кейс Фабрика масок" hidden>
+                <i class="vault-art mask-chest" style="--vx:50%;--vy:100%" aria-hidden="true"></i><i class="puck-face mask-medal" style="--fx:33.333%;--fy:100%" aria-hidden="true"></i>
+                <div class="feature-story"><p class="feature-kicker"><span>Кейсы</span></p><h2>Фабрика<br>масок</h2><button type="button" class="story-link" data-story="cases">К наградам <span aria-hidden="true">↗</span></button></div>
+              </article>
+<article class="feature-slide" data-slide="teams" aria-label="Командная арена" hidden><img class="feature-visual" src="assets/championship/midnight.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Командная арена</h2><button class="story-link" data-story="duo">Выбрать 2 × 2 ↗</button></div></article>
+<article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя раздевалка</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
+              <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Твой стиль</p><h2>Свой<br>фон</h2><button class="story-link" data-custom-background-open type="button">Создать фон ↗</button></div></article>
+              <div class="showcase-controls"><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button><button aria-label="Герои под стеклом" aria-pressed="false"></button></div></div>
+            </section>
             <section class="festival-match" aria-label="Подготовка к матчу">
               <div class="match-format"><span id="chosenModeName">Рейтинг · 1 × 1</span><button type="button" id="changeFormat" aria-expanded="false" aria-controls="clubModePicker">Сменить режим <span aria-hidden="true">⌄</span></button></div>
               <div class="match-rink-glyph premium-rink" aria-hidden="true"><svg class="premium-rink-art" viewBox="0 0 360 205" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -152,24 +176,7 @@
             <p class="club-rule" id="modeRules">Играй от борта или направь шайбу точно в угол.</p>
             <span class="club-load-status" id="browserLoadStatus" role="status" aria-live="polite">Подготавливаем арену…</span>
             </section>
-            <section class="festival-showcase" aria-roledescription="карусель" aria-label="Витрина клуба">
-              <article class="feature-slide night-slide" data-slide="season" aria-label="Зимний корт">
-                <img class="feature-visual" src="assets/festival/cover.webp" alt="" width="1200" height="800" fetchpriority="high">
-                <div class="feature-story"><p class="feature-kicker"><span>Сезон 01</span><b id="seasonName">Полярная ночь</b></p><h2>Полночь<br>на льду</h2><button type="button" class="story-link" data-story="court">Опробовать корт <span aria-hidden="true">↗</span></button></div>
-              </article>
-              <article class="feature-slide faces-slide" data-slide="faces" aria-label="Коллекция шайб" hidden>
-                <div class="face-lineup" aria-hidden="true"><i class="puck-face" style="--fx:0%;--fy:0%"></i><i class="puck-face" style="--fx:33.333%;--fy:33.333%"></i><i class="puck-face" style="--fx:66.667%;--fy:33.333%"></i></div>
-                <div class="feature-story"><p class="feature-kicker"><span>Коллекция</span></p><h2>Лица<br>льда</h2><button type="button" class="story-link" data-story="shop">Смотреть шайбы <span aria-hidden="true">↗</span></button></div>
-              </article>
-              <article class="feature-slide masks-slide" data-slide="cases" aria-label="Кейс Фабрика масок" hidden>
-                <i class="vault-art mask-chest" style="--vx:50%;--vy:100%" aria-hidden="true"></i><i class="puck-face mask-medal" style="--fx:33.333%;--fy:100%" aria-hidden="true"></i>
-                <div class="feature-story"><p class="feature-kicker"><span>Кейсы</span></p><h2>Фабрика<br>масок</h2><button type="button" class="story-link" data-story="cases">К наградам <span aria-hidden="true">↗</span></button></div>
-              </article>
-<article class="feature-slide" data-slide="teams" aria-label="Командная арена" hidden><img class="feature-visual" src="assets/championship/midnight.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Командная арена</h2><button class="story-link" data-story="duo">Выбрать 2 × 2 ↗</button></div></article>
-<article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя раздевалка</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
-              <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Твой стиль</p><h2>Свой<br>фон</h2><button class="story-link" data-custom-background-open type="button">Создать фон ↗</button></div></article>
-              <div class="showcase-controls"><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button><button aria-label="Герои под стеклом" aria-pressed="false"></button></div></div>
-            </section>
+
 
           </section>
 
@@ -218,7 +225,7 @@
         <main class="arena-view" id="arenaOnline" hidden>
           <div class="page-heading"><div><h1 id="supplyTitle">Магазин</h1></div><div class="account-balance"><span>Лэйры</span><b id="onlineBalance">—</b></div></div>
           <div class="store-switch"><button data-view="shop">Для тренировок</button><button class="active" data-view="online" aria-current="page">Для матчей</button></div>
-          <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты, следы и окружение стола</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
+          <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты и следы</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
           <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
           <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
           <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="glass">Под стеклом</option><option value="arena">Покрытия арены</option><option value="surround">Окружение стола</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="cosmetic-categories" role="group" aria-label="Категории косметики"><button type="button" data-cosmetic-filter="all" aria-pressed="true">Все</button><button type="button" data-cosmetic-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-cosmetic-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-cosmetic-filter="trail" aria-pressed="false">Следы</button><button type="button" data-cosmetic-filter="arena" aria-pressed="false">Арены</button><button type="button" data-cosmetic-filter="surround" aria-pressed="false">Окружение</button></div><div class="cosmetic-showcase" id="accountShowcase" aria-label="Витрина косметики аккаунта" hidden></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
