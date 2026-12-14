@@ -38,7 +38,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
       - run: python build-standalone.py
       - run: node tests/browser-cosmetics-029.cjs
       - run: node tests/browser-season-pass-032.cjs
