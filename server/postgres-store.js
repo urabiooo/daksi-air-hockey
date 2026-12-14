@@ -172,7 +172,7 @@ async function createPostgresStore(options = {}) {
     }, async () => {
       const u = await user(id),
         item = CATALOG.find(i => i.id === itemId);
-      if (!item || !u.owned.includes(itemId)) fail(409, 'Предмет отсутствует в серверной коллекции.');
+      if (!item || item.type==='surround' || !u.owned.includes(itemId)) fail(409, 'Предмет отсутствует в доступной косметике.');
       u.equipped[item.type] = itemId;
       await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(u.equipped), id);
       await audit(id, 'equip', itemId);
