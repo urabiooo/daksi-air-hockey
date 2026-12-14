@@ -23,6 +23,12 @@ test('every active case keeps only four allowed cosmetic types, with valid odds'
  legacy.weights={winter:[{item_id:'surround-pines',weight:70},{item_id:'trail-snow',weight:30}]};
  const out=Season.findBox('winter',BOXES,legacy);
  assert.deepEqual(out.rewards,[{item_id:'trail-snow',probability:1}]);
+ const archivedOnly=Season.fresh();
+ archivedOnly.weights={winter:[{item_id:'surround-gala',weight:100}]};
+ const preserved=Season.findBox('winter',BOXES,archivedOnly);
+ assert(preserved && preserved.rewards.length>0);
+ assert(preserved.rewards.every(r=>!retired(r.item_id)));
+ assert(Math.abs(preserved.rewards.reduce((n,r)=>n+r.probability,0)-1)<1e-10);
 });
 test('archived environmental purchases cannot be equipped but remain in account history',()=>{
  const s=createStore(':memory:');
