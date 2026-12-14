@@ -39,14 +39,18 @@ function boxOffer(box,c){
  if(!c.cases||c.hiddenBoxes.includes(box.id))return null;
  const weights=c.weights[box.id];
  const base=weights?{...box,rewards:weights.map(r=>({item_id:r.item_id,probability:r.weight}))}:box;
+ // A legacy owner-edited case may contain only retired skins. Revert its
+ // reward pool to still-active base rewards rather than strand earned cases.
  const filtered=base.rewards.filter(r=>!retiredItem(r.item_id));
- if(!filtered.length)return null;
- const total=filtered.reduce((sum,r)=>sum+r.probability,0);
+ const original=box.rewards.filter(r=>!retiredItem(r.item_id));
+ const available=filtered.length?filtered:original;
+ if(!available.length)return null;
+ const total=available.reduce((sum,r)=>sum+r.probability,0);
  if(total<=0)return null;
- if(!weights&&filtered.length===base.rewards.length)return box;
+ if(!weights&&available.length===base.rewards.length)return box;
  let accumulated=0;
- return {...base,rewards:filtered.map((r,i)=>{
-  const probability=i===filtered.length-1?1-accumulated:r.probability/total;
+ return {...base,rewards:available.map((r,i)=>{
+  const probability=i===available.length-1?1-accumulated:r.probability/total;
   accumulated+=probability;
   return {item_id:r.item_id,probability};
  })};
