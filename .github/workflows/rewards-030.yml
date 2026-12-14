@@ -10,6 +10,7 @@ on:
       - 'tests/**'
       - 'public/style-cosmetics-031.css'
       - 'public/style-season-pass-032.css'
+      - 'public/style-season-pass-035.css'
       - 'public/style-menu-scale-031.css'
       - '.github/workflows/rewards-030.yml'
   workflow_dispatch:
@@ -27,6 +28,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - run: node --check public/js/season_pass_032.js
       - run: node --check public/js/live_rewards_030.js
       - run: node --check public/js/engagement_upgrade.js
       - run: node --check public/js/cozy_upgrade.js
