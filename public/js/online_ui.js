@@ -10,7 +10,7 @@
   const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
   const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
-  const types = {puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА',surround:'ОКРУЖЕНИЕ'};
+  const types = {puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
   const receiptCost=r=>r.currency==='promo'?'Бесплатное открытие':r.currency==='reward'?'Заработанный кейс · бесплатно':Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
   const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
@@ -153,7 +153,7 @@
     cachedStyle.arenaId = cachedEquipment?.arena;
     cachedStyle.paddleId = cachedEquipment?.paddle;
     cachedStyle.trailId = cachedEquipment?.trail;
-    cachedStyle.surroundId = cachedEquipment?.surround || 'surround-club';
+    cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
     cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
     return cachedStyle;
   }
@@ -200,7 +200,7 @@
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   const art = window.LeuraStudio.itemArt;
   let selectedBox = 'winter';
-  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
+  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.type!=='surround'&&i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
   function vaultArt(box, opened=false) {
@@ -247,7 +247,7 @@
     const inventory = me?.stats?.cases?.[box.id] || 0;
     const isFree = box.free || inventory > 0;
     const title = box.free ? 'Открыть бесплатно' : inventory ? 'Открыть свой кейс' : 'Открыть за ' + num(box.price) + ' ◈';
-    const options = (box.rewards || []).map(reward => ({
+    const options = (box.rewards || []).filter(reward=>!String(reward.item_id).startsWith('surround-')).map(reward => ({
       item: catalog.items.find(i => i.id === reward.item_id),
       chance: Math.round(reward.probability * 10000) / 100 + '%'
     })).filter(r => r.item);
@@ -320,7 +320,7 @@
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
     }
     if (!$('#arenaCollection').hidden) {
-      const cards=catalog.items.filter(i=>owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
+      const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
       $('#onlineCollectionGrid').replaceChildren(...cards.map(card=>card.cloneNode(true)));
       if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
     }
@@ -382,7 +382,7 @@
     const select = $('#giftItem'); if (!select) return;
     const previous = select.value;
     const owned = me?.owned || me?.inventory || [];
-    const gifts = (catalog?.items || []).filter(item => owned.includes(item.id) && item.price > 0);
+    const gifts = (catalog?.items || []).filter(item => item.type!=='surround'&&owned.includes(item.id) && item.price > 0);
     select.innerHTML = '<option value="">'+(gifts.length?'Выбери предмет':'Нет предметов для подарка')+'</option>' + gifts.map(item=>`<option value="${escape(item.id)}">${escape(item.name)}${me?.equipped?.[item.type]===item.id?' · сейчас надет':''}</option>`).join('');
     if (gifts.some(item=>item.id===previous)) select.value=previous;
     const submit = $('#giftForm button[type="submit"]'); if (submit) submit.disabled = !me || !gifts.length || giftBusy;
@@ -393,7 +393,7 @@
     try {
       const data = await request('/api/boxes/history');
       if(epoch!==casesRequest||me.id!==accountId)return;
-      caseReceipts.clear();for(const r of data.history||[])caseReceipts.set(r.id,r);
+      caseReceipts.clear();for(const r of data.history||[])if(r.item?.type!=='surround')caseReceipts.set(r.id,r);
       $('#caseHistory').innerHTML = caseReceipts.size ? [...caseReceipts.values()].map(r=>`<div class="case-history-row"><span class="history-item-dot" style="--item-color:${safeColor(r.item?.color)}" aria-hidden="true"></span><div class="case-history-copy"><strong>${escape(r.item?.name || 'Предмет')}</strong><small>${stamp(r.at)} · ${receiptCost(r)}</small><em>${r.duplicate?(r.currency==='promo'?'Уже в коллекции · без начисления лэйров':'Дубликат · +'+num(r.refund)+' ◈'):'Добавлено в коллекцию'}</em></div><button class="outline-button" data-replay-reward="${escape(r.id)}" aria-label="Посмотреть награду ${escape(r.item?.name)}">Смотреть</button></div>`).join('') : '<div class="empty-state">Первый ящик ещё впереди. Здесь сохраняются награды и компенсации за дубликаты.</div>';
       let pending;try{pending=sessionStorage.getItem('leura.reward.pending.'+accountId);}catch{}
       if(pending&&caseReceipts.has(pending)&&activeSupply==='cases'&&$('#rewardModal').hidden&&$('#onlinePurchaseModal').hidden)revealReward(caseReceipts.get(pending),{replay:true,recovered:true});
@@ -477,7 +477,7 @@
     finally { purchaseBusy=false; $('#onlinePurchaseConfirm').disabled=false; }
   }
   function selectServerItem(id, sourceButton, inspect=false) {
-    const item=catalog?.items?.find(i=>i.id===id);if(!item)return;
+    const item=catalog?.items?.find(i=>i.id===id);if(!item||item.type==='surround')return;
     const has=(me?.owned||me?.inventory||[]).includes(id);
     if(inspect && (!me||has)){
       const equipped=me?.equipped?.[item.type]===id;
@@ -509,7 +509,7 @@
     rewardBusy=true;shownReward=result;$('#rewardClose').disabled=true;$('#rewardEquip').hidden=true;$('#rewardSkip').hidden=false;
     if(!preview)try{sessionStorage.setItem('leura.reward.pending.'+me.id,result.id);}catch{}
     const reel=$('#rewardReel'),box=demoBox||catalog?.boxes.find(b=>b.id===result.box_id);
-    const items=(box?.rewards||[]).map(r=>(demoBox?window.LeuraPucks.items:catalog.items).find(i=>i.id===r.item_id)).filter(Boolean);
+    const items=(box?.rewards||[]).map(r=>(demoBox?window.LeuraPucks.items:catalog.items).find(i=>i.id===r.item_id)).filter(i=>i&&i.type!=='surround');
     const pool=items.length?items:[result.item],target=18;
     const sequence=Array.from({length:24},(_,i)=>i===target?result.item:pool[i%pool.length]);
     reel.innerHTML='<span class="reward-pointer" aria-hidden="true"></span><div class="reward-track">'+sequence.map((item,i)=>`<div class="reward-tile ${i===target?'chosen':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<b>${escape(item.name.split(' / ')[0])}</b><small>${escape(item.rarity)}</small></div>`).join('')+'</div>';
