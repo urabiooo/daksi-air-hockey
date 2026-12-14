@@ -9,7 +9,8 @@ test('previously owned environment cosmetics remain in legacy catalogue but cann
  const old=CATALOG.filter(x=>x.type==='surround');
  assert(old.length>=1);
  for(const item of old)assert.equal(Season.itemOffer(item,fresh).for_sale,false);
- for(const item of CATALOG.filter(x=>x.type!=='surround'))assert.equal(Season.itemOffer(item,fresh).for_sale,true);
+ for(const item of CATALOG.filter(x=>x.type!=='surround'&&!x.seasonExclusive))assert.equal(Season.itemOffer(item,fresh).for_sale,true);
+ for(const item of CATALOG.filter(x=>x.seasonExclusive))assert.equal(Season.itemOffer(item,fresh).for_sale,false);
 });
 test('every active case keeps only four allowed cosmetic types, with valid odds',()=>{
  for(const box of BOXES){
