@@ -5,11 +5,11 @@ const Season=require('../server/season-control'),{FriendRooms}=require('../serve
 for(const engine of ['sqlite','postgres'])test(engine+' season changes affect offers and real draws, with replay and concurrent saves',async()=>{
  const store=engine==='sqlite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
  try{await store.createUser({id:'owner',telegramId:'101',name:'Капитан'});
-  const config=Season.fresh();config.freeCosmetics=false;config.customBoxes=[{id:'custom-00190119',name:'Подарок капитана',model:'winter'}];config.weights['custom-00190119']=[{item_id:'surround-pines',weight:1}];config.weights.winter=[{item_id:'surround-gala',weight:1}];config.prices['paddle-ribbon']=12;
+  const config=Season.fresh();config.freeCosmetics=false;config.customBoxes=[{id:'custom-00190119',name:'Подарок капитана',model:'winter'}];config.weights['custom-00190119']=[{item_id:'trail-snow',weight:1}];config.weights.winter=[{item_id:'arena-solstice',weight:1}];config.prices['paddle-ribbon']=12;
   const first=await Season.save(store,'owner',config,CATALOG,BOXES);
-  const custom=await store.openBox('owner','custom-00190119','custom-box-019');assert.equal(custom.item.id,'surround-pines');assert.equal(custom.spent,0);
-  const receipt=await store.openBox('owner','winter','open-0019');assert.equal(receipt.item.id,'surround-gala');assert.equal(receipt.spent,0);
-  const equip=await store.equip('owner',receipt.item.id,'equip-019');assert.equal(equip.user.equipped.surround,'surround-gala');
+  const custom=await store.openBox('owner','custom-00190119','custom-box-019');assert.equal(custom.item.id,'trail-snow');assert.equal(custom.spent,0);
+  const receipt=await store.openBox('owner','winter','open-0019');assert.equal(receipt.item.id,'arena-solstice');assert.equal(receipt.spent,0);
+  const equip=await store.equip('owner',receipt.item.id,'equip-019');assert.equal(equip.user.equipped.arena,'arena-solstice');
   const other=await store.openBox('owner','winter','open-0020');assert(other.duplicate);assert.equal(other.refund,0);assert.notEqual(receipt.id,other.id);
   const purchase=await store.purchase('owner','paddle-ribbon','buy-019a');assert.equal(purchase.spent,12);assert.equal(purchase.user.balance,588);
   const updated={...first,cases:false,shop:false,buttons:[{label:'Витрина',route:'collection'}]};
@@ -17,7 +17,7 @@ for(const engine of ['sqlite','postgres'])test(engine+' season changes affect of
   assert.equal((await store.openBox('owner','winter','open-0019')).id,receipt.id);
   await assert.rejects(async()=>store.openBox('owner','winter','open-0021'),/не найден/);
   await assert.rejects(async()=>store.purchase('owner','trail-snow','buy-019b'),/закрыта/);
-  assert.equal((await store.user('owner')).equipped.surround,'surround-gala');assert.equal(Season.parse(await Season.read(store.db)).revision,2);
+  assert.equal((await store.user('owner')).equipped.arena,'arena-solstice');assert.equal(Season.parse(await Season.read(store.db)).revision,2);
   assert.throws(()=>Season.clean({...first,buttons:[{label:'Нет',route:'javascript:'}]},CATALOG,BOXES));
   assert.throws(()=>Season.clean({...first,weights:{winter:[{item_id:'trail-snow',weight:0}]}},CATALOG,BOXES));
  }finally{await store.close();}
