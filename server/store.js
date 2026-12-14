@@ -201,8 +201,8 @@ function createStore(filename='data/leura.sqlite'){
     .all(id,SeasonPass.START,SeasonPass.END).map(r=>JSON.parse(r.data));
   return SeasonPass.status(u.stats,records,at);
  }
- function claimSeasonLevel(id,level,key){return idempotent(id,key,{action:'season_level',level},()=>{
-  const u=user(id),view=getSeasonPass(id);
+ function claimSeasonLevel(id,level,key,at=Date.now()){return idempotent(id,key,{action:'season_level',level},()=>{
+  const u=user(id),view=getSeasonPass(id,at);
   const reward=SeasonPass.claimLevel(u.stats,level,view,u.owned,CATALOG);
   if(!reward)fail(409,'Уровень ещё закрыт, уже получен или сезон завершён.','season_level_unavailable');
   const coins=reward.kind==='layrs'?reward.amount:0;
@@ -211,8 +211,8 @@ function createStore(filename='data/leura.sqlite'){
   audit(id,'season_level',String(level),{season:SeasonPass.ID,reward});
   return {ok:true,reward,user:user(id),pass:getSeasonPass(id)};
  });}
- function claimSeasonTask(id,taskId,key){return idempotent(id,key,{action:'season_task',taskId},()=>{
-  const u=user(id),view=getSeasonPass(id),reward=SeasonPass.claimTask(u.stats,taskId,view);
+ function claimSeasonTask(id,taskId,key,at=Date.now()){return idempotent(id,key,{action:'season_task',taskId},()=>{
+  const u=user(id),view=getSeasonPass(id,at),reward=SeasonPass.claimTask(u.stats,taskId,view);
   if(!reward)fail(409,'Задание ещё не выполнено или награда уже получена.','season_task_unavailable');
   db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
   audit(id,'season_task',taskId,{season:SeasonPass.ID,day:new Date(view.serverTime).toISOString().slice(0,10),xp:reward.xp});
