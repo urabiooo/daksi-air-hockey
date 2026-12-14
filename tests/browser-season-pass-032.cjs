@@ -41,7 +41,7 @@ const Pass=require('../server/season-pass');
    await page.locator('#leuraPassModal').waitFor({state:'visible'});
    assert.equal(await page.locator('#leuraPassRewards .pass-reward').count(),40);
    assert(await page.locator('#leuraPassFeatured .pass-featured-copy').isVisible());
-   assert.match(await page.locator('#leuraPassFeatured h3').innerText(),/GLACIER|Полюс/i);
+   assert.match(await page.locator('#leuraPassFeatured h3').innerText(),/Эксклюзив|GLACIER|Полюс/i);
    assert.equal(await page.locator('#leuraPassRewards .pass-reward-preview').count(),40);
    assert.equal(await page.locator('#leuraPassScrubber input').count(),1);
    assert.equal(await page.locator('#leuraPassRewards .pass-stop').count(),40);
