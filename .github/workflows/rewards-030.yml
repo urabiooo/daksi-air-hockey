@@ -9,6 +9,8 @@ on:
       - 'tests/missions-030.test.js'
       - 'tests/**'
       - 'public/style-cosmetics-031.css'
+      - 'public/style-season-pass-032.css'
+      - 'public/style-menu-scale-031.css'
       - '.github/workflows/rewards-030.yml'
   workflow_dispatch:
 permissions:
