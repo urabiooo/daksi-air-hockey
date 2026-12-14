@@ -40,11 +40,13 @@ function ensure(){
    '<p>Просто играй в сетевые матчи, повышай уровень и забирай наши награды.</p></div>'+
    '<button type="button" class="pass-close" data-pass-close aria-label="Закрыть">×</button></header>'+
    '<section class="pass-progress" id="leuraPassStats"></section>'+
+   '<section class="pass-featured" id="leuraPassFeatured" aria-label="Главная награда сезона"></section>'+
    '<div class="pass-scroll"><section class="pass-section">'+
    '<div class="pass-section-title"><h3>Дорожка наград</h3>'+
    '<div class="pass-track-actions"><button type="button" class="pass-jump" data-pass-jump>Мой уровень ◎</button><button type="button" data-pass-step="-1" aria-label="Предыдущие награды">‹</button>'+
    '<button type="button" data-pass-step="1" aria-label="Следующие награды">›</button></div></div>'+
    '<div class="pass-levels" id="leuraPassRewards" role="region" aria-label="Награды LEURA PASS — прокручивай вбок" tabindex="0"></div>'+
+   '<div class="pass-track-scrubber" id="leuraPassScrubber"><span>01</span><input type="range" min="1" max="40" step="1" value="1" aria-label="Перейти к уровню наград" data-pass-scrub><span>40</span></div>'+
    '<p class="pass-swipe-hint">Прокручивай награды вправо и влево. Доступные призы можно сразу забрать.</p>'+
    '</section></div>'+
    '<footer class="pass-footer">Все награды можно получить бесплатно. Рейтинг и физика игры не меняются.</footer>'+
@@ -84,10 +86,60 @@ function rewardCard(r){
   '<article class="pass-reward '+(r.claimed?'claimed ':'')+(ready?'ready ':'')+
   (r.kind==='item'?'special ':'')+(r.unlocked?'unlocked':'locked')+'" data-pass-level="'+r.level+'">'+
   '<div class="pass-reward-top"><span>УРОВЕНЬ '+r.level+'</span><span>'+(r.claimed?'✓':r.unlocked?'★':'🔒')+'</span></div>'+
-  '<div class="pass-reward-art">'+htmlArt+'</div>'+
+  '<button type="button" class="pass-reward-preview pass-reward-art" data-pass-preview="'+r.level+'" aria-label="Посмотреть награду уровня '+r.level+'">'+htmlArt+'<span class="pass-preview-glass" aria-hidden="true">⌕</span></button>'+
   '<strong>'+esc(nameOf(r))+'</strong>'+
   '<small>'+(r.kind==='item'?'ЭКСКЛЮЗИВ':r.kind==='case'?'КЕЙС':r.kind==='fragments'?'ФРАГМЕНТЫ':'ЛЭЙРЫ')+'</small>'+
   '<button type="button" data-pass-claim="'+r.level+'" '+(ready?'':'disabled')+'>'+state+'</button></article></div>';
+}
+function rewardFeature(){
+ if(!pass)return '';
+ const milestones=pass.rewards.filter(r=>r.kind==='item');
+ const selected=milestones.find(r=>!r.claimed&&r.level>=pass.level)||
+  milestones.find(r=>!r.claimed)||milestones[milestones.length-1];
+ if(!selected)return '';
+ const remaining=Math.max(0,selected.level-pass.level),art=previewArt(selected);
+ const content=art.startsWith('<')?art:'<b>'+esc(art)+'</b>';
+ const status=selected.claimed?'Эксклюзив уже в коллекции':remaining===0?'Награда открыта · можно забрать':
+  'Осталось '+remaining+' '+(remaining===1?'уровень':remaining>=2&&remaining<=4?'уровня':'уровней');
+ return '<div class="pass-featured-copy"><span class="pass-featured-eyebrow">✦ ГЛАВНАЯ НАГРАДА ВПЕРЕДИ</span>'+
+  '<h3>'+esc(nameOf(selected))+'</h3><p>Эксклюзивный предмет LEURA PASS · уровень '+selected.level+'</p>'+
+  '<div class="pass-featured-status">'+esc(status)+'</div>'+
+  '<button type="button" data-pass-preview="'+selected.level+'">Посмотреть награду <span aria-hidden="true">›</span></button></div>'+
+  '<div class="pass-featured-art">'+content+'<span class="pass-featured-level">LVL '+selected.level+'</span></div>';
+}
+function jumpTo(level){
+ const row=$('#leuraPassRewards');if(!row||!pass)return;
+ const target=row.querySelector('[data-pass-stop="'+Math.max(1,Math.min(pass.maxLevel,Number(level)||1))+'"]');
+ if(target)row.scrollLeft=Math.max(0,target.offsetLeft-row.offsetLeft-12);
+ syncScrubber();
+}
+function syncScrubber(){
+ const row=$('#leuraPassRewards'),input=$('#leuraPassScrubber input');
+ if(!row||!input||!pass)return;
+ let closest=1,distance=Infinity;
+ for(const target of row.querySelectorAll('.pass-stop')){
+  const offset=Math.abs(target.offsetLeft-row.offsetLeft-row.scrollLeft);
+  if(offset<distance){distance=offset;closest=Number(target.dataset.passStop)||1;}
+ }
+ input.value=String(closest);
+ input.style.setProperty('--view-position',((closest-1)/(pass.maxLevel-1)*100)+'%');
+ input.setAttribute('aria-valuetext','Уровень '+closest);
+}
+function showPreview(level){
+ if(!pass||busy)return;
+ const reward=pass.rewards.find(r=>r.level===Number(level));
+ if(!reward)return;
+ ensure();const stage=$('#leuraPassPrize');if(!stage)return;
+ const art=previewArt(reward);
+ const display=art.startsWith('<')?art:'<b>'+esc(art)+'</b>';
+ stage.className='pass-prize-stage is-preview quality-'+(reward.kind==='item'||reward.box_id==='elite'?'legendary':reward.kind==='case'?'epic':'standard');
+ $('#leuraPassPrize .pass-prize-kicker').textContent='LEURA PASS · ПРЕДПРОСМОТР НАГРАДЫ';
+ $('#leuraPassPrizeArt').innerHTML=display;
+ $('#leuraPassPrizeTitle').textContent=nameOf(reward);
+ $('#leuraPassPrizeDetail').textContent='УРОВЕНЬ '+reward.level+' · '+(reward.claimed?'УЖЕ ПОЛУЧЕНО':reward.unlocked?'ОТКРЫТО':'ОТКРОЕТСЯ ПО МЕРЕ ПРОХОЖДЕНИЯ');
+ stage.querySelector('[data-pass-prize-close]').textContent='Вернуться к дорожке';
+ stage.hidden=false;
+ stage.querySelector('[data-pass-prize-close]')?.focus({preventScroll:true});
 }
 function render(){
  ensure();
@@ -100,6 +152,7 @@ function render(){
  const stats=$('#leuraPassStats'),row=$('#leuraPassRewards');
  if(!stats||!row)return;
  if(!pass){
+  const featured=$('#leuraPassFeatured');if(featured)featured.replaceChildren();
   stats.innerHTML='<div class="pass-empty">'+esc(error||'Подключи сетевой аккаунт Telegram, чтобы открыть LEURA PASS.')+
    '<button type="button" data-pass-refresh>Обновить</button></div>';
   row.replaceChildren();return;
@@ -116,9 +169,14 @@ function render(){
   '<div class="pass-xp-meter"><span style="width:'+(inLevel*100/pass.xpPerLevel)+'%"></span></div>'+
   '<small>'+(available?'Можно забрать: '+available:'Продолжай играть для следующей награды')+
   ' · уже получено '+pass.claimedCount+' из '+pass.maxLevel+'</small>';
+ const featured=$('#leuraPassFeatured');
+ if(featured)featured.innerHTML=rewardFeature();
+ const scrubber=$('#leuraPassScrubber');
+ if(scrubber)scrubber.style.setProperty('--earned-position',Math.min(100,Math.max(0,pass.level/pass.maxLevel*100))+'%');
  const oldScroll=row.scrollLeft;
  row.innerHTML=pass.rewards.map(rewardCard).join('');
  row.scrollLeft=oldScroll;
+ syncScrubber();
  const target=$('#leuraPassModal .pass-jump');
  if(target)target.textContent=available?'Забрать: '+available+' ◎':'Мой уровень ◎';
  const future=pass.rewards.find(r=>r.level===pass.level+1);
@@ -131,7 +189,7 @@ function showNext(){
  const next=pass.rewards.find(r=>r.unlocked&&!r.claimed&&pass.claimable)||
   pass.rewards.find(r=>!r.unlocked)||pass.rewards[pass.rewards.length-1];
  const target=next&&row.querySelector('[data-pass-level="'+next.level+'"]');
- if(target)row.scrollLeft=Math.max(0,target.offsetLeft-row.offsetLeft-16);
+ if(target)jumpTo(next.level);
 }
 async function refresh(){
  ensure();if(loading||busy)return;
@@ -164,6 +222,8 @@ function presentPrize(reward){
  const title=nameOf(reward);
  const milestone=kind==='item'?'СЕЗОННЫЙ ЭКСКЛЮЗИВ':kind==='case'?'КЕЙС В ТВОЁМ ИНВЕНТАРЕ':kind==='fragments'?'РЕСУРСЫ ПОЛУЧЕНЫ':'ЛЭЙРЫ НАЧИСЛЕНЫ';
  stage.className='pass-prize-stage quality-'+(kind==='item'||reward.box_id==='elite'?'legendary':kind==='case'?'epic':'standard');
+ $('#leuraPassPrize .pass-prize-kicker').textContent='LEURA PASS · НАГРАДА ПОЛУЧЕНА';
+ stage.querySelector('[data-pass-prize-close]').textContent='Продолжить';
  $('#leuraPassPrizeArt').innerHTML=display;
  $('#leuraPassPrizeTitle').textContent=title;
  $('#leuraPassPrizeDetail').textContent=milestone+(reward.duplicate?' · повтор компенсирован фрагментами':'');
@@ -196,6 +256,7 @@ document.addEventListener('click',e=>{
  if(button.hasAttribute('data-pass-close')){close();return;}
  if(button.hasAttribute('data-pass-refresh')){void refresh();return;}
  if(button.hasAttribute('data-pass-jump')){showNext();return;}
+ if(button.hasAttribute('data-pass-preview')){showPreview(button.dataset.passPreview);return;}
  if(button.hasAttribute('data-pass-prize-close')){closePrize();return;}
  if(button.hasAttribute('data-pass-claim')){void claim(button.dataset.passClaim,button);return;}
  if(button.hasAttribute('data-pass-step')){
@@ -203,6 +264,10 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('click',e=>{if(e.target===$('#leuraPassModal'))close();});
+document.addEventListener('input',e=>{
+ if(e.target.matches?.('[data-pass-scrub]'))jumpTo(e.target.value);
+});
+document.querySelector('#leuraPassRewards')?.addEventListener('scroll',syncScrubber,{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#leuraPassModal')?.hidden){if(!$('#leuraPassPrize')?.hidden)closePrize();else close();e.preventDefault();}});
 window.addEventListener('leura:account',()=>void refresh());
 window.addEventListener('leura:catalog',render);
