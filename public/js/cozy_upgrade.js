@@ -14,9 +14,9 @@
   let observersReady = false;
 
   function practice() { return window.DaksiArena?.getPracticeState?.(); }
-  function practiceItems() { return window.DaksiArena?.getPracticeCatalog?.() || []; }
+  function practiceItems() { return (window.DaksiArena?.getPracticeCatalog?.() || []).filter(item=>item.type!=='surround'); }
   function account() { return window.LeuraOnline?.getProfile?.(); }
-  function accountItems() { return window.LeuraOnline?.getCatalog?.()?.items || []; }
+  function accountItems() { return (window.LeuraOnline?.getCatalog?.()?.items || []).filter(item=>item.type!=='surround'); }
   function ownedFor(scope) {
     if (scope === 'account') return account()?.owned || account()?.inventory || [];
     return practice()?.inventory || [];
