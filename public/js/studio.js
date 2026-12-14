@@ -35,12 +35,12 @@
   // Cosmetic showcase is presentation only; it never issues purchases or alters inventory.
   const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeColor=value=>/^#[0-9a-f]{6}$/i.test(value||'')?value:'#72bce8';
-  const typeNames={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Арена',surround:'Окружение'};
+  const typeNames={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Арена'};
   const rarityRank={'Базовая':0,'Редкая':1,'Эпическая':2,'Легендарная':3,'Мифическая':4};
   const showcases=new WeakMap();
   function renderShowcase(host,items,options={}){
     if(!host)return;
-    const sorted=Array.from(items||[]).filter(x=>x&&x.id).sort((a,b)=>(rarityRank[b.rarity]??0)-(rarityRank[a.rarity]??0));
+    const sorted=Array.from(items||[]).filter(x=>x&&x.id&&x.type!=='surround').sort((a,b)=>(rarityRank[b.rarity]??0)-(rarityRank[a.rarity]??0));
     const previous=showcases.get(host);
     const selected=sorted.find(x=>x.id===previous?.id)||sorted[0];
     host.hidden=!selected;
