@@ -1,0 +1,119 @@
+/* LEURA Polar Path: season progress UI, only a new card in the Arena.
+   No changes to bottom navigation, gameplay or fixed match HUD. */
+#leuraPassShortcut{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:13px;min-width:0;
+ margin:13px 0;padding:14px 17px;border:1px solid #70a8e5;border-radius:16px;
+ background:radial-gradient(ellipse at 13% 15%,#4ca5cd5e,transparent 55%),linear-gradient(125deg,#113b62,#15253f 70%,#241c42);
+ box-shadow:inset 0 1px 0 #effeff27,0 8px 26px #05122055;position:relative;overflow:hidden;color:#e9f6ff}
+.pass-kicker{font-size:10px;letter-spacing:.12em;color:#9fdcff;font-weight:900}
+.pass-short-art{height:82px;display:grid;place-items:center;font-size:52px;color:#e4ffff;text-shadow:0 0 20px #6fe7ff8c;
+ border:1px solid #90c7e66e;border-radius:13px;background:radial-gradient(circle at 50% 35%,#82dfff54,transparent 70%),#133957}
+.pass-short-copy{display:grid;gap:6px;min-width:0}
+.pass-short-copy h2{margin:0!important;color:#f8fcff;font-size:clamp(21px,3vw,30px);letter-spacing:-.05em;font-weight:900;line-height:1}
+.pass-short-copy p{font-size:12px;color:#c2d9ea;margin:0;line-height:1.4}
+.pass-short-copy small{font-size:11px;color:#d5f2ff}
+.pass-short-meter,.pass-xp-meter,.pass-task-meter{height:8px;overflow:hidden;border-radius:99px;background:#071c35;border:1px solid #79c2ec39}
+.pass-short-meter span,.pass-xp-meter span,.pass-task-meter span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#51b2e8,#abf5ec);
+ box-shadow:0 0 12px #55d4f39c;transition:width .27s ease}
+#leuraPassShortcut>button{border-radius:10px;border:1px solid #c8edfd;background:linear-gradient(170deg,#e9fbff,#a1e4f5);
+ color:#12364b;font-size:12px;font-weight:900;padding:13px;min-height:45px;cursor:pointer;display:flex;gap:8px;align-items:center;justify-content:center}
+#leuraPassShortcut>button span{font-size:25px;line-height:0}
+#leuraPassModal[hidden]{display:none!important}
+#leuraPassModal{box-sizing:border-box;position:fixed;z-index:1100;inset:0;padding:clamp(8px,3vw,28px);background:#030914db;
+ overflow:auto;display:flex;align-items:flex-start;justify-content:center;overscroll-behavior:contain;color:#eefaff}
+#leuraPassModal .pass-window{box-sizing:border-box;width:min(980px,100%);max-height:calc(100dvh - 20px);
+ margin:auto;background:linear-gradient(180deg,#123451,#0b2035 40%,#081829);
+ border:1px solid #589dc6;border-radius:17px;box-shadow:0 30px 95px #000b,inset 0 1px 0 #e9fdff20;
+ display:flex;flex-direction:column;overflow:hidden;min-height:0;font-family:Inter,'Segoe UI',Arial,sans-serif}
+.pass-header{padding:20px 24px 13px;display:flex;justify-content:space-between;gap:20px;
+ background:radial-gradient(ellipse at 70% 10%,#418eac55,transparent 70%),linear-gradient(125deg,#173c60,#142947);
+ border-bottom:1px solid #6fa4d333}
+.pass-header h2{margin:7px 0!important;color:#fff;font-weight:920;font-size:clamp(23px,4vw,38px);letter-spacing:-.045em}
+.pass-header p{font-size:12px;line-height:1.5;color:#c3ddeb;max-width:68ch;margin:0}
+.pass-close{flex:0 0 42px;align-self:flex-start;min-height:42px;border:1px solid #7499b5;border-radius:10px;
+ background:#1a4666;color:#fff;font-size:29px;line-height:1;cursor:pointer}
+.pass-progress{padding:14px 24px 12px;display:grid;gap:8px;border-bottom:1px solid #6192b239}
+.pass-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pass-stat-grid>div{display:grid;gap:6px;min-width:0;padding:12px 14px;border:1px solid #3c7498;border-radius:10px;background:#122f49}
+.pass-stat-grid span{color:#b6d2e6;font-size:10px;font-weight:800;letter-spacing:.07em}
+.pass-stat-grid b{font-size:27px;font-weight:900;color:#f9ffff;line-height:1}
+.pass-stat-grid b small{font-size:13px;color:#9bc8df}
+.pass-xp-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:#c9e6f1}
+.pass-xp-head strong{font-weight:800}
+.pass-xp-meter{height:10px}
+.pass-progress>small{color:#accee1;font-size:11px}
+.pass-tabs{display:flex;gap:8px;padding:11px 24px;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid #5686a63c}
+.pass-tabs>button{flex:0 0 auto;border:1px solid #49769a;border-radius:9px;background:#183852;color:#c3dded;
+ padding:9px 12px;font-size:11px;font-weight:800;min-height:37px;cursor:pointer}
+.pass-tabs>button.active{background:linear-gradient(130deg,#c7f5ff,#68d3ec);color:#153951;border-color:#bdefff}
+.pass-scroll{overflow-y:auto;overscroll-behavior:contain;padding:15px 24px 24px;scrollbar-color:#6896b7 #102c44}
+.pass-section{display:grid;gap:13px}
+.pass-section+.pass-section{margin-top:25px;padding-top:20px;border-top:1px solid #528db43c}
+.pass-section-title{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+.pass-section-title h3{font-size:19px;color:#e9faff;margin:0!important;font-weight:850}
+.pass-section-title small{font-size:11px;color:#9bbfd5}
+.pass-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.pass-reward{min-width:0;display:flex;flex-direction:column;gap:6px;border:1px solid #44698e;border-radius:11px;padding:9px;
+ background:linear-gradient(150deg,#163d58,#0c2238);position:relative;overflow:hidden}
+.pass-reward::before{content:"";position:absolute;top:0;left:12%;right:12%;height:2px;background:#659ccf85}
+.pass-reward.ready{border-color:#72d6c3;box-shadow:inset 0 0 0 1px #8cead24b,0 0 16px #34d8bc24}
+.pass-reward.special{border-color:#c7a3f3;background:radial-gradient(circle at 50% 23%,#7e4cab73,transparent 75%),linear-gradient(#1a3a57,#17203f)}
+.pass-reward.special::before{background:linear-gradient(90deg,transparent,#e5c4ff,transparent)}
+.pass-reward.claimed{opacity:.79}
+.pass-reward-top{display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:9px;color:#b5d3e7;font-weight:850}
+.pass-reward-art{display:grid;place-items:center;height:96px;border-radius:9px;overflow:hidden;
+ background:radial-gradient(circle,#3b749a66,#0a1c34 75%);border:1px solid #5c92bc3c}
+.pass-reward-art>b{font-size:43px;line-height:1;color:#d9faff;text-shadow:0 0 15px #5bcfff6a}
+.pass-reward-art .item-art{border:0!important;width:100%;height:100%;margin:0;background:transparent!important}
+.pass-reward-art .model-paddle,.pass-reward-art .model-trail{width:87%;height:93%}
+.pass-reward>strong{display:block;min-height:29px;color:#f1faff;font-size:12px;line-height:1.2;overflow-wrap:anywhere;font-weight:800}
+.pass-reward>small{min-height:25px;font-size:9px;color:#a8c8dc;line-height:1.35}
+.pass-reward>button{margin-top:auto;min-height:35px;padding:7px 5px;border:1px solid #76cadd;background:linear-gradient(155deg,#207da1,#15516e);
+ color:#ecfaff;border-radius:8px;font-size:11px;font-weight:850;cursor:pointer}
+.pass-reward>button:disabled{color:#b5cbdb;background:#1c3950;border-color:#4c6580;cursor:default}
+.pass-reward.claimed>button{color:#d3f9e4;background:#245548;border-color:#4ea08d}
+.pass-tasks{display:grid;gap:8px}
+.pass-task{display:grid;grid-template-columns:43px minmax(0,1fr) 98px;align-items:center;gap:12px;padding:12px;
+ border-radius:11px;border:1px solid #4d7193;background:linear-gradient(145deg,#183e55,#13283d)}
+.pass-task.ready{border-color:#5eb9a9}
+.pass-task-icon{font-size:27px;text-align:center}
+.pass-task-text{display:grid;gap:6px;min-width:0}
+.pass-task-text strong{font-size:13px;color:#effcff}
+.pass-task-text small{font-size:11px;color:#a9cbdd;line-height:1.3}
+.pass-task-meter{height:7px}
+.pass-task>button{border:1px solid #91cae2;border-radius:8px;background:#186c93;color:#f1ffff;
+ padding:10px 7px;min-height:40px;font-size:11px;font-weight:850;cursor:pointer}
+.pass-task>button:disabled{background:#284458;color:#a9bdc9;border-color:#53738c;cursor:default}
+.pass-footer{padding:12px 24px;border-top:1px solid #567f9d55;background:#10283b;color:#a8c3d7;font-size:10px;line-height:1.55}
+.pass-empty{padding:15px;border:1px dashed #528aaf;border-radius:9px;color:#c7daeb;font-size:12px;display:grid;gap:9px}
+.pass-empty button{max-width:150px;border:1px solid #63aad0;background:#22587a;color:#f0fbff;border-radius:9px;padding:8px}
+#leuraPassModal button:focus-visible,#leuraPassShortcut button:focus-visible{outline:2px solid #bdf7ff;outline-offset:3px}
+@media(max-width:760px){
+ #leuraPassShortcut{grid-template-columns:56px 1fr;gap:10px;padding:11px;margin:12px 0}
+ .pass-short-art{height:60px;font-size:37px}
+ .pass-short-copy h2{font-size:21px}
+ #leuraPassShortcut>button{grid-column:1 / -1;width:100%;min-height:39px}
+ #leuraPassModal{padding:0}
+ #leuraPassModal .pass-window{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-left:0;border-right:0}
+ .pass-header{padding:15px 15px 12px}
+ .pass-header h2{font-size:23px}
+ .pass-header p{font-size:11px}
+ .pass-progress{padding:11px 13px}
+ .pass-stat-grid{gap:6px}
+ .pass-stat-grid>div{padding:9px 7px}
+ .pass-stat-grid span{font-size:8px}
+ .pass-stat-grid b{font-size:21px}
+ .pass-tabs{padding:9px 13px;gap:6px}
+ .pass-tabs>button{font-size:10px;padding:9px}
+ .pass-scroll{padding:12px 13px}
+ .pass-levels{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .pass-reward{padding:8px;gap:5px}
+ .pass-reward-art{height:76px}
+ .pass-reward>strong{font-size:11px;min-height:27px}
+ .pass-reward>small{font-size:8px}
+ .pass-task{grid-template-columns:27px minmax(0,1fr) 80px;gap:8px;padding:9px}
+ .pass-task-icon{font-size:20px}
+ .pass-task>button{font-size:10px;padding:8px 4px}
+ .pass-footer{padding:11px 14px}
+}
+@media(max-width:360px){.pass-levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.pass-short-meter span,.pass-xp-meter span,.pass-task-meter span{transition:none!important}}
