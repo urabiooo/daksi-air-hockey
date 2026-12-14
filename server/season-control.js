@@ -44,7 +44,12 @@ function boxOffer(box,c){
  const total=filtered.reduce((sum,r)=>sum+r.probability,0);
  if(total<=0)return null;
  if(!weights&&filtered.length===base.rewards.length)return box;
- return {...base,rewards:filtered.map(r=>({item_id:r.item_id,probability:r.probability/total}))};
+ let accumulated=0;
+ return {...base,rewards:filtered.map((r,i)=>{
+  const probability=i===filtered.length-1?1-accumulated:r.probability/total;
+  accumulated+=probability;
+  return {item_id:r.item_id,probability};
+ })};
 }
 function baseBoxes(boxes,c){return [...boxes,...c.customBoxes.map(b=>({...boxes.find(x=>x.id===b.model),...b,free:true,price:0,stars:0}))];}
 function findBox(id,boxes,c){const b=baseBoxes(boxes,c).find(x=>x.id===id);return b&&boxOffer(b,c);}
