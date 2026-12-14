@@ -117,3 +117,86 @@
 }
 @media(max-width:360px){.pass-levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.pass-short-meter span,.pass-xp-meter span,.pass-task-meter span{transition:none!important}}
+
+/* LEURA PASS: simplified single Brawl Pass-style scrollable reward track.
+   Keep the original Arena card and navigation positions unchanged. */
+#leuraPassShortcut{background:radial-gradient(ellipse at 12% 17%,#4f9fd18b,transparent 58%),linear-gradient(115deg,#153e72,#182953 73%,#271d49)}
+#leuraPassShortcut .pass-short-art{background:radial-gradient(circle at 50% 35%,#ffe8b683,transparent 75%),linear-gradient(135deg,#1b4b82,#19335d);color:#ffe6a9;text-shadow:0 0 23px #ffc976b8}
+#leuraPassModal .pass-header{background:radial-gradient(ellipse at 65% 15%,#d5a95d38,transparent 68%),linear-gradient(125deg,#16447c,#172a4e)}
+#leuraPassModal .pass-header h2{color:#fff4c9}
+#leuraPassModal .pass-scroll{padding-top:18px;overflow-y:auto}
+#leuraPassModal .pass-section-title{align-items:center}
+#leuraPassModal .pass-track-actions{display:flex;gap:8px;margin-left:auto}
+#leuraPassModal .pass-track-actions button{
+  display:grid;place-items:center;width:39px;height:39px;border-radius:10px;
+  border:1px solid #7bb3dc;background:#204c73;color:#eefaff;
+  font-size:28px;font-weight:900;cursor:pointer;
+}
+#leuraPassModal .pass-track-actions button:active{transform:translateY(1px)}
+#leuraPassRewards.pass-levels{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  grid-template-columns:none!important;
+  gap:11px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scroll-snap-type:x proximity;
+  scroll-behavior:smooth;
+  scrollbar-color:#76afd7 #10263c;
+  scrollbar-width:thin;
+  padding:8px 3px 16px;
+  max-width:100%;
+  box-sizing:border-box;
+  align-items:stretch;
+  position:relative;
+}
+#leuraPassRewards .pass-reward{
+  flex:0 0 clamp(140px,19vw,168px);
+  min-width:0;
+  scroll-snap-align:start;
+  min-height:226px;
+  gap:8px;
+  padding:11px;
+  border:1px solid #547ea4;
+  background:linear-gradient(150deg,#1e4267,#0d2846 67%,#101f39);
+  box-shadow:0 7px 12px #0004;
+}
+#leuraPassRewards .pass-reward::before{background:linear-gradient(90deg,transparent,#e3e8a8,transparent)}
+#leuraPassRewards .pass-reward .pass-reward-art{
+  height:95px;
+  background:radial-gradient(circle at 50% 37%,#6a9dd880,transparent 73%),#102943;
+}
+#leuraPassRewards .pass-reward .pass-reward-art>b{color:#ffe7a2;text-shadow:0 0 17px #facd7b70}
+#leuraPassRewards .pass-reward.special{
+  border-color:#e7c376;
+  background:radial-gradient(ellipse at 50% 21%,#9c7e605c,transparent 70%),linear-gradient(#253e67,#202446);
+}
+#leuraPassRewards .pass-reward.ready{
+  border-color:#83e3b1;box-shadow:inset 0 0 0 1px #85f4bf4c,0 8px 16px #0005;
+}
+#leuraPassRewards .pass-reward.locked .pass-reward-art{
+  filter:saturate(.75);opacity:.77;
+}
+#leuraPassRewards .pass-reward>strong{min-height:32px;font-size:12px}
+#leuraPassRewards .pass-reward>small{min-height:15px;color:#a9d6ef;letter-spacing:.04em;font-weight:850}
+#leuraPassRewards .pass-reward button{
+  min-height:40px;border-radius:9px;background:linear-gradient(145deg,#2f9bc6,#1b6b9e);
+}
+#leuraPassRewards .pass-reward.ready button{
+  background:linear-gradient(150deg,#c4f6e4,#6ed6b4);
+  border-color:#d5ffed;color:#12483f;box-shadow:0 0 12px #5cdbac45;
+}
+#leuraPassModal .pass-swipe-hint{font-size:11px;line-height:1.45;color:#aecce0;text-align:center;margin:1px 0 7px}
+@media(max-width:760px){
+ #leuraPassShortcut .pass-short-copy h2{font-size:23px}
+ #leuraPassRewards.pass-levels{gap:9px;padding-bottom:14px}
+ #leuraPassRewards .pass-reward{flex-basis:clamp(130px,43vw,165px);min-height:216px;padding:9px}
+ #leuraPassRewards .pass-reward .pass-reward-art{height:83px}
+ #leuraPassModal .pass-header h2{font-size:25px}
+}
+@media(max-width:360px){
+ #leuraPassRewards .pass-reward{flex-basis:140px}
+}
+@media(prefers-reduced-motion:reduce){
+ #leuraPassRewards.pass-levels{scroll-behavior:auto}
+}
