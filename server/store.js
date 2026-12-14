@@ -2,6 +2,7 @@
 const Cup = require('./cup');
 const Season = require('./season-control');
 const Missions = require('./missions');
+const SeasonPass = require('./season-pass');
 const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
@@ -193,6 +194,31 @@ function createStore(filename='data/leura.sqlite'){
   return {ok:true,slot,user:user(id)};
  });}
 
+
+ function getSeasonPass(id,at=Date.now()){
+  const u=user(id);if(!u)fail(404,'Игрок не найден.');
+  const records=db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=? AND created_at<?')
+    .all(id,SeasonPass.START,SeasonPass.END).map(r=>JSON.parse(r.data));
+  return SeasonPass.status(u.stats,records,at);
+ }
+ function claimSeasonLevel(id,level,key){return idempotent(id,key,{action:'season_level',level},()=>{
+  const u=user(id),view=getSeasonPass(id);
+  const reward=SeasonPass.claimLevel(u.stats,level,view,u.owned,CATALOG);
+  if(!reward)fail(409,'Уровень ещё закрыт, уже получен или сезон завершён.','season_level_unavailable');
+  const coins=reward.kind==='layrs'?reward.amount:0;
+  db.prepare('UPDATE users SET balance=balance+?,owned=?,stats=? WHERE id=?')
+    .run(coins,JSON.stringify(u.owned),JSON.stringify(u.stats),id);
+  audit(id,'season_level',String(level),{season:SeasonPass.ID,reward});
+  return {ok:true,reward,user:user(id),pass:getSeasonPass(id)};
+ });}
+ function claimSeasonTask(id,taskId,key){return idempotent(id,key,{action:'season_task',taskId},()=>{
+  const u=user(id),view=getSeasonPass(id),reward=SeasonPass.claimTask(u.stats,taskId,view);
+  if(!reward)fail(409,'Задание ещё не выполнено или награда уже получена.','season_task_unavailable');
+  db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+  audit(id,'season_task',taskId,{season:SeasonPass.ID,day:new Date(view.serverTime).toISOString().slice(0,10),xp:reward.xp});
+  return {ok:true,reward,user:user(id),pass:getSeasonPass(id)};
+ });}
+
  function getMissions(id,at=Date.now()){
   const u=user(id);if(!u)fail(404,'Игрок не найден.');
   const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
@@ -251,6 +277,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getMissions,claimMission,craftItem,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
