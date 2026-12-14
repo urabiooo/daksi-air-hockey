@@ -103,6 +103,15 @@
 ]);
   const glass = typeof module === 'object' && module.exports ? require('./glass_catalog') : window.LeuraGlass;
   CATALOG.push(...Pucks.items,...glass.items);
+
+  // LEURA polar path: award-only items, never available for purchase or crafting.
+  CATALOG.push(
+   {id:'paddle-season-glacier',type:'paddle',name:'GLACIER / Полюс',description:'Ледяная бита первого сезона с серебряным ободом.',rarity:'Эпическая',price:0,color:'#b7efff',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'},
+   {id:'trail-season-comet',type:'trail',name:'COMET / Метеор',description:'Светящийся лазурный след, доступный только за уровни сезона.',rarity:'Легендарная',price:0,color:'#6cd8fd',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'},
+   {id:'paddle-season-crown',type:'paddle',name:'CROWN / Айсберг',description:'Королевский мороз: глубокий ультрамарин и золотая отделка.',rarity:'Легендарная',price:0,color:'#a9a5fd',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'},
+   {id:'trail-season-aurora',type:'trail',name:'AURORA / Полярное сияние',description:'Финальный мифический след ледового пути.',rarity:'Мифическая',price:0,color:'#b3ffe2',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'}
+  );
+
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;
@@ -154,6 +163,7 @@
     function purchase(id) {
       const base=byID.get(id),item=base&&offer(base);
       if (!item) return fail('UNKNOWN_ITEM','Предмет не найден.');
+      if(item.seasonExclusive)return fail('SEASON_REWARD','Этот предмет можно получить только за уровни Ледового пути.');
       load();
       if (state.inventory.includes(id)) return fail('ALREADY_OWNED','Этот предмет уже в твоей коллекции.');
       if (state.balance<item.price) return fail('INSUFFICIENT_FUNDS','Не хватает фишек. Заверши тренировочные матчи.');
@@ -194,7 +204,7 @@
       state=parsed;recovery=false;persistence=true;save();return {ok:true,persistence};
     }
     function exportProgress(){return {kind:'leura-practice',exportedAt:now(),data:clone(state)};}
-    return {getState,purchase,equip,recordMatch,getCatalog:()=>getCatalog().map(offer),importProgress,exportProgress};
+    return {getState,purchase,equip,recordMatch,getCatalog:()=>getCatalog().filter(item=>!item.seasonExclusive).map(offer),importProgress,exportProgress};
   }
   return {VERSION,STORAGE_KEY,DAILY_LIMIT,create,getCatalog};
 });
