@@ -1,0 +1,234 @@
+/* LEURA Cosmetics Studio v0.31
+ * Scoped only to store, collections, case previews and wardrobe. Navigation,
+ * match layout, game physics and player statistics are deliberately untouched.
+ */
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) {
+  --skin-ink:#eaf7ff;
+  --skin-sub:#a8c3d9;
+  --skin-hairline:rgba(116,192,232,.26);
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-grid{
+  align-items:stretch;row-gap:15px;column-gap:11px;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card{
+  --tier:#bfd2e4;--tier-weak:rgba(134,186,218,.19);
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid color-mix(in srgb,var(--tier) 45%,#314359)!important;
+  border-radius:16px!important;
+  background:
+    radial-gradient(ellipse at 52% 1%,color-mix(in srgb,var(--tier) 12%,transparent),transparent 65%),
+    linear-gradient(160deg,#182c43 0%,#11263b 48%,#0b1b2e 100%)!important;
+  box-shadow:inset 0 1px 0 rgba(248,253,255,.12),0 8px 24px #0004!important;
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+  min-height:0;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-rarity="Редкая"]{--tier:#59cffd}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-rarity="Эпическая"]{--tier:#c39bff}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-rarity="Легендарная"]{--tier:#f7c16d}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-rarity="Мифическая"]{--tier:#ff9ed2}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card::before{
+  content:"";position:absolute;z-index:4;top:0;inset-inline:16px;height:3px;
+  background:linear-gradient(90deg,transparent,var(--tier),transparent);
+  opacity:.9;pointer-events:none;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card.is-equipped{
+  border-color:#75eed8!important;
+  box-shadow:inset 0 0 0 1px #91f1db55,0 0 0 1px #38bfab33,0 10px 22px #0006!important;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card.is-equipped::after{
+  content:"✓ НАДЕТО";position:absolute;z-index:5;top:10px;left:8px;
+  padding:5px 7px;border-radius:7px;border:1px solid #8aebd5;
+  color:#d8fff6;background:#12534dce;font-size:9px;font-weight:850;letter-spacing:.035em;
+  pointer-events:none;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .catalog-image{
+  isolation:isolate;position:relative;overflow:hidden;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art{
+  position:relative!important;isolation:isolate;
+  width:100%!important;height:clamp(138px,17vw,188px)!important;
+  margin-bottom:10px!important;
+  border-bottom:1px solid color-mix(in srgb,var(--tier) 30%,#1b3951)!important;
+  background:
+    radial-gradient(circle at 50% 55%,color-mix(in srgb,var(--item-color,#76cbea) 28%,transparent) 0%,transparent 66%),
+    linear-gradient(145deg,#16344d,#0a1b30)!important;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art::before{
+  opacity:.92;filter:drop-shadow(0 2px 6px #0007);
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .puck-preview .puck-face{
+  filter:drop-shadow(1px 9px 4px #020b17) drop-shadow(0 0 13px color-mix(in srgb,var(--item-color,#68daff) 30%,transparent));
+  transition:transform .27s cubic-bezier(.2,.7,.25,1),filter .27s ease;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .studio-art .model-paddle{
+  transform:translateY(-6%) rotate(-12deg) scale(.94);
+  filter:var(--finish) drop-shadow(0 8px 5px #020914) drop-shadow(0 0 8px color-mix(in srgb,var(--item-color) 40%,transparent));
+  transition:transform .24s ease;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .studio-art .model-trail{
+  transform:rotate(-15deg) scale(1);
+  filter:drop-shadow(0 0 10px color-mix(in srgb,var(--item-color) 50%,transparent));
+  transition:transform .24s ease;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art.glass-card{
+  background:#0c1a2b!important;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .glass-card img{
+  width:100%;height:100%;object-fit:contain;
+  filter:contrast(1.08) saturate(1.13) drop-shadow(0 8px 8px #0005);
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-meta{
+  padding:1px 0 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-type{
+  color:#d6efff;font-size:10px;font-weight:800;letter-spacing:.035em;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-type::before{
+  content:"✦";color:var(--tier);margin-right:5px;font-size:10px;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-gear-type="puck"] .item-type::before{content:"●"}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-gear-type="paddle"] .item-type::before{content:"◆"}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-gear-type="trail"] .item-type::before{content:"〰"}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card[data-gear-type="arena"] .item-type::before{content:"▣"}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-rarity,
+.circuit #home #arenaCollection .shop-card .gear-rarity{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--tier);background:color-mix(in srgb,var(--tier) 10%,#122238);
+  border:1px solid color-mix(in srgb,var(--tier) 46%,#233b56);
+  padding:4px 7px;border-radius:99px;font-size:9px;font-weight:850;line-height:1.3;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-rarity::before,
+.circuit #home #arenaCollection .shop-card .gear-rarity::before{
+  content:"";width:5px;height:5px;background:var(--tier);border-radius:50%;
+  box-shadow:0 0 6px var(--tier);flex-shrink:0;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-name{
+  font-size:clamp(14px,1.6vw,19px)!important;color:#f5fbff!important;
+  font-weight:830;line-height:1.22;letter-spacing:-.02em;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-description{
+  font-size:11px;line-height:1.47;color:#bed0df;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-bottom{
+  border-top:1px solid #7aa9ca22;
+  padding-top:10px;gap:9px;flex-wrap:wrap;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-price{
+  font-size:12px;color:#f1f9ff!important;font-weight:800;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card :is(.item-buy,.outline-button){
+  min-height:43px!important;
+  padding:10px 12px!important;
+  border-radius:9px!important;
+  font-weight:850!important;
+  letter-spacing:.012em;
+  background:linear-gradient(180deg,#3bc5ed 0%,#148cb7 47%,#0e5d87 100%)!important;
+  border:1px solid #68d6f1!important;
+  box-shadow:inset 0 1px 0 #f3fdff73,inset 0 -2px 0 #083f60,0 4px 9px #0005!important;
+  color:#f5fdff!important;
+}
+.circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card :is(.item-buy,.outline-button):disabled{
+  background:#24465b!important;border-color:#587f87!important;color:#b8e5dc!important;
+  box-shadow:inset 0 1px 0 #ffffff15!important;
+}
+.circuit #home #arenaCollection .shop-card .cozy-inspect{
+  min-height:37px!important;border-radius:9px!important;margin-top:8px!important;
+  background:#1a3c56!important;border-color:#4c8aab!important;
+  color:#cfefff!important;font-size:11px;
+}
+/* A larger, more tactile item preview in the existing showcase, without relocating buttons. */
+.circuit #home :is(#practiceShowcase,#accountShowcase){
+  border-radius:16px!important;
+  border:1px solid #70b9df66!important;
+  background:
+    radial-gradient(ellipse at 73% 18%,#2a709566,transparent 65%),
+    linear-gradient(145deg,#102d45,#071725 82%)!important;
+  box-shadow:inset 0 1px 0 #e4f6ff17,0 12px 25px #0004!important;
+  overflow:hidden;
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-art{
+  background:radial-gradient(ellipse at 50% 52%,#326b9377,transparent 70%)!important;
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-art .item-art{
+  min-height:190px;filter:drop-shadow(0 9px 8px #0004);
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-info h2{
+  color:#f7fcff!important;font-weight:900;line-height:1.08;
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-info p{
+  color:#c2d7e6;line-height:1.6;
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-rarity-tag{
+  border-radius:99px;padding:6px 12px;font-weight:850;
+  background:color-mix(in srgb,var(--tier) 12%,#0d1f34);
+}
+.circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-action{
+  border-radius:10px;box-shadow:inset 0 1px 0 #ffffff70,0 5px 12px #020e1b66;
+  background:linear-gradient(145deg,#3fccec,#1279a6)!important;
+  min-height:45px;
+}
+/* Wardrobe sample uses the same honest product artwork as the shop. */
+.circuit #home #cozyWardrobe .cozy-preview-art{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(circle at 48% 43%,color-mix(in srgb,var(--cozy-color) 25%,transparent),transparent 65%),linear-gradient(145deg,#173953,#0d1b2f)!important;
+  border-color:#75b2d566;
+}
+.circuit #home #cozyWardrobe .cozy-preview-art .item-art{
+  width:100%;height:190px;margin:0;border:0;background:transparent!important;
+  filter:drop-shadow(0 8px 6px #0008);
+}
+.circuit #home #cozyWardrobe .cozy-preview-copy h3{
+  color:#f9fcff;font-size:clamp(21px,3vw,29px);line-height:1.1;
+}
+@media(hover:hover){
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card:hover{
+    transform:translateY(-3px);
+    border-color:color-mix(in srgb,var(--tier) 78%,#4e8cb8)!important;
+    box-shadow:inset 0 1px 0 #ffffff25,0 14px 24px #0007,0 0 22px color-mix(in srgb,var(--tier) 12%,transparent)!important;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card:hover .puck-preview .puck-face{
+    transform:translateY(-10%) rotate(1deg) scale(1.06);
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card:hover .model-paddle{
+    transform:translateY(-9%) rotate(-7deg) scale(1.01);
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card:hover .model-trail{
+    transform:rotate(-12deg) scale(1.07);
+  }
+}
+@media(max-width:700px){
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card{
+    --card-gutter:9px;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art{
+    height:clamp(119px,36vw,171px)!important;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-meta{
+    gap:5px;align-items:flex-start;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-name{
+    font-size:14px!important;min-height:33px;
+  }
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-price{font-size:11px}
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card :is(.item-buy,.outline-button){
+    width:100%;min-height:43px!important;
+  }
+  .circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-art .item-art{
+    min-height:160px;
+  }
+}
+@media(max-width:360px){
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-grid{gap:7px}
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-meta{margin-inline:7px}
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-rarity{padding:3px 5px;font-size:8px}
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-description{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card,
+ .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) :is(.puck-face,.model-paddle,.model-trail){transition:none!important;animation:none!important}
+}
+html.reduce-motion .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card,
+html.reduce-motion .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) :is(.puck-face,.model-paddle,.model-trail){transition:none!important;animation:none!important}
