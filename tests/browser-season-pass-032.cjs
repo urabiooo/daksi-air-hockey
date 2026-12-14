@@ -44,17 +44,22 @@ const Pass=require('../server/season-pass');
    await page.locator('#leuraPassRewards button[data-pass-claim="1"]').click();
    await page.locator('#leuraPassRewards button[data-pass-claim="1"]').waitFor({state:'visible'});
    assert.match(await page.locator('#leuraPassRewards button[data-pass-claim="1"]').innerText(),/Получено/);
-   await page.locator('[data-pass-filter="legend"]').click();
-   const reduced=await page.locator('#leuraPassRewards .pass-reward').count();
-   assert(reduced>0&&reduced<40);
+   assert.equal(await page.locator('#leuraPassTabs').count(),0);
+   assert.equal(await page.locator('#leuraPassTasks').count(),0);
+   assert.equal(await page.locator('#leuraPassRewards .pass-reward').count(),40);
+   const beforeScroll=await page.locator('#leuraPassRewards').evaluate(e=>e.scrollLeft);
+   await page.locator('[data-pass-step="1"]').click();
+   await page.waitForTimeout(400);
+   const afterScroll=await page.locator('#leuraPassRewards').evaluate(e=>e.scrollLeft);
+   assert(afterScroll>beforeScroll,'Arrow must advance the single reward line');
    const report=await page.evaluate(()=>{
     const overlay=document.querySelector('#leuraPassModal'),windowCard=overlay.querySelector('.pass-window');
     const grid=overlay.querySelector('#leuraPassRewards');
     const card=grid.querySelector('.pass-reward');
     return {overlayWidth:overlay.getBoundingClientRect().width,windowWidth:windowCard.getBoundingClientRect().width,
-      gridOverflow:grid.scrollWidth-grid.clientWidth,cardWidth:card.getBoundingClientRect().width};
+      gridOverflow:Math.max(0,grid.getBoundingClientRect().right-window.innerWidth),cardWidth:card.getBoundingClientRect().width};
    });
-   assert(report.windowWidth<=width+1&&report.gridOverflow<=3&&report.cardWidth>60,JSON.stringify(report));
+   assert(report.windowWidth<=width+1&&report.gridOverflow<=3&&report.cardWidth>=128,JSON.stringify(report));
    await page.screenshot({path:'artifacts/season-pass-'+width+'.png',fullPage:false});
    await page.locator('[data-pass-close]').click();
    assert(await page.locator('#leuraPassModal').isHidden());
@@ -62,6 +67,6 @@ const Pass=require('../server/season-pass');
    assert.deepEqual(errors,[],JSON.stringify(errors));
    await page.close();
   }
-  console.log('Polar Path works with 40 reward cards, claims, filters, mobile layouts and original navigation.');
+  console.log('LEURA PASS works with 40 rewards on one swipeable line, claims, mobile layouts and original navigation.');
  }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});
