@@ -32,3 +32,16 @@ jobs:
       - run: node --check server/index.js
       - run: node --check server/store.js
       - run: node --check server/postgres-store.js
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: python build-standalone.py
+      - run: node tests/browser-cosmetics-029.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: leura-cosmetics-031-mobile-check
+          path: artifacts/cosmetics-*.png
+          if-no-files-found: ignore
