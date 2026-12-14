@@ -61,15 +61,21 @@ function previewArt(r){
 }
 function rewardCard(r){
  const ready=r.unlocked&&!r.claimed&&pass.claimable&&!busy;
+ const current=r.level===Math.min(pass.maxLevel,pass.level+1)&&pass.level<pass.maxLevel;
+ const stage=r.level<=pass.level?'reached':current?'next':'future';
  const art=previewArt(r),htmlArt=art.startsWith('<')?art:'<b>'+esc(art)+'</b>';
  const state=r.claimed?'Получено ✓':ready?'Забрать':r.unlocked?'Доступно':'Закрыто';
- return '<article class="pass-reward '+(r.claimed?'claimed ':'')+(ready?'ready ':'')+
+ return '<div class="pass-stop '+stage+(r.claimed?' redeemed':'')+(ready?' redeemable':'')+'" data-pass-stop="'+r.level+'">'+
+  '<div class="pass-road-node" aria-label="Этап '+r.level+(r.claimed?', награда получена':r.unlocked?', уровень открыт':', уровень закрыт')+'">'+
+  '<span class="pass-road-pin">'+(r.claimed?'✓':r.level)+'</span>'+
+  (current?'<span class="pass-road-you">ТВОЯ ЦЕЛЬ</span>':'')+'</div>'+
+  '<article class="pass-reward '+(r.claimed?'claimed ':'')+(ready?'ready ':'')+
   (r.kind==='item'?'special ':'')+(r.unlocked?'unlocked':'locked')+'" data-pass-level="'+r.level+'">'+
   '<div class="pass-reward-top"><span>УРОВЕНЬ '+r.level+'</span><span>'+(r.claimed?'✓':r.unlocked?'★':'🔒')+'</span></div>'+
   '<div class="pass-reward-art">'+htmlArt+'</div>'+
   '<strong>'+esc(nameOf(r))+'</strong>'+
   '<small>'+(r.kind==='item'?'ЭКСКЛЮЗИВ':r.kind==='case'?'КЕЙС':r.kind==='fragments'?'ФРАГМЕНТЫ':'ЛЭЙРЫ')+'</small>'+
-  '<button type="button" data-pass-claim="'+r.level+'" '+(ready?'':'disabled')+'>'+state+'</button></article>';
+  '<button type="button" data-pass-claim="'+r.level+'" '+(ready?'':'disabled')+'>'+state+'</button></article></div>';
 }
 function render(){
  ensure();
