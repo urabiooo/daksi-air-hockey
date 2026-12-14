@@ -19,7 +19,7 @@ test('every active case keeps only four allowed cosmetic types, with valid odds'
   assert(out.rewards.every(r=>!retired(r.item_id)),'Retired item leaked from '+box.id);
   assert(Math.abs(out.rewards.reduce((n,r)=>n+r.probability,0)-1)<1e-10,'Invalid odds in '+box.id);
  }
- const legacy=fresh();
+ const legacy=Season.fresh();
  legacy.weights={winter:[{item_id:'surround-pines',weight:70},{item_id:'trail-snow',weight:30}]};
  const out=Season.findBox('winter',BOXES,legacy);
  assert.deepEqual(out.rewards,[{item_id:'trail-snow',probability:1}]);
