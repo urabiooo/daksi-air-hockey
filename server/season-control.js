@@ -32,8 +32,20 @@ function clean(d,items,boxes){
  n.buttons=d.buttons.map(b=>{if(!b||!routes.includes(b.route))reject('Выбери действие кнопки.');return {label:text(b.label,26),route:b.route};});
  return n;
 }
-function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:c.shop&&!c.hiddenItems.includes(item.id)};}
-function boxOffer(box,c){if(!c.cases||c.hiddenBoxes.includes(box.id))return null;const weights=c.weights[box.id];if(!weights)return box;const total=weights.reduce((v,r)=>v+r.weight,0);return {...box,rewards:weights.map(r=>({item_id:r.item_id,probability:r.weight/total}))};}
+// Retire environment cosmetics from new offers without deleting historic ownership or receipts.
+const retiredItem = item => item?.type==='surround' || /^surround-/.test(String(item?.id||item||''));
+function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:!retiredItem(item)&&c.shop&&!c.hiddenItems.includes(item.id)};}
+function boxOffer(box,c){
+ if(!c.cases||c.hiddenBoxes.includes(box.id))return null;
+ const weights=c.weights[box.id];
+ const base=weights?{...box,rewards:weights.map(r=>({item_id:r.item_id,probability:r.weight}))}:box;
+ const filtered=base.rewards.filter(r=>!retiredItem(r.item_id));
+ if(!filtered.length)return null;
+ const total=filtered.reduce((sum,r)=>sum+r.probability,0);
+ if(total<=0)return null;
+ if(!weights&&filtered.length===base.rewards.length)return box;
+ return {...base,rewards:filtered.map(r=>({item_id:r.item_id,probability:r.probability/total}))};
+}
 function baseBoxes(boxes,c){return [...boxes,...c.customBoxes.map(b=>({...boxes.find(x=>x.id===b.model),...b,free:true,price:0,stars:0}))];}
 function findBox(id,boxes,c){const b=baseBoxes(boxes,c).find(x=>x.id===id);return b&&boxOffer(b,c);}
 async function save(store,actor,d,items,boxes){
