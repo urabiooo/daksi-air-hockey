@@ -1,0 +1,28 @@
+/* LEURA menu scale adjustment: slightly more breathing room on every device.
+   Scope excludes the game canvas, match controls, fixed mobile navigation,
+   Telegram top bar and all dialogs to preserve touch precision.
+   zoom changes layout dimensions (unlike transform: scale), so no clipped tap areas. */
+@media (max-width:700px){
+  .circuit #home .arena-content > .arena-view{
+    zoom:.93;
+    width:107.5268817%;
+    max-width:none;
+  }
+}
+@media (min-width:701px){
+  .circuit #home .arena-content > .arena-view{
+    zoom:.95;
+    width:105.2631579%;
+    max-width:1526px;
+  }
+}
+/* Reduce the oversized art a little further so the cosmetics look less close-up.
+   Keep the same images and card arrangement. */
+@media (max-width:700px){
+  .circuit #home :is(#arenaShop,#supplyItems,#arenaCollection) .shop-card .item-art{
+    height:clamp(112px,33vw,157px)!important;
+  }
+  .circuit #home :is(#practiceShowcase,#accountShowcase) .cosmetic-hero-art .item-art{
+    min-height:148px;
+  }
+}
