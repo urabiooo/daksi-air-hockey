@@ -1,0 +1,176 @@
+/* LEURA PASS 0.35 — hero collectibles, interactive road map, premium presentation.
+ * Visual and navigation-only enhancement. No match/reward economy changes. */
+#leuraPassModal .pass-featured{
+  isolation:isolate;position:relative;overflow:hidden;flex-shrink:0;
+  display:grid;grid-template-columns:minmax(0,1fr) 168px;align-items:center;
+  gap:13px;min-height:140px;padding:15px 24px;
+  border-bottom:1px solid #e6c77c55;
+  background:linear-gradient(111deg,#273557 0%,#49344d 48%,#153f58 100%);
+}
+#leuraPassModal .pass-featured::before{
+  content:"";position:absolute;inset:-55px -40px;
+  pointer-events:none;z-index:-1;
+  background:radial-gradient(circle at 76% 41%,#e4c1859c,transparent 29%),
+    radial-gradient(circle at 24% 100%,#6790d65b,transparent 37%);
+}
+#leuraPassModal .pass-featured::after{
+  content:"";position:absolute;right:-90px;top:-120px;width:310px;height:310px;
+  border:1px solid #f8d6a74b;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 36px #f6dc9712,0 0 0 75px #d5b78711;
+}
+#leuraPassModal .pass-featured-copy{position:relative;z-index:1;display:grid;gap:6px;align-items:start}
+#leuraPassModal .pass-featured-eyebrow{
+  color:#ffe9a5;font-size:10px;letter-spacing:.12em;font-weight:900;text-shadow:0 0 12px #ffcf7f5c;
+}
+#leuraPassModal .pass-featured-copy h3{
+  font-size:clamp(19px,2.8vw,29px);line-height:1.12;letter-spacing:-.035em;
+  font-weight:950;color:#fff8e8;margin:0!important;overflow-wrap:anywhere;
+}
+#leuraPassModal .pass-featured-copy p{color:#d8dfed;font-size:11px;line-height:1.4;margin:0}
+#leuraPassModal .pass-featured-status{
+  width:max-content;max-width:100%;border-radius:99px;padding:5px 10px;
+  color:#fff0b9;background:#7a604a88;border:1px solid #e2c78a80;
+  font-size:10px;font-weight:900;
+}
+#leuraPassModal .pass-featured-copy button{
+  width:max-content;min-height:36px;padding:8px 13px;
+  color:#173c51;background:linear-gradient(165deg,#fff3d0,#e5b66f);
+  border:1px solid #fff0c6;border-radius:9px;cursor:pointer;
+  font-size:11px;font-weight:900;
+  box-shadow:inset 0 1px 0 #ffffffaa,0 5px 16px #25171e5e;
+}
+#leuraPassModal .pass-featured-art{
+  position:relative;z-index:1;isolation:isolate;height:139px;
+  display:grid;place-items:center;border:1px solid #e8c9899a;border-radius:15px;
+  background:radial-gradient(circle at 50% 49%,#d2b68378,transparent 67%),#152e4d;
+  box-shadow:inset 0 0 0 1px #fff0be2b,0 6px 23px #0005;overflow:hidden;
+}
+#leuraPassModal .pass-featured-art::before{
+  content:"";position:absolute;width:122px;height:122px;z-index:-1;
+  border:1px dashed #eedc9a88;border-radius:50%;
+  box-shadow:0 0 0 15px #d1a55d0c,0 0 26px #edd3a64f;
+  animation:leura-featured-rotate 22s linear infinite;
+}
+#leuraPassModal .pass-featured-art>b{
+  color:#fff0ba;font-size:76px;font-weight:900;text-shadow:0 0 23px #ffe5a9a0;
+}
+#leuraPassModal .pass-featured-art .item-art{
+  width:135px;height:122px!important;margin:0!important;border:0!important;
+  background:transparent!important;filter:drop-shadow(0 10px 10px #020c1ab3);
+}
+#leuraPassModal .pass-featured-level{
+  position:absolute;bottom:7px;right:8px;color:#ffedbb;
+  background:#302f48d9;border:1px solid #e9cb8990;
+  padding:4px 7px;border-radius:7px;font-size:9px;font-weight:950;
+  letter-spacing:.09em;
+}
+#leuraPassModal .pass-reward-preview{
+  box-sizing:border-box;position:relative;width:100%;padding:0;
+  cursor:zoom-in;appearance:none;-webkit-appearance:none;
+  display:grid;place-items:center;overflow:hidden;
+  transition:filter .23s ease,border-color .23s ease;
+}
+#leuraPassModal .pass-reward-preview:focus-visible{
+  outline:2px solid #fff3c9;outline-offset:2px;border-color:#f6cf86;
+}
+#leuraPassModal .pass-preview-glass{
+  display:grid;place-items:center;position:absolute;right:6px;bottom:5px;
+  width:25px;height:25px;border-radius:7px;border:1px solid #a3d3e7c9;
+  background:#09253bdc;color:#efffff;
+  font-size:23px;line-height:1;box-shadow:0 2px 6px #0007;
+  font-weight:800;transition:background .18s ease;
+}
+#leuraPassModal .pass-reward-preview:hover{
+  filter:brightness(1.14);border-color:#bbdff3;
+}
+#leuraPassModal .pass-reward-preview:hover .pass-preview-glass{background:#246689}
+#leuraPassModal .pass-reward-preview .item-art{pointer-events:none}
+#leuraPassModal .pass-stop.tier-legendary .pass-reward-preview::before{
+  content:"";position:absolute;inset:-90px 0;
+  background:linear-gradient(110deg,transparent 35%,#fff0b537 50%,transparent 65%);
+  transform:translateX(-140%);
+  animation:leura-legendary-glint 5.8s ease-in-out infinite;
+  z-index:1;pointer-events:none;
+}
+#leuraPassModal .pass-stop.tier-legendary .pass-reward-preview .pass-preview-glass{
+  border-color:#ffe1a0;color:#ffe5b6;
+}
+#leuraPassModal .pass-track-scrubber{
+  --earned-position:0%;display:flex;align-items:center;gap:12px;
+  padding:4px 3px 5px;color:#bdcfe0;min-width:0;
+  font-size:10px;font-weight:900;letter-spacing:.06em;
+}
+#leuraPassModal .pass-track-scrubber input[type="range"]{
+  --view-position:0%;
+  appearance:none;-webkit-appearance:none;
+  width:100%;height:13px;flex:1 1 auto;min-width:0;
+  margin:0;border-radius:99px;border:1px solid #85a4bba3;
+  background:linear-gradient(90deg,#b6ebcc 0%,#7edab5 var(--earned-position),#263d5b var(--earned-position),#263d5b 100%);
+  cursor:pointer;touch-action:pan-y;
+}
+#leuraPassModal .pass-track-scrubber input::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;
+  width:24px;height:24px;border:3px solid #fce4a1;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#fff8d7,#deb15f 80%);
+  box-shadow:0 2px 8px #000a,0 0 0 4px #d5ad603b;
+}
+#leuraPassModal .pass-track-scrubber input::-moz-range-thumb{
+  width:18px;height:18px;border:3px solid #fce4a1;border-radius:50%;
+  background:radial-gradient(circle at 35% 32%,#fff8d7,#deb15f 80%);
+  box-shadow:0 2px 8px #000a,0 0 0 4px #d5ad603b;
+}
+#leuraPassModal .pass-track-scrubber input:focus-visible{
+  outline:2px solid #d8faff;outline-offset:5px;
+}
+#leuraPassPrize.is-preview .pass-prize-sparks{display:none!important}
+#leuraPassPrize.is-preview .pass-prize-panel{
+  animation:leura-preview-enter .25s ease-out both;
+}
+#leuraPassPrize.is-preview #leuraPassPrizeArt{animation:none!important}
+#leuraPassPrize.is-preview [data-pass-prize-close]{
+  background:linear-gradient(#e2edff,#a9ccec);border-color:#d7efff;color:#15394b;
+}
+#leuraPassModal .pass-stop.next .pass-road-node::after{
+  content:"";position:absolute;top:33px;left:50%;transform:translateX(-50%);
+  width:2px;height:18px;background:linear-gradient(#f4db9c,#e4b96500);pointer-events:none;
+}
+@keyframes leura-featured-rotate{to{transform:rotate(360deg)}}
+@keyframes leura-legendary-glint{
+  0%,42%,100%{transform:translateX(-140%)}
+  58%{transform:translateX(140%)}
+}
+@keyframes leura-preview-enter{
+ from{opacity:.7;transform:translateY(9px) scale(.98)}
+ to{opacity:1;transform:translateY(0) scale(1)}
+}
+@media(max-width:760px){
+ #leuraPassModal .pass-featured{
+   grid-template-columns:minmax(0,1fr) 102px;gap:9px;
+   min-height:114px;padding:10px 13px;
+ }
+ #leuraPassModal .pass-featured-copy{gap:5px}
+ #leuraPassModal .pass-featured-eyebrow{font-size:8px}
+ #leuraPassModal .pass-featured-copy h3{font-size:17px}
+ #leuraPassModal .pass-featured-copy p{font-size:10px}
+ #leuraPassModal .pass-featured-status{font-size:9px;padding:4px 8px}
+ #leuraPassModal .pass-featured-copy button{font-size:10px;min-height:32px;padding:7px 9px}
+ #leuraPassModal .pass-featured-art{height:112px}
+ #leuraPassModal .pass-featured-art::before{width:84px;height:84px}
+ #leuraPassModal .pass-featured-art .item-art{width:94px;height:94px!important}
+ #leuraPassModal .pass-featured-art>b{font-size:55px}
+ #leuraPassModal .pass-track-scrubber{gap:8px}
+ #leuraPassModal .pass-track-scrubber input::-webkit-slider-thumb{width:23px;height:23px}
+}
+@media(max-height:720px){
+ #leuraPassModal .pass-featured{min-height:0!important;padding-block:8px!important}
+ #leuraPassModal .pass-featured-art{height:82px}
+ #leuraPassModal .pass-featured-art .item-art{height:76px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #leuraPassModal .pass-featured-art::before,
+ #leuraPassModal .pass-stop.tier-legendary .pass-reward-preview::before,
+ #leuraPassPrize.is-preview .pass-prize-panel{animation:none!important}
+}
+html.reduce-motion #leuraPassModal .pass-featured-art::before,
+html.reduce-motion #leuraPassModal .pass-stop.tier-legendary .pass-reward-preview::before,
+html.reduce-motion #leuraPassPrize.is-preview .pass-prize-panel{animation:none!important}
