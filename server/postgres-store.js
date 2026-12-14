@@ -2,6 +2,7 @@
 const Cup = require('./cup');
 const Season = require('./season-control');
 const Missions = require('./missions');
+const SeasonPass = require('./season-pass');
 
 // PostgreSQL implementation of the same LEURA economy rules as store.js.
 const {
@@ -369,6 +370,33 @@ async function createPostgresStore(options = {}) {
     return {ok:true,slot,user:await user(id)};
   });}
 
+
+  async function getSeasonPass(id,at=Date.now()){
+    const u=await user(id);if(!u)fail(404,'Игрок не найден.');
+    const records=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=? AND created_at<?')
+      .all(id,SeasonPass.START,SeasonPass.END)).map(r=>JSON.parse(r.data));
+    return SeasonPass.status(u.stats,records,at);
+  }
+  async function claimSeasonLevel(id,level,key){return await idempotent(id,key,{action:'season_level',level},async()=>{
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),view=await getSeasonPass(id);
+    const reward=SeasonPass.claimLevel(u.stats,level,view,u.owned,CATALOG);
+    if(!reward)fail(409,'Уровень ещё закрыт, уже получен или сезон завершён.','season_level_unavailable');
+    const coins=reward.kind==='layrs'?reward.amount:0;
+    await db.prepare('UPDATE users SET balance=balance+?,owned=?,stats=? WHERE id=?')
+      .run(coins,JSON.stringify(u.owned),JSON.stringify(u.stats),id);
+    await audit(id,'season_level',String(level),{season:SeasonPass.ID,reward});
+    return {ok:true,reward,user:await user(id),pass:await getSeasonPass(id)};
+  });}
+  async function claimSeasonTask(id,taskId,key){return await idempotent(id,key,{action:'season_task',taskId},async()=>{
+    await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+    const u=await user(id),view=await getSeasonPass(id),reward=SeasonPass.claimTask(u.stats,taskId,view);
+    if(!reward)fail(409,'Задание ещё не выполнено или награда уже получена.','season_task_unavailable');
+    await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+    await audit(id,'season_task',taskId,{season:SeasonPass.ID,day:new Date(view.serverTime).toISOString().slice(0,10),xp:reward.xp});
+    return {ok:true,reward,user:await user(id),pass:await getSeasonPass(id)};
+  });}
+
   async function getMissions(id,at=Date.now()){
     const u=await user(id);if(!u)fail(404,'Игрок не найден.');
     const lower=Date.parse(new Date(at).toISOString().slice(0,10)+'T00:00:00.000Z');
@@ -519,6 +547,9 @@ async function createPostgresStore(options = {}) {
     finishMatch,
     history,
     boxHistory,
+    getSeasonPass,
+    claimSeasonLevel,
+    claimSeasonTask,
     getMissions,
     claimMission,
     craftItem,
