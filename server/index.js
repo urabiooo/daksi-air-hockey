@@ -316,7 +316,7 @@ function createApp(options = {}) {
         modes:Modes.publicModes,maps:Modes.publicMaps,
         matchmaking:{bot_after_seconds:botWaitMs/1000,bot_rating:true,afk_seconds:Activity.LIMIT_MS/1000},
         drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
-        items: CATALOG.map(i=>Season.itemOffer(i,live)),
+        items: CATALOG.filter(i=>i.type!=='surround').map(i=>Season.itemOffer(i,live)),
         crafting:{enabled:true,costs:Missions.craftingCosts,fragments_from_earned_duplicates:true},
         boxes: Season.baseBoxes(BOXES,live).map(b=>Season.boxOffer(b,live)).filter(Boolean).sort((a,b)=>Number(b.id==='winter')-Number(a.id==='winter')),
         packs,
