@@ -40,12 +40,12 @@
   const area=$('seasonFields');area.replaceChildren();shown(area,true);const top=mk('div',undefined,'editor-main');
   top.append(field('Название сезона',input(draft.title,v=>draft.title=v,'text',36)),field('Фон лобби',select(Object.entries(backgrounds),draft.background,v=>draft.background=v)));
   const gates=group('Доступ к разделам');for(const [k,l] of [['freeCosmetics','Бесплатная косметика для теста'],['shop','Покупки за лэйры'],['cases','Открытие кейсов'],['friends','Создание комнат']])gates.append(toggle(l,draft[k],v=>draft[k]=v));
-  const shop=group('Витрина и цены'),items=catalogue.items.map(i=>[i.id,i.name]);const search=input('',v=>{for(const row of shop.querySelectorAll('[data-search]'))row.hidden=!row.dataset.search.includes(v.toLocaleLowerCase('ru'));},'search');shop.append(field('Найти косметику',search));
-  for(const i of catalogue.items){const row=mk('div',undefined,'editor-item');row.dataset.search=i.name.toLocaleLowerCase('ru');row.append(toggle(i.name,!draft.hiddenItems.includes(i.id),v=>draft.hiddenItems=mark(draft.hiddenItems,i.id,v)),field('Лэйры',input(draft.prices[i.id]??i.regular_price??i.price,v=>draft.prices[i.id]=v,'number',100000)));shop.append(row);}
+  const shop=group('Витрина и цены'),activeCosmetics=catalogue.items.filter(i=>i.type!=='surround'),items=activeCosmetics.map(i=>[i.id,i.name]);const search=input('',v=>{for(const row of shop.querySelectorAll('[data-search]'))row.hidden=!row.dataset.search.includes(v.toLocaleLowerCase('ru'));},'search');shop.append(field('Найти косметику',search));
+  for(const i of activeCosmetics){const row=mk('div',undefined,'editor-item');row.dataset.search=i.name.toLocaleLowerCase('ru');row.append(toggle(i.name,!draft.hiddenItems.includes(i.id),v=>draft.hiddenItems=mark(draft.hiddenItems,i.id,v)),field('Лэйры',input(draft.prices[i.id]??i.regular_price??i.price,v=>draft.prices[i.id]=v,'number',100000)));shop.append(row);}
   const cases=group('Кейсы, состав и шансы'),section=mk('div');let bid=catalogue.boxes.find(b=>b.id==='winter')?.id||catalogue.boxes[0].id;
   const allBoxes=()=>[...catalogue.boxes,...draft.customBoxes.map(b=>({...catalogue.boxes.find(x=>x.id===b.model),...b}))];
   const picker=select(allBoxes().map(b=>[b.id,b.name]),bid,v=>{bid=v;choices();});
-  function choices(){section.replaceChildren();const box=allBoxes().find(b=>b.id===bid);const arr=draft.weights[bid]||box.rewards.map(r=>({item_id:r.item_id,weight:Math.round(r.probability*10000)}));
+  function choices(){section.replaceChildren();const box=allBoxes().find(b=>b.id===bid);const arr=(draft.weights[bid]||box.rewards.map(r=>({item_id:r.item_id,weight:Math.round(r.probability*10000)}))).filter(r=>activeCosmetics.some(i=>i.id===r.item_id));
    const total=()=>arr.reduce((s,x)=>s+(Number.isFinite(x.weight)?x.weight:0),0),labels=[];
    const commit=()=>{draft.weights[bid]=arr;labels.forEach((el,j)=>el.textContent=new Intl.NumberFormat('ru',{maximumFractionDigits:2}).format(arr[j].weight*100/(total()||1))+'%');};
    const custom=draft.customBoxes.find(b=>b.id===bid);
@@ -54,7 +54,7 @@
    arr.forEach((r,j)=>{const row=mk('div',undefined,'weight-row'),label=mk('output',new Intl.NumberFormat('ru',{maximumFractionDigits:2}).format(r.weight*100/total())+'%');labels.push(label);
     const weight=input(r.weight,v=>{r.weight=v;commit();},'number',10000);weight.min=1;
     row.append(field('Предмет',select(items,r.item_id,v=>{r.item_id=v;commit();})),field('Вес',weight),label,button('Убрать',()=>{arr.splice(j,1);draft.weights[bid]=arr;choices();}));section.append(row);});
-   section.append(button('Добавить предмет',()=>{const next=catalogue.items.find(i=>!arr.some(r=>r.item_id===i.id));if(next){arr.push({item_id:next.id,weight:100});draft.weights[bid]=arr;choices();}}));
+   section.append(button('Добавить предмет',()=>{const next=activeCosmetics.find(i=>!arr.some(r=>r.item_id===i.id));if(next){arr.push({item_id:next.id,weight:100});draft.weights[bid]=arr;choices();}}));
   }
   const addCase=button('Создать авторский кейс',()=>{if(draft.customBoxes.length>=8)return;const id='custom-'+crypto.randomUUID().replaceAll('-','').slice(0,12);const item={id,name:'Новый кейс',model:'winter'};draft.customBoxes.push(item);const opt=mk('option',item.name);opt.value=id;picker.append(opt);bid=id;picker.value=id;choices();addCase.disabled=draft.customBoxes.length>=8;});addCase.disabled=draft.customBoxes.length>=8;
   cases.append(field('Выбери кейс',picker),addCase,section);choices();
