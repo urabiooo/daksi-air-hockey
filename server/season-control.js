@@ -34,7 +34,7 @@ function clean(d,items,boxes){
 }
 // Retire environment cosmetics from new offers without deleting historic ownership or receipts.
 const retiredItem = item => item?.type==='surround' || /^surround-/.test(String(item?.id||item||''));
-function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:!retiredItem(item)&&c.shop&&!c.hiddenItems.includes(item.id)};}
+function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:!retiredItem(item)&&!item.seasonExclusive&&c.shop&&!c.hiddenItems.includes(item.id)};}
 function boxOffer(box,c){
  if(!c.cases||c.hiddenBoxes.includes(box.id))return null;
  const weights=c.weights[box.id];
