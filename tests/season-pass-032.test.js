@@ -74,7 +74,7 @@ test('SQLite claims pass XP, money, cases and exclusive cosmetics atomically',()
   const exclusive=store.claimSeasonLevel(id,10,'polar-sql-level-10',t+4000);
   assert.equal(exclusive.reward.item_id,'paddle-season-glacier');
   assert(store.user(id).owned.includes('paddle-season-glacier'));
-  assert.throws(()=>store.purchase(id,'paddle-season-glacier','polar-sql-shop-01'),/закрыта/);
+  assert.throws(()=>store.purchase(id,'trail-season-comet','polar-sql-shop-01'),/закрыта/);
   assert.equal(store.user(id).rating,0);
  }finally{store.close();}
 });
