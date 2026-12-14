@@ -5,14 +5,14 @@
 @media (max-width:700px){
   .circuit #home .arena-content > .arena-view{
     zoom:.93;
-    width:107.5268817%;
+    width:100%;
     max-width:none;
   }
 }
 @media (min-width:701px){
   .circuit #home .arena-content > .arena-view{
     zoom:.95;
-    width:105.2631579%;
+    width:100%;
     max-width:1526px;
   }
 }
