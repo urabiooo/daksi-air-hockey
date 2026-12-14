@@ -39,9 +39,12 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: python build-standalone.py
       - run: node tests/browser-cosmetics-029.cjs
+      - run: node tests/browser-season-pass-032.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: leura-cosmetics-031-mobile-check
-          path: artifacts/cosmetics-*.png
+          path: |
+            artifacts/cosmetics-*.png
+            artifacts/season-pass-*.png
           if-no-files-found: ignore
