@@ -1,4 +1,4 @@
-name: LEURA verified rewards, missions and outfits
+name: LEURA cosmetics and verified game economy
 on:
   push:
     branches: [main]
@@ -7,6 +7,8 @@ on:
       - 'public/js/**'
       - 'public/index.html'
       - 'tests/missions-030.test.js'
+      - 'tests/cosmetics-031.test.js'
+      - 'public/style-cosmetics-031.css'
       - '.github/workflows/rewards-030.yml'
   workflow_dispatch:
 permissions:
