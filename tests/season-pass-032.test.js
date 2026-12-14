@@ -7,11 +7,13 @@ const {poolFor}=require('./helpers/pglite');
 const {createPostgresStore}=require('../server/postgres-store');
 const t=Pass.START+12*3600000;
 const match=(id,override={})=>({id,at:t,mode:'ranked',reward:80,ratingRule:'normal',reason:'goals',elapsed:140,won:true,scoreFor:5,void:false,...override});
-test('free Polar Path has 40 earnable levels, three paths and exactly four original cosmetic prizes',()=>{
+test('LEURA PASS preserves 40 earned levels, one path and four collectible cosmetics',()=>{
  const view=Pass.status({},[],t);
  assert.equal(view.active,true);assert.equal(view.xp,0);assert.equal(view.level,0);
  assert.equal(view.maxLevel,40);assert.equal(view.xpPerLevel,100);assert.equal(view.rewards.length,40);
- assert.equal(view.tracks.length,3);
+ assert.equal(view.tracks.length,1);
+ assert.equal(view.title,'LEURA PASS');
+ assert(view.rewards.every(r=>r.track==='main'));
  assert.equal(Pass.END-Pass.START,28*86400000);
  assert.deepEqual(view.rewards.filter(r=>r.kind==='item').map(r=>r.level),[10,20,30,40]);
  for(const prize of view.rewards.filter(r=>r.kind==='item')){
