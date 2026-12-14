@@ -2,16 +2,16 @@
 // LEURA seasonal journey. This module is pure: only verified match receipts
 // can generate XP, and only the account store can grant prizes.
 const ID='polar-path-2026-01';
-const TITLE='Ледовый путь';
+const TITLE='LEURA PASS';
 const START=Date.parse('2026-12-14T00:00:00.000Z');
 const END=Date.parse('2027-01-11T00:00:00.000Z');
 const CLAIM_END=END+7*86400000;
 const XP_PER_LEVEL=100;
 const MAX_LEVEL=40;
+// One straight progression line. Keep the same season ID, levels and rewards,
+ // so all existing claims and earned progress survive this UI simplification.
 const TRACKS=Object.freeze([
- Object.freeze({id:'champion',title:'Путь чемпиона',description:'Борись, побеждай и получай лэйры',icon:'🏆'}),
- Object.freeze({id:'collector',title:'Путь коллекционера',description:'Фрагменты и заработанные кейсы',icon:'💎'}),
- Object.freeze({id:'legend',title:'Путь легенды',description:'Особые оформления сезона',icon:'✨'})
+ Object.freeze({id:'main',title:'LEURA PASS',description:'Все награды в одной дорожке',icon:'⭐'})
 ]);
 const EXCLUSIVES=Object.freeze({
  10:'paddle-season-glacier',
@@ -29,12 +29,11 @@ const dayOf=at=>new Date(at).toISOString().slice(0,10);
 function rewards(){
  return Array.from({length:MAX_LEVEL},(_,index)=>{
   const level=index+1;
-  if(EXCLUSIVES[level])return {level,track:'legend',kind:'item',item_id:EXCLUSIVES[level],label:'Эксклюзив сезона'};
-  if(level%5===0)return {level,track:'collector',kind:'case',box_id:level>=35?'elite':level>=20?'neon':'club',amount:1};
-  const track=level%3===0?'collector':'champion';
-  return track==='collector'
-   ?{level,track,kind:'fragments',amount:10+Math.floor(level/5)*5}
-   :{level,track,kind:'layrs',amount:35+Math.floor(level/5)*10};
+  if(EXCLUSIVES[level])return {level,track:'main',kind:'item',item_id:EXCLUSIVES[level],label:'Эксклюзив сезона'};
+  if(level%5===0)return {level,track:'main',kind:'case',box_id:level>=35?'elite':level>=20?'neon':'club',amount:1};
+  return level%3===0
+   ?{level,track:'main',kind:'fragments',amount:10+Math.floor(level/5)*5}
+   :{level,track:'main',kind:'layrs',amount:35+Math.floor(level/5)*10};
  });
 }
 const REWARDS=Object.freeze(rewards().map(x=>Object.freeze(x)));
