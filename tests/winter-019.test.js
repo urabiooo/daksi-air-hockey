@@ -16,7 +16,7 @@ for(const engine of ['sqlite','postgres'])test(engine+' season changes affect of
   const saves=await Promise.allSettled([Season.save(store,'owner',updated,CATALOG,BOXES),Season.save(store,'owner',updated,CATALOG,BOXES)]);assert.equal(saves.filter(r=>r.status==='fulfilled').length,1);
   assert.equal((await store.openBox('owner','winter','open-0019')).id,receipt.id);
   await assert.rejects(async()=>store.openBox('owner','winter','open-0021'),/не найден/);
-  await assert.rejects(async()=>store.purchase('owner','trail-snow','buy-019b'),/закрыта/);
+  await assert.rejects(async()=>store.purchase('owner','paddle-cobalt','buy-019b'),/закрыта/);
   assert.equal((await store.user('owner')).equipped.arena,'arena-solstice');assert.equal(Season.parse(await Season.read(store.db)).revision,2);
   assert.throws(()=>Season.clean({...first,buttons:[{label:'Нет',route:'javascript:'}]},CATALOG,BOXES));
   assert.throws(()=>Season.clean({...first,weights:{winter:[{item_id:'trail-snow',weight:0}]}},CATALOG,BOXES));
