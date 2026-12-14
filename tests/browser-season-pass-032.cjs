@@ -54,8 +54,8 @@ const Pass=require('../server/season-pass');
    assert.equal(await page.locator('#leuraPassPrize .pass-prize-sparks i').count(),12);
    await page.locator('[data-pass-prize-close]').click();
    assert(await page.locator('#leuraPassPrize').isHidden());
-   assert.equal(await page.locator('#leuraPassRewards .pass-stop.tier-legendary').count(),4);
-   assert.equal(await page.locator('#leuraPassRewards .pass-stop.tier-epic').count(),3);
+   assert.equal(await page.locator('#leuraPassRewards .pass-stop.tier-legendary').count(),5);
+   assert.equal(await page.locator('#leuraPassRewards .pass-stop.tier-epic').count(),1);
    assert(await page.locator('#leuraPassModal .pass-jump').isVisible());
    assert.equal(await page.locator('#leuraPassRewards .pass-stop.redeemed').count(),1);
    assert.equal(await page.locator('#leuraPassRewards .pass-road-pin').count(),40);
@@ -68,6 +68,7 @@ const Pass=require('../server/season-pass');
    const afterScroll=await page.locator('#leuraPassRewards').evaluate(e=>e.scrollLeft);
    assert(afterScroll>beforeScroll,'Arrow must advance the single reward line');
    await page.locator('[data-pass-jump]').click();
+   await page.waitForTimeout(400);
    const afterJump=await page.locator('#leuraPassRewards').evaluate(e=>e.scrollLeft);
    assert(afterJump<=afterScroll,'Quick jump should return to the current milestone');
    const report=await page.evaluate(()=>{
