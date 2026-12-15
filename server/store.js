@@ -165,7 +165,18 @@ function createStore(filename='data/leura.sqlite'){
  function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
 
 
- function saveOutfit(id,slot,key){return idempotent(id,key,{action:'save_outfit',slot},()=>{
+ function savePuckArt(id,puck,entries,key) {
+    const art = require('./puck-art');
+    const stickers = art.validate(puck,entries);
+    return idempotent(id,key,{action:'puck_art',puck,stickers},()=>{
+      
+      const stats = art.update(user(id),puck,stickers);
+      db.prepare('UPDATE users SET stats=? WHERE id=?').run(stats,id);
+      return {ok:true,puck,stickers};
+    });
+  }
+
+  function saveOutfit(id,slot,key){return idempotent(id,key,{action:'save_outfit',slot},()=>{
   if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
   const u=user(id),types=['puck','paddle','trail','arena'],gear={};
   for(const type of types){
@@ -277,6 +288,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};

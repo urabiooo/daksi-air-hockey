@@ -339,6 +339,17 @@ async function createPostgresStore(options = {}) {
   }
 
 
+  async function savePuckArt(id,puck,entries,key) {
+    const art = require('./puck-art');
+    const stickers = art.validate(puck,entries);
+    return idempotent(id,key,{action:'puck_art',puck,stickers},async ()=>{
+      await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+      const stats = art.update(await user(id),puck,stickers);
+      await db.prepare('UPDATE users SET stats=? WHERE id=?').run(stats,id);
+      return {ok:true,puck,stickers};
+    });
+  }
+
   async function saveOutfit(id,slot,key){return await idempotent(id,key,{action:'save_outfit',slot},async()=>{
     if(!Number.isInteger(slot)||slot<0||slot>2)fail(400,'Выбери один из трёх слотов.');
     await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
@@ -553,7 +564,7 @@ async function createPostgresStore(options = {}) {
     getMissions,
     claimMission,
     craftItem,
-    saveOutfit,
+    savePuckArt,saveOutfit,
     applyOutfit,
     leaderboard,
     users,

@@ -1,0 +1,105 @@
+@media(min-width:761px){
+.circuit #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"hero" "extras" "custom" "today" "drills" "footer"}
+.circuit #arenaLobby .club-feature{display:grid;grid-area:hero;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.circuit #arenaLobby .festival-match{order:-2}
+.circuit #arenaLobby #leuraToday{grid-area:today}
+}
+#leuraPassShortcut{display:none!important}
+.circuit #arenaLobby .club-feature.in-party .festival-match{display:none!important}
+.circuit #arenaLobby #friendRoom{order:-2;min-width:0;align-self:start}
+@media(max-width:760px){.circuit #arenaLobby #friendRoom{grid-area:play}}
+#friendRoom,#puckEditor,#friendDialog .room-card{
+ color-scheme:dark;color:#f5fbff;
+ background:radial-gradient(ellipse at 30% 0%,#173b58,transparent 58%),linear-gradient(145deg,#0c233c,#060e20 88%);
+ border:1px solid #477699;box-shadow:inset 0 1px #acd9ff38,0 12px 30px #0004;
+ border-radius:20px;padding:clamp(12px,3vw,20px);font:600 14px/1.3 inherit;
+}
+.ice-head,.party-tools,.art-tools,#artLayers{display:flex;align-items:center;gap:8px}
+.ice-head>div{margin-right:auto;min-width:0}
+.ice-head small{color:#86e7ff;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.ice-head h2{color:white;font-size:clamp(21px,5.7vw,29px);line-height:1.16;margin:4px 0 0;font-weight:900}
+#friendCount{font-size:15px;color:#95acca}
+.ice-panel button,#partyForm select,#friendDialog :is(button,input,select){
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;
+ font:inherit;font-weight:700;font-size:14px;cursor:pointer;background:linear-gradient(#1b3c58,#0a233c);
+ border:1px solid #476789;box-shadow:inset 0 1px #d1f6ff21;border-radius:12px;
+ color:#f1fbff;padding:7px 10px;transition:filter .15s,background .15s}
+.ice-panel button:enabled:hover,.ice-main:hover{filter:brightness(1.22)}
+.ice-panel button:active{filter:brightness(.91)}
+.ice-panel button:focus-visible,.ice-panel canvas:focus-visible{outline:2px solid #7eedff;outline-offset:1px}
+.ice-panel button:disabled{opacity:.55;cursor:default}
+.ice-panel button[aria-pressed=true],.ice-panel button[aria-expanded=true]{background:#124a68;border-color:#42d7ff;color:white}
+#copyFriend{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#acffff;background:#071426}
+#copyFriend svg{width:17px}
+#minParty,#closeEditor{width:48px;font-size:25px;line-height:1}
+#friendRoom #friendRoster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#friendRoom #friendRoster li{
+ --beam:29,193,255;position:relative;display:flex;flex-direction:column;justify-content:start;gap:4px;
+ color:#f9fbff;background:radial-gradient(ellipse at 50% 34%,rgba(var(--beam),.29),transparent 64%),linear-gradient(#0a152c,#060e1e);
+ box-shadow:inset 0 1px rgba(var(--beam),.25);border:1px solid rgba(var(--beam),.53);border-radius:16px;padding:7px 4px 12px;min-width:0;overflow:hidden}
+#friendRoom #friendRoster li:nth-child(even){--beam:179,112,255}
+.podium{width:100%;height:clamp(130px,37vw,190px);position:relative;display:grid;place-items:center;isolation:isolate}
+.podium:before,.podium:after{content:"";position:absolute;z-index:-1}
+.podium:before{inset:30% -50% -14%;background:linear-gradient(0deg,rgba(var(--beam),.25) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--beam),.2) 1px,transparent 1px);background-size:27px 24px;transform:perspective(90px) rotateX(47deg);mask-image:radial-gradient(ellipse,#000 20%,transparent 65%)}
+.podium:after{bottom:8%;width:84%;max-width:210px;height:29%;border-radius:100%;border:2px solid rgb(var(--beam));background:radial-gradient(ellipse,#030918 34%,rgba(var(--beam),.36) 62%,#deffff 66%,rgba(var(--beam),.3) 68%);box-shadow:0 3px 0 #152444,0 5px 0 rgba(var(--beam),.65),0 0 25px rgba(var(--beam),.45)}
+.show-puck{display:block;width:auto;height:85%;max-width:84%;aspect-ratio:1;object-fit:contain;position:absolute;top:3%;left:50%;border-radius:50%;transform:translateX(-50%) rotateX(25deg);border:2px solid #92d3ff;box-shadow:0 4px #243a5a,0 7px #040b15,0 8px #c8efff,0 11px #101c31,0 13px #020711,0 15px 18px #000a,0 0 25px rgba(var(--beam),.62)}
+#friendRoster .vacant{width:62px;height:62px;margin-bottom:14%;font-size:36px;font-weight:400;border-radius:50%;color:#fff;background:rgba(var(--beam),.16);border:1px dashed rgb(var(--beam))}
+#friendRoster .waiting{color:#acbbd3;margin:10px 0}
+.party-pop{position:absolute;right:4%;top:3%;font-size:23px;background:#18253d;padding:5px;border:1px solid #cbf8ff;border-radius:14px;box-shadow:0 3px 9px #0006}
+@media(prefers-reduced-motion:no-preference){.party-pop{animation:react-in .24s ease-out}@keyframes react-in{from{transform:translateY(12px) scale(.7)}to{transform:none}}}
+.party-name{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:0 5px}
+.party-name b,.party-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.party-name b{font-size:17px;font-weight:850}
+.party-photo{position:relative;flex:none;width:26px;height:26px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(var(--beam),.36);font-size:13px}
+.party-photo img{width:100%;height:100%;object-fit:cover}
+.party-title{color:#acbbd3;font-size:12px}
+.party-rp{font-size:13px;color:#ffe0a2;font-weight:800}
+#friendRoom #friendRoster .party-state{color:#b4cadf;background:#22324c;border-radius:16px;padding:4px 9px;margin:3px 0 0;font-weight:800;font-size:12px}
+#friendRoom #friendRoster .ready .party-state{color:#68f2c0;background:#103734}
+#friendRoster.duo .podium{height:clamp(89px,23vw,120px)}
+#friendRoster.duo .party-title{display:none}
+#friendRoom #friendRoster.duo li{gap:1px;padding:3px 4px 6px}
+.party-tools button,#artLayers button{flex:1}
+.party-tools.reactions{margin-top:8px}
+.party-tools.reactions button{font-size:19px;background:#101f36}
+#friendRoom #friendStatus,#entryStatus,#editorStatus,#partyRules p{font-size:13px;font-weight:550;line-height:1.35;color:#bfd6eb;text-align:center;margin:10px 0;min-height:18px}
+#entryStatus:empty{display:none}
+#friendRoom #roomAction{margin:0 0 9px}
+#partyForm:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+#partyForm label{flex:1;min-width:119px;color:#b9daef;font-size:12px}
+#partyForm select{display:block;width:100%;margin:4px 0 0;background:#112c47}
+.circuit .ice-main,#friendDialog #createFriend{display:flex;align-items:center;justify-content:center;min-height:53px;width:100%;border-radius:13px;border:1px solid #7efaff;background:linear-gradient(178deg,#85faff,#1dc9f7 65%,#06abed);color:#001d34;font-size:17px;font-weight:900;box-shadow:inset 0 1px 3px #fff9,0 4px 16px #00bbff27;text-shadow:none}
+.circuit .ice-main:disabled{background:#283e56;color:#adc3de;border-color:#405973;box-shadow:none;opacity:1}
+.circuit .edit-kit{margin-bottom:14px}
+#puckEditor{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(420px,96vw);max-width:96vw;max-height:min(94dvh,calc(var(--tg-viewport-stable-height,100dvh) - 48px));overscroll-behavior:contain;overflow:auto}
+#puckEditor::backdrop{background:#020813d9}
+.art-stage{display:grid;place-items:center;padding:13px 0;background:radial-gradient(ellipse,#14699c66,transparent 70%)}
+#puckDesign{width:clamp(146px,26dvh,255px);height:auto;max-width:81%;border-radius:50%;box-shadow:0 0 0 2px #d7efff,0 0 0 5px #13263c,0 0 0 6px #609bbb,0 7px 18px #0009;touch-action:none;cursor:grab}
+#puckDesign:active{cursor:grabbing}
+.art-tools b{margin-right:auto;font-size:14px}
+#stickerTray{margin:8px 0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+#stickerTray button{padding:3px}
+#stickerTray canvas{width:38px;max-width:100%;height:auto}
+#artLayers button{font-size:12px;padding:4px}
+#puckEditor label{display:flex;gap:8px;align-items:center;font-size:14px;color:#d7eaff}
+#puckEditor input{flex:1;min-width:0;min-height:40px;accent-color:#32d4fa}
+#leuraToday summary{cursor:pointer;min-height:44px;padding:12px;color:#c3edff;font-weight:800}
+.circuit #home #arenaShop [data-shop-filter]{min-height:48px!important}
+@media(max-width:355px){.art-tools button,.party-tools button{font-size:12px;padding:5px}.art-tools b{font-size:12px}#stickerTray{grid-template-columns:repeat(5,1fr)}#copyFriend{font-size:16px}.ice-head small{letter-spacing:0;font-size:10px}}
+#copyFriend #friendShortCode{font-size:inherit;letter-spacing:inherit}
+#friendRoom .ice-head small{letter-spacing:.025em;font-size:10px}
+#friendCount{white-space:nowrap}
+#friendRoom .ice-head{gap:6px}
+#friendRoom .ice-head>div{line-height:1.04}
+#friendRoom .ice-head h2{white-space:nowrap}
+#friendRoom .party-name b{font-size:16px}
+@media(max-height:700px) and (max-width:760px){
+ #friendRoom #friendRoster{margin:8px 0}
+ #friendRoom .podium{height:100px}
+ #friendRoom #friendRoster li{gap:1px;padding:2px 3px 6px}
+ #friendRoom #friendStatus{margin:6px 0;font-size:12px}
+ #friendRoom .party-rp{font-size:12px}
+ #friendRoom .party-tools{gap:5px}
+ #friendRoom .party-title{display:none}
+}
+.party-rp{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}

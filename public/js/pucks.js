@@ -29,8 +29,9 @@
   const starter = 'puck-apex';
   const find = id => byId.get(id);
   function matchFaces(cards) {
-    const faces = Object.values(cards).filter(p=>!p.is_bot && find(p.puck) && p.puck!==starter).map(p=>p.puck);
+    const faces = Object.values(cards).filter(p=>!p.is_bot && find(p.puck) && (p.puck!==starter||p.stickers?.length)).map(p=>p.puck);
     return faces.length ? [...new Set(faces)] : [starter];
   }
-  return {items,starter,find,matchFaces};
+  const stickers = Object.freeze(['bolt','star','crown','cat','flame','heart','ice','ghost','planet','cherry','diamond','claw']);
+  return {items,starter,find,matchFaces,stickers};
 });

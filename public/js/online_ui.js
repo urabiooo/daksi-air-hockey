@@ -155,6 +155,7 @@
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
     cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
+    cachedStyle.stickers=me?.stats?.puckArt?.[cachedStyle.puckId];
     return cachedStyle;
   }
   function renderCup(cup) {

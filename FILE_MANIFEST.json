@@ -1,5 +1,5 @@
 {
-  "version": "0.29.0",
+  "version": "0.36.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -14,6 +14,21 @@
       "path": ".github/workflows/arena-rebuild.yml",
       "bytes": 1363,
       "sha256": "e97a5b9780c761d95609caedab98c8e4aeb079fd4c636ee58698091f4305cf11"
+    },
+    {
+      "path": ".github/workflows/case-reel.yml",
+      "bytes": 889,
+      "sha256": "d23ebd9a39032e3b402d885c15c3ed88e2c5cd5125e521b5f4373c43c8bd2476"
+    },
+    {
+      "path": ".github/workflows/cosmetics-029.yml",
+      "bytes": 1792,
+      "sha256": "0f9c0f30fa0f94e75b707949222228df0d8ec598f0d53660d4417e1a9ef91d4e"
+    },
+    {
+      "path": ".github/workflows/rewards-030.yml",
+      "bytes": 1717,
+      "sha256": "4791eb2fce5153a230318bf3d3d412182ad67773c8e221c79fc1bc21f2e37403"
     },
     {
       "path": ".gitignore",
@@ -156,14 +171,24 @@
       "sha256": "3caa09a1c637e3ca58698731f3cd8277f199b4b5d35db91ece9cfc92f6d71ab1"
     },
     {
+      "path": "CHECK_029_RU.md",
+      "bytes": 1100,
+      "sha256": "dd20550f0dab45cc6215f83b7cc89223fe6e8a26ae28ae0926a02163772ddfe4"
+    },
+    {
+      "path": "CHECK_036_RU.md",
+      "bytes": 6085,
+      "sha256": "0bc5b01ef470a6c17cd9e52ff012f68eecbbb74fc9e8b16ee9b7e598ed32313d"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5040851,
-      "sha256": "97dcb73c5e8fa496f9b76dd668159711eaa61dbdb697f2eb273e45d8a72ead6f"
+      "bytes": 5233529,
+      "sha256": "42c60ff71416db2129d9b6f50d339caadc4f5d3940462c936333a3201ab8c90e"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -177,13 +202,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 4645,
-      "sha256": "99407f8fd6ebdb11a32c4f49fd09adc64d2ae715f20a969de0fea5529efc5c74"
+      "bytes": 4667,
+      "sha256": "b9dd16f29c015488583ee108fa07ad091a78095186d2a84230921ef13686c2f0"
     },
     {
       "path": "README_RU.md",
-      "bytes": 1582,
-      "sha256": "9dede550515fce5c5d511a502376049214abb4de39f80196e7d5496635520345"
+      "bytes": 1581,
+      "sha256": "50d419a29f2226daf8be952b98a12f18a557ea0fd861eb3a5388c364981b8dad"
     },
     {
       "path": "SETUP_TELEGRAM.bat",
@@ -776,26 +801,6 @@
       "sha256": "0acbe58173df3ddfd19fa819a4c8bf21961d6a2bd37ade0979aff812c7411495"
     },
     {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
-      "bytes": 42952,
-      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
-      "bytes": 97036,
-      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
-      "bytes": 44416,
-      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
-      "bytes": 52686,
-      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
-    },
-    {
       "path": "docs/screenshots/015/LEURA_0_15_arena.jpg",
       "bytes": 43047,
       "sha256": "656011e3005cf85648af8ef3e72018819f19c7afac2c96a61b90869af22a459a"
@@ -1281,6 +1286,61 @@
       "sha256": "3a6edd3f61ef5b2e2c7c23ad2cdd9d67d3e326edbec1adbe9ae2e0e61f523ab2"
     },
     {
+      "path": "docs/screenshots/036/LEURA-desktop.jpg",
+      "bytes": 291009,
+      "sha256": "3b5715d409935315657c395a6589ef40db3824e3f3e7722b27f5cfd45092da7d"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-editor.jpg",
+      "bytes": 95607,
+      "sha256": "35fb3f5129f816e30ebbace9751cb19af74c44bab473f7184c7dca01c2931a5f"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-home.jpg",
+      "bytes": 113176,
+      "sha256": "e975cc8da30d0438cb7b658466cb3446b9159fe8a7a2a76997aaae812b911173"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-match.jpg",
+      "bytes": 41515,
+      "sha256": "619cea1632d3b2a9c47905fb6a740bc187fba7787d90828f601f1e0d5566b836"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-party.jpg",
+      "bytes": 104178,
+      "sha256": "93971af126ec3851fcbc2fdb910d6cdf124be68bf0c35afaf13420c351111cae"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-small.jpg",
+      "bytes": 73049,
+      "sha256": "212906997a0d48f4f2956e25b42e87b0452009411367e579015753555a66977e"
+    },
+    {
+      "path": "docs/screenshots/036/LEURA-squads.jpg",
+      "bytes": 102589,
+      "sha256": "7df179e1ccd93aa53e039835a077fe127b908138e03b83abfeba04daba112742"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
+      "bytes": 42952,
+      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
+      "bytes": 97036,
+      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
+      "bytes": 44416,
+      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
+      "bytes": 52686,
+      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
+    },
+    {
       "path": "docs/source-preservation-0123.json",
       "bytes": 183,
       "sha256": "95586c6158a95275c32deaa1ad2f0c79ef28729ad3057bde9f029720a6a242a3"
@@ -1393,12 +1453,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "f4d22cdfc9ffda7b2b00a54e327076ad36de222b1f0fec2f4b376bb62f57ffda"
+      "sha256": "643021543b8051522c72b9253c02b4a4f9a639bb2540172c8d4fbe551239e599"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "f9c5c83dcbbe5b8a551929c29b70a4662ee3c358dca53a627e35caaf26ec7149"
+      "sha256": "e72b11a6e36da724543579beaddccdbb4a13b162fe780d4cebb229587098b5dd"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1516,6 +1576,16 @@
       "sha256": "08424c7f67674eb4bd3a01b589415eab1ae4855ac0ded8b00d36bffd09365bf8"
     },
     {
+      "path": "public/assets/studio/concept-plinth-029.webp",
+      "bytes": 730,
+      "sha256": "f2f06a4c9d5c1a7f9899ee5b8e3b919bcb6e39c039e90ca982a25683b26d3ee7"
+    },
+    {
+      "path": "public/assets/studio/concept-rink-029.webp",
+      "bytes": 3878,
+      "sha256": "1358837d58b14197778fa920e97ec62dfeb8fcfaf22f0a7f9efe9855e0464214"
+    },
+    {
       "path": "public/assets/studio/rubik-cyr.woff2",
       "bytes": 58180,
       "sha256": "b4089dc990c48ae0ea6478365a79194b1086f78d745a1d5177e9929ea77056e8"
@@ -1567,13 +1637,13 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 55811,
-      "sha256": "b9acf5873bfdbb2ad31b49da69bbc2574b8de45db6f782f95a4f0ad4619786ce"
+      "bytes": 70455,
+      "sha256": "ae0cc8b75cc7b412574ac1916ca3e8d9327e009146ee7403f3d166b3fa8c130b"
     },
     {
       "path": "public/js/arena_ui.js",
-      "bytes": 16343,
-      "sha256": "6847b551b8a061e8b02610114f7992e07e13ad34988a84cbc29bfe69df3def77"
+      "bytes": 18683,
+      "sha256": "b89faf6e6a50f7ae35d6bea26fa3bc91a8385ee42428e1702ce30311096c9f3c"
     },
     {
       "path": "public/js/bootstrap.js",
@@ -1592,13 +1662,13 @@
     },
     {
       "path": "public/js/clubhouse.js",
-      "bytes": 4278,
-      "sha256": "66ccde355343ad654dec1c58ef00d934a32fd581e748622ec8a3166e94ed19f6"
+      "bytes": 4265,
+      "sha256": "6da5d24c21183d7f2375c66f5b006ed5bcde7e16608d5cbb087e7f4b83178060"
     },
     {
       "path": "public/js/comfort.js",
-      "bytes": 5506,
-      "sha256": "739e869681e38c25d0f093d0ae0e61560842318444de2b1ec0b87bac9358ba6d"
+      "bytes": 5496,
+      "sha256": "f71c40b5ec5044b353ec26752ee3a3fe220ef96719f3faadd8a2c0bf2f6ecf68"
     },
     {
       "path": "public/js/competitive_ui.js",
@@ -1611,19 +1681,34 @@
       "sha256": "befeefdbe621c3610b80cccbf1f27ba1ea0ca588aeb29a06aa491fc22e50f634"
     },
     {
+      "path": "public/js/cozy_upgrade.js",
+      "bytes": 13493,
+      "sha256": "46d8dd0dd06567137aea6c44ab32e79732e5dd9d94011d5aa3b94a0a86b88f37"
+    },
+    {
+      "path": "public/js/custom_background.js",
+      "bytes": 7910,
+      "sha256": "fa6fafc354582d042f52b868e1528af126123c665e7d6a811029a108f522a6cb"
+    },
+    {
       "path": "public/js/economy.js",
-      "bytes": 19625,
-      "sha256": "e40e5fd3b73c8968b05be2e11f9f9a3751144f554a3cf201b55ce4494bc0a36b"
+      "bytes": 21206,
+      "sha256": "fdb50e9efbf58c9f967cd474d6773067866ec8bb895e8a922324a4bd4b8056d0"
+    },
+    {
+      "path": "public/js/engagement_upgrade.js",
+      "bytes": 10483,
+      "sha256": "d4ccf71d3dc5b6f10e7134ec70b4825145376179bbeac25e15a57d583d07e15a"
     },
     {
       "path": "public/js/festival.js",
-      "bytes": 5842,
-      "sha256": "bcb2897ea6b83a0972d7e229c31e73afcc7ccb2394823bcdc0d59d75709fbe32"
+      "bytes": 5397,
+      "sha256": "0c68dfe6537a9fb48444b220ccfe68a0341bfbecbd2195d9103ec76cabfc37a7"
     },
     {
       "path": "public/js/game.js",
-      "bytes": 38016,
-      "sha256": "5a8d5106c75ecc1973a807deefbe9be358ad9fea2c2c8420a5d7741de2806e52"
+      "bytes": 39528,
+      "sha256": "ab1e7fb0aca26ad3f07da94ca10d2626537b94a4c57ad69f9b36e8ebadd2ca66"
     },
     {
       "path": "public/js/glass_catalog.js",
@@ -1641,19 +1726,24 @@
       "sha256": "d13e6660a07ff7b248a6e71f5e709a76fb43b6ae6e40f0d41741147ef0d291df"
     },
     {
+      "path": "public/js/live_rewards_030.js",
+      "bytes": 13656,
+      "sha256": "7e750b8e0cef0ca37e8ec1110c03f1c30596de5dd88cc0d1a0dc51dda8cdcaa0"
+    },
+    {
       "path": "public/js/modes.js",
       "bytes": 3830,
       "sha256": "fa3217a01c3903a7952887a29a4828b83390f225ac08dd5e86c23938adb2f667"
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 66232,
-      "sha256": "cbce9dcc7212e7f7de12ec834b9f281c35210526c93f28d71c2e2078787a01fe"
+      "bytes": 67468,
+      "sha256": "c3e7826feac80e5bb821faf081085e4a806ddd1bf156c80d4842aff31dcef8f5"
     },
     {
       "path": "public/js/physics.js",
-      "bytes": 18685,
-      "sha256": "0044abf2d0b2a419a8db204351d220dc08684e84ce64695490a30f553e1af17e"
+      "bytes": 18766,
+      "sha256": "c31e94a01626ade2e398041048073515e7dab99680a3f79b443495ba3d8195f8"
     },
     {
       "path": "public/js/practice_socket.js",
@@ -1666,9 +1756,14 @@
       "sha256": "9cf76b27dc63cdb6dc145e2dfac47800c8369b16cc446d403eb48427a6f2c1dc"
     },
     {
+      "path": "public/js/puck_editor.js",
+      "bytes": 10539,
+      "sha256": "f72e3ce0ee43f61a3b64c04ccb3b492fa4b948c9ad46a2dde608d9d7e00d5c85"
+    },
+    {
       "path": "public/js/pucks.js",
-      "bytes": 3396,
-      "sha256": "14b53f466c4454bab7fbadb6cb46267ea515b8a3cc2783b59aeaeb33b7cb6e27"
+      "bytes": 3557,
+      "sha256": "95c65cc265a0db695867564e63b02b2746a9f447d0055b7e4e6cb5dff387a7a3"
     },
     {
       "path": "public/js/ranks.js",
@@ -1677,13 +1772,13 @@
     },
     {
       "path": "public/js/renderer.js",
-      "bytes": 37172,
-      "sha256": "30d1867dc6d7fc3a5b93a30d343a9306055ee31413623b953117e705f251f3b6"
+      "bytes": 38302,
+      "sha256": "5479582ec898a058a578d61775b157e69aa570db9a1a8edfb9d13bd3fb56cab8"
     },
     {
       "path": "public/js/reward_animation.js",
-      "bytes": 4417,
-      "sha256": "9759a44697101b99824d28231b1674131269feececc5e2ca593febf6586ee71e"
+      "bytes": 4757,
+      "sha256": "adda3eb2dc5c31cc3dcb04ceaf8921d414faaacb40eb4778dc563bddb05a9e1a"
     },
     {
       "path": "public/js/runtime-config.js",
@@ -1691,19 +1786,24 @@
       "sha256": "97517987819ffb62a554d182c8f236bad6cbc70111a4deed8db645bd10fed159"
     },
     {
+      "path": "public/js/season_pass_032.js",
+      "bytes": 18178,
+      "sha256": "556ee80c3eaa65419c2ca174cc9abc49a6e00bd6c1fcd942b42a233e775fbf4e"
+    },
+    {
       "path": "public/js/season_ui.js",
-      "bytes": 10494,
-      "sha256": "b1062342e2cab62940f76550c7685f78e0204c5d9f60b055f9bedbfcbe57c1a5"
+      "bytes": 10534,
+      "sha256": "3f8d6b2c9222ae09bbbdfcfe662cd72e4c2e58b3346609032f6ef5b2d728694f"
     },
     {
       "path": "public/js/social.js",
-      "bytes": 6421,
-      "sha256": "44be887f6389f369e1b6c43a5f3ff16a49bb8433592081c3eba09e1bd686047d"
+      "bytes": 9711,
+      "sha256": "3a816e351f4e4821d23e9e362d4af1868e1e4b9666aa73be967e5a817bc42966"
     },
     {
       "path": "public/js/studio.js",
-      "bytes": 2050,
-      "sha256": "abf7eab89644bcc75c0d85df272e309488eada5ac9c3f4be653bf4eea2a97bf8"
+      "bytes": 6203,
+      "sha256": "74d8b9d6a61f0a745562ca3734ebe58fb624354b8eee97a0e84673479cea506f"
     },
     {
       "path": "public/js/tactics.js",
@@ -1751,9 +1851,19 @@
       "sha256": "a28b8e8158c99519ffbf2dc1ab7db64ee805193db15c33bc44e310163611e46e"
     },
     {
+      "path": "public/style-approved-029.css",
+      "bytes": 11238,
+      "sha256": "66b0eac4becff0f04ad974cced0f9dd441bbe3c244633fca202cd2c1e55adb41"
+    },
+    {
       "path": "public/style-arena-017.css",
       "bytes": 6769,
       "sha256": "fca05e4b9e3715a397124601d3f19de8a53588e17051eff017c53cc7c2d858d7"
+    },
+    {
+      "path": "public/style-artwork-029.css",
+      "bytes": 8931,
+      "sha256": "66b63000880306a7b73b76ccfcc30380451133a5b702bff607baef7ce500dcdf"
     },
     {
       "path": "public/style-case-017.css",
@@ -1781,9 +1891,29 @@
       "sha256": "b6ca693a32e270db3e9f43ed7bd8de175015b1ebde0d4240515c55e8a6f07a5c"
     },
     {
+      "path": "public/style-cosmetics-029.css",
+      "bytes": 26558,
+      "sha256": "0cae139fef84cebc15b34c22ae2c0d0de44d6c1661b8ebb35889e68e42c4babf"
+    },
+    {
+      "path": "public/style-cosmetics-031.css",
+      "bytes": 12695,
+      "sha256": "0c14a9d80ad94f22084491b8ca52a551b2f56338a2c915892bb380486f88c0bd"
+    },
+    {
       "path": "public/style-courts.css",
       "bytes": 3737,
       "sha256": "7b4713b71adf23415ac8a620a573537ab066e16617b16224d2253d6d80a25dfa"
+    },
+    {
+      "path": "public/style-cozy-030.css",
+      "bytes": 6590,
+      "sha256": "9bccb44c85710917186b1dc027328098ea09eeaa4f4dcedb9324cdb106652b4e"
+    },
+    {
+      "path": "public/style-engagement-030.css",
+      "bytes": 6832,
+      "sha256": "d2a6ee553c1f46c2f57be117cd276010d8f014fa7ac3315c0703d3cf8fabf6b0"
     },
     {
       "path": "public/style-festival.css",
@@ -1796,9 +1926,24 @@
       "sha256": "32eb197147fe54d0ea90afb61c2add8dd22a7c3d1f0c3285787ac3ef552e652e"
     },
     {
+      "path": "public/style-live-rewards-030.css",
+      "bytes": 7479,
+      "sha256": "9ed54bca73f5b5f50a9ff5db6f4f4096cc4f8ef3677003d27262727f816b6ec4"
+    },
+    {
+      "path": "public/style-lobby-036.css",
+      "bytes": 9131,
+      "sha256": "2638251cf3a9e5b00f8e2b745383d62ef135f2ff2e199a433853d74529590724"
+    },
+    {
       "path": "public/style-match.css",
       "bytes": 13450,
       "sha256": "d847395c28a9ee94335bb79a1727ab8faee5020d9eed00c469f56ed1bc163d3f"
+    },
+    {
+      "path": "public/style-menu-scale-031.css",
+      "bytes": 975,
+      "sha256": "49f01e1d4b6c1cc246b25c33a0e40a5b2c64313f24d5701cb6e721eaa62ec785"
     },
     {
       "path": "public/style-modes.css",
@@ -1806,9 +1951,29 @@
       "sha256": "154de081efb1a2c5d86cb5ccdcf7e1f0324220c8e3f53809476912503b2f0777"
     },
     {
+      "path": "public/style-refresh-029.css",
+      "bytes": 12093,
+      "sha256": "2ec91baa5b7423aa7b5e7733a3dd115a90392dc6dabfca35ddd7fa8d828e3019"
+    },
+    {
+      "path": "public/style-season-pass-032.css",
+      "bytes": 24003,
+      "sha256": "a7067c73335383862a685e8bfdaba5a580f40fabf81d486411b189eddc0a806f"
+    },
+    {
+      "path": "public/style-season-pass-035.css",
+      "bytes": 8474,
+      "sha256": "acafa546ac7e426021ea82044f5982d9071cfc88cfc72eed1aaee8ce3651eca4"
+    },
+    {
       "path": "public/style-sections-017.css",
       "bytes": 20221,
       "sha256": "e2aea8d2012188d2c6ae14b6bb0f3f9a625b1f0fa34eba8149fbe02f81f488d6"
+    },
+    {
+      "path": "public/style-signature-029.css",
+      "bytes": 14811,
+      "sha256": "651f5117e67274f7ec4bbdfbeb5a6fa5822bf77d2216411bb34850166af6c51e"
     },
     {
       "path": "public/style-studio.css",
@@ -1942,8 +2107,8 @@
     },
     {
       "path": "scripts/update-manifest.py",
-      "bytes": 1475,
-      "sha256": "ea13e58a96b6a660a25d61fe1f242b480adf437569ed5fbe754d6a1b79f37277"
+      "bytes": 2147,
+      "sha256": "89c6a9d23f36e8da10739cf5d6dc46083a6a3301bb328d365fe9c6ddcd7c12f9"
     },
     {
       "path": "server/bot-launch.js",
@@ -1967,8 +2132,8 @@
     },
     {
       "path": "server/friend-rooms.js",
-      "bytes": 2599,
-      "sha256": "da185161f05da30e9366d678675c7a44fafb97a841fc4d68c6a63e31f10b2b4b"
+      "bytes": 4506,
+      "sha256": "400ec31627112e560efa4187b2679ba9043eff24746db57f7aefc888909a6898"
     },
     {
       "path": "server/identity.js",
@@ -1977,8 +2142,8 @@
     },
     {
       "path": "server/index.js",
-      "bytes": 54314,
-      "sha256": "4f66e92c0156b3cf760d6bf1097fa7bc46cf9a50a8d2a7d52d0b3440a961b13d"
+      "bytes": 57001,
+      "sha256": "63ad77edc4ccfc8da011b11d8d6cd22ef94ddd21f09da2dac616eab306f6fadc"
     },
     {
       "path": "server/match-activity.js",
@@ -1994,6 +2159,11 @@
       "path": "server/match-rewards.js",
       "bytes": 3693,
       "sha256": "009bbbc2bccb57ea21bc31016bec1733b8e9654ec48d81ece203cc8834f659d1"
+    },
+    {
+      "path": "server/missions.js",
+      "bytes": 3141,
+      "sha256": "50d8dfd1e7ba79cb2c1dc5956079ca015b1bc2ea928b29fdf9d688888f7aa13b"
     },
     {
       "path": "server/origin-status.js",
@@ -2012,18 +2182,28 @@
     },
     {
       "path": "server/postgres-store.js",
-      "bytes": 20308,
-      "sha256": "1698a78eb03fc87b4102f7fe4fd88cbd27d8a08710330fe5ce3c50b57c78c321"
+      "bytes": 27879,
+      "sha256": "7ae4843356a0e6d2b05c4596e1ddf5273145aab6b5f04ab76030e54d2a10fb0f"
+    },
+    {
+      "path": "server/puck-art.js",
+      "bytes": 1051,
+      "sha256": "7f92ef4119cc93fc1c011c9b4c0719b409e6f58c0599c46d6eddb89491b4a85a"
     },
     {
       "path": "server/season-control.js",
-      "bytes": 5441,
-      "sha256": "206cd555503f60ca73a557ba16c3ed62a3807e7a6407fd6fad5c65e532ed099b"
+      "bytes": 6371,
+      "sha256": "1fc50389a4283a66231deaa1f0b485b6fbe979370a869d7510919a566ce4462c"
+    },
+    {
+      "path": "server/season-pass.js",
+      "bytes": 5833,
+      "sha256": "06379cc147271dc91741cc32656acf279d3ee6279b46c9be1d21ad4d63fd2db3"
     },
     {
       "path": "server/store.js",
-      "bytes": 25961,
-      "sha256": "b918ba4f22ec8bcac41b17aabe23f6b32603d3472910eec00488dfb2d24be058"
+      "bytes": 32380,
+      "sha256": "fdcf27d58279cfb46c2b03f6e9ee8dbfd1bd1013941ecb0dcf90cf12ce4d7658"
     },
     {
       "path": "server/telegram.js",
@@ -2081,9 +2261,24 @@
       "sha256": "a79f3b17edc885b5c1ca62d96cd8a598085324a1c79cd0d2a5e073f8c0955eb7"
     },
     {
+      "path": "tests/browser-approved-visual.cjs",
+      "bytes": 3009,
+      "sha256": "2d5e8af0c95d2fa9abce732007eb637b471a78ece79b3d552f0e5b8fc5b4a4aa"
+    },
+    {
+      "path": "tests/browser-artwork-carousel.cjs",
+      "bytes": 2159,
+      "sha256": "cf9a323b5ccbc745e9f688b53a792620e28b261faceb250f76e622a6cff67928"
+    },
+    {
       "path": "tests/browser-assets-0243.cjs",
       "bytes": 2308,
       "sha256": "215709560ab412698ab266262a8cfffa4cac849c242224107c95f4a3a7b9c085"
+    },
+    {
+      "path": "tests/browser-case-reel.cjs",
+      "bytes": 4630,
+      "sha256": "c662440cd3f4e361d20d80d4bf12e7a316316161ad8f849cad4473e3a2cb3620"
     },
     {
       "path": "tests/browser-clubhouse-021.cjs",
@@ -2106,6 +2301,11 @@
       "sha256": "5dcadba1b9c184f75d609c7c0c3f9565275f1677d497d2e2e5ff4cab4cad8d7b"
     },
     {
+      "path": "tests/browser-concept-art.cjs",
+      "bytes": 2304,
+      "sha256": "b65a1b993393da35d6e39db084918ad2db42d074ec0ae64a6fe3af9b0dd3b148"
+    },
+    {
       "path": "tests/browser-contact-021.cjs",
       "bytes": 6140,
       "sha256": "54707b2a9b84d45809baeee2b1b6f4ccf901bccd5868877b963cb57711bafb59"
@@ -2116,14 +2316,29 @@
       "sha256": "a025e118dcc1fa3b0f566675001a6599a9190072d8201f7fa3741edd19412526"
     },
     {
+      "path": "tests/browser-cosmetics-029.cjs",
+      "bytes": 5885,
+      "sha256": "869063a24245ce9abcaf0c11c41daedb406fac333ae622ed2e931fe08d952292"
+    },
+    {
       "path": "tests/browser-courts-0191.cjs",
       "bytes": 11619,
       "sha256": "2898739873c4930a908e592fb2815e1876b30ca552dc5a84403ae6c02d24cf1f"
     },
     {
+      "path": "tests/browser-custom-029.cjs",
+      "bytes": 3953,
+      "sha256": "f5b1189f89804b2240a82c3ddd4b6cd123665cbc49d43d6d4a709275cc599fb8"
+    },
+    {
       "path": "tests/browser-festival-020.cjs",
       "bytes": 7126,
       "sha256": "f43108dc4332e403663e4b3418f4ad0fbb5aefb8be7e5416384115b789a8da06"
+    },
+    {
+      "path": "tests/browser-finish-ui.cjs",
+      "bytes": 2448,
+      "sha256": "11ab6298b078cea4b1d3e52a985eaba313b0ceedbb426efe06f4a7520effb5c4"
     },
     {
       "path": "tests/browser-glass-025.cjs",
@@ -2139,6 +2354,16 @@
       "path": "tests/browser-lobby-017.cjs",
       "bytes": 4385,
       "sha256": "1678e531e8fcada4efdacc8ccd3a2f91f06eb1b75480c29fe3bd035d3f863e20"
+    },
+    {
+      "path": "tests/browser-lobby-036.cjs",
+      "bytes": 5329,
+      "sha256": "a5aab692bff24782b2556a6298f9efe51b320dd14c6280103e9876260034790b"
+    },
+    {
+      "path": "tests/browser-match-equipment.cjs",
+      "bytes": 3439,
+      "sha256": "7da6ca6ca13fe349e259e20bdb60a9390a7fdea34657f9aab60262cfbcaad5a8"
     },
     {
       "path": "tests/browser-mobile.cjs",
@@ -2196,9 +2421,19 @@
       "sha256": "c85605da9e1ac45b9976ac7e8622fb49423a7e976bf886dcdde926088aa78f59"
     },
     {
+      "path": "tests/browser-season-pass-032.cjs",
+      "bytes": 1928,
+      "sha256": "6943e693d5a02d234122ce4e9efb51dc12ea96bc9e27bebf007dc350733860a6"
+    },
+    {
       "path": "tests/browser-setup.cjs",
       "bytes": 11277,
       "sha256": "6de435aed9df43655dedf3c7d3e4ac4c0efc179b833668c67943c89c6a93ffed"
+    },
+    {
+      "path": "tests/browser-signature-ui.cjs",
+      "bytes": 2505,
+      "sha256": "3cfd2c0c035264ca3fab6d5de8f2754441e20762844352cf8edf7d362795f2e0"
     },
     {
       "path": "tests/browser-smoke.cjs",
@@ -2256,6 +2491,11 @@
       "sha256": "471674c733243b61bbb604c7f076f49a024dbdfe0feb314d263128b6a662dbd2"
     },
     {
+      "path": "tests/case-reel.test.js",
+      "bytes": 1505,
+      "sha256": "9d1d0ec3a06cc8ad392643b425da09d2181d080069a0cdbc980d74c6f984c648"
+    },
+    {
       "path": "tests/cloud.test.js",
       "bytes": 1891,
       "sha256": "3b0647c9b1888a186530439e533aea9a72acf9e66f13548dead093fe6c4e2050"
@@ -2266,9 +2506,19 @@
       "sha256": "c1f04fa62a7ec6f1dfb0f9126092632bf5b4f02aa38d3e41906b6a20e2a888f5"
     },
     {
+      "path": "tests/cosmetics-031.test.js",
+      "bytes": 3283,
+      "sha256": "76bc4fda2aa939222d992fafbd56fbd09dc19ef0654359ded40614bc214ae1e1"
+    },
+    {
       "path": "tests/cup-018.test.js",
       "bytes": 2821,
       "sha256": "ff77f8a87ec263106bc27ee567068e1d72fa92fac9f644310336877443b0aa9e"
+    },
+    {
+      "path": "tests/custom-background.test.js",
+      "bytes": 1178,
+      "sha256": "537f29f971a58a55da63291d14431223b89a43b7f00b8003762922ef163b0b11"
     },
     {
       "path": "tests/diagnose-cli.test.js",
@@ -2312,13 +2562,18 @@
     },
     {
       "path": "tests/kinetic-027.test.js",
-      "bytes": 1244,
-      "sha256": "49f2894fb93d3c39eb3436cc889d6822581bd36bf197dc033127970e11325872"
+      "bytes": 1366,
+      "sha256": "12aeba4307985ce4e7aedbdc7a6077c6398bcd913afad46eaea32188ad73c77f"
     },
     {
       "path": "tests/legacy.test.js",
       "bytes": 14568,
       "sha256": "8dcb29a5fe996fd2b8ab8405622a0a39ee2e8078c4d06ee15be063d9763c3ee3"
+    },
+    {
+      "path": "tests/lobby-036.test.js",
+      "bytes": 3246,
+      "sha256": "4970952513af955d765c32572fa2b0df13afc1bc183021f905f46b4b6df436e4"
     },
     {
       "path": "tests/local-bot-independent.test.js",
@@ -2331,9 +2586,14 @@
       "sha256": "b944d5ca7ea677c901dc090b7d3832bb6f0be9bef18498e73b6b05775a39f13c"
     },
     {
+      "path": "tests/missions-030.test.js",
+      "bytes": 7282,
+      "sha256": "27411473b470ac3c92f931fe5040daca436f3c52f33396017f13f8a960b22b87"
+    },
+    {
       "path": "tests/modes-015.test.js",
-      "bytes": 13799,
-      "sha256": "0118dd8292402cfef2aad19b2e3b91e19bd7d6c6a7b25e6cff03b8f11992c500"
+      "bytes": 13819,
+      "sha256": "547a79e89b9d0467598705f58ae34855616fb99caa6ce2dc75a983079869b136"
     },
     {
       "path": "tests/neon-serve.test.js",
@@ -2437,8 +2697,8 @@
     },
     {
       "path": "tests/reliability-0151.test.js",
-      "bytes": 6538,
-      "sha256": "5d78ac96a4423f7f0d6deb8425a80c133866e9e239332ccfda3a49972b223936"
+      "bytes": 6542,
+      "sha256": "2158e7e3270aa2f35dcb382c47e40b365560dbea42034b233db39d5e46166cef"
     },
     {
       "path": "tests/renderer-017.cjs",
@@ -2449,6 +2709,11 @@
       "path": "tests/rules-016.test.js",
       "bytes": 12517,
       "sha256": "90fd9fbd57d9f84db68b4c5780a024c3f5c63445fc44b9ebedbdf02d4324ab80"
+    },
+    {
+      "path": "tests/season-pass-032.test.js",
+      "bytes": 5963,
+      "sha256": "3a186e1a46fb878b4ff7884a5fba9d7c16a692f4704f0f6c1d515bb2d503a2da"
     },
     {
       "path": "tests/security.test.js",
@@ -2507,8 +2772,8 @@
     },
     {
       "path": "tests/winter-019.test.js",
-      "bytes": 6235,
-      "sha256": "6142952cdabf1ee45da78567cd01f9408314df7f20fb5ad742fd9b59a3943dba"
+      "bytes": 6228,
+      "sha256": "38e1db5c6d7e2f2733d95c61ff2a6cfd92bded8c1740e40cda0c84f13cb2dbc4"
     },
     {
       "path": "tools/cloudflared/LICENSE",

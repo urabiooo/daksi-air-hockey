@@ -428,7 +428,11 @@ function createApp(options = {}) {
           const b = await readBody(req),
             key = req.headers['idempotency-key'];
           if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');const config=await Season.save(store,u.id,b,CATALOG,BOXES);return json(res,200,{config});}
-          if(route==='/api/profile/privacy')return json(res,200,{user:publicUser(await store.setPrivacy(u.id,b.hide_photo))});
+          if(route==='/api/profile/privacy'){
+            const changed=await store.setPrivacy(u.id,b.hide_photo);
+            friendRooms.refreshCard(changed);
+            return json(res,200,{user:publicUser(changed)});
+          }
           if(route==='/api/rooms'){
             if(limited('room:'+u.id,5))fail(429,'Слишком много комнат. Подожди минуту.');
             const mode=b.mode==='friend_duo'?'friend_duo':'friend';if(!(await loadSeason()).friends)fail(409,'Комнаты временно закрыты.');const code=friendRooms.create([u.id],u.dev,mode,b.lobby===true?u:null);return json(res,200,{code,link:'https://t.me/test_daksi_bot?start=room_'+code});
@@ -437,6 +441,8 @@ function createApp(options = {}) {
             if(limited('join:'+u.id,14))fail(429,'Слишком много попыток. Подожди минуту.');
             const code=friendRooms.join(b.code,u);return json(res,200,friendRooms.view(code,u));
           }
+          if(route==='/api/rooms/configure')return json(res,200,friendRooms.configure(b.code,u,b));
+          if(route==='/api/rooms/react')return json(res,200,friendRooms.react(b.code,u,b.reaction));
           if(['/api/rooms/ready','/api/rooms/start','/api/rooms/leave'].includes(route))return json(res,200,friendRooms.act(b.code,u,route.split('/').pop(),b.ready));
           if (route === '/api/ws-ticket') {
             const ticket = randomBytes(24).toString('base64url');
@@ -465,6 +471,10 @@ function createApp(options = {}) {
           if (route === '/api/season-pass/claim') return json(res,200,await store.claimSeasonLevel(u.id,b.level,key));
           if (route === '/api/season-pass/task') return json(res,200,await store.claimSeasonTask(u.id,b.task_id,key));
           if (route === '/api/collection/craft') return json(res,200,await store.craftItem(u.id,b.item_id,key));
+          if (route === '/api/collection/puck-art') {
+            const result=await store.savePuckArt(u.id,b.puck,b.stickers,key);
+            return json(res,200,result);
+          }
           if (route === '/api/collection/outfits/save') return json(res,200,await store.saveOutfit(u.id,b.slot,key));
           if (route === '/api/collection/outfits/apply') return json(res,200,await store.applyOutfit(u.id,b.slot,key));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
@@ -893,7 +903,11 @@ function createApp(options = {}) {
   function clientSnapshot(room, player, activity) {
     const side=Modes.team(player),state=Physics.snapshot(room.physics,player);
     room.opponentMeta ||= Object.fromEntries(['blue','red'].map(team=>{const opponents=Object.entries(room.cards).filter(([key])=>Modes.team(key)!==team).map(([,v])=>v);return [team,{opponent:opponents.map(p=>p.name).join(' + '),opponent_rating:Math.round(opponents.reduce((sum,p)=>sum+p.rating,0)/opponents.length),opponent_rank:opponents.length===2?'Команда':opponents[0]?.rankLabel}];}));
-    return {...state,puck_skin:room.puckFaces[room.physics.goalSequence % room.puckFaces.length],kind:'human',...room.opponentMeta[side],
+    const turn=room.physics.goalSequence;
+    const face=room.puckFaces[turn % room.puckFaces.length];
+    const designs=room.designs.filter(d=>d.puck===face);
+    const design=designs.length ? designs[Math.floor(turn/room.puckFaces.length)%designs.length] : null;
+    return {...state,puck_skin:face,puck_owner:design?.slot||null,kind:'human',...room.opponentMeta[side],
       players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
       bot_count:Object.keys(room.bots).length,activity:activity||{limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)},
       ...(room.paused?{pause:pauseState(room)}:{}),connection:room.paused?'reconnecting':'connected'};
@@ -927,12 +941,18 @@ function createApp(options = {}) {
         while(group.length<size){const key=Modes.slots(size)[group.length],bot=MatchBots.profile(id,key,average,rule.ranked);profiles.set(bot.id,bot);group.push({id:bot.id,isBot:true});}
         // For four independent queued players, strongest + weakest face the middle pair.
         if(size===4&&!a.roomCode){group.sort((x,y)=>profiles.get(y.id).rating-profiles.get(x.id).rating);const last=group[3];group[3]=group[2];group[2]=last;}
+        const party=a.roomCode && friendRooms.get(a.roomCode);
+        if(party?.owner){
+          const seats=[...party.ids];
+          group.sort((x,y)=>seats.indexOf(x.id)-seats.indexOf(y.id));
+        }
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
-        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround,puck:u.equipped?.puck||MatchPucks.starter,paddle:u.equipped?.paddle}];}));
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround,puck:u.equipped?.puck||MatchPucks.starter,stickers:u.stats?.puckArt?.[u.equipped?.puck]||[],paddle:u.equipped?.paddle}];}));
         const room = {
             id,
             ids: group.filter(s=>!s.isBot).map(s=>s.id),roster,mode:rule.id,bots,think:MatchBots.controller(bots),
-            cards,puckFaces:MatchPucks.matchFaces(cards),
+            cards,puckFaces:MatchPucks.matchFaces(cards),partyCode:party?.owner?a.roomCode:null,
+            designs:playerKeys.filter(slot=>cards[slot].stickers.length).map(slot=>({slot,puck:cards[slot].puck})),
             friendly:!!a.roomCode,dev:ua.dev,
             physics: Physics.createMatch({
               id,mode:rule.id,
@@ -1006,7 +1026,8 @@ function createApp(options = {}) {
         void: ['double_disconnect','double_afk'].includes(reason),
         friendly:room.friendly,leaver:room.leaver,afk_ids:room.afkIds||[],mode:room.mode
       });
-      if(!Object.keys(room.bots).length)room.rematchCode ||= friendRooms.create(room.ids,room.dev,room.ids.length===4?'friend_duo':'friend');
+      if(room.partyCode)room.returnCode=friendRooms.reopen(room.partyCode,room.ids);
+      if(!Object.keys(room.bots).length&&!room.returnCode)room.rematchCode ||= friendRooms.create(room.ids,room.dev,room.ids.length===4?'friend_duo':'friend');
       for (const [i, id] of room.ids.entries()) {
         const slot = slots.get(id),
           player=Object.keys(room.roster).find(key=>room.roster[key]===id),side=Modes.team(player);
@@ -1015,7 +1036,7 @@ function createApp(options = {}) {
           const r = settled.players?.[player];
           safeSend(slot.ws, {
             type: 'result',
-            rematch_code:room.rematchCode,friendly:room.friendly,mode:room.mode,
+            return_code:room.returnCode,rematch_code:room.rematchCode,friendly:room.friendly,mode:room.mode,
             match_id: room.id,
             side: winner,
             winner,

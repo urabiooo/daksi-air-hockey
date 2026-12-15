@@ -18,6 +18,12 @@ function ensure(){
   const section=document.createElement('section');section.id='leuraToday';section.className='leura-today';
   section.innerHTML='<header class="leura-today-heading"><div><span class="leura-today-kicker">LEURA / ЕЖЕДНЕВНЫЕ ЦЕЛИ</span><h2>Сегодня на льду</h2><p>Играй, выполняй задания и забирай настоящие награды.</p></div><button type="button" class="leura-mini-refresh" data-leura-reload aria-label="Обновить задания">↻</button></header>'+
    '<div class="leura-missions-list" id="leuraMissions"><div class="leura-empty">Подключаем задания…</div></div>';
+  const details=document.createElement('details');
+  const summary=document.createElement('summary');
+  summary.textContent='Ежедневные задания';
+  const heading=section.querySelector('header');
+  heading.querySelector('div').remove();
+  details.append(summary,...section.children);section.append(details);
   const before=lobby.querySelector('.club-secondary');
   if(before)before.after(section);else lobby.append(section);
  }
@@ -56,8 +62,8 @@ function renderMissions(){
  if(!user){host.innerHTML='<div class="leura-empty">Задания доступны в сетевом аккаунте Telegram. Тренировка работает отдельно.</div>';return;}
  if(!state){host.innerHTML='<div class="leura-empty">'+(missionError?escape(missionError):'Загружаем достижения сегодняшнего дня…')+'</div>';return;}
  host.innerHTML=state.tasks.map(missionMarkup).join('');
- const done=state.tasks.filter(t=>t.claimed).length,heading=$('#leuraToday .leura-today-heading h2');
- if(heading)heading.textContent='Сегодня на льду · '+done+'/'+state.tasks.length;
+ const done=state.tasks.filter(t=>t.claimed).length,heading=$('#leuraToday summary');
+ if(heading)heading.textContent='Задания · '+done+'/'+state.tasks.length;
  const shortcut=$('#arenaLobby .club-supply .shortcut-copy small');
  const left=5-Math.min(4,Math.max(0,Number(getUser()?.stats?.dropPity)||0));
  if(shortcut)shortcut.textContent='До кейса: '+left+' матч.';
