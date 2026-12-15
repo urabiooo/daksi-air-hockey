@@ -32,6 +32,7 @@ async function run(){
   await shot(a,'room-before');console.log('joined');
   await a.click('#friendRoom [data-edit-puck]');
   for(const i of [3,0,9])await a.locator('#stickerTray button').nth(i).click();
+  await a.click('.fineArt summary');
   await a.locator('#artAngle').fill('26');
   await a.locator('#artSize').fill('39');
   await a.locator('#puckDesign').press('ArrowLeft');

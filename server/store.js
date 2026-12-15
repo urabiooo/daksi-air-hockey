@@ -128,8 +128,9 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id,id,JSON.stringify(result),result.at);
   audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,fragments,currency,spent,order_id});return result;
  }
- function openBox(id,boxId,key,useInventory=false){return idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},()=>{
+ function openBox(id,boxId,key,useInventory=false,promoOnly=false){return idempotent(id,key,{action:'box',boxId,...(promoOnly?{promoOnly:true}:{}),...(useInventory?{useInventory:true}:{})},()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(Season.read(db)));if(!box)fail(404,'Ящик не найден.');
+  if(promoOnly&&(useInventory||!box.free))fail(409,'Бесплатное открытие завершилось. Обнови кейсы.','promo_ended');
   if(useInventory){const u=user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
   return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:user(id)};
  });}
@@ -165,12 +166,12 @@ function createStore(filename='data/leura.sqlite'){
  function boxHistory(id){return db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id).map(r=>JSON.parse(r.data));}
 
 
- function savePuckArt(id,puck,entries,key) {
+ function savePuckArt(id,puck,entries,key,finish) {
     const art = require('./puck-art');
     const stickers = art.validate(puck,entries);
-    return idempotent(id,key,{action:'puck_art',puck,stickers},()=>{
+    return idempotent(id,key,{action:'puck_art',puck,stickers,finish},()=>{
       
-      const stats = art.update(user(id),puck,stickers);
+      const stats = art.update(user(id),puck,stickers,finish);
       db.prepare('UPDATE users SET stats=? WHERE id=?').run(stats,id);
       return {ok:true,puck,stickers};
     });

@@ -26,6 +26,7 @@
   try { saved = JSON.parse(localStorage.getItem(localKey)) || {}; } catch {}
   if(typeof saved!=='object'||Array.isArray(saved))saved={};
   for(const [id,items] of Object.entries(saved)){
+    if(id.startsWith('coat_')&&catalogue.validFinish(items))continue;
     if(!Array.isArray(items)||items.length>3||items.some(d=>!catalogue.stickers.includes(d?.shape)
       ||![d.x,d.y,d.size,d.angle].every(Number.isFinite)||d.size<12||d.size>46||Math.abs(d.angle)>180||Math.hypot(d.x,d.y)+d.size/2>48.01))delete saved[id];
   }
@@ -65,7 +66,28 @@
     }
     c.restore();
   }
-  function face(target,puck,items) {
+  const surfaces=catalogue.trim;
+  const localFinish=id=>saved['coat_'+id]||[0,0,0,0];
+  const rims=['#b9d1ef','#24e6ff','#b07bff','#ffba39','#ff548c'];
+  function coat(c,f,x,y,w){
+    if(!f?.some(Boolean))return;
+    c.save();c.translate(x,y);c.scale(w/100,w/100);
+    c.beginPath();c.arc(0,0,49,0,Math.PI*2);c.clip();
+    if(f[0]===1){
+      c.strokeStyle='#0007';c.lineWidth=1.6;
+      for(let n=-110;n<110;n+=4){c.beginPath();c.moveTo(n,-50);c.lineTo(n+90,50);c.stroke();}
+    }else if(f[0]){
+      const shine=c.createLinearGradient(-40,-20,40,20);
+      const colors=f[0]===2?['#bedaff66','#0005','#fff9','#19527c55','#ffffff70']:['#84fff693','#9965ff66','#ff90d988','#ffff9788','#92f7ff66'];
+      colors.forEach((v,i)=>shine.addColorStop(i/4,v));c.fillStyle=shine;c.fillRect(-50,-50,100,100);
+    }
+    if(f[1]){
+      c.strokeStyle=rims[f[1]];c.lineWidth=4;c.beginPath();c.arc(0,0,46,0,Math.PI*2);c.stroke();
+      c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.arc(0,0,46,3.8,5.25);c.stroke();
+    }
+    c.restore();
+  }
+  function face(target,puck,items,finish) {
     const c=target.getContext('2d'),w=target.width,mid=w/2;
     const item=catalogue.find(puck)||catalogue.find(catalogue.starter);
     c.clearRect(0,0,w,w);c.save();c.beginPath();c.arc(mid,mid,mid,0,Math.PI*2);c.clip();
@@ -74,22 +96,22 @@
       const size=atlas.naturalWidth/4;
       c.drawImage(atlas,(item.face%4)*size,Math.floor(item.face/4)*size,size,size,-w*.026,-w*.026,w*1.052,w*1.052);
     } else if(!atlas.complete) {
-      atlas.addEventListener('load',()=>{if(target.isConnected)face(target,puck,items);},{once:true});
+      atlas.addEventListener('load',()=>{if(target.isConnected)face(target,puck,items,finish);},{once:true});
     }
-    paint(c,items,mid,mid,w);c.restore();
+    coat(c,finish,mid,mid,w);paint(c,items,mid,mid,w);c.restore();
   }
-  let puck, account, draft=[], selected=-1, history=[], drag, pending=false, opener;
+  let finish=[0,0,0,0],future=[],tab=0,kitKey,previewFrame,puck, account, draft=[], selected=-1, history=[], drag, pending=false, opener;
   const status=msg=>{byId('editorStatus').textContent=msg;};
   const copy=items=>items.map(item=>({...item}));
   function remember(){
-    history.push(copy(draft));if(history.length>25)history.shift();
+    future=[];history.push(state());if(history.length>25)history.shift();
   }
   function limit(item){
     const distance=Math.hypot(item.x,item.y), radius=48-item.size/2;
     if(distance>radius){item.x*=radius/distance;item.y*=radius/distance;}
   }
   function redraw(){
-    face(canvas,puck,draft);
+    face(canvas,puck,draft,finish);
     const item=draft[selected];
     if(item){
       const c=canvas.getContext('2d'),unit=canvas.width/100;
@@ -101,7 +123,7 @@
     redraw();
     byId('artCount').textContent='Наклейки · '+draft.length+'/3';
     byId('deleteArt').disabled=selected<0;
-    byId('undoArt').disabled=!history.length;
+    byId('undoArt').disabled=!history.length;byId('redoArt').disabled=!future.length;
     for(const id of ['artSize','artAngle']){
       const input=byId(id);input.disabled=selected<0;
       input.value=draft[selected]?.[id==='artSize'?'size':'angle']??(id==='artSize'?32:0);
@@ -112,6 +134,7 @@
     });
     byId('artLayers').replaceChildren(...cells);
     for(const b of byId('stickerTray').children)b.disabled=draft.length>=3;
+    if(tab>0){choices();return;}
     status(draft.length?'Перетащи наклейку по шайбе или выбери её номер.':'Выбери наклейку ниже.');
   }
   function open(button){
@@ -121,13 +144,15 @@
     if(button.dataset.editPuck==='account'&&!account)return;
     puck=(account?user.equipped?.puck:window.DaksiArena.getPracticeEquipment().puck)||catalogue.starter;
     draft=copy(account?user.stats?.puckArt?.[puck]||[]:local(puck));
-    selected=draft.length-1;history=[];opener=button;
+    finish=[...(account?user.stats?.finishes?.[puck]||[0,0,0,0]:localFinish(puck))];
+    selected=draft.length-1;history=[];future=[];opener=button;kitKey='leura.design.37.'+(account||'local');
+    selectTab(0);kits();byId('artKits').open=false;byId('puckEditor').querySelector('.fineArt').open=false;
     byId('editorScope').textContent=(account?'Аккаунт':'Тренировка')+' · '+catalogue.find(puck).name;
     dialog.showModal();refresh();window.DaksiArena.setBack(close);
   }
   function close(){
     if(pending||!dialog.open)return;
-    drag=null;dialog.close();opener?.focus({preventScroll:true});window.DaksiArena.restoreBack();
+    stopPreview();pointers.clear();drag=null;dialog.close();opener?.focus({preventScroll:true});window.DaksiArena.restoreBack();
   }
   catalogue.stickers.forEach((shape,i)=>{
     const b=document.createElement('button'),icon=document.createElement('canvas');
@@ -144,24 +169,109 @@
   byId('closeEditor').onclick=close;
   dialog.oncancel=e=>{e.preventDefault();close();};
   byId('deleteArt').onclick=()=>{if(selected<0)return;remember();draft.splice(selected,1);selected=draft.length-1;refresh();};
-  byId('undoArt').onclick=()=>{if(!history.length)return;draft=history.pop();selected=draft.length-1;refresh();};
+  function state(){return {puck,finish:[...finish],draft:copy(draft)};}
+  function restore(v){puck=v.puck;draft=copy(v.draft);finish=[...v.finish];selected=draft.length-1;scope();refresh();}
+  function scope(){byId('editorScope').textContent=(account?'Аккаунт':'Тренировка')+' · '+catalogue.find(puck).name;}
+  byId('undoArt').onclick=()=>{if(!history.length)return;future.push(state());restore(history.pop());};
+  byId('redoArt').onclick=()=>{if(!future.length)return;history.push(state());restore(future.pop());};
+  function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b;}
+  function owned(){return account?window.LeuraOnline.getProfile()?.owned||[]:window.DaksiArena.getPracticeState().inventory;}
+  function selectTab(i){
+    tab=i;stopPreview();
+    byId('stickersPanel').hidden=!!i;byId('styleChoices').hidden=!i;
+    Array.from(byId('styleTabs').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));refresh();
+  }
+  Array.from(byId('styleTabs').children).forEach((b,i)=>b.onclick=()=>selectTab(i));
+  function choices(){
+    const el=byId('styleChoices');el.replaceChildren();const n=tab-2;
+    if(tab===1){
+      const ids=owned();
+      catalogue.items.filter(item=>ids.includes(item.id)).forEach(item=>{
+        const b=button(item.name,()=>{
+          if(puck===item.id)return;
+          remember();puck=item.id;scope();refresh();
+        });
+        const c=document.createElement('canvas');c.width=c.height=124;
+        b.prepend(c);b.setAttribute('aria-pressed',String(puck===item.id));el.append(b);face(c,item.id,[],null);
+      });
+      const goals=window.LeuraOnline.getProfile()?.stats?.puckGoals?.[puck]||0;
+      status(catalogue.find(puck).rarity+' · '+(account?goals+' гол. · ':'')+'Сохранение наденет выбранную шайбу.');
+    }else{
+      Object.values(surfaces)[n].forEach((label,i)=>{
+        const b=button(label,()=>{remember();finish[n]=i;refresh();if(n>=2)startPreview();});
+        b.setAttribute('aria-pressed',String(i===finish[n]));
+        if(n===1||n===2)b.style.borderBottom='3px solid '+(n===1?rims[i]:window.LeuraShow.tails[i]||'#98abcf');
+        el.append(b);
+      });
+      status(n>=2?'Нажми на эффект для просмотра.':'Оформление не меняет скорость и размер шайбы.');
+    }
+  }
+  function kits(){
+    const list=byId('artSaves');list.replaceChildren();
+    for(let i=0;i<3;i++){
+      const key=kitKey+'.'+i;let item;
+      try{item=JSON.parse(localStorage.getItem(key));}catch{}
+      const row=document.createElement('div');row.className='party-tools';
+      const load=button(item?.name||'Слот '+(i+1),()=>{
+        if(!owned().includes(item?.puck)||!catalogue.validFinish(item.finish)||!Array.isArray(item.draft)||item.draft.length>3)return status('Облик недоступен.');
+        remember();restore(item);status('Загружен дизайн «'+item.name+'».');
+      });
+      load.disabled=!item;row.append(load,button(item?'Заменить':'Запомнить',()=>{
+        const name=prompt('Название дизайна на этом устройстве',item?.name||catalogue.find(puck).name)?.trim().slice(0,20);
+        if(!name)return;
+        try{localStorage.setItem(key,JSON.stringify({...state(),name}));kits();}catch{status('Память браузера недоступна.');}
+      }));list.append(row);
+    }
+  }
+  byId('resetArt').onclick=()=>{remember();finish=[0,0,0,0];draft=[];selected=-1;refresh();};
+  byId('randomArt').onclick=()=>{remember();finish=Object.values(surfaces).map(a=>Math.floor(Math.random()*a.length));
+    draft=[{shape:catalogue.stickers[Math.floor(Math.random()*12)],x:0,y:0,angle:0,size:43}];selected=0;refresh();};
+  function stopPreview(){cancelAnimationFrame(previewFrame);byId('testSpin').hidden=true;canvas.hidden=false;byId('previewArt').textContent='Проверить';}
+  function startPreview(){
+    stopPreview();const test=byId('testSpin'),c=test.getContext('2d'),start=performance.now();
+    const art=document.createElement('canvas');art.width=art.height=220;face(art,puck,draft,finish);
+    test.hidden=false;canvas.hidden=true;byId('previewArt').textContent='Вернуться';
+    function frame(t){
+      const phase=((t-start)%2250)/2250,p=Math.min(1,phase*1.72),x=300-180*Math.sin(p*3.14),y=310-p*298;
+      c.clearRect(0,0,600,360);c.strokeStyle='#7becff';c.lineWidth=5;c.strokeRect(203,2,194,12);
+      if(p<1){
+        c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(p*3.14)*92,y+55);c.strokeStyle=window.LeuraShow.tails[finish[2]]||'#ccf8ff';c.lineWidth=14;c.stroke();
+        c.save();c.translate(x,y);c.rotate(p*6);c.drawImage(art,-52,-52,104,104);c.restore();
+      }else window.LeuraShow.paintGoal(c,300,15,440,1,finish[3],(phase-.58)/.42);
+      previewFrame=requestAnimationFrame(frame);
+    }
+    previewFrame=requestAnimationFrame(frame);
+  }
+  byId('previewArt').onclick=()=>byId('testSpin').hidden?startPreview():stopPreview();
+  const pointers=new Map();
   function point(e){
     const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width-50,(e.clientY-r.top)*100/r.height-50];
   }
   canvas.onpointerdown=e=>{
+    if(drag&&pointers.size===1&&selected>=0){
+      const a=pointers.get(drag.pointer),b=point(e);if(!a)return;
+      pointers.set(e.pointerId,b);canvas.setPointerCapture(e.pointerId);
+      drag.pinch={size:draft[selected].size,angle:draft[selected].angle,len:Math.max(1,Math.hypot(b[1]-a[1],b[0]-a[0])),rot:Math.atan2(b[1]-a[1],b[0]-a[0])};return;
+    }
     if(!e.isPrimary||drag)return;
     const [x,y]=point(e);
     const i=draft.findLastIndex(d=>Math.hypot(d.x-x,d.y-y)<Math.max(11,d.size*.55));
     if(i<0)return;
-    selected=i;drag={pointer:e.pointerId,x:x-draft[i].x,y:y-draft[i].y};canvas.setPointerCapture(e.pointerId);refresh();
+    pointers.set(e.pointerId,[x,y]);selected=i;drag={pointer:e.pointerId,x:x-draft[i].x,y:y-draft[i].y};canvas.setPointerCapture(e.pointerId);refresh();
   };
   canvas.onpointermove=e=>{
-    if(drag?.pointer!==e.pointerId)return;
+    if(!drag||!pointers.has(e.pointerId))return;
+    pointers.set(e.pointerId,point(e));
     if(!drag.moved){remember();drag.moved=true;}
     const [x,y]=point(e),item=draft[selected];if(!item)return;
-    item.x=x-drag.x;item.y=y-drag.y;limit(item);redraw();
+    if(drag.pinch){
+      const [a,b]=pointers.values(),d=drag.pinch;
+      item.size=Math.round(Math.max(12,Math.min(46,d.size*Math.hypot(b[1]-a[1],b[0]-a[0])/d.len)));
+      item.angle=Math.round((d.angle+(Math.atan2(b[1]-a[1],b[0]-a[0])-d.rot)*180/Math.PI+900)%360-180);
+    }else{item.x=x-drag.x;item.y=y-drag.y;}
+    limit(item);redraw();
   };
-  canvas.onlostpointercapture=()=>{drag=null;refresh();};
+  canvas.onlostpointercapture=()=>{pointers.clear();drag=null;refresh();};
   canvas.onkeydown=e=>{
     const dir={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
     if(!dir||selected<0)return;e.preventDefault();remember();const d=draft[selected];d.x+=dir[0];d.y+=dir[1];limit(d);refresh();
@@ -178,16 +288,32 @@
     try{
       if(account){
         if(account!==window.LeuraOnline.getProfile()?.id)throw Error('Аккаунт изменился. Открой редактор снова.');
-        await window.LeuraOnline.request('/api/collection/puck-art',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{puck,stickers:draft}});
+        await window.LeuraOnline.request('/api/collection/puck-art',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{puck,stickers:draft,finish}});
+        if(window.LeuraOnline.getProfile()?.equipped?.puck!==puck){
+          await window.LeuraOnline.request('/api/shop/equip',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{item_id:puck}});
+          window.dispatchEvent(new Event('leura:equipped-account'));
+        }
         await window.LeuraOnline.refresh();
       }else{
-        const data={...saved,[puck]:copy(draft)};
+        const data={...saved,[puck]:copy(draft),['coat_'+puck]:[...finish]};
+        if(window.DaksiArena.getPracticeEquipment().puck!==puck){
+          const equipped=window.DaksiArena.equipPracticeSet({puck});if(!equipped.ok)throw Error(equipped.error);
+        }
         localStorage.setItem(localKey,JSON.stringify(data));saved=data;
-        window.DaksiArena.getStyle().stickers=local(puck);
+        window.DaksiArena.getStyle().stickers=local(puck);window.DaksiArena.getStyle().finish=localFinish(puck);
       }
-      pending=false;close();window.LeuraSocial?.refresh();
+      pending=false;close();window.refreshKit?.();window.LeuraSocial?.refresh();
     }catch(error){status(error.message||'Ошибка сохранения. Повтори попытку.');}
     finally{pending=false;dialog.inert=false;}
   };
-  window.LeuraPuckArt={paint,face,local,close,isOpen:()=>dialog.open};
+  function inspect(p){
+    const modal=byId('faceInspect'),info=catalogue.find(p.puck)||catalogue.find(catalogue.starter);
+    byId('faceOwner').textContent=p.name;
+    byId('faceSpec').textContent=[info.name,info.rarity,(p.goals||0)+' гол.',surfaces.goal[p.finish?.[3]||0]].join(' · ');
+    modal.showModal();face(byId('faceLook'),p.puck,p.stickers||[],p.finish);
+    window.DaksiArena.setBack(()=>modal.close());
+    modal.onclose=()=>window.DaksiArena.restoreBack();
+  }
+  byId('closeFace').onclick=()=>byId('faceInspect').close();
+  window.LeuraPuckArt={paint,face,local,localFinish,coat,inspect,close,isOpen:()=>dialog.open};
 })();

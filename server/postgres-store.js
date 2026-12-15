@@ -243,8 +243,9 @@ async function createPostgresStore(options = {}) {
     });
     return result;
   }
- async function openBox(id,boxId,key,useInventory=false){return await idempotent(id,key,{action:'box',boxId,...(useInventory?{useInventory:true}:{})},async ()=>{
+ async function openBox(id,boxId,key,useInventory=false,promoOnly=false){return await idempotent(id,key,{action:'box',boxId,...(promoOnly?{promoOnly:true}:{}),...(useInventory?{useInventory:true}:{})},async ()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(await Season.read(db)));if(!box)fail(404,'Ящик не найден.');
+  if(promoOnly&&(useInventory||!box.free))fail(409,'Бесплатное открытие завершилось. Обнови кейсы.','promo_ended');
   if(useInventory){const u=await user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
   return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:await user(id)};
  });}
@@ -339,12 +340,12 @@ async function createPostgresStore(options = {}) {
   }
 
 
-  async function savePuckArt(id,puck,entries,key) {
+  async function savePuckArt(id,puck,entries,key,finish) {
     const art = require('./puck-art');
     const stickers = art.validate(puck,entries);
-    return idempotent(id,key,{action:'puck_art',puck,stickers},async ()=>{
+    return idempotent(id,key,{action:'puck_art',puck,stickers,finish},async ()=>{
       await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
-      const stats = art.update(await user(id),puck,stickers);
+      const stats = art.update(await user(id),puck,stickers,finish);
       await db.prepare('UPDATE users SET stats=? WHERE id=?').run(stats,id);
       return {ok:true,puck,stickers};
     });

@@ -1,0 +1,73 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs/promises'),path=require('node:path');
+const {chromium}=require('playwright'),{createApp}=require('../server');
+const out=path.resolve(process.env.LEURA_BROWSER_QA_DIR||'artifacts');
+async function run(){
+ const app=createApp({port:0,dbPath:':memory:',env:{ALLOW_DEV_AUTH:'true'},botWaitMs:30000,afkMs:45000,logger:false});
+ let browser;const errors=[];await app.listen();await fs.mkdir(out,{recursive:true});
+ try{
+  const base='http://127.0.0.1:'+app.address().port;
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-gpu']});
+  const shot=(p,n)=>p.screenshot({path:path.join(out,'LEURA-'+n+'.jpg'),quality:94});
+  async function client(id,name,width=390,height=844){
+   const u=app.store.createUser({id:'test_'+id,name,dev:true});
+   if(id>1){
+    const skin=['','','puck-axolotl','puck-panther','puck-koi'][id];
+    app.store.db.prepare('UPDATE users SET balance=2000 WHERE id=?').run(u.id);
+    app.store.purchase(u.id,skin,'art-purchase-036');app.store.equip(u.id,skin,'art-equip-036');
+   }
+   const p=await browser.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,deviceScaleFactor:1});
+   await p.addInitScript(token=>sessionStorage.setItem('leura.dev.session',token),app.store.session(u.id));
+   p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});p.setDefaultTimeout(10500);
+   p.on('response',r=>{if(r.status()>=400&&r.url().includes('/api/'))console.log(r.url(),r.status())});
+   await p.goto(base);await p.waitForFunction(()=>window.LeuraOnline?.getCatalog()?.club);return p;
+  }
+  const a=await client(1,'Дакси'),b=await client(2,'Алиса');
+  await a.click('#soloFace');await a.click('#stickerTray button');
+  for(const [tab,n] of [[3,4],[4,2],[5,4],[6,3]]){
+    await a.click('#styleTabs button:nth-child('+tab+')');
+    await a.click('#styleChoices button:nth-child('+n+')');
+  }
+  await a.waitForTimeout(1530);await shot(a,'atelier');await a.click('#saveArt');await a.waitForSelector('#puckEditor',{state:'hidden'});
+  assert.deepEqual(app.store.user('test_1').stats.finishes['puck-apex'],[3,1,3,2]);
+  await a.click('.arena-nav [data-view=profile]');await shot(a,'profile');
+  await a.click('.arena-nav [data-view=rating]');await a.waitForTimeout(350);await shot(a,'rating');
+  await a.click('.arena-nav [data-view=shop]');await shot(a,'store');
+  await a.click('.arena-nav [data-open-section=cases]');await a.waitForTimeout(350);await shot(a,'vault');
+  await a.click('.arena-nav [data-view=lobby]');
+  await Promise.all([a,b].map(p=>p.click('#quickMatchBtn')));
+  await a.waitForSelector('#matchIntro');await a.waitForTimeout(530);await shot(a,'versus');
+  await a.waitForFunction(()=>LeuraGame.phase==='playing');
+  const diag=await a.evaluate(()=>LeuraGame.getDiagnostics()),room=app.rooms.get(diag.matchID),m=room.physics;
+  // Set controlled starts, never edit scores, receipts, or results.
+  const goal=async side=>{
+    await a.waitForFunction(()=>LeuraGame.phase==='playing');
+    const before=m.goalSequence;
+    for(const k of ['blue','red'])Object.assign(m[k],{x:235,targetX:235,vx:0}); console.log('before',before,m.score,side);
+    const dir=side==='blue'?-1:1;
+    Object.assign(m[side],{x:500,targetX:500,targetY:m[side].y+dir*350});
+    Object.assign(m.puck,{x:500,y:m[side].y+dir*310,vx:0,vy:0});
+    await a.waitForFunction(old=>{const s=LeuraGame.getDiagnostics().snapshot;return s.localScore+s.remoteScore>old;},before);
+    assert.equal(m.goalSequence,before+1);
+  };
+  Object.assign(m.puck,{x:500,y:1030,vx:0,vy:1680});await a.waitForTimeout(540);
+  await shot(a,'livecourt');
+  console.log('measured',m.observer.report());
+  // Avoid the stationary defender by moving it out of the lane.
+  for(const k of ['blue','red']){m[k].targetX=235;}
+  for(let i=0;i<4;i++){await goal('red');await goal('blue');}
+  await a.waitForTimeout(140);await shot(a,'tie');assert.equal(m.goalSequence,8);assert.ok(await a.isVisible('#rinkClock'));
+  await goal(diag.side);await a.waitForSelector('#resultModal.show');
+  await a.waitForTimeout(350);await shot(a,'result');console.log('score',m.score,await a.innerText('#matchDetails'));
+  assert.equal(m.score[diag.side],5);assert.equal(m.observer.replay().turns.goal,8);assert.equal(m.observer.report().goals[diag.side],5);await a.click('#playClips');
+  await a.waitForTimeout(400);await shot(a,'replay');
+  if(await a.isVisible('#makeClip')){
+   await a.click('#makeClip');await a.waitForSelector('#saveVideo:visible');
+   const dl=a.waitForEvent('download');await a.click('#saveVideo');const file=await dl;const saved=path.join(out,file.suggestedFilename());await file.saveAs(saved);
+   const bytes=(await fs.stat(saved)).size;assert.ok(bytes>1000);console.log('video bytes',bytes);
+  }
+  await a.click('#clipDone');await a.click('#homeBtn');
+  assert.deepEqual(errors,[]);console.log('match OK');
+ }finally{await browser?.close();await app.close();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1;});

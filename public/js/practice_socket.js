@@ -1,9 +1,9 @@
 
 (function (root, factory) {
-  const api = factory(typeof module === 'object' && module.exports ? require('./tactics') : root.LeuraTactics);
+  const api = factory(typeof module === 'object' && module.exports ? require('./tactics') : root.LeuraTactics,typeof module==='object'&&module.exports?require('./highlights'):root.LeuraHighlights);
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (root) root.DaksiBrowserTransport = api;
-})(typeof window !== 'undefined' ? window : globalThis, function (tactics) {
+})(typeof window !== 'undefined' ? window : globalThis, function (tactics,highlights) {
   'use strict';
 
   /**
@@ -85,6 +85,7 @@
       const id = options.idFactory?.(seed, generation) ||
         ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
       match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
+      if(!drill&&physics.board)highlights?.attach(match,physics.board(match),physics.keys(match));
       if(drill?.kind==='power'){drill.lastPower=0;drill.bestPower=0;}
       if(drill)resetShot();
       return frame();
@@ -92,7 +93,7 @@
     function advanceFrame(dt) {
       if (!match) throw new Error('Тренировка не запущена.');
       if (!result) {
-        for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = event;
+        for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = {...event,metrics:match.observer?.report(),replay:match.observer?.replay()};
         if(drill&&drill.kind!=='power'&&drill.kind!=='receive')drillFrame();
       }
       return frame();

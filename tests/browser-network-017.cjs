@@ -9,7 +9,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 async function run() {
-  const app = createApp({port: 0, dbPath: ':memory:', env: {}, logger: false});
+  const app = createApp({port: 0, dbPath: ':memory:', env: {ALLOW_DEV_AUTH:'true'}, afkMs:45000, logger: false});
   let browser;
   try {
     await app.listen();
@@ -18,7 +18,7 @@ async function run() {
       executablePath: process.env.CHROMIUM_PATH || undefined,
       args: ['--no-sandbox', '--disable-dev-shm-usage']
     });
-    const clients = await Promise.all([0, 1].map(async () => {
+    const clients = await Promise.all([0, 1].map(async (_,i) => {
       const context = await browser.newContext({viewport: {width: 390, height: 844}});
       const page = await context.newPage();
       const errors = [], frames = {base: 0, updates: 0};
@@ -28,6 +28,8 @@ async function run() {
         if (message.type === 'snapshot') frames.base++;
         if (message.type === 'frame') frames.updates++;
       }));
+      const user=app.store.createUser({id:'local_'+i,name:'Test '+i,dev:true});
+      await page.addInitScript(token=>sessionStorage.setItem('leura.dev.session',token),app.store.session(user.id));
       await page.goto(origin);
       await page.locator('#quickMatchBtn:enabled').waitFor();
       return {context, page, errors, frames};
@@ -49,6 +51,7 @@ async function run() {
     await first.page.mouse.up();
     await first.page.waitForFunction(x =>
       Math.abs(window.LeuraGame.getDiagnostics().snapshot.local.x - x) > 45, before.snapshot.local.x);
+    console.log('before outage',(await current(first.page)).metrics);
     await second.context.setOffline(true);
     await first.page.waitForFunction(() => window.LeuraGame.phase === 'paused', null, {timeout: 18000});
     await second.context.setOffline(false);
@@ -57,7 +60,7 @@ async function run() {
       page.waitForFunction(() => window.LeuraGame.phase === 'playing', null, {timeout: 18000})));
     assert.equal((await current(second.page)).matchID, before.matchID);
     second.page.once('dialog', d => d.accept());
-    await second.page.locator('#leaveBtn').click();
+    await second.page.locator('#rinkMenu').click();await second.page.locator('#leaveBtn').click();
     await Promise.all(clients.map(({page}) => page.locator('#resultModal.show').waitFor()));
     for (const client of clients) {
       assert(client.frames.base >= 1 && client.frames.updates > 0);

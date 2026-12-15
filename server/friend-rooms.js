@@ -4,7 +4,7 @@ const {fail}=require('./store');
 const Modes=require('../public/js/modes');
 function card(u){
  const puck=u.equipped?.puck||'puck-apex';
- return {name:u.name,puck,stickers:u.stats?.puckArt?.[puck]||[],avatar_url:u.hide_photo?'':u.avatar_url||'',
+ return {name:u.name,puck,finish:u.stats?.finishes?.[puck],goals:u.stats?.puckGoals?.[puck]||0,stickers:u.stats?.puckArt?.[puck]||[],avatar_url:u.hide_photo?'':u.avatar_url||'',
    title:u.title||'',rating:u.rating||0,rank:u.rankLabel||''};
 }
 class FriendRooms {

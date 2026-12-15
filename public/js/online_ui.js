@@ -155,7 +155,7 @@
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
     cachedStyle.puckId = cachedEquipment?.puck || window.LeuraPucks.starter;
-    cachedStyle.stickers=me?.stats?.puckArt?.[cachedStyle.puckId];
+    cachedStyle.finish=me?.stats?.finishes?.[cachedStyle.puckId];cachedStyle.stickers=me?.stats?.puckArt?.[cachedStyle.puckId];
     return cachedStyle;
   }
   function renderCup(cup) {
@@ -200,7 +200,7 @@
   }
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   const art = window.LeuraStudio.itemArt;
-  let selectedBox = 'winter';
+  let selectedBox = 'winter', packSize=1, series=null;
   function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.type!=='surround'&&i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
@@ -272,6 +272,7 @@
       </div>
       <div class="case-equipment"><div class="case-heading"><h4>Внутри кейса</h4><small>${options.length} ${options.length===1?'предмет':options.length<5?'предмета':'предметов'}</small></div>
         <div class="case-contents">${contents}</div>
+        ${box.free&&me?'<div class="burst37"><span>Серия</span>'+[1,3,5].map(n=>'<button data-burst="'+n+'" aria-pressed="'+(n===packSize)+'">×'+n+'</button>').join('')+'</div>':''}
         <div class="case-actions"><button data-open-box="${escape(box.id)}" ${me ? '' : 'disabled'}>${title}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <button class="case-demo" data-preview-box="${escape(box.id)}">Предпросмотр</button>${earnedButton}</div>${stars}
         <div class="owned-case-count">${isFree ? 'Без списания лэйров' : 'Баланс: '+num(me?.balance)} · Сохранено кейсов: ${num(inventory)}</div>
@@ -497,17 +498,19 @@
     }
     showPurchase({product:item,title:item.name,copy:`${item.description || item.rarity} · ${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:item.price===0?'Забрать бесплатно':'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
   }
-  function openBox(id,forceEarned=false) {
+  function openBox(id,forceEarned=false,batch=null) {
     if(!me||rewardBusy||purchaseBusy||rewardRequestPending)return;
     const box=catalog?.boxes?.find(b=>b.id===id);if(!box)return;
     const owned=(forceEarned||!box.free)&&me.stats?.cases?.[id]>0;
     if(forceEarned&&!owned){notify('Этот заработанный кейс уже открыт.');return;}
-    showPurchase({box,title:'Открыть '+box.name+'?',copy:owned?'Это твой заработанный кейс. Он будет списан после открытия; за повтор предмета начислятся фрагменты.':box.free?'Бесплатное тестовое открытие. Заработанные кейсы сохраняются; дубликаты здесь не дают фрагментов или лэйров.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned},button:owned?'Открыть заработанный кейс':box.free?'Открыть бесплатно':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result)});
+    const promo=box.free&&!owned;
+    const run=promo&&batch?.total>1?batch:null;
+    showPurchase({box,title:run?'Серия ×'+run.total+' · '+box.name:'Открыть '+box.name+'?',copy:owned?'Это твой заработанный кейс. Он будет списан после открытия; за повтор предмета начислятся фрагменты.':box.free?'Бесплатно. Нажимай «Следующий» для каждого открытия. Заработанные кейсы сохраняются. Повторы без компенсации.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned,promo_only:!!promo},button:owned?'Открыть заработанный кейс':box.free?'Открыть бесплатно':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result,{run})});
   }
-  async function revealReward(result,{replay=false,recovered=false,preview=false,demoBox=null}={}) {
+  async function revealReward(result,{run=null,replay=false,recovered=false,preview=false,demoBox=null}={}) {
     if(rewardBusy)return;
     rewardAnimation?.dispose();rewardAnimation=null;
-    rewardBusy=true;shownReward=result;$('#rewardClose').disabled=true;$('#rewardEquip').hidden=true;$('#rewardSkip').hidden=false;
+    series=run;rewardBusy=true;shownReward=result;$('#rewardClose').disabled=true;$('#rewardEquip').hidden=true;$('#rewardSkip').hidden=false;
     if(!preview)try{sessionStorage.setItem('leura.reward.pending.'+me.id,result.id);}catch{}
     const reel=$('#rewardReel'),box=demoBox||catalog?.boxes.find(b=>b.id===result.box_id);
     const items=(box?.rewards||[]).map(r=>(demoBox?window.LeuraPucks.items:catalog.items).find(i=>i.id===r.item_id)).filter(i=>i&&i.type!=='surround');
@@ -537,6 +540,8 @@
         $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${String(result.id).slice(0,8)}`;
         const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=!preview&&(me?.owned||[]).includes(result.item.id);
         if(preview){$('#rewardCopy').textContent='Предпросмотр. Открой кейс в аккаунте, чтобы добавить выпавший предмет в коллекцию.';$('#rewardReceipt').textContent='ПРЕДПРОСМОТР · '+(box?.name||'LEURA');}
+        if(run)$('#rewardReceipt').textContent=run.n+' / '+run.total+' · '+$('#rewardReceipt').textContent;
+        $('#rewardAgain').textContent=run&&run.n<run.total?'Следующий · '+(run.n+1)+'/'+run.total:'Ещё один кейс';
         $('#rewardAgain').hidden=preview||!box?.free||!me;$('#rewardEquip').hidden=!owned;$('#rewardEquip').disabled=equipped;$('#rewardEquip').textContent=equipped?'НАДЕТО ✓':'НАДЕТЬ';$('#rewardSkip').hidden=true;$('#rewardClose').disabled=false;rewardBusy=false;
         resolve();$('#rewardClose').focus();if(!replay){try{window.DaksiArena?.onReward?.();}catch{}}}
       rewardAnimation=window.LeuraRewardAnimation.create({reel,track,tile,progress:$('#rewardProgress'),stage:$('#caseOpeningStage'),duration,onFinish:finish});
@@ -550,7 +555,9 @@
   }
   $('#rewardAgain').addEventListener('click',()=>{
     const id=shownReward?.box_id;if(!id||rewardBusy||purchaseBusy||rewardRequestPending)return;
-    $('#rewardAgain').disabled=true;try{closeModal('rewardModal');openBox(id);if(pendingPurchase)void confirmPurchase();}finally{$('#rewardAgain').disabled=false;}
+    if(!catalog?.boxes.find(x=>x.id===id)?.free)return notify('Обнови список бесплатных кейсов.');
+    const next=series&&series.n<series.total?{...series,n:series.n+1}:null;
+    $('#rewardAgain').disabled=true;try{closeModal('rewardModal');openBox(id,false,next);if(pendingPurchase)void confirmPurchase();}finally{$('#rewardAgain').disabled=false;}
   });
   async function equipReward(){
     const result=shownReward,button=$('#rewardEquip');if(!result||rewardBusy||button.disabled)return;
@@ -643,9 +650,13 @@
     if(button.dataset.serverItem)selectServerItem(button.dataset.serverItem,button);
     if(button.id==='caseBack')chooseCaseView(false,true);
     if(button.dataset.pickCase && catalog?.boxes.some(b=>b.id===button.dataset.pickCase)){
-      selectedBox=button.dataset.pickCase;renderCases();chooseCaseView(true,true);
+      packSize=1;selectedBox=button.dataset.pickCase;renderCases();chooseCaseView(true,true);
     }
-    if(button.dataset.openBox)openBox(button.dataset.openBox);
+    if(button.dataset.burst){
+      packSize=Number(button.dataset.burst);
+      document.querySelectorAll('[data-burst]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.burst===packSize)));
+    }
+    if(button.dataset.openBox)openBox(button.dataset.openBox,false,{n:1,total:packSize});
     if(button.dataset.openEarnedBox)openBox(button.dataset.openEarnedBox,true);
     if(button.dataset.previewBox&&!rewardBusy){const box=catalog?.boxes.find(b=>b.id===button.dataset.previewBox),item=catalog?.items.find(i=>i.id===box?.rewards[0]?.item_id);if(item)revealReward({id:'preview-'+box.id,at:Date.now(),box_id:box.id,item,currency:'preview',spent:0},{preview:true});}
     if(button.dataset.replayReward&&!rewardBusy){const result=caseReceipts.get(button.dataset.replayReward);if(result)revealReward(result,{replay:true});}

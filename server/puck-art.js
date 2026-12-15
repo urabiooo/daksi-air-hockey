@@ -16,11 +16,16 @@ function validate(puck, stickers) {
   });
 }
 
-function update(user, puck, stickers) {
+function update(user, puck, stickers, finish) {
   if (!user.owned.includes(puck)) fail(403, 'Сначала получи эту шайбу.');
   const designs = {...user.stats.puckArt};
   if (stickers.length) designs[puck] = stickers;
   else delete designs[puck];
-  return JSON.stringify({...user.stats,puckArt:designs});
+  const stats={...user.stats,puckArt:designs};
+  if(finish!==undefined){
+    if(!Pucks.validFinish(finish))fail(400,'Недоступное оформление.');
+    stats.finishes={...stats.finishes,[puck]:finish};
+  }
+  return JSON.stringify(stats);
 }
 module.exports = {validate,update};

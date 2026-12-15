@@ -48,7 +48,10 @@
        invite.onclick=()=>$('shareFriend').click();stage.append(invite);li.append(el('b','waiting','Свободно'));continue;
      }
      const disk=el('canvas','show-puck');disk.width=disk.height=300;stage.append(disk);
-     window.LeuraPuckArt.face(disk,p.puck,p.stickers||[]);
+     window.LeuraPuckArt.face(disk,p.puck,p.stickers||[],p.finish);
+     disk.tabIndex=0;disk.setAttribute('role','button');disk.setAttribute('aria-label','Осмотреть · '+p.name);
+     disk.onclick=()=>window.LeuraPuckArt.inspect(p);
+     disk.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();disk.click();}};
      if(p.reaction)stage.append(el('span','party-pop',{wave:'👋',fire:'🔥',clap:'👏',gg:'GG'}[p.reaction]));
      const label=el('div','party-name'),av=el('span','party-photo');
      av.innerHTML=show?window.LeuraAvatars?.html(p)||'':'';
@@ -66,7 +69,7 @@
     $('partyPartner').replaceChildren(...r.members.slice(1).map((m,i)=>new Option(m.name,String(i+1),false,i===1)));
   }
   const me=r.members.find(p=>p.self),full=r.members.length===r.capacity&&r.members.every(p=>p.ready);
-  $('roomAction').textContent=r.host?'Начать матч':me?.ready?'Отменить готовность':'Я готов';
+  $('roomAction').textContent=r.host?'Начать':me?.ready?'Отменить готовность':'Я готов';
   $('roomAction').disabled=working||(r.host&&!full)||r.started;
   if(Date.now()>hintUntil)$('friendStatus').textContent=r.started?'Выходим на лёд…':r.host?(full?'Все готовы. Можно начинать.':r.members.length<r.capacity?'Пригласи друзей по коду или ссылке.':'Ждём готовности игроков.'):'Матч запустит капитан, когда все будут готовы.';
  }

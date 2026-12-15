@@ -29,9 +29,13 @@
   const starter = 'puck-apex';
   const find = id => byId.get(id);
   function matchFaces(cards) {
-    const faces = Object.values(cards).filter(p=>!p.is_bot && find(p.puck) && (p.puck!==starter||p.stickers?.length)).map(p=>p.puck);
+    const faces = Object.values(cards).filter(p=>!p.is_bot && find(p.puck) && (p.puck!==starter||p.stickers?.length||p.finish?.some(Boolean))).map(p=>p.puck);
     return faces.length ? [...new Set(faces)] : [starter];
   }
   const stickers = Object.freeze(['bolt','star','crown','cat','flame','heart','ice','ghost','planet','cherry','diamond','claw']);
-  return {items,starter,find,matchFaces,stickers};
+  const trim={surface:['Эмаль','Карбон','Хром','Призма'],rim:['Сталь','Лазурь','Пурпур','Золото','Роза'],tail:['Экипировка','Лёд','Плазма','Сакура','Солнце'],goal:['Сверхновая','Чёрная дыра','Молния','Сакура','Иней','Дракон','Глитч','Пиксели']};
+  function validFinish(f){
+    return Array.isArray(f)&&f.length===4&&Object.values(trim).every((a,i)=>Number.isInteger(f[i])&&f[i]>=0&&f[i]<a.length);
+  }
+  return {items,starter,find,matchFaces,stickers,trim,validFinish};
 });

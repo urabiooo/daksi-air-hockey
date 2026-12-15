@@ -81,3 +81,16 @@ test('Compact stream restores complete snapshots on mixed clients and reconnect'
   back.ws.send(JSON.stringify({type:'leave'}));
   assert.equal((await legacy.next('result')).reason, 'forfeit');
 });
+
+test('Free series refuses inventory and deduplicates each opening',async t=>{
+ const {api,dev}=await launch(t);const a=await dev('Series');
+ const open=(k,extra={})=>api('/api/boxes/open',a.token,{box_id:'club',promo_only:true,...extra},{'Idempotency-Key':k});
+ const k=randomUUID();
+ const one=await open(k),again=await open(k);
+ assert.equal(one.status,200);
+ assert.equal(one.data.currency,'promo');assert.equal(one.data.user.balance,a.user.balance);
+ assert.equal(one.data.id,again.data.id);
+ const conflict=await open(randomUUID(),{use_inventory:true});
+ assert.equal(conflict.status,409);
+ assert.equal((await api('/api/boxes/history',a.token)).data.history.length,1);
+});

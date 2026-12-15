@@ -51,6 +51,7 @@ test('visible LEURA interface has no environment category and keeps five navigat
  assert(!html.includes('<option value="surround"'));
  assert(!/Окружение/.test(html));
  const nav=html.match(/<nav class="arena-nav"[\s\S]*?<\/nav>/)[0];
- let pos=-1;for(const label of ['Арена','Магазин','Кейсы','Рейтинг','Профиль']){const at=nav.indexOf(label);assert(at>pos);pos=at;}
+ assert.equal((nav.match(/<button/g)||[]).length,5);
+ let pos=-1;for(const label of ['Магазин','Кейсы','Арена','Рейтинг','Профиль']){const at=nav.indexOf(label);assert(at>pos);pos=at;}
  assert(html.includes('style-cosmetics-031.css'));
 });

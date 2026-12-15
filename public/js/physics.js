@@ -127,6 +127,7 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
   const distance=Math.sqrt(squared);
   // Exactly coincident circles use an incoming-velocity normal, then a fixed
   // vertical normal. Never divide by zero or choose a random separation.
+  const beforeX=puck.vx,beforeY=puck.vy;
   const relativeX = puck.vx - vx, relativeY = puck.vy - vy;
   const relativeSpeed = Math.hypot(relativeX, relativeY);
   const nx = distance > 1e-9 ? dx / distance : relativeSpeed > 1e-9 ? -relativeX / relativeSpeed : 0;
@@ -152,6 +153,10 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
     const impulse = Math.min(0,(1+restitution)*(incoming-retreat)-launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
     limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
+    if(m.observer){
+      if(mallet)m.observer.contact(mallet,beforeX,beforeY);
+      else m.lastHardImpact=m.impactSeq;
+    }
   }
 }
 
@@ -160,15 +165,15 @@ function walls(m) {
   const retention = c.wallRestitution ?? C.wallRestitution;
   // Scale both components together so a straight rail mirrors the angle of incidence.
   if (p.x <= c.left+r || p.x >= c.right-r) {
-    const left = p.x < c.left+r;
+    const left = p.x <= c.left+r;
     p.x = left ? c.left+r : c.right-r;
     if (left ? p.vx < 0 : p.vx > 0) {
       impact(m,left ? c.left : c.right,p.y,p.vx);
-      p.vx *= -retention; p.vy *= retention;
+      m.observer?.rail();p.vx *= -retention; p.vy *= retention;
     }
   }
   if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y <= c.top+r || p.y >= c.bottom-r)) {
-    const top = p.y < c.top+r;
+    const top = p.y <= c.top+r;
     p.y = top ? c.top+r : c.bottom-r;
     if (top ? p.vy < 0 : p.vy > 0) {
       impact(m,p.x,top ? c.top : c.bottom,p.vy);
@@ -257,7 +262,7 @@ function finish(m, reason, events) {
 function goal(m, side, events) {
   if(m.presentation){m.phase='awaiting_goal';m.puck.vx=0;m.puck.vy=0;return;}
   if (m.phase !== 'playing') return;
-  m.score[side]++; m.goalSequence++;
+  m.observer?.goal(side);m.score[side]++; m.goalSequence++;
   events.push({ type: 'goal', match_id: m.id, side, sequence: m.goalSequence, score: { ...m.score } });
   if (m.elapsed + 1e-9 >= m.duration) return finish(m, 'timeout', events);
   if (m.score[side] >= m.goalLimit) return finish(m, 'goals', events);
@@ -346,6 +351,7 @@ function step(m, elapsedSeconds = C.fixedDt, beforeTick) {
     m.accumulator = Math.max(0, m.accumulator - C.fixedDt);
     if (beforeTick) beforeTick(m);
     simulateTick(m, events);
+    if(m.observer&&m.phase==='playing')m.observer.sample();
   }
   return events;
 }
@@ -364,7 +370,8 @@ function snapshot(m, side = 'blue') {
     constraint_recoveries: m.constraintRecoveries,
     input_ack: m[keys(m).includes(side)?side:'blue'].seq,
     impact_seq: m.impactSeq, impact_x: m.impactX, impact_y: m.impactY,
-    impact_intensity: m.impactIntensity
+    impact_intensity: m.impactIntensity,
+    ...(m.observer?{scorer:m.phase==='playing'?null:m.scorer||null,contact:m.lastSave===m.impactSeq?'save':m.lastHardImpact===m.impactSeq?'post':null}:{})
   };
 }
 

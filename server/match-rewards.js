@@ -22,6 +22,8 @@ function settlePlayer({id,at,result,mode,slot,user,opponents,previous,roll}){
  const rating=Math.max(0,user.rating+change.delta),stats={...user.stats};
  let drop=null;
  if(!voided&&!friendly){
+  const face=result.pucks?.[slot],count=result.metrics?.goals?.[slot];
+  if(face&&count)stats.puckGoals={...stats.puckGoals,[face]:(stats.puckGoals?.[face]||0)+count};
   stats.matches++;stats.wins+=+won;stats.losses+=+(!won&&!draw);stats.draws+=+draw;
   stats.goalsFor+=result.score[side];stats.goalsAgainst+=result.score[side==='blue'?'red':'blue'];
   stats.xp+=reward;stats.level=Math.floor(stats.xp/300)+1;stats.peakRating=Math.max(stats.peakRating||0,rating);
