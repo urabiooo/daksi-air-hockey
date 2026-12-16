@@ -1,0 +1,43 @@
+name: LEURA player market verification
+on:
+  push:
+    branches: [feature/player-market-20261216]
+    paths:
+      - 'server/**'
+      - 'public/js/online_ui.js'
+      - 'public/index.html'
+      - 'public/style-market-038.css'
+      - 'deploy/schema.sql'
+      - 'scripts/migrate-sqlite-to-postgres.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/player-market.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'public/js/online_ui.js'
+      - 'public/index.html'
+      - 'public/style-market-038.css'
+      - 'deploy/schema.sql'
+      - 'scripts/migrate-sqlite-to-postgres.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/player-market.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: node --check server/index.js && node --check server/store.js && node --check server/postgres-store.js && node --check public/js/online_ui.js && node --check scripts/migrate-sqlite-to-postgres.js
