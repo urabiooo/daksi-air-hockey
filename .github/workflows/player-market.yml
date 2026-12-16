@@ -27,7 +27,7 @@ on:
       - 'package-lock.json'
       - '.github/workflows/player-market.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -40,4 +40,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build-standalone.py
+      - name: Commit generated standalone build and manifest
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LEURA_PLAY.html FILE_MANIFEST.json
+          if git diff --cached --quiet; then
+            echo "Standalone build and manifest are already current."
+          else
+            git commit -m "Build LEURA player market standalone"
+            git push origin HEAD:feature/player-market-20261216
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leura-player-market-standalone
+          path: |
+            LEURA_PLAY.html
+            FILE_MANIFEST.json
       - run: node --check server/index.js && node --check server/store.js && node --check server/postgres-store.js && node --check public/js/online_ui.js && node --check scripts/migrate-sqlite-to-postgres.js
