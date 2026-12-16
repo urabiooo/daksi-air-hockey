@@ -1,0 +1,48 @@
+/* LEURA player market — visual layer only; no puck artwork or physics changes. */
+#supplyMarket{display:grid;gap:25px}
+.market-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:27px 30px;border:1px solid #284b72;border-radius:17px;background:radial-gradient(ellipse at 82% 10%,#2d6c9b38,transparent 52%),linear-gradient(130deg,#102440,#080f22 76%);box-shadow:inset 0 1px #bdefff18,0 14px 36px #0004}
+.market-hero h2{font-size:clamp(25px,3vw,37px);letter-spacing:-1.3px;margin:8px 0}
+.market-hero p{max-width:560px;margin:0;color:#a8bdd2;font-size:12px;line-height:1.7}
+.market-hero .eyebrow{color:#7edcff}
+.market-stat{min-width:140px;display:grid;justify-items:end;gap:5px;text-align:right}
+.market-stat b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums;color:#8ceaff;text-shadow:0 0 22px #53dfff52}
+.market-stat span,.market-stat small{font-size:8px;letter-spacing:1.4px;color:#a6bfd7;font-weight:800}
+.market-stat small{color:#a7f1dc}
+.market-listing-form{padding:22px 24px;border:1px solid #293d5d;border-radius:15px;background:linear-gradient(145deg,#111f39,#0b1429);box-shadow:inset 0 1px #ffffff0b}
+.market-form-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.market-form-heading h3{margin:0;font-size:18px}
+.market-form-heading .eyebrow{color:#8edfff;margin-bottom:5px}
+.market-form-heading>span{font-size:9px;color:#91a9c5}
+.market-form-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,.7fr) minmax(170px,.8fr);gap:12px;align-items:end}
+.market-form-fields label,.market-toolbar label{display:grid;gap:7px;color:#9eb4cd;font-size:10px;font-weight:700;letter-spacing:.5px}
+.market-form-fields select,.market-form-fields input,.market-toolbar select{width:100%;min-height:43px;padding:0 12px;border:1px solid #344e70;border-radius:9px;background:#0a1427;color:#eaf6ff;font:inherit;font-size:12px;outline:none}
+.market-form-fields select:focus,.market-form-fields input:focus,.market-toolbar select:focus{border-color:#65dfff;box-shadow:0 0 0 3px #3ad9ff1a}
+.market-submit,.market-buy{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 17px;border:1px solid #9df2ffb0;border-radius:9px;background:linear-gradient(165deg,#b7f7ff,#53c8f4 58%,#3683ed);color:#06162a;font-size:10px;font-weight:900;letter-spacing:.8px;box-shadow:inset 0 -2px #154e8c38,0 6px 18px #3aaeff20}
+.market-submit svg{width:16px;height:16px}
+.market-submit:disabled,.market-buy:disabled{opacity:.35;cursor:not-allowed}
+.market-form-note{margin:13px 0 0;color:#7892ae;font-size:10px;line-height:1.6}
+.market-toolbar{display:flex;align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #263951}
+.market-toolbar label{min-width:170px}
+.market-refresh{min-height:42px;padding:0 15px;border:1px solid #365778;border-radius:9px;color:#a9d8ee;font-size:9px;font-weight:800;letter-spacing:1px}
+.market-section{display:grid;gap:14px}
+.market-section .section-heading{margin:0}
+.market-section .section-heading>span{color:#7da9c9}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.market-card{min-width:0;display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1fr);overflow:hidden;border:1px solid #293d5a;border-radius:13px;background:linear-gradient(145deg,#142440,#0a1224);box-shadow:inset 0 1px #ffffff0b,0 8px 20px #0002}
+.market-card-art{min-width:0;display:grid;place-items:center;padding:10px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--market-rarity) 18%,transparent),transparent 72%),linear-gradient(160deg,#1d3554,#101b31)}
+.market-card-art .item-art{width:100%;height:125px;min-height:100px;border:0;background:transparent}
+.market-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:13px}
+.market-card-top{display:flex;justify-content:space-between;gap:6px;color:#86a8c8;font-size:7px;font-weight:800;letter-spacing:.8px}
+.market-card-top span:last-child{color:var(--market-rarity)}
+.market-card h3{margin:9px 0 4px;color:#f1f8ff;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.market-card p{margin:0;color:#8da5bf;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.market-card-bottom strong{color:#a8f3ff;font-size:14px;white-space:nowrap}
+.market-buy,.market-cancel{min-height:31px;padding:0 11px;font-size:8px;letter-spacing:.6px}
+.market-cancel{border:1px solid #8a5367;border-radius:8px;color:#ffb5c6;background:#4b2035}
+.market-status{font-size:8px;letter-spacing:.8px;color:#90a8c0}
+.market-own-grid .market-card{background:linear-gradient(145deg,#18233a,#0c1426)}
+.market-own-grid .market-card:has(.market-status){opacity:.82}
+@media(max-width:1050px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#supplyMarket{gap:19px}.market-hero{padding:20px;align-items:flex-start}.market-hero p{font-size:10px}.market-stat{min-width:82px}.market-stat b{font-size:28px}.market-stat span,.market-stat small{font-size:6px;letter-spacing:.8px}.market-listing-form{padding:18px}.market-form-heading{align-items:flex-start}.market-form-heading>span{max-width:105px;text-align:right;line-height:1.5}.market-form-fields{grid-template-columns:1fr 1fr}.market-form-fields label:first-child{grid-column:1/-1}.market-submit{grid-column:1/-1}.market-toolbar{display:grid;grid-template-columns:1fr 1fr}.market-toolbar label{min-width:0}.market-refresh{grid-column:1/-1}.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{grid-template-columns:1fr}.market-card-art{padding:5px}.market-card-art .item-art{height:110px;min-height:95px}.market-card-info{padding:10px}.market-card h3{font-size:11px;min-height:28px}.market-card p{font-size:8px}.market-card-bottom{margin-top:10px;align-items:stretch;flex-direction:column}.market-buy,.market-cancel{width:100%;min-height:33px}.market-card-bottom strong{font-size:12px}}
+@media(max-width:370px){.market-grid{grid-template-columns:1fr}.market-card{grid-template-columns:110px minmax(0,1fr)}.market-card-bottom{flex-direction:row;align-items:center}.market-card-art .item-art{height:105px}}
