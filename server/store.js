@@ -9,6 +9,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {displayName,safePhoto,parseProfile}=require('./identity');
 const Modes=require('../public/js/modes');
+const Physics=require('../public/js/physics');
 const {settlePlayer}=require('./match-rewards');
 const Ranks=require('../public/js/ranks.js');
 const CATALOG=require('../public/js/economy.js').getCatalog();
@@ -54,6 +55,21 @@ function equipmentFor(row) {
 }
 function hash(value){return createHash('sha256').update(value).digest('hex');}
 function fail(status,message,code='invalid_request'){const e=new Error(message);e.status=status;e.code=code;throw e;}
+
+function validateChallengeShot(shot){
+ if(!shot||typeof shot!=='object')fail(400,'Не удалось подготовить удар для вызова.');
+ const map=String(shot.map||'classic');
+ if(!Modes.maps[map])fail(400,'Для этого корта нельзя создать вызов.');
+ const field=Modes.geometry(map),x=Number(shot.x),y=Number(shot.y),vx=Number(shot.vx),vy=Number(shot.vy),speed=Math.hypot(vx,vy);
+ if(![x,y,vx,vy].every(Number.isFinite)||x<field.left+50||x>field.right-50||y<field.top+100||y>field.bottom-150||vy<160||speed<300||speed>Physics.constants.puckMaxSpeed+100)
+  fail(400,'Траектория удара не подходит для испытания.');
+ return {map,x:Math.round(x),y:Math.round(y),vx:Math.round(vx),vy:Math.round(vy)};
+}
+function challengeView(record){
+ return {id:record.id,creator_name:record.creator_name,shot:{...record.shot},created_at:record.created_at,expires_at:record.expires_at,
+  results:(record.results||[]).slice().sort((a,b)=>b.saves-a.saves||a.played_at-b.played_at).slice(0,20)
+   .map(r=>({name:r.player_name,saves:r.saves,played_at:r.played_at}))};
+}
 function createStore(filename='data/leura.sqlite'){
  if(filename!==':memory:')fs.mkdirSync(path.dirname(path.resolve(filename)),{recursive:true});
  const db=new DatabaseSync(filename);db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -188,6 +204,37 @@ function createStore(filename='data/leura.sqlite'){
   const now=Date.now();db.prepare("UPDATE market_listings SET status='sold',buyer_id=?,updated_at=? WHERE id=? AND status='active'").run(id,now,listingId);
   audit(id,'market_buy',listingId,{item_id:item.id,price:listing.price,seller_id:seller.id});audit(seller.id,'market_sale',listingId,{item_id:item.id,price:listing.price,buyer_id:id});
   return {ok:true,item,price:Number(listing.price),listing:marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:user(id),seller:{id:seller.id,name:seller.name,balance:seller.balance+listing.price}};
+ });}
+
+ function readChallenge(id,dev){
+  if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id))fail(404,'Вызов не найден.');
+  const key='shot_challenge:'+id,row=db.prepare('SELECT value FROM meta WHERE key=?').get(key);
+  if(!row)fail(404,'Вызов не найден или уже завершён.');
+  const record=JSON.parse(row.value);
+  if(record.expires_at<=Date.now()){db.prepare('DELETE FROM meta WHERE key=?').run(key);fail(410,'Срок действия вызова закончился.');}
+  if(record.dev!==!!dev)fail(404,'Вызов не найден.');
+  return {key,record};
+ }
+ function createChallenge(id,shot,key){return idempotent(id,key,{action:'challenge_create',shot},()=>{
+  const owner=user(id),clean=validateChallengeShot(shot),now=Date.now(),challengeId=randomUUID().replace(/-/g,'');
+  const record={id:challengeId,creator_id:id,creator_name:owner.name,dev:!!owner.dev,shot:clean,created_at:now,expires_at:now+7*24*60*60*1000,results:[]};
+  db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('shot_challenge:'+challengeId,JSON.stringify(record));
+  audit(id,'challenge_create',challengeId,{map:clean.map});
+  return {ok:true,id:challengeId,challenge:challengeView(record)};
+ });}
+ function getChallenge(id,dev){return challengeView(readChallenge(id,dev).record);}
+ function submitChallengeResult(id,playerId,saves,key){return idempotent(playerId,key,{action:'challenge_result',id,saves},()=>{
+  if(!Number.isInteger(saves)||saves<0||saves>3)fail(400,'Результат должен быть от 0 до 3 сейвов.');
+  const player=user(playerId),{key:storageKey,record}=readChallenge(id,player.dev),now=Date.now();
+  const previous=record.results.find(x=>x.player_id===playerId);
+  if(!previous||saves>previous.saves){
+   record.results=record.results.filter(x=>x.player_id!==playerId);
+   record.results.push({player_id:playerId,player_name:player.name,saves,played_at:now});
+  }
+  record.results=record.results.slice(-100);
+  db.prepare('UPDATE meta SET value=? WHERE key=?').run(JSON.stringify(record),storageKey);
+  audit(playerId,'challenge_result',id,{saves});
+  return {ok:true,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
  });}
  function beginMatch(id,blue,red,context={}){return tx(()=>{
   const roster=context.roster||{blue,red};
@@ -343,6 +390,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
-module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
+module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};
