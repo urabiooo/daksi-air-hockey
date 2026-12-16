@@ -289,7 +289,7 @@ async function createPostgresStore(options = {}) {
     return {id:r.id,item_id:r.item_id,item:item?{...item}:null,price:Number(r.price),status:r.status,created_at:Number(r.created_at),updated_at:Number(r.updated_at),seller:seller?{id:seller.id,name:seller.name,avatar_url:seller.avatar_url}:null,buyer:buyer?{id:buyer.id,name:buyer.name}:null};
   }
   async function marketBrowse(dev,{type='all',sort='newest'}={}){
-    const order=({newest:'l.created_at DESC',price_low:'l.price ASC,l.created_at DESC',price_high:'l.price DESC,l.created_at DESC'})[sort]||'created_at DESC';
+    const order=({newest:'l.created_at DESC',price_low:'l.price ASC,l.created_at DESC',price_high:'l.price DESC,l.created_at DESC'})[sort]||'l.created_at DESC';
     const allowed=['all','puck','paddle','trail','arena'];if(!allowed.includes(type))type='all';
     const rows=await db.prepare(`SELECT l.* FROM market_listings l JOIN users s ON s.id=l.seller_id WHERE l.status='active' AND s.dev=? AND s.banned=0 ORDER BY ${order} LIMIT 100`).all(Number(dev));
     const views=await Promise.all(rows.map(marketView));return views.filter(x=>x&&x.item&&(type==='all'||x.item.type===type));
