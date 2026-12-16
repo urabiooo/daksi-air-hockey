@@ -27,8 +27,8 @@
     },
     {
       "path": ".github/workflows/player-market.yml",
-      "bytes": 2158,
-      "sha256": "06a83a400301ddb809952607d6c6794ad6753461dcadfe643706e3a91c21ba3d"
+      "bytes": 2308,
+      "sha256": "48541d1b0fa0a58ef89dfaac049c6b0484f7feb522844e1ae57e706a4ed1838c"
     },
     {
       "path": ".github/workflows/rewards-030.yml",
@@ -2252,8 +2252,8 @@
     },
     {
       "path": "scripts/update-manifest.py",
-      "bytes": 2253,
-      "sha256": "78b4459c09d231e6c20ccc7aa6114f16684cfe87cab7b1a7e9272a7062df7088"
+      "bytes": 2289,
+      "sha256": "423e2446f0ef227c830e94493270f02fef856c575851cb17e7c687bb480f6713"
     },
     {
       "path": "server/bot-launch.js",
@@ -2509,6 +2509,11 @@
       "path": "tests/browser-lobby-036.cjs",
       "bytes": 5366,
       "sha256": "c21ea1dcad75d5864e19fb4eb158b67ec04a7ec72ee88d06b8675c827efbd8d1"
+    },
+    {
+      "path": "tests/browser-market-038.cjs",
+      "bytes": 3873,
+      "sha256": "723961f5b9ea8fac85fec6f5426f3b389e7e0eb30cf1c6a134a6c6b7c480de63"
     },
     {
       "path": "tests/browser-match-037.cjs",
