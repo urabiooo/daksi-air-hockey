@@ -33,7 +33,10 @@ NEW_TRACKED_FILES = (
     "tests/browser-finish-ui.cjs",
     ".github/workflows/cosmetics-029.yml",
     "public/style-market-038.css",
+    "public/style-navigation-038.css",
+    "public/js/account_loadouts.js",
     "tests/market.test.js",
+    "tests/browser-shell-038.cjs",
     "tests/browser-market-038.cjs",
     ".github/workflows/player-market.yml",
 )

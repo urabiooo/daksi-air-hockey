@@ -7,6 +7,10 @@ on:
       - 'public/js/online_ui.js'
       - 'public/index.html'
       - 'public/style-market-038.css'
+      - 'public/style-navigation-038.css'
+      - 'public/js/account_loadouts.js'
+      - 'public/js/clubhouse.js'
+      - 'public/js/festival.js'
       - 'deploy/schema.sql'
       - 'scripts/migrate-sqlite-to-postgres.js'
       - 'tests/**'
@@ -43,6 +47,7 @@ jobs:
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/browser-market-038.cjs
+      - run: node tests/browser-shell-038.cjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -65,4 +70,4 @@ jobs:
           path: |
             LEURA_PLAY.html
             FILE_MANIFEST.json
-      - run: node --check server/index.js && node --check server/store.js && node --check server/postgres-store.js && node --check public/js/online_ui.js && node --check scripts/migrate-sqlite-to-postgres.js
+      - run: node --check server/index.js && node --check server/store.js && node --check server/postgres-store.js && node --check public/js/online_ui.js && node --check public/js/account_loadouts.js && node --check public/js/clubhouse.js && node --check public/js/festival.js && node --check scripts/migrate-sqlite-to-postgres.js

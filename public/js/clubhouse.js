@@ -14,7 +14,7 @@
   }
   function markNav(){
     const online=!$('#arenaOnline').hidden, cases=online&&$('#arenaOnline').dataset.supply==='cases';
-    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'profile':
+    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'collection':
       ['lobby','shop','rating','profile'].find(k=>!$('#arena'+k[0].toUpperCase()+k.slice(1)).hidden);
     for(const b of all('.arena-nav .nav-link')){
       const selected=(b.dataset.view||b.dataset.openSection)===active;
