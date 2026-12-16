@@ -63,7 +63,7 @@ test('market API separates test and real economies and requires authenticated ac
  try{
   store.createUser({id:'market_test_seller',name:'Test seller',dev:true});
   store.createUser({id:'market_real_buyer',name:'Real buyer',dev:false});
-  season.save(store,'fixture',{...season.fresh(),freeCosmetics:false},CATALOG,BOXES);
+  await season.save(store,'fixture',{...season.fresh(),freeCosmetics:false},CATALOG,BOXES);
   store.purchase('market_test_seller','paddle-volt','cross_env_purchase');
   const lot=store.marketCreate('market_test_seller','paddle-volt',150,'cross_env_list');
   assert.equal(store.marketBrowse(false).length,0);
