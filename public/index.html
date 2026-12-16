@@ -275,7 +275,9 @@
               <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
             </form>
             <div class="market-toolbar">
+              <label class="market-search">Поиск предмета<input id="marketSearch" type="search" placeholder="Название или продавец" autocomplete="off"></label>
               <label>Категория<select id="marketType"><option value="all">Все предметы</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы</option><option value="arena">Арены</option></select></label>
+              <label>Редкость<select id="marketRarity"><option value="all">Все редкости</option></select></label>
               <label>Сортировка<select id="marketSort"><option value="newest">Сначала новые</option><option value="price_low">Сначала дешевле</option><option value="price_high">Сначала дороже</option></select></label>
               <button type="button" class="market-refresh" data-network="refresh-market">ОБНОВИТЬ ↻</button>
             </div>

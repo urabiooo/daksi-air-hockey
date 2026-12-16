@@ -413,8 +413,16 @@
     const form=$('#marketListingForm'),submit=form?.querySelector('button[type="submit"]');
     if(submit)submit.disabled=!me||!available.length;
     const listings=marketData?.listings||[];
-    $('#marketCount').textContent=String(listings.length);
-    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?listings.map(l=>marketCard(l)).join('')||'<div class="empty-state">Пока нет предложений. Выставь первый предмет из своей коллекции.</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    const raritySelect=$('#marketRarity'),selectedRarity=raritySelect?.value||'all';
+    const rarities=[...new Set((catalog.items||[]).map(item=>item.rarity).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+    if(raritySelect){raritySelect.innerHTML='<option value="all">Все редкости</option>'+rarities.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join('');raritySelect.value=rarities.includes(selectedRarity)?selectedRarity:'all';}
+    const query=($('#marketSearch')?.value||'').trim().toLocaleLowerCase('ru-RU'),rarity=raritySelect?.value||'all';
+    const filtered=listings.filter(listing=>{
+      const item=listing.item||catalog.items.find(x=>x.id===listing.item_id),haystack=[item?.name,item?.id,listing.seller?.name].join(' ').toLocaleLowerCase('ru-RU');
+      return (!query||haystack.includes(query))&&(rarity==='all'||item?.rarity===rarity);
+    });
+    $('#marketCount').textContent=String(filtered.length);
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'?'По этим фильтрам ничего не найдено. Измени запрос или редкость.':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
     $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
     if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
     else if($('#marketFormNote'))$('#marketFormNote').textContent='Выставленный предмет временно хранится на рынке. Пока его не купили, ты можешь снять объявление и вернуть предмет. Продажа зачисляет продавцу всю указанную сумму — комиссия 0%.';
@@ -744,6 +752,8 @@
   $('#adminFilter')?.addEventListener('change',loadAdmin);
   $('#marketType')?.addEventListener('change',loadMarket);
   $('#marketSort')?.addEventListener('change',loadMarket);
+  $('#marketSearch')?.addEventListener('input',renderMarket);
+  $('#marketRarity')?.addEventListener('change',renderMarket);
   for(const id of ['catalogType','catalogRarity','catalogSearch'])$('#'+id)?.addEventListener('input',renderShop);
   for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
   document.addEventListener('keydown',event=>{
