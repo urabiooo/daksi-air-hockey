@@ -44,7 +44,9 @@
 .market-card h3{margin:9px 0 4px;color:#f1f8ff;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .market-card p{margin:0;color:#8da5bf;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.market-price-stack{display:grid;gap:3px;min-width:0}
 .market-card-bottom strong{color:#a8f3ff;font-size:14px;white-space:nowrap}
+.market-price-stack small{color:#7693ad;font-size:7px;white-space:nowrap}
 .market-buy,.market-cancel{min-height:31px;padding:0 11px;font-size:8px;letter-spacing:.6px}
 .market-cancel{border:1px solid #8a5367;border-radius:8px;color:#ffb5c6;background:#4b2035}
 .market-status{font-size:8px;letter-spacing:.8px;color:#90a8c0}

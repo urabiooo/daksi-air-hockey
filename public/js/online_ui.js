@@ -400,7 +400,7 @@
     const action=own
       ?listing.status==='active'?'<button type="button" class="market-cancel" data-market-cancel="'+escape(listing.id)+'">СНЯТЬ ЛОТ</button>':'<span class="market-status">'+status+'</span>'
       :listing.seller?.id===me?.id?'<span class="market-status">ТВОЙ ЛОТ</span>':'<button type="button" class="market-buy" data-market-buy="'+escape(listing.id)+'" '+(!me||Number(me.balance)<Number(listing.price)?'disabled':'')+'>КУПИТЬ</button>';
-    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><strong>◈ '+num(listing.price)+'</strong>'+action+'</div></div></article>';
+    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><div class="market-price-stack"><strong>◈ '+num(listing.price)+'</strong><small>В магазине · ◈ '+num(item.price||0)+'</small></div>'+action+'</div></div></article>';
   }
   function renderMarket(){
     if(!catalog||!$('#supplyMarket'))return;
