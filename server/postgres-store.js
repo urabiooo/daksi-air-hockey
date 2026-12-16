@@ -282,7 +282,56 @@ async function createPostgresStore(options = {}) {
       };
     });
   }
- async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
+ 
+  async function marketView(r){
+    if(!r)return null;
+    const item=CATALOG.find(x=>x.id===r.item_id),seller=await user(r.seller_id),buyer=r.buyer_id?await user(r.buyer_id):null;
+    return {id:r.id,item_id:r.item_id,item:item?{...item}:null,price:Number(r.price),status:r.status,created_at:Number(r.created_at),updated_at:Number(r.updated_at),seller:seller?{id:seller.id,name:seller.name,avatar_url:seller.avatar_url}:null,buyer:buyer?{id:buyer.id,name:buyer.name}:null};
+  }
+  async function marketBrowse(dev,{type='all',sort='newest'}={}){
+    const order=({newest:'created_at DESC',price_low:'price ASC,created_at DESC',price_high:'price DESC,created_at DESC'})[sort]||'created_at DESC';
+    const allowed=['all','puck','paddle','trail','arena'];if(!allowed.includes(type))type='all';
+    const rows=await db.prepare(`SELECT l.* FROM market_listings l JOIN users s ON s.id=l.seller_id WHERE l.status='active' AND s.dev=? AND s.banned=0 ORDER BY ${order} LIMIT 100`).all(Number(dev));
+    const views=await Promise.all(rows.map(marketView));return views.filter(x=>x&&x.item&&(type==='all'||x.item.type===type));
+  }
+  async function marketMine(id){const rows=await db.prepare('SELECT * FROM market_listings WHERE seller_id=? ORDER BY created_at DESC LIMIT 50').all(id);return Promise.all(rows.map(marketView));}
+  async function marketCreate(id,itemId,price,key){return await idempotent(id,key,{action:'market_create',itemId,price},async()=>{
+    if(!Number.isSafeInteger(price)||price<1||price>1000000)fail(400,'Цена должна быть целым числом от 1 до 1 000 000 лэйров.');
+    const seller=await user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&Season.itemOffer(base,Season.parse(await Season.read(db)));
+    if(!item||item.type==='surround'||item.price<=0||!item.for_sale)fail(409,'Этот предмет нельзя выставить на рынок.');
+    if(!seller.owned.includes(itemId))fail(409,'Предмет должен находиться в твоей коллекции.');
+    const active=(await db.prepare("SELECT COUNT(*) AS n FROM market_listings WHERE seller_id=? AND status='active'").get(id)).n;
+    if(active>=10)fail(409,'Можно одновременно выставить не более 10 предметов.');
+    const now=Date.now(),listing={id:randomUUID(),seller_id:id,item_id:itemId,price,status:'active',buyer_id:null,created_at:now,updated_at:now};
+    seller.owned=seller.owned.filter(x=>x!==itemId);if(seller.equipped[item.type]===itemId)seller.equipped[item.type]=DEFAULTS[item.type];
+    await db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(seller.owned),JSON.stringify(seller.equipped),id);
+    await db.prepare('INSERT INTO market_listings(id,seller_id,item_id,price,status,buyer_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(listing.id,id,itemId,price,'active',null,now,now);
+    await audit(id,'market_list',listing.id,{item_id:itemId,price});return {ok:true,listing:await marketView(listing),user:await user(id)};
+  });}
+  async function marketCancel(id,listingId,key){return await idempotent(id,key,{action:'market_cancel',listingId},async()=>{
+    const listing=await db.prepare('SELECT * FROM market_listings WHERE id=?').get(listingId);
+    if(!listing||listing.seller_id!==id)fail(404,'Активное объявление не найдено.');if(listing.status!=='active')fail(409,'Это объявление уже закрыто.');
+    const seller=await user(id);if(!seller.owned.includes(listing.item_id))seller.owned.push(listing.item_id);const now=Date.now();
+    await db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(seller.owned),id);
+    await db.prepare("UPDATE market_listings SET status='cancelled',updated_at=? WHERE id=? AND status='active'").run(now,listingId);
+    await audit(id,'market_cancel',listingId,{item_id:listing.item_id});return {ok:true,listing:await marketView({...listing,status:'cancelled',updated_at:now}),user:await user(id)};
+  });}
+  async function marketBuy(id,listingId,key){return await idempotent(id,key,{action:'market_buy',listingId},async()=>{
+    const listing=await db.prepare('SELECT * FROM market_listings WHERE id=?').get(listingId);if(!listing||listing.status!=='active')fail(404,'Предложение уже недоступно.');
+    if(listing.seller_id===id)fail(409,'Нельзя купить собственное объявление.');
+    const buyer=await user(id),seller=await user(listing.seller_id),item=CATALOG.find(x=>x.id===listing.item_id);
+    if(!seller||seller.banned)fail(409,'Продавец временно недоступен.');if(buyer.dev!==seller.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельный рынок.');
+    if(!item||item.type==='surround'||item.price<=0)fail(409,'Предмет больше нельзя передать.');
+    if(buyer.owned.includes(item.id))fail(409,'Этот предмет уже есть в твоей коллекции.');
+    if(buyer.balance<listing.price)fail(409,'Недостаточно лэйров.','insufficient_funds');
+    buyer.owned.push(item.id);
+    await db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(listing.price,JSON.stringify(buyer.owned),id);
+    await db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(listing.price,seller.id);
+    const now=Date.now();await db.prepare("UPDATE market_listings SET status='sold',buyer_id=?,updated_at=? WHERE id=? AND status='active'").run(id,now,listingId);
+    await audit(id,'market_buy',listingId,{item_id:item.id,price:listing.price,seller_id:seller.id});await audit(seller.id,'market_sale',listingId,{item_id:item.id,price:listing.price,buyer_id:id});
+    return {ok:true,item,price:Number(listing.price),listing:await marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:await user(id),seller:{id:seller.id,name:seller.name,balance:seller.balance+listing.price}};
+  });}
+async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
   const roster=context.roster||{blue,red};
   if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
   await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
@@ -554,6 +603,7 @@ async function createPostgresStore(options = {}) {
     openBox,
     awardBox,
     gift,
+    marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,
     beginMatch,
     cup:(u,at)=>Cup.forUser(db,u,at),
     finishMatch,

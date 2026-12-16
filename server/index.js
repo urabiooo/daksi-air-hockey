@@ -403,6 +403,7 @@ function createApp(options = {}) {
           if (route === '/api/boxes/history') return json(res, 200, {
             history: await store.boxHistory(u.id)
           });
+          if (route === '/api/market') return json(res,200,{listings:await store.marketBrowse(u.dev,{type:url.searchParams.get('type')||'all',sort:url.searchParams.get('sort')||'newest'}),mine:await store.marketMine(u.id),commission:0});
           if (route === '/api/missions') return json(res,200,await store.getMissions(u.id));
           if (route === '/api/season-pass') return json(res,200,await store.getSeasonPass(u.id));
           if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');return json(res,200,{config:await loadSeason(),items:CATALOG,boxes:BOXES});}
@@ -478,6 +479,9 @@ function createApp(options = {}) {
           if (route === '/api/collection/outfits/save') return json(res,200,await store.saveOutfit(u.id,b.slot,key));
           if (route === '/api/collection/outfits/apply') return json(res,200,await store.applyOutfit(u.id,b.slot,key));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
+          if (route === '/api/market/list') return json(res,200,await store.marketCreate(u.id,b.item_id,b.price,key));
+          if (route === '/api/market/buy') return json(res,200,await store.marketBuy(u.id,b.listing_id,key));
+          if (route === '/api/market/cancel') return json(res,200,await store.marketCancel(u.id,b.listing_id,key));
           if (route === '/api/admin/ban') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
             if (typeof b.banned !== 'boolean' || typeof b.reason !== 'string' || b.reason.length < 3 || b.reason.length > 300) fail(400, 'Укажи причину (3–300 символов).');

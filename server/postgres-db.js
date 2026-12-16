@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS matches(id TEXT PRIMARY KEY,blue_id TEXT NOT NULL,red
 CREATE TABLE IF NOT EXISTS history(match_id TEXT NOT NULL,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at BIGINT NOT NULL,PRIMARY KEY(match_id,user_id));
 CREATE TABLE IF NOT EXISTS audit(id BIGSERIAL PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,data TEXT NOT NULL,created_at BIGINT NOT NULL);
 CREATE TABLE IF NOT EXISTS boxes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at BIGINT NOT NULL);
+CREATE TABLE IF NOT EXISTS market_listings(id TEXT PRIMARY KEY,seller_id TEXT NOT NULL REFERENCES users(id),item_id TEXT NOT NULL,price INTEGER NOT NULL CHECK(price>0),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','sold','cancelled')),buyer_id TEXT REFERENCES users(id),created_at BIGINT NOT NULL,updated_at BIGINT NOT NULL);
+CREATE INDEX IF NOT EXISTS market_active_created ON market_listings(status,created_at DESC);
+CREATE INDEX IF NOT EXISTS market_seller_created ON market_listings(seller_id,created_at DESC);
 CREATE TABLE IF NOT EXISTS invoices(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,payload TEXT UNIQUE NOT NULL,telegram_id TEXT NOT NULL,stars INTEGER NOT NULL,chips INTEGER NOT NULL,url TEXT,status TEXT NOT NULL,charge_id TEXT UNIQUE,created_at BIGINT NOT NULL,product TEXT,fulfillment TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rating_migrations(user_id TEXT PRIMARY KEY,before INTEGER NOT NULL,after INTEGER NOT NULL,at BIGINT NOT NULL);
@@ -38,7 +41,7 @@ async function createPostgresDatabase({connectionString=process.env.DATABASE_URL
  // Session pooling/direct connection required. Transaction-pool mode cannot hold this lock.
  try{
   if(exclusive){lease=await pool.connect();const lock=await lease.query('SELECT pg_try_advisory_lock(17762,1) AS acquired');lease.on?.('error',lost);if(!lock.rows[0].acquired){const e=Error('Другой сервер LEURA уже использует эту базу. Ожидаем завершения предыдущего процесса.');e.code='LEURA_LEASE_BUSY';throw e;}}
-  const c=await pool.connect();try{await c.query('BEGIN');if(initialize){await c.query(SCHEMA);for(const table of ['users','sessions','receipts','matches','history','audit','boxes','invoices','meta','rating_migrations'])await c.query(`ALTER TABLE leura.${table} ENABLE ROW LEVEL SECURITY`);}
+  const c=await pool.connect();try{await c.query('BEGIN');if(initialize){await c.query(SCHEMA);for(const table of ['users','sessions','receipts','matches','history','audit','boxes','market_listings','invoices','meta','rating_migrations'])await c.query(`ALTER TABLE leura.${table} ENABLE ROW LEVEL SECURITY`);}
  if(recoverMatches)await c.query("UPDATE leura.matches SET status='interrupted',result=$1 WHERE status='active'",[JSON.stringify({reason:'server_restart',void:true})]);await c.query('COMMIT');}catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
  }catch(e){lease?.release(true);await pool.end();throw e;}
  async function withClient(fn){if(leaseLost)throw Error('Потеряно соединение, удерживающее игровой сервер. Требуется перезапуск.');const current=context.getStore();if(current)return fn(current);const c=await pool.connect();try{await c.query('SET search_path TO leura, pg_catalog');return await fn(c);}finally{c.release();}}
