@@ -22,8 +22,12 @@ on:
     paths:
       - 'server/**'
       - 'public/js/online_ui.js'
+      - 'public/js/account_loadouts.js'
+      - 'public/js/clubhouse.js'
+      - 'public/js/festival.js'
       - 'public/index.html'
       - 'public/style-market-038.css'
+      - 'public/style-navigation-038.css'
       - 'deploy/schema.sql'
       - 'scripts/migrate-sqlite-to-postgres.js'
       - 'tests/**'
