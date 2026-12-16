@@ -197,8 +197,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5331549,
-      "sha256": "3ee9274e87e847e6881f0a3155c615f1e83c2da3f679190a749ed935b668d2a9"
+      "bytes": 5333363,
+      "sha256": "8f391c404e09dac5a846c0beff4db795996b4daa33bdb418f273b9fccccc8467"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -1757,8 +1757,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 76928,
-      "sha256": "545665d7c8f9579d98e5c890778bdb4bddaf7277cb8a990a4402a634aaa66033"
+      "bytes": 77253,
+      "sha256": "9d0468175205cfe8038333fb3414d7abbb92767e636f3898a9984daecfa55b27"
     },
     {
       "path": "public/js/account_loadouts.js",
@@ -1877,8 +1877,8 @@
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 76133,
-      "sha256": "b0ccd68fe883b14df3319239775dc29f7c7979f07780f839dfcc4628bcaf8fab"
+      "bytes": 77317,
+      "sha256": "b7b239a552f7d1500409ded24cb8766d123627fd2bda1df0db8f55729f5b462f"
     },
     {
       "path": "public/js/physics.js",
@@ -2082,8 +2082,8 @@
     },
     {
       "path": "public/style-market-038.css",
-      "bytes": 6571,
-      "sha256": "46d21e6b261f5d2ee4a385ad6dba5ba0c16a85606a70ccd157f17a8bb7562c3c"
+      "bytes": 6876,
+      "sha256": "64fe3b6456c9fee72ae67d651c50179cfacb6b2ae2ed12ebc3cc83d8d87ad886"
     },
     {
       "path": "public/style-match.css",
@@ -2522,8 +2522,8 @@
     },
     {
       "path": "tests/browser-market-038.cjs",
-      "bytes": 3873,
-      "sha256": "723961f5b9ea8fac85fec6f5426f3b389e7e0eb30cf1c6a134a6c6b7c480de63"
+      "bytes": 4336,
+      "sha256": "69f123f283110c760e6503624a05c894bd422aeef4494dfc62cf6797e22b5972"
     },
     {
       "path": "tests/browser-match-037.cjs",

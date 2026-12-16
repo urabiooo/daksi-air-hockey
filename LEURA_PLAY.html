@@ -4528,13 +4528,16 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 .market-form-heading>span{font-size:9px;color:#91a9c5}
 .market-form-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,.7fr) minmax(170px,.8fr);gap:12px;align-items:end}
 .market-form-fields label,.market-toolbar label{display:grid;gap:7px;color:#9eb4cd;font-size:10px;font-weight:700;letter-spacing:.5px}
-.market-form-fields select,.market-form-fields input,.market-toolbar select{width:100%;min-height:43px;padding:0 12px;border:1px solid #344e70;border-radius:9px;background:#0a1427;color:#eaf6ff;font:inherit;font-size:12px;outline:none}
-.market-form-fields select:focus,.market-form-fields input:focus,.market-toolbar select:focus{border-color:#65dfff;box-shadow:0 0 0 3px #3ad9ff1a}
+.market-form-fields select,.market-form-fields input,.market-toolbar select,.market-toolbar input{width:100%;min-height:43px;padding:0 12px;border:1px solid #344e70;border-radius:9px;background:#0a1427;color:#eaf6ff;font:inherit;font-size:12px;outline:none}
+.market-form-fields select:focus,.market-form-fields input:focus,.market-toolbar select:focus,.market-toolbar input:focus{border-color:#65dfff;box-shadow:0 0 0 3px #3ad9ff1a}
+.market-toolbar .market-search{min-width:0}
+.market-toolbar input::placeholder{color:#66829e}
+.market-toolbar input::-webkit-search-cancel-button{cursor:pointer}
 .market-submit,.market-buy{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 17px;border:1px solid #9df2ffb0;border-radius:9px;background:linear-gradient(165deg,#b7f7ff,#53c8f4 58%,#3683ed);color:#06162a;font-size:10px;font-weight:900;letter-spacing:.8px;box-shadow:inset 0 -2px #154e8c38,0 6px 18px #3aaeff20}
 .market-submit svg{width:16px;height:16px}
 .market-submit:disabled,.market-buy:disabled{opacity:.35;cursor:not-allowed}
 .market-form-note{margin:13px 0 0;color:#7892ae;font-size:10px;line-height:1.6}
-.market-toolbar{display:flex;align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #263951}
+.market-toolbar{display:grid;grid-template-columns:minmax(175px,1.35fr) repeat(3,minmax(115px,.8fr)) auto;align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #263951}
 .market-toolbar label{min-width:170px}
 .market-refresh{min-height:42px;padding:0 15px;border:1px solid #365778;border-radius:9px;color:#a9d8ee;font-size:9px;font-weight:800;letter-spacing:1px}
 .market-section{display:grid;gap:14px}
@@ -4557,7 +4560,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 .market-own-grid .market-card{background:linear-gradient(145deg,#18233a,#0c1426)}
 .market-own-grid .market-card:has(.market-status){opacity:.82}
 @media(max-width:1050px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:700px){#supplyMarket{gap:19px}.market-hero{padding:20px;align-items:flex-start}.market-hero p{font-size:10px}.market-stat{min-width:82px}.market-stat b{font-size:28px}.market-stat span,.market-stat small{font-size:6px;letter-spacing:.8px}.market-listing-form{padding:18px}.market-form-heading{align-items:flex-start}.market-form-heading>span{max-width:105px;text-align:right;line-height:1.5}.market-form-fields{grid-template-columns:1fr 1fr}.market-form-fields label:first-child{grid-column:1/-1}.market-submit{grid-column:1/-1}.market-toolbar{display:grid;grid-template-columns:1fr 1fr}.market-toolbar label{min-width:0}.market-refresh{grid-column:1/-1}.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{grid-template-columns:1fr}.market-card-art{padding:5px}.market-card-art .item-art{height:110px;min-height:95px}.market-card-info{padding:10px}.market-card h3{font-size:11px;min-height:28px}.market-card p{font-size:8px}.market-card-bottom{margin-top:10px;align-items:stretch;flex-direction:column}.market-buy,.market-cancel{width:100%;min-height:33px}.market-card-bottom strong{font-size:12px}}
+@media(max-width:700px){#supplyMarket{gap:19px}.market-hero{padding:20px;align-items:flex-start}.market-hero p{font-size:10px}.market-stat{min-width:82px}.market-stat b{font-size:28px}.market-stat span,.market-stat small{font-size:6px;letter-spacing:.8px}.market-listing-form{padding:18px}.market-form-heading{align-items:flex-start}.market-form-heading>span{max-width:105px;text-align:right;line-height:1.5}.market-form-fields{grid-template-columns:1fr 1fr}.market-form-fields label:first-child{grid-column:1/-1}.market-submit{grid-column:1/-1}.market-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.market-toolbar label{min-width:0}.market-refresh{grid-column:1/-1}.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{grid-template-columns:1fr}.market-card-art{padding:5px}.market-card-art .item-art{height:110px;min-height:95px}.market-card-info{padding:10px}.market-card h3{font-size:11px;min-height:28px}.market-card p{font-size:8px}.market-card-bottom{margin-top:10px;align-items:stretch;flex-direction:column}.market-buy,.market-cancel{width:100%;min-height:33px}.market-card-bottom strong{font-size:12px}}
 @media(max-width:370px){.market-grid{grid-template-columns:1fr}.market-card{grid-template-columns:110px minmax(0,1fr)}.market-card-bottom{flex-direction:row;align-items:center}.market-card-art .item-art{height:105px}}
 
 </style>
@@ -4848,7 +4851,9 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
               <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
             </form>
             <div class="market-toolbar">
+              <label class="market-search">Поиск предмета<input id="marketSearch" type="search" placeholder="Название или продавец" autocomplete="off"></label>
               <label>Категория<select id="marketType"><option value="all">Все предметы</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы</option><option value="arena">Арены</option></select></label>
+              <label>Редкость<select id="marketRarity"><option value="all">Все редкости</option></select></label>
               <label>Сортировка<select id="marketSort"><option value="newest">Сначала новые</option><option value="price_low">Сначала дешевле</option><option value="price_high">Сначала дороже</option></select></label>
               <button type="button" class="market-refresh" data-network="refresh-market">ОБНОВИТЬ ↻</button>
             </div>
@@ -8422,8 +8427,16 @@ render(null);
     const form=$('#marketListingForm'),submit=form?.querySelector('button[type="submit"]');
     if(submit)submit.disabled=!me||!available.length;
     const listings=marketData?.listings||[];
-    $('#marketCount').textContent=String(listings.length);
-    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?listings.map(l=>marketCard(l)).join('')||'<div class="empty-state">Пока нет предложений. Выставь первый предмет из своей коллекции.</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    const raritySelect=$('#marketRarity'),selectedRarity=raritySelect?.value||'all';
+    const rarities=[...new Set((catalog.items||[]).map(item=>item.rarity).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+    if(raritySelect){raritySelect.innerHTML='<option value="all">Все редкости</option>'+rarities.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join('');raritySelect.value=rarities.includes(selectedRarity)?selectedRarity:'all';}
+    const query=($('#marketSearch')?.value||'').trim().toLocaleLowerCase('ru-RU'),rarity=raritySelect?.value||'all';
+    const filtered=listings.filter(listing=>{
+      const item=listing.item||catalog.items.find(x=>x.id===listing.item_id),haystack=[item?.name,item?.id,listing.seller?.name].join(' ').toLocaleLowerCase('ru-RU');
+      return (!query||haystack.includes(query))&&(rarity==='all'||item?.rarity===rarity);
+    });
+    $('#marketCount').textContent=String(filtered.length);
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'?'По этим фильтрам ничего не найдено. Измени запрос или редкость.':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
     $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
     if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
     else if($('#marketFormNote'))$('#marketFormNote').textContent='Выставленный предмет временно хранится на рынке. Пока его не купили, ты можешь снять объявление и вернуть предмет. Продажа зачисляет продавцу всю указанную сумму — комиссия 0%.';
@@ -8753,6 +8766,8 @@ render(null);
   $('#adminFilter')?.addEventListener('change',loadAdmin);
   $('#marketType')?.addEventListener('change',loadMarket);
   $('#marketSort')?.addEventListener('change',loadMarket);
+  $('#marketSearch')?.addEventListener('input',renderMarket);
+  $('#marketRarity')?.addEventListener('change',renderMarket);
   for(const id of ['catalogType','catalogRarity','catalogSearch'])$('#'+id)?.addEventListener('input',renderShop);
   for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
   document.addEventListener('keydown',event=>{
