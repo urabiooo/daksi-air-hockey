@@ -55,17 +55,21 @@ test('player market lists, escrow, buys, cancels and settles lэйры exactly o
 });
 
 test('market API separates test and real economies and requires authenticated accounts',async t=>{
- const {api,dev}=await launch(t);
+ const {api}=await launch(t);
  assert.equal((await api('/api/market')).status,401);
- const testSeller=await dev('Test seller');
- const realUser=await api('/api/auth',null,{initData:'invalid'});
- assert.equal(realUser.status,503);
+ const {createStore,CATALOG,BOXES}=require('../server/store');
  const season=require('../server/season-control');
- // A test listing is never visible to an account from the real economy.
- const store=require('../server/store').createStore(':memory:');
+ const store=createStore(':memory:');
  try{
-  store.createUser({id:'real_fixture',name:'Real fixture',dev:false});
-  assert.equal((await store.marketBrowse(false)).length,0);
+  store.createUser({id:'market_test_seller',name:'Test seller',dev:true});
+  store.createUser({id:'market_real_buyer',name:'Real buyer',dev:false});
+  season.save(store,'fixture',{...season.fresh(),freeCosmetics:false},CATALOG,BOXES);
+  store.purchase('market_test_seller','paddle-volt','cross_env_purchase');
+  const lot=store.marketCreate('market_test_seller','paddle-volt',150,'cross_env_list');
+  assert.equal(store.marketBrowse(false).length,0);
+  assert.equal(store.marketBrowse(true).length,1);
+  assert.throws(()=>store.marketBuy('market_real_buyer',lot.listing.id,'cross_env_buy'),error=>error.status===403);
+  assert.equal(store.user('market_real_buyer').balance,600);
+  assert.equal(store.user('market_test_seller').balance,200);
  }finally{store.close();}
- assert.ok(testSeller.token);
 });
