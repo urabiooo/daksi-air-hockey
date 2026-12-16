@@ -4506,6 +4506,61 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 @media(max-height:600px){.circuit #rewardModal #caseOpeningStage{height:80px}}
 
 </style>
+  <style>
+/* LEURA player market — visual layer only; no puck artwork or physics changes. */
+#supplyMarket:not([hidden]){display:grid;gap:25px}
+#supplyMarket[hidden]{display:none!important}
+#arenaOnline .supply-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+#arenaOnline .supply-tabs::-webkit-scrollbar{display:none}
+#arenaOnline .supply-tabs button{flex:1 0 auto;white-space:nowrap;min-width:72px}
+.market-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:27px 30px;border:1px solid #284b72;border-radius:17px;background:radial-gradient(ellipse at 82% 10%,#2d6c9b38,transparent 52%),linear-gradient(130deg,#102440,#080f22 76%);box-shadow:inset 0 1px #bdefff18,0 14px 36px #0004}
+.market-hero h2{font-size:clamp(25px,3vw,37px);letter-spacing:-1.3px;margin:8px 0}
+.market-hero p{max-width:560px;margin:0;color:#a8bdd2;font-size:12px;line-height:1.7}
+.market-hero .eyebrow{color:#7edcff}
+.market-stat{min-width:140px;display:grid;justify-items:end;gap:5px;text-align:right}
+.market-stat b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums;color:#8ceaff;text-shadow:0 0 22px #53dfff52}
+.market-stat span,.market-stat small{font-size:8px;letter-spacing:1.4px;color:#a6bfd7;font-weight:800}
+.market-stat small{color:#a7f1dc}
+.market-listing-form{padding:22px 24px;border:1px solid #293d5d;border-radius:15px;background:linear-gradient(145deg,#111f39,#0b1429);box-shadow:inset 0 1px #ffffff0b}
+.market-form-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.market-form-heading h3{margin:0;font-size:18px}
+.market-form-heading .eyebrow{color:#8edfff;margin-bottom:5px}
+.market-form-heading>span{font-size:9px;color:#91a9c5}
+.market-form-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,.7fr) minmax(170px,.8fr);gap:12px;align-items:end}
+.market-form-fields label,.market-toolbar label{display:grid;gap:7px;color:#9eb4cd;font-size:10px;font-weight:700;letter-spacing:.5px}
+.market-form-fields select,.market-form-fields input,.market-toolbar select{width:100%;min-height:43px;padding:0 12px;border:1px solid #344e70;border-radius:9px;background:#0a1427;color:#eaf6ff;font:inherit;font-size:12px;outline:none}
+.market-form-fields select:focus,.market-form-fields input:focus,.market-toolbar select:focus{border-color:#65dfff;box-shadow:0 0 0 3px #3ad9ff1a}
+.market-submit,.market-buy{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 17px;border:1px solid #9df2ffb0;border-radius:9px;background:linear-gradient(165deg,#b7f7ff,#53c8f4 58%,#3683ed);color:#06162a;font-size:10px;font-weight:900;letter-spacing:.8px;box-shadow:inset 0 -2px #154e8c38,0 6px 18px #3aaeff20}
+.market-submit svg{width:16px;height:16px}
+.market-submit:disabled,.market-buy:disabled{opacity:.35;cursor:not-allowed}
+.market-form-note{margin:13px 0 0;color:#7892ae;font-size:10px;line-height:1.6}
+.market-toolbar{display:flex;align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #263951}
+.market-toolbar label{min-width:170px}
+.market-refresh{min-height:42px;padding:0 15px;border:1px solid #365778;border-radius:9px;color:#a9d8ee;font-size:9px;font-weight:800;letter-spacing:1px}
+.market-section{display:grid;gap:14px}
+.market-section .section-heading{margin:0}
+.market-section .section-heading>span{color:#7da9c9}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.market-card{min-width:0;display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1fr);overflow:hidden;border:1px solid #293d5a;border-radius:13px;background:linear-gradient(145deg,#142440,#0a1224);box-shadow:inset 0 1px #ffffff0b,0 8px 20px #0002}
+.market-card-art{min-width:0;display:grid;place-items:center;padding:10px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--market-rarity) 18%,transparent),transparent 72%),linear-gradient(160deg,#1d3554,#101b31)}
+.market-card-art .item-art{width:100%;height:125px;min-height:100px;border:0;background:transparent}
+.market-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:13px}
+.market-card-top{display:flex;justify-content:space-between;gap:6px;color:#86a8c8;font-size:7px;font-weight:800;letter-spacing:.8px}
+.market-card-top span:last-child{color:var(--market-rarity)}
+.market-card h3{margin:9px 0 4px;color:#f1f8ff;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.market-card p{margin:0;color:#8da5bf;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.market-card-bottom strong{color:#a8f3ff;font-size:14px;white-space:nowrap}
+.market-buy,.market-cancel{min-height:31px;padding:0 11px;font-size:8px;letter-spacing:.6px}
+.market-cancel{border:1px solid #8a5367;border-radius:8px;color:#ffb5c6;background:#4b2035}
+.market-status{font-size:8px;letter-spacing:.8px;color:#90a8c0}
+.market-own-grid .market-card{background:linear-gradient(145deg,#18233a,#0c1426)}
+.market-own-grid .market-card:has(.market-status){opacity:.82}
+@media(max-width:1050px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#supplyMarket{gap:19px}.market-hero{padding:20px;align-items:flex-start}.market-hero p{font-size:10px}.market-stat{min-width:82px}.market-stat b{font-size:28px}.market-stat span,.market-stat small{font-size:6px;letter-spacing:.8px}.market-listing-form{padding:18px}.market-form-heading{align-items:flex-start}.market-form-heading>span{max-width:105px;text-align:right;line-height:1.5}.market-form-fields{grid-template-columns:1fr 1fr}.market-form-fields label:first-child{grid-column:1/-1}.market-submit{grid-column:1/-1}.market-toolbar{display:grid;grid-template-columns:1fr 1fr}.market-toolbar label{min-width:0}.market-refresh{grid-column:1/-1}.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{grid-template-columns:1fr}.market-card-art{padding:5px}.market-card-art .item-art{height:110px;min-height:95px}.market-card-info{padding:10px}.market-card h3{font-size:11px;min-height:28px}.market-card p{font-size:8px}.market-card-bottom{margin-top:10px;align-items:stretch;flex-direction:column}.market-buy,.market-cancel{width:100%;min-height:33px}.market-card-bottom strong{font-size:12px}}
+@media(max-width:370px){.market-grid{grid-template-columns:1fr}.market-card{grid-template-columns:110px minmax(0,1fr)}.market-card-bottom{flex-direction:row;align-items:center}.market-card-art .item-art{height:105px}}
+
+</style>
 <style>
 #arenaLobby .club-feature{display:flex;flex-direction:column;gap:14px}
 #arenaLobby .festival-showcase{width:100%;min-width:0;box-sizing:border-box;order:-1}
@@ -4727,9 +4782,31 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
           <div class="store-switch"><button data-view="shop">Для тренировок</button><button class="active" data-view="online" aria-current="page">Для матчей</button></div>
           <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты и следы</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
           <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
-          <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
+          <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="market" aria-pressed="false">Рынок</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
           <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="glass">Под стеклом</option><option value="arena">Покрытия арены</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="cosmetic-categories" role="group" aria-label="Категории косметики"><button type="button" data-cosmetic-filter="all" aria-pressed="true">Все</button><button type="button" data-cosmetic-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-cosmetic-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-cosmetic-filter="trail" aria-pressed="false">Следы</button><button type="button" data-cosmetic-filter="arena" aria-pressed="false">Арены</button></div><div class="cosmetic-showcase" id="accountShowcase" aria-label="Витрина косметики аккаунта" hidden></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
           <section class="supply-panel" id="supplyCases" hidden><div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="vault" data-tab-key="browse" aria-pressed="true">Все кейсы</button><button type="button" data-club-tab="vault" data-tab-key="history" aria-pressed="false">Мои награды</button></div><section data-club-panel="vault/browse"><button class="case-back" id="caseBack" type="button" hidden>‹ Все кейсы</button><div class="case-selector" id="caseSelector" role="group" aria-label="Выбери кейс"></div><div class="case-grid" id="caseGrid" hidden aria-live="polite"></div><details class="case-reward-note"><summary>Как выпадают награды за матч?</summary><p>Шанс 20% за полный наградной матч от 45 секунд. Пятый подходящий матч без выпадения гарантирует кейс. Среди заработанных кейсов 70% — Импульс, 25% — Неон, 5% — Элита.</p><p>Бесплатные тестовые открытия сохраняют заработанные кейсы, но не дают фрагментов за повторы. Открывай заработанные кейсы отдельно — повторы из них приносят фрагменты.</p><span id="caseProgress"></span></details></section><section data-club-panel="vault/history" hidden><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить ↻</button></div><div id="caseHistory" class="match-history"></div></section></section>
+          <section class="supply-panel" id="supplyMarket" hidden>
+            <div class="market-hero">
+              <div><span class="eyebrow">LEURA PLAYER EXCHANGE</span><h2>Рынок игроков</h2><p>Покупай и выставляй косметику других игроков за лэйры. Физика и рейтинг не затрагиваются.</p></div>
+              <div class="market-stat"><b id="marketCount">—</b><span>АКТИВНЫХ ЛОТОВ</span><small>КОМИССИЯ 0%</small></div>
+            </div>
+            <form class="market-listing-form" id="marketListingForm">
+              <div class="market-form-heading"><div><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h3>Выставить предмет</h3></div><span>До 10 активных объявлений</span></div>
+              <div class="market-form-fields">
+                <label>Предмет<select id="marketItem" required><option value="">Загружаем коллекцию…</option></select></label>
+                <label>Цена в лэйрах<input id="marketPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="250" required></label>
+                <button class="market-submit" type="submit">ВЫСТАВИТЬ ЛОТ <svg><use href="#i-arrow"/></svg></button>
+              </div>
+              <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
+            </form>
+            <div class="market-toolbar">
+              <label>Категория<select id="marketType"><option value="all">Все предметы</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы</option><option value="arena">Арены</option></select></label>
+              <label>Сортировка<select id="marketSort"><option value="newest">Сначала новые</option><option value="price_low">Сначала дешевле</option><option value="price_high">Сначала дороже</option></select></label>
+              <button type="button" class="market-refresh" data-network="refresh-market">ОБНОВИТЬ ↻</button>
+            </div>
+            <section class="market-section"><div class="section-heading"><h2>Предложения игроков</h2><span>ПОКУПКА ЗА ЛЭЙРЫ</span></div><div class="market-grid" id="marketListings"><div class="empty-state">Загружаем рынок…</div></div></section>
+            <section class="market-section"><div class="section-heading"><h2>Мои объявления</h2><span>ИСТОРИЯ ЛОТОВ</span></div><div class="market-grid market-own-grid" id="marketMine"><div class="empty-state">Загружаем твои объявления…</div></div></section>
+          </section>
           <section class="supply-panel" id="supplyWallet" hidden><div class="wallet-intro"><h2>Пополнение баланса</h2><p>Зарабатывай в матчах или пополняй через Telegram Stars. Косметика не влияет на физику и рейтинг.</p></div><div id="paymentPacks" class="stars-shop"></div><p id="walletPaymentNote" class="account-notice"></p></section>
           <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><h2>Подарить предмет</h2><p>Передай приобретённый серверный предмет другому игроку. Базовые предметы подарить нельзя. При передаче надетого предмета сервер вернёт базовое оформление.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">ПОДАРИТЬ ПРЕДМЕТ <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
         </main>
@@ -7899,7 +7976,8 @@ render(null);
   const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
   let me = null, token = '', health = null, catalog = null, connected = false, lastError = '', toastTimer;
-  let ratingRequest = 0, shopRequest = 0, adminRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
+  let ratingRequest = 0, shopRequest = 0, adminRequest = 0, marketRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
+  let marketData = null;
   const activeInvoices=new Set();
   const caseReceipts=new Map();
   let casesRequest=0,rewardFinish=null,rewardAnimation=null,shownReward=null;
@@ -8211,6 +8289,7 @@ render(null);
       if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
     }
     if(activeSupply==='cases'&&!$('#arenaOnline').hidden)renderCases();
+    if(activeSupply==='market'&&!$('#arenaOnline').hidden)renderMarket();
     const packHost=$('#paymentPacks');
     if(packHost){
       const enabled=!!catalog.payments_enabled && !!me && !me.dev && typeof window.Telegram?.WebApp?.openInvoice==='function';
@@ -8219,7 +8298,7 @@ render(null);
       const note=$('#walletPaymentNote');if(note)note.textContent=enabled?'Лэйры выдаются после подтверждения платежа сервером. Закрытое окно или ответ клиента не подтверждают покупку.':'Цены настроены. Реальные покупки выключены владельцем; заработанные лэйры уже можно тратить в магазине и рулетке.';
     }
     if($('#caseProgress'))$('#caseProgress').textContent=me?'До гарантированного кейса: '+(5-(me.stats?.dropPity||0))+' полных наградных матчей. Сохранённых кейсов: '+Object.values(me.stats?.cases||{}).reduce((a,n)=>a+n,0):'Войди через Telegram, чтобы получать кейсы за игру.';
-    renderGifts(); renderAccount();
+    renderGifts(); if(activeSupply==='market')renderMarket(); renderAccount();
   }
   async function payPack(id,kind='pack'){
     const activeId=kind==='box'?'box:'+id:id;
@@ -8258,7 +8337,7 @@ render(null);
       catalog = await request('/api/shop');
       if (token) await refresh();
       if (epoch !== shopRequest) return;
-      renderShop(); window.dispatchEvent(new Event('leura:catalog')); if (activeSupply === 'cases') loadCases();
+      renderShop(); window.dispatchEvent(new Event('leura:catalog')); if (activeSupply === 'cases') loadCases(); if(activeSupply==='market')loadMarket();
     } catch (error) {
       if (epoch !== shopRequest) return;
       $('#onlineShopGrid').innerHTML = `<div class="empty-state"><h3>Магазин недоступен</h3><p>${escape(error.message)}</p><button class="outline-button" data-network="refresh-shop">Повторить ↻</button></div>`;
@@ -8272,6 +8351,48 @@ render(null);
     select.innerHTML = '<option value="">'+(gifts.length?'Выбери предмет':'Нет предметов для подарка')+'</option>' + gifts.map(item=>`<option value="${escape(item.id)}">${escape(item.name)}${me?.equipped?.[item.type]===item.id?' · сейчас надет':''}</option>`).join('');
     if (gifts.some(item=>item.id===previous)) select.value=previous;
     const submit = $('#giftForm button[type="submit"]'); if (submit) submit.disabled = !me || !gifts.length || giftBusy;
+  }
+
+  function marketCard(listing,{own=false}={}){
+    const item=listing.item||catalog?.items?.find(i=>i.id===listing.item_id);
+    if(!item)return '';
+    const status=({active:'НА ПРОДАЖЕ',sold:'ПРОДАНО',cancelled:'СНЯТО'})[listing.status]||'ЗАКРЫТО';
+    const seller=listing.seller?.name||'Игрок LEURA';
+    const action=own
+      ?listing.status==='active'?'<button type="button" class="market-cancel" data-market-cancel="'+escape(listing.id)+'">СНЯТЬ ЛОТ</button>':'<span class="market-status">'+status+'</span>'
+      :listing.seller?.id===me?.id?'<span class="market-status">ТВОЙ ЛОТ</span>':'<button type="button" class="market-buy" data-market-buy="'+escape(listing.id)+'" '+(!me||Number(me.balance)<Number(listing.price)?'disabled':'')+'>КУПИТЬ</button>';
+    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><strong>◈ '+num(listing.price)+'</strong>'+action+'</div></div></article>';
+  }
+  function renderMarket(){
+    if(!catalog||!$('#supplyMarket'))return;
+    const owned=me?.owned||me?.inventory||[],mine=marketData?.mine||[];
+    const listed=new Set(mine.filter(x=>x.status==='active').map(x=>x.item_id));
+    const previous=$('#marketItem').value;
+    const available=(catalog.items||[]).filter(i=>i.type!=='surround'&&i.price>0&&i.for_sale!==false&&owned.includes(i.id)&&!listed.has(i.id));
+    $('#marketItem').innerHTML='<option value="">'+(available.length?'Выбери предмет из коллекции':'Нет доступных предметов')+'</option>'+available.map(i=>'<option value="'+escape(i.id)+'">'+escape(i.name)+' · '+escape(i.rarity)+'</option>').join('');
+    if(available.some(i=>i.id===previous))$('#marketItem').value=previous;
+    const form=$('#marketListingForm'),submit=form?.querySelector('button[type="submit"]');
+    if(submit)submit.disabled=!me||!available.length;
+    const listings=marketData?.listings||[];
+    $('#marketCount').textContent=String(listings.length);
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?listings.map(l=>marketCard(l)).join('')||'<div class="empty-state">Пока нет предложений. Выставь первый предмет из своей коллекции.</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
+    if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
+    else if($('#marketFormNote'))$('#marketFormNote').textContent='Выставленный предмет временно хранится на рынке. Пока его не купили, ты можешь снять объявление и вернуть предмет. Продажа зачисляет продавцу всю указанную сумму — комиссия 0%.';
+  }
+  async function loadMarket(){
+    const epoch=++marketRequest;
+    if(!me){marketData={listings:[],mine:[]};renderMarket();return;}
+    try{
+      const type=$('#marketType')?.value||'all',sort=$('#marketSort')?.value||'newest';
+      const data=await request('/api/market?type='+encodeURIComponent(type)+'&sort='+encodeURIComponent(sort));
+      if(epoch!==marketRequest)return;
+      marketData=data;renderMarket();
+    }catch(error){
+      if(epoch!==marketRequest)return;
+      $('#marketListings').innerHTML='<div class="empty-state">'+escape(error.message)+' <button type="button" class="text-link" data-network="refresh-market">Повторить ↻</button></div>';
+      $('#marketMine').innerHTML='<div class="empty-state">Не удалось загрузить твои объявления.</div>';
+    }
   }
   async function loadCases() {
     if (!me) { $('#caseHistory').innerHTML='<div class="empty-state">Войди в аккаунт, чтобы увидеть награды.</div>'; return; }
@@ -8450,11 +8571,12 @@ render(null);
     catch(error){if(shownReward===result){button.disabled=false;button.textContent='ПОВТОРИТЬ';$('#rewardCopy').textContent=error.message;}}
   }
   function setSupply(name) {
-    if(!['items','cases','wallet','gifts'].includes(name))return;
-    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Кейсы',wallet:'Лэйры',gifts:'Подарки'})[name];
-    for(const part of ['items','cases','wallet','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
+    if(!['items','cases','market','wallet','gifts'].includes(name))return;
+    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Кейсы',market:'Рынок игроков',wallet:'Лэйры',gifts:'Подарки'})[name];
+    for(const part of ['items','cases','market','wallet','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
     $$('button[data-supply]').forEach(button=>{button.classList.toggle('active',button.dataset.supply===name);button.setAttribute('aria-pressed',String(button.dataset.supply===name));});
     if(name==='items'&&catalog)renderShop();
+    if(name==='market'){marketData=null;renderMarket();loadMarket();}
     if(name==='cases'){if(catalog)renderCases();galleryScroll=0;chooseCaseView(false);window.LeuraClubhouse?.show('vault','browse');loadCases();}
     window.LeuraClubhouse?.markNav();
   }
@@ -8495,16 +8617,16 @@ render(null);
   }
   function navigate(next) { window.DaksiArena?.navigate?.(next); }
   async function openSection(section){
-    if(!['lobby','profile','rating','shop','cases','wallet'].includes(section))return;
+    if(!['lobby','profile','rating','shop','cases','market','wallet'].includes(section))return;
     if(section==='cases'&&location.protocol==='file:'){
       const items=window.LeuraPucks.items;
       const demoBox={id:'pitlane',name:'Пит-лейн',model:'titan',rewards:['fox','frog','vinyl','turbine','ninja','panther','koi','dragon'].map(id=>({item_id:'puck-'+id}))};
       return revealReward({id:'demo-pitlane',at:Date.now(),item:items.find(i=>i.id==='puck-turbine'),currency:'preview',spent:0},{preview:true,demoBox});
     }
     await window.LeuraOnline.ready;
-    navigate(['shop','cases','wallet'].includes(section)?'online':section);
+    navigate(['shop','cases','market','wallet'].includes(section)?'online':section);
     if(section==='rating')await loadRating();
-    if(['shop','cases','wallet'].includes(section)){setSupply(section==='shop'?'items':section);await loadShop();}
+    if(['shop','cases','market','wallet'].includes(section)){setSupply(section==='shop'?'items':section);await loadShop();}
   }
   window.LeuraOnline={
     get token(){return token;},
@@ -8520,6 +8642,14 @@ render(null);
     if(!id||!recipient)return;
     const item=catalog?.items?.find(i=>i.id===id);
     showPurchase({title:'Передать подарок?',copy:`${item?.name || id} будет передан аккаунту ${recipient}. Если предмет надет, сервер вернёт базовое оформление.`,signature:'gift:'+id+':'+recipient,path:'/api/gifts',body:{item_id:id,recipient_id:recipient},button:'Передать предмет',onSuccess:result=>{$('#giftStatus').textContent='Подарок передан: '+result.recipient.name;$('#giftRecipient').value='';notify('Подарок передан.');}});
+  });
+
+  $('#marketListingForm')?.addEventListener('submit',event=>{
+    event.preventDefault();if(!me||purchaseBusy)return;
+    const id=$('#marketItem').value,price=Number($('#marketPrice').value),item=catalog?.items?.find(i=>i.id===id);
+    if(!id||!item)return notify('Выбери предмет из своей коллекции.');
+    if(!Number.isSafeInteger(price)||price<1||price>1000000)return notify('Цена должна быть от 1 до 1 000 000 лэйров.');
+    showPurchase({product:item,title:'Выставить предмет на рынок?',copy:item.name+' будет временно снят с твоей коллекции и выставлен за '+num(price)+' лэйров. Ты получишь всю сумму без комиссии. До покупки лот можно отменить.',signature:'market-list:'+id+':'+price,path:'/api/market/list',body:{item_id:id,price},button:'Выставить за '+num(price)+' ◈',onSuccess:async()=>{await loadMarket();notify('Предмет выставлен на рынок.');}});
   });
   document.addEventListener('click',event=>{
     const button=event.target.closest('button,[data-view]');if(!button)return;
@@ -8544,6 +8674,8 @@ render(null);
     if(button.dataset.openEarnedBox)openBox(button.dataset.openEarnedBox,true);
     if(button.dataset.previewBox&&!rewardBusy){const box=catalog?.boxes.find(b=>b.id===button.dataset.previewBox),item=catalog?.items.find(i=>i.id===box?.rewards[0]?.item_id);if(item)revealReward({id:'preview-'+box.id,at:Date.now(),box_id:box.id,item,currency:'preview',spent:0},{preview:true});}
     if(button.dataset.replayReward&&!rewardBusy){const result=caseReceipts.get(button.dataset.replayReward);if(result)revealReward(result,{replay:true});}
+    if(button.dataset.marketBuy){const listing=marketData?.listings?.find(x=>x.id===button.dataset.marketBuy);if(listing){showPurchase({product:listing.item,title:'Купить предмет?',copy:listing.item.name+' · продавец '+(listing.seller?.name||'игрок')+'. Цена: '+num(listing.price)+' лэйров. Деньги будут списаны только после подтверждения покупки сервером.',signature:'market-buy:'+listing.id,path:'/api/market/buy',body:{listing_id:listing.id},button:'Купить за '+num(listing.price)+' ◈',onSuccess:async()=>{await loadMarket();notify('Покупка завершена. Предмет добавлен в коллекцию.');}});}}
+    if(button.dataset.marketCancel){const listing=marketData?.mine?.find(x=>x.id===button.dataset.marketCancel);if(listing){showPurchase({product:listing.item,title:'Снять объявление?',copy:'Предмет '+listing.item.name+' вернётся в твою коллекцию. Деньги не списываются.',signature:'market-cancel:'+listing.id,path:'/api/market/cancel',body:{listing_id:listing.id},button:'Снять с продажи',onSuccess:async()=>{await loadMarket();notify('Объявление снято, предмет возвращён.');}});}}
     if(button.dataset.buyPack)payPack(button.dataset.buyPack);
     if(button.dataset.buyBox)payPack(button.dataset.buyBox,'box');
     if(button.dataset.equipTitle){button.disabled=true;mutate('title:'+button.dataset.equipTitle,'/api/profile/title',{title_id:button.dataset.equipTitle}).then(()=>notify('Титул выбран. Его увидит соперник перед матчем.')).catch(error=>{notify(error.message);renderAchievements();});}
@@ -8559,6 +8691,7 @@ render(null);
       case'refresh-rating':loadRating();break;
       case'refresh-shop':loadShop();break;
       case'refresh-cases':loadCases();break;
+      case'refresh-market':loadMarket();break;
       case'cancel-purchase':if(!purchaseBusy){closeModal('onlinePurchaseModal');pendingPurchase=null;}break;
       case'close-reward':if(!rewardBusy)closeModal('rewardModal');break;
       case'skip-reward':if(performance.now()>=skipUnlockAt)rewardFinish?.();break;
@@ -8570,6 +8703,8 @@ render(null);
   let searchTimer;
   $('#adminSearch')?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadAdmin,300);});
   $('#adminFilter')?.addEventListener('change',loadAdmin);
+  $('#marketType')?.addEventListener('change',loadMarket);
+  $('#marketSort')?.addEventListener('change',loadMarket);
   for(const id of ['catalogType','catalogRarity','catalogSearch'])$('#'+id)?.addEventListener('input',renderShop);
   for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
   document.addEventListener('keydown',event=>{

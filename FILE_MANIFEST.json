@@ -26,6 +26,11 @@
       "sha256": "0f9c0f30fa0f94e75b707949222228df0d8ec598f0d53660d4417e1a9ef91d4e"
     },
     {
+      "path": ".github/workflows/player-market.yml",
+      "bytes": 2158,
+      "sha256": "06a83a400301ddb809952607d6c6794ad6753461dcadfe643706e3a91c21ba3d"
+    },
+    {
       "path": ".github/workflows/rewards-030.yml",
       "bytes": 1717,
       "sha256": "4791eb2fce5153a230318bf3d3d412182ad67773c8e221c79fc1bc21f2e37403"
@@ -192,8 +197,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5303110,
-      "sha256": "a4691293c781e288986fbe1502c91b3dc67ac8c4aacd1f6251038d68dd53f15c"
+      "bytes": 5320273,
+      "sha256": "98e447ab08fa672bfa9d63b325b91274941bcbec1d955d441a216ebdeda633a1"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -317,8 +322,8 @@
     },
     {
       "path": "deploy/schema.sql",
-      "bytes": 4033,
-      "sha256": "cb44683864db6c1a49db594649e2bb5f45fef7b5750997fd5d2667f9ef984703"
+      "bytes": 4726,
+      "sha256": "13e1d6a9f6753fbdf0b87edf1536921f227e0e8b6fd4cb59ca977e3ec3325157"
     },
     {
       "path": "deploy/supabase-ca.crt",
@@ -352,8 +357,8 @@
     },
     {
       "path": "docs/RANKS_ECONOMY_RU.md",
-      "bytes": 10846,
-      "sha256": "13e03e07065b6a55a8f24b675e3bdeab53d59c850517a6be11ccd392d9ddc5d6"
+      "bytes": 12852,
+      "sha256": "9ab22d1ecb6bef370f3f60509fe3bde1cd5ec79292fb06530d0a1e07706e5cd0"
     },
     {
       "path": "docs/READINESS_DEFAULT-018.json",
@@ -804,6 +809,26 @@
       "path": "docs/renderer-018.json",
       "bytes": 1319,
       "sha256": "0acbe58173df3ddfd19fa819a4c8bf21961d6a2bd37ade0979aff812c7411495"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
+      "bytes": 42952,
+      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
+      "bytes": 97036,
+      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
+      "bytes": 44416,
+      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
+    },
+    {
+      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
+      "bytes": 52686,
+      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
     },
     {
       "path": "docs/screenshots/015/LEURA_0_15_arena.jpg",
@@ -1436,26 +1461,6 @@
       "sha256": "3894911b5dbbf19540cfde84dec75a86ceed785cc22810e203a25d43227e285c"
     },
     {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_arena.jpg",
-      "bytes": 42952,
-      "sha256": "6c7c1956a9a81856acc20f3518eb5845a51f37308eb62c7f5429af0d47a0ff07"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_lobby.jpg",
-      "bytes": 97036,
-      "sha256": "53acdc7d3042d1399cbe5c1bf4c3c4de08bd995aedc37016ed13fc63a10fed53"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_reward.jpg",
-      "bytes": 44416,
-      "sha256": "84d89efd4e0f848159deba7a261f6cb3b63e972f5b0fa20db9ff987a5d37c003"
-    },
-    {
-      "path": "docs/screenshots-0151/LEURA_0_15_1_settings.jpg",
-      "bytes": 52686,
-      "sha256": "2dcfe8eb05d7b0a1c3da0d82f87ddd34c33432f74c8e1367210bab676df6a3ea"
-    },
-    {
       "path": "docs/source-preservation-0123.json",
       "bytes": 183,
       "sha256": "95586c6158a95275c32deaa1ad2f0c79ef28729ad3057bde9f029720a6a242a3"
@@ -1752,8 +1757,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 73687,
-      "sha256": "e91b7fe309397e4b94bc935e612fa38a59ca1a16a23b3ddcf68e482d2161fcce"
+      "bytes": 76814,
+      "sha256": "0f9ec0604fbcc01c3f7b2dac20b7f72c922f22e89c2d94390a573bd24420cc80"
     },
     {
       "path": "public/js/arena_ui.js",
@@ -1867,8 +1872,8 @@
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 68634,
-      "sha256": "f5935643281dfa936f4135653dca74e2837f31436e044c3419b1e550cb493996"
+      "bytes": 76133,
+      "sha256": "b0ccd68fe883b14df3319239775dc29f7c7979f07780f839dfcc4628bcaf8fab"
     },
     {
       "path": "public/js/physics.js",
@@ -2071,6 +2076,11 @@
       "sha256": "2638251cf3a9e5b00f8e2b745383d62ef135f2ff2e199a433853d74529590724"
     },
     {
+      "path": "public/style-market-038.css",
+      "bytes": 6571,
+      "sha256": "46d21e6b261f5d2ee4a385ad6dba5ba0c16a85606a70ccd157f17a8bb7562c3c"
+    },
+    {
       "path": "public/style-match.css",
       "bytes": 13450,
       "sha256": "d847395c28a9ee94335bb79a1727ab8faee5020d9eed00c469f56ed1bc163d3f"
@@ -2192,8 +2202,8 @@
     },
     {
       "path": "scripts/migrate-sqlite-to-postgres.js",
-      "bytes": 1854,
-      "sha256": "7091fd262b60fa331b1e84e85e2230363afd6b91e69756d9680d3bad7ab33096"
+      "bytes": 2010,
+      "sha256": "816f874d60b7c6f82e845cae24a0bafd41c968fffcb4b615d4ac5d17b289a7d1"
     },
     {
       "path": "scripts/node-ssh-tunnel.js",
@@ -2242,8 +2252,8 @@
     },
     {
       "path": "scripts/update-manifest.py",
-      "bytes": 2147,
-      "sha256": "89c6a9d23f36e8da10739cf5d6dc46083a6a3301bb328d365fe9c6ddcd7c12f9"
+      "bytes": 2253,
+      "sha256": "78b4459c09d231e6c20ccc7aa6114f16684cfe87cab7b1a7e9272a7062df7088"
     },
     {
       "path": "server/bot-launch.js",
@@ -2277,8 +2287,8 @@
     },
     {
       "path": "server/index.js",
-      "bytes": 57437,
-      "sha256": "392f54a525de8e09f307f9105419eb02fcc3f9534927cfd35eea090fab9d7659"
+      "bytes": 58020,
+      "sha256": "9c8fe37c08867d739664d5999554c0b2b9e39c7cfbf88c762cc8b48f3ef05ae3"
     },
     {
       "path": "server/match-activity.js",
@@ -2312,13 +2322,13 @@
     },
     {
       "path": "server/postgres-db.js",
-      "bytes": 6341,
-      "sha256": "bd0e95f1a48845cf83148d1f35d7ddf01096255bd95765022322db168e3f1caa"
+      "bytes": 6892,
+      "sha256": "6e7d2d56ed5b038bfdb40d5e3ea18d176afe9fa99cbe5c64af0a9870184dcb93"
     },
     {
       "path": "server/postgres-store.js",
-      "bytes": 28107,
-      "sha256": "5e8825897fd2b843e7fd551de77dd53ed33efda414edbb46ad4962f46301b036"
+      "bytes": 34222,
+      "sha256": "ddcede48baaa781cb8ea0fdc5b9af07912a4f7ade5f52e1a6bd1cb61bfbd0510"
     },
     {
       "path": "server/puck-art.js",
@@ -2337,8 +2347,8 @@
     },
     {
       "path": "server/store.js",
-      "bytes": 32608,
-      "sha256": "1e46c41f855cc52374820274e5a9ebb92f81e6605883ac445076f9a6464abe98"
+      "bytes": 38849,
+      "sha256": "974f5f517b0bf2aa4573afd64d330e27953dfabdc2066a55eb160d0c8e29216c"
     },
     {
       "path": "server/telegram.js",
@@ -2741,6 +2751,11 @@
       "sha256": "b944d5ca7ea677c901dc090b7d3832bb6f0be9bef18498e73b6b05775a39f13c"
     },
     {
+      "path": "tests/market.test.js",
+      "bytes": 4967,
+      "sha256": "777deee51f4106cd07d5936db67eb41ca6644d9aa1eec2f0a77db20649453cf3"
+    },
+    {
       "path": "tests/missions-030.test.js",
       "bytes": 7282,
       "sha256": "27411473b470ac3c92f931fe5040daca436f3c52f33396017f13f8a960b22b87"
@@ -2787,8 +2802,8 @@
     },
     {
       "path": "tests/postgres.test.js",
-      "bytes": 6086,
-      "sha256": "55b2ef6a3c76f8a1be87a8462e2c3958964f04eafff6a08cbfe639ca87be11a7"
+      "bytes": 8279,
+      "sha256": "6f70d2c3bd1539da7ddd784647c516a7b25006b901dc3411031e3b4f7007559f"
     },
     {
       "path": "tests/power-shot-0231.test.js",
