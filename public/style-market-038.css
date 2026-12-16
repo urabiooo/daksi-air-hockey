@@ -1,5 +1,9 @@
 /* LEURA player market — visual layer only; no puck artwork or physics changes. */
-#supplyMarket{display:grid;gap:25px}
+#supplyMarket:not([hidden]){display:grid;gap:25px}
+#supplyMarket[hidden]{display:none!important}
+#arenaOnline .supply-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+#arenaOnline .supply-tabs::-webkit-scrollbar{display:none}
+#arenaOnline .supply-tabs button{flex:1 0 auto;white-space:nowrap;min-width:72px}
 .market-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:27px 30px;border:1px solid #284b72;border-radius:17px;background:radial-gradient(ellipse at 82% 10%,#2d6c9b38,transparent 52%),linear-gradient(130deg,#102440,#080f22 76%);box-shadow:inset 0 1px #bdefff18,0 14px 36px #0004}
 .market-hero h2{font-size:clamp(25px,3vw,37px);letter-spacing:-1.3px;margin:8px 0}
 .market-hero p{max-width:560px;margin:0;color:#a8bdd2;font-size:12px;line-height:1.7}
