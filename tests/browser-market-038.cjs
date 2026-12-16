@@ -29,7 +29,7 @@ const {createApp}=require('../server/index');
   await sellerPage.locator('#marketListingForm button[type=submit]').click();
   await sellerPage.locator('#onlinePurchaseModal').waitFor({state:'visible'});
   await sellerPage.locator('#onlinePurchaseConfirm').click();
-  await sellerPage.waitForFunction(()=>document.querySelector('#onlinePurchaseModal').hidden&&document.querySelector('#marketMine')?.textContent.includes('ION'));
+  await sellerPage.waitForFunction(()=>document.querySelector('#onlinePurchaseModal').hidden&&document.querySelector('#marketMine')?.textContent.includes('VOLT'));
   const listing=app.store.marketMine(seller.id).find(x=>x.status==='active');
   assert(listing,'seller listing should be saved by the server');
 
