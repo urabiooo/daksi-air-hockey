@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { createHmac } = require('node:crypto');
 const { validateInitData, validatePayment, validatePreCheckout, verifyWebhookSecret } = require('../server/telegram');
 const { privateIP, publicHttpsURL, diagnose } = require('../scripts/diagnose');
-const { paymentsRequested } = require('../scripts/telegram-bot');
+const { paymentsRequested, createUpdateProcessor } = require('../scripts/telegram-bot');
 const TOKEN = '123456:test_token_for_unit_test';
 const NOW = 1800000000000;
 function signed(overrides = {}) {
@@ -72,4 +72,13 @@ test('Polling refuses modern and legacy payment enable flags even before owner a
   assert.equal(paymentsRequested({ ENABLE_REAL_PAYMENTS: 'true', PAYMENTS_OWNER_APPROVED: 'false' }), true);
   assert.equal(paymentsRequested({ ENABLE_REAL_PAYMENTS: 'true', PAYMENTS_OWNER_APPROVED: 'true' }), true);
   assert.equal(paymentsRequested({ ENABLE_PAYMENTS: 'true' }), true);
+});
+
+test('Telegram challenge deep links preserve the challenge ID in the Mini App URL',async()=>{
+ const checkpoint={offset:0,handled:[]},challengeId='a'.repeat(32);let sent;
+ const process=createUpdateProcessor({botId:42,username:'test_daksi_bot',getConnection:()=>({url:'https://leura.example/game'}),checkpoint,persist:()=>{},call:async(method,args)=>{if(method==='sendMessage')sent=args;if(method==='setChatMenuButton')return true;return true;}});
+ await process({update_id:1,message:{chat:{id:77,type:'private'},from:{id:77},text:'/start challenge_'+challengeId}});
+ const url=sent.reply_markup.inline_keyboard[0][0].web_app.url;
+ assert.equal(new URL(url).searchParams.get('challenge'),challengeId);
+ assert.equal(new URL(url).searchParams.get('launch'),'telegram');
 });
