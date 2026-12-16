@@ -4561,6 +4561,54 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 @media(max-width:370px){.market-grid{grid-template-columns:1fr}.market-card{grid-template-columns:110px minmax(0,1fr)}.market-card-bottom{flex-direction:row;align-items:center}.market-card-art .item-art{height:105px}}
 
 </style>
+  <style>
+/* LEURA 0.38 — navigation and synced outfit slots. */
+@media(max-width:700px){
+ .arena-edition .arena-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;height:100%;align-items:stretch}
+ .arena-edition .arena-nav .nav-link{min-width:0;width:100%;padding:7px 1px;gap:4px;overflow:hidden}
+ .arena-edition .arena-nav .nav-link span{display:block;min-width:0;max-width:100%;font-size:clamp(7px,2.2vw,8.5px);line-height:1.1;letter-spacing:-.2px;white-space:nowrap;text-align:center}
+ .arena-edition .arena-nav .nav-link svg{width:20px;height:20px;flex:0 0 20px}
+ .circuit .arena-nav .nav-link.active:before{inset:0 28% auto;width:44%;height:3px;background:#67dfff}
+}
+.arena-edition .arena-nav .nav-link.active{color:#7ee7ff}
+.circuit .arena-nav .nav-link.active{color:#8cecff;background:#17324855}
+.circuit .arena-nav .nav-link:hover{background:#18364b}
+.account-loadouts{margin-top:27px;padding:22px;border:1px solid #28465e;border-radius:16px;background:radial-gradient(ellipse at 92% 0,#1d658533,transparent 52%),linear-gradient(145deg,#101d31,#0a1322);box-shadow:inset 0 1px #bcefff0d,0 12px 30px #0002}
+.account-loadout-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}
+.account-loadout-eyebrow{display:block;color:#78dfff;font-size:8px;font-weight:850;letter-spacing:1.4px;margin-bottom:7px}
+.account-loadout-heading h3{margin:0;color:#effaff;font-size:20px;letter-spacing:-.5px}
+.account-loadout-heading p{margin:7px 0 0;color:#91abc2;font-size:10px;line-height:1.6}
+.account-loadout-sync{flex:0 0 auto;padding:7px 9px;border:1px solid #34718a;border-radius:20px;color:#8ceaff;font-size:7px;font-weight:850;letter-spacing:.8px}
+.account-loadout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.account-loadout-card{min-width:0;padding:13px;border:1px solid #2a405a;border-radius:12px;background:linear-gradient(145deg,#172943,#0d192b);display:flex;flex-direction:column;gap:10px}
+.account-loadout-card.is-current{border-color:#5bd7f2;box-shadow:inset 0 0 0 1px #5bd7f222,0 0 20px #38c8e50b}
+.account-loadout-card-top{display:flex;justify-content:space-between;gap:5px;color:#7f9db8;font-size:7px;font-weight:850;letter-spacing:.7px}
+.account-loadout-card-top span:last-child{color:#8de9ff}
+.account-loadout-art{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.account-loadout-piece{min-width:0;display:grid;gap:4px;text-align:center}
+.account-loadout-piece .item-art{height:55px;min-height:55px;border:1px solid #314b65;border-radius:7px;background:radial-gradient(ellipse at 50% 70%,#45c8e52b,transparent 70%),#0b1728}
+.account-loadout-piece .item-art:before{display:none}
+.account-loadout-piece .item-art>*{transform:scale(.62)}
+.account-loadout-piece .item-meta,.account-loadout-piece .item-name,.account-loadout-piece .item-description,.account-loadout-piece .item-bottom{display:none}
+.account-loadout-piece>small{color:#87a9c5;font-size:7px}
+.account-loadout-missing,.account-loadout-empty-art{display:grid;place-items:center;min-height:55px;border:1px dashed #3c5269;border-radius:7px;color:#6d8ba5;font-size:15px;text-align:center}
+.account-loadout-empty-art{font-size:10px;font-weight:900;letter-spacing:2px}
+.account-loadout-empty-art small{font-size:6px;letter-spacing:1px}
+.account-loadout-card-copy{min-height:66px;display:grid;align-content:start;gap:5px}
+.account-loadout-card-copy strong{color:#eef8ff;font-size:12px}
+.account-loadout-card-copy p{margin:0;color:#91a9c0;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+.account-loadout-card-copy small{color:#66849e;font-size:8px}
+.account-loadout-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:auto}
+.account-loadout-actions button{min-height:34px;padding:8px 7px;border-radius:7px;font-size:8px;font-weight:900;letter-spacing:.5px}
+.account-loadout-save{border:1px solid #4f9bb5!important;background:#14344b!important;color:#9beaff!important}
+.account-loadout-apply{border:1px solid #85e7f2!important;background:linear-gradient(160deg,#b7f8ff,#52c6eb)!important;color:#07192a!important}
+.account-loadout-actions button:disabled{opacity:.35;cursor:not-allowed}
+.account-loadout-empty{grid-column:1/-1;display:grid;gap:7px;padding:24px;border:1px dashed #38536b;border-radius:10px;color:#9ab4cb;text-align:center;font-size:10px;line-height:1.6}
+.account-loadout-empty b{color:#e8f7ff;font-size:13px}
+@media(max-width:800px){.account-loadout-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.account-loadouts{padding:16px;margin-top:20px}.account-loadout-heading{gap:8px}.account-loadout-heading h3{font-size:17px}.account-loadout-sync{font-size:6px;padding:6px}.account-loadout-card{padding:12px}.account-loadout-art{grid-template-columns:repeat(4,minmax(0,1fr))}.account-loadout-piece .item-art{height:64px;min-height:64px}.account-loadout-card-copy{min-height:0}}
+
+</style>
 <style>
 #arenaLobby .club-feature{display:flex;flex-direction:column;gap:14px}
 #arenaLobby .festival-showcase{width:100%;min-width:0;box-sizing:border-box;order:-1}
@@ -4591,10 +4639,10 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 
       <nav class="arena-nav" aria-label="Разделы приложения">
         <button class="nav-link" data-view="shop"><svg><use href="#i-shop"/></svg><span>Магазин</span></button>
-        <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
+        <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Коллекция</span></button>
         <button class="nav-link active" data-view="lobby" aria-current="page"><svg><use href="#i-arena"/></svg><span>Арена</span></button>
+        <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
-        <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
       <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.37.0</small></div>
     </aside>
@@ -9284,14 +9332,14 @@ if(typeof window!=='undefined')(()=>{
  if(!stage)return;
  const slides=[...stage.querySelectorAll('[data-slide]')],tabs=[...stage.querySelectorAll('.story-tabs button')];
  const lobby=document.getElementById('arenaLobby');
- const ROTATION_MS=3500;
- let active=0,allowed=slides.map(()=>true),focused=false,touch=null,timer;
+ const ROTATION_MS=5600;
+ let active=0,allowed=slides.map(()=>true),focused=false,pointerPaused=false,touch=null,timer;
  function advance(step){let n=active;for(let i=0;i<slides.length;i++){n=(n+step+slides.length)%slides.length;if(allowed[n]){show(n);return;}}}
  function schedule(){
    clearTimeout(timer);
    // Automatic cycle is the normal behavior. Only suspend while hidden or while
    // a keyboard user is interacting with a slide; reduced motion uses instant changes.
-   if(!focused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
+   if(!focused&&!pointerPaused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
      timer=setTimeout(()=>advance(1),ROTATION_MS);
    stage.querySelector('.showcase-controls').hidden=allowed.filter(Boolean).length<2;
  }
@@ -9308,6 +9356,8 @@ if(typeof window!=='undefined')(()=>{
  }
  stage.addEventListener('focusin',trackFocus);
  stage.addEventListener('focusout',()=>queueMicrotask(trackFocus));
+ stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){pointerPaused=true;schedule();}});
+ stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){pointerPaused=false;schedule();}});
  stage.addEventListener('touchstart',e=>{touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
  stage.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)advance(dx<0?1:-1);},{passive:true});
  stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
@@ -10333,7 +10383,7 @@ paidShop();
   }
   function markNav(){
     const online=!$('#arenaOnline').hidden, cases=online&&$('#arenaOnline').dataset.supply==='cases';
-    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'profile':
+    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'collection':
       ['lobby','shop','rating','profile'].find(k=>!$('#arena'+k[0].toUpperCase()+k.slice(1)).hidden);
     for(const b of all('.arena-nav .nav-link')){
       const selected=(b.dataset.view||b.dataset.openSection)===active;
@@ -10452,7 +10502,7 @@ paidShop();
       section.innerHTML =
         '<div class="cozy-heading"><div><span class="cozy-eyebrow">LEURA / МОЙ СТИЛЬ</span><h2>Примерочная</h2><p>Посмотри предмет до того, как надеть его.</p></div></div>' +
         '<div class="cozy-preview" id="cozyPreview" aria-live="polite"></div>' +
-        '<div class="cozy-heading"><div><h3>Мои комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
+        '<div class="cozy-heading"><div><h3>Тренировочные комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
         '<div class="cozy-slots" id="cozySlots"></div>';
       page.insertBefore(section, page.querySelector('.gear-groups'));
     }
@@ -10626,6 +10676,97 @@ paidShop();
   window.LeuraCozy={refresh};
   refresh();
 })();
+</script><script>
+/* Server-synchronised player outfits. Practice presets remain local and separate. */
+(()=> {
+ 'use strict';
+ const $=selector=>document.querySelector(selector);
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const kinds=['puck','paddle','trail','arena'];
+ const labels={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Поле'};
+ let busy=null,renderQueued=false;
+ function account(){return window.LeuraOnline?.getProfile?.();}
+ function catalog(){return window.LeuraOnline?.getCatalog?.()?.items||[];}
+ function ensure(){
+  const wardrobe=$('#cozyWardrobe');
+  if(!wardrobe||$('#accountLoadouts'))return;
+  const section=document.createElement('section');
+  section.id='accountLoadouts';section.className='account-loadouts';
+  section.setAttribute('aria-labelledby','accountLoadoutTitle');
+  section.innerHTML='<div class="account-loadout-heading"><div><span class="account-loadout-eyebrow">LEURA ONLINE / CLOUD SAVE</span><h3 id="accountLoadoutTitle">Сетевые комплекты</h3><p>Три образа, которые сохраняются в аккаунте и доступны на любом устройстве.</p></div><span class="account-loadout-sync" id="accountLoadoutSync">СИНХРОНИЗАЦИЯ</span></div><div class="account-loadout-grid" id="accountLoadoutSlots"></div>';
+  wardrobe.append(section);
+ }
+ function itemFor(id){return catalog().find(item=>item.id===id);}
+ function sameGear(a,b){return !!a&&!!b&&kinds.every(k=>a[k]===b[k]);}
+ function gearMarkup(gear){
+  if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
+  return '<div class="account-loadout-art">'+kinds.map(kind=>{
+   const item=itemFor(gear[kind]);
+   return '<div class="account-loadout-piece" title="'+esc(labels[kind]+': '+(item?.name||'Недоступно'))+'">'+
+    (item?(window.LeuraStudio?.itemArt?.(item)||'<span class="account-loadout-missing">?</span>'):'<span class="account-loadout-missing">?</span>')+
+    '<small>'+esc(labels[kind])+'</small></div>';
+  }).join('')+'</div>';
+ }
+ function render(){
+  ensure();
+  const host=$('#accountLoadoutSlots'),me=account(),items=catalog();
+  if(!host)return;
+  if(!me){
+   host.innerHTML='<div class="account-loadout-empty"><b>Твоя сетевая коллекция ждёт тебя</b><span>Открой LEURA через Telegram, чтобы сохранять и менять образы на всех устройствах.</span></div>';
+   $('#accountLoadoutSync').textContent='НУЖЕН АККАУНТ';return;
+  }
+  if(!items.length){
+   host.innerHTML='<div class="account-loadout-empty">Загружаем каталог экипировки…</div>';
+   $('#accountLoadoutSync').textContent='ЗАГРУЗКА';return;
+  }
+  const slots=Array.isArray(me.stats?.loadouts)?me.stats.loadouts:[];
+  const current=me.equipped||{};
+  host.innerHTML=Array.from({length:3},(_,i)=>{
+   const slot=slots[i],gear=slot?.gear,valid=gear&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
+   const equipped=sameGear(gear,current);
+   const names=gear?kinds.map(k=>itemFor(gear[k])?.name||'Недоступный предмет'):[];
+   const date=slot?.at?new Date(slot.at).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}):'Пустой слот';
+   return '<article class="account-loadout-card '+(equipped?'is-current':'')+'">'+
+    '<div class="account-loadout-card-top"><span>ОБРАЗ 0'+(i+1)+'</span><span>'+(equipped?'АКТИВЕН':slot?'СОХРАНЁН':'СВОБОДЕН')+'</span></div>'+
+    gearMarkup(gear)+
+    '<div class="account-loadout-card-copy"><strong>'+(slot?'Комплект №'+(i+1):'Свободный слот')+'</strong><p>'+(slot?esc(names.join(' · ')): 'Сохрани текущую экипировку в один тап.')+'</p><small>'+esc(date)+'</small></div>'+
+    '<div class="account-loadout-actions"><button type="button" class="account-loadout-save" data-account-loadout-save="'+i+'" '+(busy!==null?'disabled':'')+'>'+(slot?'ОБНОВИТЬ ОБРАЗ':'СОХРАНИТЬ ОБРАЗ')+'</button>'+
+    '<button type="button" class="account-loadout-apply" data-account-loadout-apply="'+i+'" '+(!valid||equipped||busy!==null?'disabled':'')+'>'+(equipped?'УЖЕ НАДЕТО':'НАДЕТЬ')+'</button></div></article>';
+  }).join('');
+  $('#accountLoadoutSync').textContent=busy===null?'СИНХРОНИЗИРОВАНО':'СОХРАНЯЕМ…';
+ }
+ async function operate(slot,action){
+  const me=account();
+  if(!me||busy!==null||!Number.isInteger(slot)||slot<0||slot>2)return;
+  const api=window.LeuraOnline;
+  if(!api?.request||!api?.refresh)return;
+  busy=slot;render();
+  try{
+   await api.ready;
+   await api.request('/api/collection/outfits/'+(action==='save'?'save':'apply'),{
+    method:'POST',body:{slot},
+    headers:{'Idempotency-Key':crypto.randomUUID?.()||('outfit-'+slot+'-'+Date.now())}
+   });
+   await api.refresh();
+   api.notify(action==='save'?'Образ сохранён в аккаунте.':'Комплект экипировки применён.');
+  }catch(error){api.notify(error.message||'Не удалось выполнить операцию.');}
+  finally{busy=null;render();}
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-account-loadout-save],[data-account-loadout-apply]');
+  if(!button)return;
+  const slot=Number(button.dataset.accountLoadoutSave??button.dataset.accountLoadoutApply);
+  const action=button.hasAttribute('data-account-loadout-save')?'save':'apply';
+  void operate(slot,action);
+ });
+ window.addEventListener('leura:account',render);
+ window.addEventListener('leura:catalog',render);
+ document.addEventListener('leura:practice-update',()=>{if(!renderQueued){renderQueued=true;queueMicrotask(()=>{renderQueued=false;render();});}});
+ window.LeuraAccountLoadouts={refresh:render};
+ render();
+ window.LeuraOnline?.ready?.then(render).catch(()=>render());
+})();
+
 </script><script>
 /* LEURA match rewards & collection journey.
    Strictly presentation: server records control ratings, drops, currencies and ownership.

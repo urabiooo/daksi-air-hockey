@@ -27,8 +27,8 @@
     },
     {
       "path": ".github/workflows/player-market.yml",
-      "bytes": 2308,
-      "sha256": "48541d1b0fa0a58ef89dfaac049c6b0484f7feb522844e1ae57e706a4ed1838c"
+      "bytes": 2771,
+      "sha256": "bc72fc83adc70f2bb1ece4536106208658fddeeca3c02a921a57c3c7472a8270"
     },
     {
       "path": ".github/workflows/rewards-030.yml",
@@ -197,8 +197,8 @@
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5320273,
-      "sha256": "98e447ab08fa672bfa9d63b325b91274941bcbec1d955d441a216ebdeda633a1"
+      "bytes": 5331549,
+      "sha256": "3ee9274e87e847e6881f0a3155c615f1e83c2da3f679190a749ed935b668d2a9"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -1757,8 +1757,13 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 76814,
-      "sha256": "0f9ec0604fbcc01c3f7b2dac20b7f72c922f22e89c2d94390a573bd24420cc80"
+      "bytes": 76928,
+      "sha256": "545665d7c8f9579d98e5c890778bdb4bddaf7277cb8a990a4402a634aaa66033"
+    },
+    {
+      "path": "public/js/account_loadouts.js",
+      "bytes": 6066,
+      "sha256": "0484185f3bdd0a564311787a595418ea0688e1b2e54cb7d332bd1ee308dc8158"
     },
     {
       "path": "public/js/arena_ui.js",
@@ -1787,8 +1792,8 @@
     },
     {
       "path": "public/js/clubhouse.js",
-      "bytes": 4265,
-      "sha256": "6da5d24c21183d7f2375c66f5b006ed5bcde7e16608d5cbb087e7f4b83178060"
+      "bytes": 4268,
+      "sha256": "ab4904d72976ebd724820d7636b54f22ab7123fb8ceef75f6639e4bc4f888bef"
     },
     {
       "path": "public/js/comfort.js",
@@ -1807,8 +1812,8 @@
     },
     {
       "path": "public/js/cozy_upgrade.js",
-      "bytes": 13493,
-      "sha256": "46d8dd0dd06567137aea6c44ab32e79732e5dd9d94011d5aa3b94a0a86b88f37"
+      "bytes": 13513,
+      "sha256": "23c0766703368a70875b1d48d71873e45e3786ee27684c3bcc966e191e58a194"
     },
     {
       "path": "public/js/custom_background.js",
@@ -1827,8 +1832,8 @@
     },
     {
       "path": "public/js/festival.js",
-      "bytes": 5397,
-      "sha256": "0c68dfe6537a9fb48444b220ccfe68a0341bfbecbd2195d9103ec76cabfc37a7"
+      "bytes": 5646,
+      "sha256": "b6e07c8c2e5dec3b490304b893544893f79a4331d63169b3d203683ae511fcfc"
     },
     {
       "path": "public/js/game.js",
@@ -2096,6 +2101,11 @@
       "sha256": "154de081efb1a2c5d86cb5ccdcf7e1f0324220c8e3f53809476912503b2f0777"
     },
     {
+      "path": "public/style-navigation-038.css",
+      "bytes": 4889,
+      "sha256": "15665baac49471ac7dbd5a97a022f04c9e1d32a9df7e65ed3112a7f2738f9cca"
+    },
+    {
       "path": "public/style-refresh-029.css",
       "bytes": 12093,
       "sha256": "2ec91baa5b7423aa7b5e7733a3dd115a90392dc6dabfca35ddd7fa8d828e3019"
@@ -2252,8 +2262,8 @@
     },
     {
       "path": "scripts/update-manifest.py",
-      "bytes": 2289,
-      "sha256": "423e2446f0ef227c830e94493270f02fef856c575851cb17e7c687bb480f6713"
+      "bytes": 2400,
+      "sha256": "30880540ccc11d21111c243c1d8002852c7ee14cb913d51df92e8005906e3b72"
     },
     {
       "path": "server/bot-launch.js",
@@ -2596,6 +2606,11 @@
       "sha256": "6de435aed9df43655dedf3c7d3e4ac4c0efc179b833668c67943c89c6a93ffed"
     },
     {
+      "path": "tests/browser-shell-038.cjs",
+      "bytes": 3375,
+      "sha256": "ae3507fb13fe28ce8258a5935b7e3d8d01dfb331a3fc99edb815e9d77ba454b3"
+    },
+    {
       "path": "tests/browser-signature-ui.cjs",
       "bytes": 2505,
       "sha256": "3cfd2c0c035264ca3fab6d5de8f2754441e20762844352cf8edf7d362795f2e0"
@@ -2672,8 +2687,8 @@
     },
     {
       "path": "tests/cosmetics-031.test.js",
-      "bytes": 3336,
-      "sha256": "ac14187548a9b4b29eb9c14b6f906d60686c595fafa6292130ad74a041ec04ec"
+      "bytes": 3387,
+      "sha256": "873b9daaebfa880a390d997dbe9dbecfcd4aaadad88e2404bd2260914f616b38"
     },
     {
       "path": "tests/cup-018.test.js",
