@@ -15,26 +15,33 @@ async function launch(t){
  async function dev(name){const result=await api('/api/dev/session',null,{name});assert.equal(result.status,200);return result.data;}
  return {app,api,dev};
 }
+const runs=n=>Array.from({length:3},(_,i)=>i<n?[[0,590,1600]]:[]);
 const shot={map:'classic',x:500,y:900,vx:120,vy:980};
 
 test('shot challenges are shareable, isolated by environment, and keep each player best result',async t=>{
  const {app,api,dev}=await launch(t);
  const creator=await dev('Challenge creator'),player=await dev('Challenge player');
- const created=await api('/api/challenges',creator.token,{shot},'challenge_create_once');
+ app.store.beginMatch('real',creator.user.id,player.user.id);
+ app.store.finishMatch('real',{winner:'blue',score:{blue:5,red:2},reason:'goals',elapsed:90,shots:{blue:shot}});
+ assert.equal((await api('/api/challenges',player.token,{match_id:'real'},'challenge_not_yours')).status,404);
+ assert.equal((await api('/api/challenges',creator.token,{shot},'challenge_forgery')).status,400);
+ const created=await api('/api/challenges',creator.token,{match_id:"real"},'challenge_create_once');
  assert.equal(created.status,201);
  assert.match(created.data.id,/^[a-f0-9]{32}$/);
  assert.match(created.data.link,/start=challenge_[a-f0-9]{32}$/);
  assert.equal(created.data.challenge.creator_name,'Challenge creator');
  assert.deepEqual(created.data.challenge.shot,shot);
- const duplicate=await api('/api/challenges',creator.token,{shot},'challenge_create_once');
+ const duplicate=await api('/api/challenges',creator.token,{match_id:"real"},'challenge_create_once');
  assert.equal(duplicate.status,201);assert.equal(duplicate.data.duplicate_request,true);assert.equal(duplicate.data.id,created.data.id);
  let view=await api('/api/challenges/'+created.data.id,player.token);
  assert.equal(view.status,200);assert.equal(view.data.results.length,0);
- const first=await api('/api/challenges/'+created.data.id+'/result',player.token,{saves:1},'challenge_result_one');
+ assert.equal((await api('/api/challenges/'+created.data.id+'/result',player.token,{saves:3},'fake_saves')).status,400);
+ assert.equal((await api('/api/challenges/'+created.data.id+'/result',player.token,{runs:[[[0,0,0],[0,2,2]],[],[]]},'duplicate_tick')).status,400);
+ const first=await api('/api/challenges/'+created.data.id+'/result',player.token,{runs:runs(1)},'challenge_result_one');
  assert.equal(first.status,200);assert.equal(first.data.personal_best,1);
- const better=await api('/api/challenges/'+created.data.id+'/result',player.token,{saves:3},'challenge_result_three');
+ const better=await api('/api/challenges/'+created.data.id+'/result',player.token,{runs:runs(3)},'challenge_result_three');
  assert.equal(better.status,200);assert.equal(better.data.personal_best,3);
- const lower=await api('/api/challenges/'+created.data.id+'/result',player.token,{saves:2},'challenge_result_two');
+ const lower=await api('/api/challenges/'+created.data.id+'/result',player.token,{runs:runs(2)},'challenge_result_two');
  assert.equal(lower.status,200);assert.equal(lower.data.personal_best,3);
  view=await api('/api/challenges/'+created.data.id,creator.token);
  assert.equal(view.data.results.length,1);assert.equal(view.data.results[0].saves,3);assert.equal(view.data.results[0].name,'Challenge player');

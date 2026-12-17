@@ -330,7 +330,7 @@ async function createPostgresStore(options = {}) {
     await db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(listing.price,seller.id);
     const now=Date.now();await db.prepare("UPDATE market_listings SET status='sold',buyer_id=?,updated_at=? WHERE id=? AND status='active'").run(id,now,listingId);
     await audit(id,'market_buy',listingId,{item_id:item.id,price:listing.price,seller_id:seller.id});await audit(seller.id,'market_sale',listingId,{item_id:item.id,price:listing.price,buyer_id:id});
-    return {ok:true,item,price:Number(listing.price),listing:await marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:await user(id),seller:{id:seller.id,name:seller.name,balance:seller.balance+listing.price}};
+    return {ok:true,item,price:Number(listing.price),listing:await marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:await user(id),seller:{name:seller.name}};
   });}
 
   async function readChallenge(id,dev,lock=false){
@@ -342,19 +342,28 @@ async function createPostgresStore(options = {}) {
     if(record.dev!==!!dev)fail(404,'Вызов не найден.');
     return {key,record};
   }
-  async function createChallenge(id,shot,key){return await idempotent(id,key,{action:'challenge_create',shot},async()=>{
-    const owner=await user(id),clean=validateChallengeShot(shot),now=Date.now(),challengeId=randomUUID().replace(/-/g,'');
-    const record={id:challengeId,creator_id:id,creator_name:owner.name,dev:!!owner.dev,shot:clean,created_at:now,expires_at:now+7*24*60*60*1000,results:[]};
+  async function createChallenge(id,matchId,key){return await idempotent(id,key,{action:'challenge_create',matchId},async()=>{
+    if(typeof matchId!=='string'||!matchId||matchId.length>128)fail(400,'Укажи завершённый матч.');
+  const row=await db.prepare("SELECT result FROM matches WHERE id=? AND status='finished'").get(matchId);
+  const match=JSON.parse(row?.result||'{}');
+  const slot=Object.keys(match.roster||{}).find(k=>match.roster[k]===id);
+  if(!slot||match.void||!match.shots?.[slot])fail(404,'Для тебя нет гола в этом матче.');
+  const shot=match.shots[slot];
+  const owner=await user(id),clean=validateChallengeShot(shot),now=Date.now(),challengeId=randomUUID().replace(/-/g,'');
+    if(!require('../public/js/shot_challenge').deadline(clean))fail(400,'Этот гол нельзя повторить.');
+  const record={id:challengeId,creator_id:id,creator_name:owner.name,dev:!!owner.dev,shot:clean,created_at:now,expires_at:now+7*24*60*60*1000,results:[]};
     await db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('shot_challenge:'+challengeId,JSON.stringify(record));
     await audit(id,'challenge_create',challengeId,{map:clean.map});
     return {ok:true,id:challengeId,challenge:challengeView(record)};
   });}
   async function getChallenge(id,dev){return challengeView((await readChallenge(id,dev)).record);}
-  async function submitChallengeResult(id,playerId,saves,key){return await idempotent(playerId,key,{action:'challenge_result',id,saves},async()=>{
-    if(!Number.isInteger(saves)||saves<0||saves>3)fail(400,'Результат должен быть от 0 до 3 сейвов.');
+  async function submitChallengeResult(id,playerId,runs,key){return await idempotent(playerId,key,{action:'challenge_result',id,runs},async()=>{
+    if(!Array.isArray(runs))fail(400,'Нужны три попытки.');
     await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(playerId);
     const player=await user(playerId),{key:storageKey,record}=await readChallenge(id,player.dev,true),now=Date.now();
-    const previous=record.results.find(x=>x.player_id===playerId);
+    const saves=require('../public/js/shot_challenge').verify(record.shot,runs);
+  if(saves===null)fail(400,'Повтор попытки повреждён.');
+  const previous=record.results.find(x=>x.player_id===playerId);
     if(!previous||saves>previous.saves){
       record.results=record.results.filter(x=>x.player_id!==playerId);
       record.results.push({player_id:playerId,player_name:player.name,saves,played_at:now});
@@ -362,7 +371,7 @@ async function createPostgresStore(options = {}) {
     record.results=record.results.slice(-100);
     await db.prepare('UPDATE meta SET value=? WHERE key=?').run(JSON.stringify(record),storageKey);
     await audit(playerId,'challenge_result',id,{saves});
-    return {ok:true,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
+    return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
   });}
 async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
   const roster=context.roster||{blue,red};

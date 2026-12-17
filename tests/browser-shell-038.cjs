@@ -9,7 +9,7 @@ const {createApp}=require('../server/index');
  try{
   await app.listen();
   const base='http://127.0.0.1:'+app.address().port;
-  browser=await chromium.launch({args:['--no-sandbox']});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   const page=await browser.newPage({viewport:{width:320,height:720},isMobile:true,hasTouch:true});
   const errors=[];page.on('pageerror',error=>errors.push(error.message));
   await page.goto(base);

@@ -203,7 +203,7 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(listing.price,seller.id);
   const now=Date.now();db.prepare("UPDATE market_listings SET status='sold',buyer_id=?,updated_at=? WHERE id=? AND status='active'").run(id,now,listingId);
   audit(id,'market_buy',listingId,{item_id:item.id,price:listing.price,seller_id:seller.id});audit(seller.id,'market_sale',listingId,{item_id:item.id,price:listing.price,buyer_id:id});
-  return {ok:true,item,price:Number(listing.price),listing:marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:user(id),seller:{id:seller.id,name:seller.name,balance:seller.balance+listing.price}};
+  return {ok:true,item,price:Number(listing.price),listing:marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:user(id),seller:{name:seller.name}};
  });}
 
  function readChallenge(id,dev){
@@ -215,17 +215,26 @@ function createStore(filename='data/leura.sqlite'){
   if(record.dev!==!!dev)fail(404,'Вызов не найден.');
   return {key,record};
  }
- function createChallenge(id,shot,key){return idempotent(id,key,{action:'challenge_create',shot},()=>{
+ function createChallenge(id,matchId,key){return idempotent(id,key,{action:'challenge_create',matchId},()=>{
+  if(typeof matchId!=='string'||!matchId||matchId.length>128)fail(400,'Укажи завершённый матч.');
+  const row=db.prepare("SELECT result FROM matches WHERE id=? AND status='finished'").get(matchId);
+  const match=JSON.parse(row?.result||'{}');
+  const slot=Object.keys(match.roster||{}).find(k=>match.roster[k]===id);
+  if(!slot||match.void||!match.shots?.[slot])fail(404,'Для тебя нет гола в этом матче.');
+  const shot=match.shots[slot];
   const owner=user(id),clean=validateChallengeShot(shot),now=Date.now(),challengeId=randomUUID().replace(/-/g,'');
+  if(!require('../public/js/shot_challenge').deadline(clean))fail(400,'Этот гол нельзя повторить.');
   const record={id:challengeId,creator_id:id,creator_name:owner.name,dev:!!owner.dev,shot:clean,created_at:now,expires_at:now+7*24*60*60*1000,results:[]};
   db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('shot_challenge:'+challengeId,JSON.stringify(record));
   audit(id,'challenge_create',challengeId,{map:clean.map});
   return {ok:true,id:challengeId,challenge:challengeView(record)};
  });}
  function getChallenge(id,dev){return challengeView(readChallenge(id,dev).record);}
- function submitChallengeResult(id,playerId,saves,key){return idempotent(playerId,key,{action:'challenge_result',id,saves},()=>{
-  if(!Number.isInteger(saves)||saves<0||saves>3)fail(400,'Результат должен быть от 0 до 3 сейвов.');
+ function submitChallengeResult(id,playerId,runs,key){return idempotent(playerId,key,{action:'challenge_result',id,runs},()=>{
+  if(!Array.isArray(runs))fail(400,'Нужны три попытки.');
   const player=user(playerId),{key:storageKey,record}=readChallenge(id,player.dev),now=Date.now();
+  const saves=require('../public/js/shot_challenge').verify(record.shot,runs);
+  if(saves===null)fail(400,'Повтор попытки повреждён.');
   const previous=record.results.find(x=>x.player_id===playerId);
   if(!previous||saves>previous.saves){
    record.results=record.results.filter(x=>x.player_id!==playerId);
@@ -234,7 +243,7 @@ function createStore(filename='data/leura.sqlite'){
   record.results=record.results.slice(-100);
   db.prepare('UPDATE meta SET value=? WHERE key=?').run(JSON.stringify(record),storageKey);
   audit(playerId,'challenge_result',id,{saves});
-  return {ok:true,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
+  return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
  });}
  function beginMatch(id,blue,red,context={}){return tx(()=>{
   const roster=context.roster||{blue,red};

@@ -11,7 +11,7 @@ const {createApp}=require('../server/index');
   await season.save(app.store,'browser-market-fixture',{...season.fresh(),freeCosmetics:false},require('../server/store').CATALOG,require('../server/store').BOXES);
   await app.listen();
   const base='http://127.0.0.1:'+app.address().port;
-  browser=await chromium.launch({args:['--no-sandbox']});
+  browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
   const sellerPage=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   const errors=[];sellerPage.on('pageerror',e=>errors.push(e.message));
   await sellerPage.goto(base);

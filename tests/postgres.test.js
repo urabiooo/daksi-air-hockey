@@ -88,14 +88,17 @@ test('PostgreSQL shot challenges share shots and retain best results',async()=>{
  try{
   s=await open(dir);await s.createUser({id:'challenge_creator',name:'Challenge creator',dev:true});await s.createUser({id:'challenge_player',name:'Challenge player',dev:true});
   const shot={map:'classic',x:500,y:900,vx:120,vy:980};
-  const created=await s.createChallenge('challenge_creator',shot,'pg_challenge_create');
+  const runs=n=>Array.from({length:3},(_,i)=>i<n?[[0,590,1600]]:[]);
+  await s.beginMatch('pgmatch','challenge_creator','challenge_player');
+  await s.finishMatch('pgmatch',{winner:'blue',score:{blue:5,red:2},reason:'goals',elapsed:90,shots:{blue:shot}});
+  const created=await s.createChallenge('challenge_creator','pgmatch','pg_challenge_create');
   assert.match(created.id,/^[a-f0-9]{32}$/);
   assert.deepEqual((await s.getChallenge(created.id,true)).shot,shot);
-  const first=await s.submitChallengeResult(created.id,'challenge_player',1,'pg_challenge_result_1');
+  const first=await s.submitChallengeResult(created.id,'challenge_player',runs(1),'pg_challenge_result_1');
   assert.equal(first.personal_best,1);
-  const best=await s.submitChallengeResult(created.id,'challenge_player',3,'pg_challenge_result_3');
+  const best=await s.submitChallengeResult(created.id,'challenge_player',runs(3),'pg_challenge_result_3');
   assert.equal(best.personal_best,3);
-  const lower=await s.submitChallengeResult(created.id,'challenge_player',2,'pg_challenge_result_2');
+  const lower=await s.submitChallengeResult(created.id,'challenge_player',runs(2),'pg_challenge_result_2');
   assert.equal(lower.personal_best,3);
   assert.equal((await s.getChallenge(created.id,true)).results[0].saves,3);
   await s.createUser({id:'challenge_real',name:'Real player',dev:false});
