@@ -100,7 +100,7 @@ async function probeApplication(url, { fetchImpl, webSocketProbe }) {
     const targets = unique.map(source => { try { return new URL(source, url); } catch { return null; } });
     const sameOrigin = targets.filter(target => target?.origin === url.origin);
     const externalSkipped = unique.length - sameOrigin.length;
-    if (sameOrigin.length > 40) return { state: 'error', reason: 'Превышен лимит файлов в диагностике.', items: [], externalSkipped };
+    if (sameOrigin.length > 48) return { state: 'error', reason: 'Превышен лимит файлов в диагностике.', items: [], externalSkipped };
     const items = [];
     // Bounded parallel groups avoid a burst to the public server.
     for (let index = 0; index < sameOrigin.length; index += 4) {

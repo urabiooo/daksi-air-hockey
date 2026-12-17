@@ -5,14 +5,14 @@
  if(!stage)return;
  const slides=[...stage.querySelectorAll('[data-slide]')],tabs=[...stage.querySelectorAll('.story-tabs button')];
  const lobby=document.getElementById('arenaLobby');
- const ROTATION_MS=3500;
- let active=0,allowed=slides.map(()=>true),focused=false,touch=null,timer;
+ const ROTATION_MS=5600;
+ let active=0,allowed=slides.map(()=>true),focused=false,pointerPaused=false,touch=null,timer;
  function advance(step){let n=active;for(let i=0;i<slides.length;i++){n=(n+step+slides.length)%slides.length;if(allowed[n]){show(n);return;}}}
  function schedule(){
    clearTimeout(timer);
    // Automatic cycle is the normal behavior. Only suspend while hidden or while
    // a keyboard user is interacting with a slide; reduced motion uses instant changes.
-   if(!focused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
+   if(!focused&&!pointerPaused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
      timer=setTimeout(()=>advance(1),ROTATION_MS);
    stage.querySelector('.showcase-controls').hidden=allowed.filter(Boolean).length<2;
  }
@@ -29,6 +29,8 @@
  }
  stage.addEventListener('focusin',trackFocus);
  stage.addEventListener('focusout',()=>queueMicrotask(trackFocus));
+ stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){pointerPaused=true;schedule();}});
+ stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){pointerPaused=false;schedule();}});
  stage.addEventListener('touchstart',e=>{touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
  stage.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)advance(dx<0?1:-1);},{passive:true});
  stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});

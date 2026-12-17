@@ -403,6 +403,9 @@ function createApp(options = {}) {
           if (route === '/api/boxes/history') return json(res, 200, {
             history: await store.boxHistory(u.id)
           });
+          if (route === '/api/market') return json(res,200,{listings:await store.marketBrowse(u.dev,{type:url.searchParams.get('type')||'all',sort:url.searchParams.get('sort')||'newest'}),mine:await store.marketMine(u.id),commission:0});
+          const challengeRead=/^\/api\/challenges\/([a-f0-9]{32})$/.exec(route);
+          if(challengeRead)return json(res,200,await store.getChallenge(challengeRead[1],u.dev));
           if (route === '/api/missions') return json(res,200,await store.getMissions(u.id));
           if (route === '/api/season-pass') return json(res,200,await store.getSeasonPass(u.id));
           if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');return json(res,200,{config:await loadSeason(),items:CATALOG,boxes:BOXES});}
@@ -478,6 +481,19 @@ function createApp(options = {}) {
           if (route === '/api/collection/outfits/save') return json(res,200,await store.saveOutfit(u.id,b.slot,key));
           if (route === '/api/collection/outfits/apply') return json(res,200,await store.applyOutfit(u.id,b.slot,key));
           if (route === '/api/gifts') return json(res, 200, await store.gift(u.id, b.recipient_id, b.item_id, key));
+          if (route === '/api/market/list') return json(res,200,await store.marketCreate(u.id,b.item_id,b.price,key));
+          if (route === '/api/market/buy') return json(res,200,await store.marketBuy(u.id,b.listing_id,key));
+          if (route === '/api/market/cancel') return json(res,200,await store.marketCancel(u.id,b.listing_id,key));
+          if(route==='/api/challenges'){
+            if(limited('challenge-create:'+u.id,5))fail(429,'Слишком много вызовов. Попробуй позже.');
+            const created=await store.createChallenge(u.id,b.match_id,key);
+            return json(res,201,{...created,link:'https://t.me/test_daksi_bot?start=challenge_'+created.id});
+          }
+          const challengeResult=/^\/api\/challenges\/([a-f0-9]{32})\/result$/.exec(route);
+          if(challengeResult){
+            if(limited('challenge-result:'+u.id,12))fail(429,'Слишком много попыток. Подожди немного.');
+            return json(res,200,await store.submitChallengeResult(challengeResult[1],u.id,b.runs,key));
+          }
           if (route === '/api/admin/ban') {
             if (!admin(u)) fail(403, 'Нужны права администратора.');
             if (typeof b.banned !== 'boolean' || typeof b.reason !== 'string' || b.reason.length < 3 || b.reason.length > 300) fail(400, 'Укажи причину (3–300 символов).');
@@ -645,6 +661,8 @@ function createApp(options = {}) {
         try {
           url = new URL(env.MINI_APP_URL||publicUrl);
           const invitation=String(update.message?.text||'').match(/^\/start(?:@\w+)? room_([0-9]{5}|[a-f0-9]{16})$/);if(invitation)url.searchParams.set('room',invitation[1]);
+          const duel=String(update.message?.text||'').match(/^\/start(?:@\w+)? challenge_([a-f0-9]{32})$/);
+          if(duel)url.searchParams.set('challenge',duel[1]);
           if (url.protocol !== 'https:' || url.username || url.password) throw Error();
         } catch {
           fail(503, 'Публичный HTTPS-адрес Mini App не настроен.');
@@ -741,7 +759,7 @@ function createApp(options = {}) {
           reason: result.reason,
           void: !!result.void,
           friendly:!!result.friendly,
-          mode:metadata.mode,metrics:result.metrics,recovered: true
+          has_shot:!!result.shots?.[player]&&!result.void,mode:metadata.mode,metrics:result.metrics,recovered: true
         });
         ws.close(1000, 'Result recovered');
         return;
@@ -1017,7 +1035,11 @@ function createApp(options = {}) {
       room.physics.phase = 'ended';
       room.physics.winner = winner;
       room.physics.reason = reason;
+      const shots=Object.fromEntries(Object.entries(room.physics.observer?.shots||{}).filter(([,s])=>{
+        try{return require('./store').validateChallengeShot(s)&&require('../public/js/shot_challenge').deadline(s)>0}catch{return false}
+      }));
       const settled = await store.finishMatch(room.id, {
+        shots,
         winner,
         reason,
         score: {
@@ -1037,7 +1059,7 @@ function createApp(options = {}) {
           const r = settled.players?.[player];
           safeSend(slot.ws, {
             type: 'result',
-            metrics:settled.metrics,replay:room.physics.observer?.replay(),return_code:room.returnCode,rematch_code:room.rematchCode,friendly:room.friendly,mode:room.mode,
+            has_shot:!!settled.shots?.[player]&&!settled.void,metrics:settled.metrics,replay:room.physics.observer?.replay(),return_code:room.returnCode,rematch_code:room.rematchCode,friendly:room.friendly,mode:room.mode,
             match_id: room.id,
             side: winner,
             winner,

@@ -1,0 +1,77 @@
+name: LEURA player market verification
+on:
+  push:
+    branches: [feature/player-market-20261216]
+    paths:
+      - 'server/**'
+      - 'public/js/online_ui.js'
+      - 'public/index.html'
+      - 'public/style-market-038.css'
+      - 'public/style-navigation-038.css'
+      - 'public/js/account_loadouts.js'
+      - 'public/js/clubhouse.js'
+      - 'public/js/festival.js'
+      - 'deploy/schema.sql'
+      - 'scripts/migrate-sqlite-to-postgres.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/player-market.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - 'public/js/online_ui.js'
+      - 'public/js/account_loadouts.js'
+      - 'public/js/clubhouse.js'
+      - 'public/js/festival.js'
+      - 'public/index.html'
+      - 'public/style-market-038.css'
+      - 'public/style-navigation-038.css'
+      - 'deploy/schema.sql'
+      - 'scripts/migrate-sqlite-to-postgres.js'
+      - 'tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/player-market.yml'
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser-market-038.cjs
+      - run: node tests/browser-shell-038.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python build-standalone.py
+      - name: Commit generated standalone build and manifest
+        if: github.event_name == 'push'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add LEURA_PLAY.html FILE_MANIFEST.json
+          if git diff --cached --quiet; then
+            echo "Standalone build and manifest are already current."
+          else
+            git commit -m "Build LEURA player market standalone"
+            git push origin HEAD:feature/player-market-20261216
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leura-player-market-standalone
+          path: |
+            LEURA_PLAY.html
+            FILE_MANIFEST.json
+      - run: node --check server/index.js && node --check server/store.js && node --check server/postgres-store.js && node --check public/js/online_ui.js && node --check public/js/account_loadouts.js && node --check public/js/clubhouse.js && node --check public/js/festival.js && node --check scripts/migrate-sqlite-to-postgres.js

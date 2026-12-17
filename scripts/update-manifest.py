@@ -10,6 +10,13 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "FILE_MANIFEST.json"
 PACKAGE_PATH = ROOT / "package.json"
 NEW_TRACKED_FILES = (
+    "public/js/play_hub.js",
+    "public/js/shot_challenge.js",
+    "public/js/shot_room.js",
+    "public/style-play-038.css",
+    "tests/browser-play-038.cjs",
+    "tests/challenges.test.js",
+    "CHECK_038_RU.md",
     "CHECK_028_RU.md",
     "scripts/update-manifest.py",
     "tests/arena-rebuild-028.test.js",
@@ -32,6 +39,13 @@ NEW_TRACKED_FILES = (
     "tests/browser-cosmetics-029.cjs",
     "tests/browser-finish-ui.cjs",
     ".github/workflows/cosmetics-029.yml",
+    "public/style-market-038.css",
+    "public/style-navigation-038.css",
+    "public/js/account_loadouts.js",
+    "tests/market.test.js",
+    "tests/browser-shell-038.cjs",
+    "tests/browser-market-038.cjs",
+    ".github/workflows/player-market.yml",
 )
 
 

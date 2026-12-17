@@ -9,6 +9,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {displayName,safePhoto,parseProfile}=require('./identity');
 const Modes=require('../public/js/modes');
+const Physics=require('../public/js/physics');
 const {settlePlayer}=require('./match-rewards');
 const Ranks=require('../public/js/ranks.js');
 const CATALOG=require('../public/js/economy.js').getCatalog();
@@ -54,6 +55,21 @@ function equipmentFor(row) {
 }
 function hash(value){return createHash('sha256').update(value).digest('hex');}
 function fail(status,message,code='invalid_request'){const e=new Error(message);e.status=status;e.code=code;throw e;}
+
+function validateChallengeShot(shot){
+ if(!shot||typeof shot!=='object')fail(400,'Не удалось подготовить удар для вызова.');
+ const map=String(shot.map||'classic');
+ if(!Modes.maps[map])fail(400,'Для этого корта нельзя создать вызов.');
+ const field=Modes.geometry(map),x=Number(shot.x),y=Number(shot.y),vx=Number(shot.vx),vy=Number(shot.vy),speed=Math.hypot(vx,vy);
+ if(![x,y,vx,vy].every(Number.isFinite)||x<field.left+50||x>field.right-50||y<field.top+100||y>field.bottom-150||vy<160||speed<300||speed>Physics.constants.puckMaxSpeed+100)
+  fail(400,'Траектория удара не подходит для испытания.');
+ return {map,x:Math.round(x),y:Math.round(y),vx:Math.round(vx),vy:Math.round(vy)};
+}
+function challengeView(record){
+ return {id:record.id,creator_name:record.creator_name,shot:{...record.shot},created_at:record.created_at,expires_at:record.expires_at,
+  results:(record.results||[]).slice().sort((a,b)=>b.saves-a.saves||a.played_at-b.played_at).slice(0,20)
+   .map(r=>({name:r.player_name,saves:r.saves,played_at:r.played_at}))};
+}
 function createStore(filename='data/leura.sqlite'){
  if(filename!==':memory:')fs.mkdirSync(path.dirname(path.resolve(filename)),{recursive:true});
  const db=new DatabaseSync(filename);db.exec(`PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
@@ -64,6 +80,9 @@ function createStore(filename='data/leura.sqlite'){
  CREATE TABLE IF NOT EXISTS history(match_id TEXT NOT NULL,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL,PRIMARY KEY(match_id,user_id));
  CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT,actor TEXT NOT NULL,action TEXT NOT NULL,target TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS boxes(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,data TEXT NOT NULL,created_at INTEGER NOT NULL);
+  CREATE TABLE IF NOT EXISTS market_listings(id TEXT PRIMARY KEY,seller_id TEXT NOT NULL REFERENCES users(id),item_id TEXT NOT NULL,price INTEGER NOT NULL CHECK(price>0),status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','sold','cancelled')),buyer_id TEXT REFERENCES users(id),created_at INTEGER NOT NULL,updated_at INTEGER NOT NULL);
+  CREATE INDEX IF NOT EXISTS market_active_created ON market_listings(status,created_at DESC);
+  CREATE INDEX IF NOT EXISTS market_seller_created ON market_listings(seller_id,created_at DESC);
  CREATE TABLE IF NOT EXISTS invoices(id TEXT PRIMARY KEY,user_id TEXT NOT NULL,payload TEXT UNIQUE NOT NULL,telegram_id TEXT NOT NULL,stars INTEGER NOT NULL,chips INTEGER NOT NULL,url TEXT,status TEXT NOT NULL,charge_id TEXT UNIQUE,created_at INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY,value TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS rating_migrations(user_id TEXT PRIMARY KEY,before INTEGER NOT NULL,after INTEGER NOT NULL,at INTEGER NOT NULL);
@@ -135,6 +154,97 @@ function createStore(filename='data/leura.sqlite'){
   return {...awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:user(id)};
  });}
  function gift(id,recipientId,itemId,key){return idempotent(id,key,{action:'gift',recipientId,itemId},()=>{if(id===recipientId)fail(400,'Выбери другого получателя.');const from=user(id),to=user(recipientId),item=CATALOG.find(i=>i.id===itemId);if(!to||to.banned)fail(404,'Получатель не найден.');if(from.dev!==to.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельную экономику.');if(!item||item.price===0||!from.owned.includes(itemId))fail(409,'Можно подарить принадлежащий тебе платный косметический предмет.');if(to.owned.includes(itemId))fail(409,'У получателя уже есть этот предмет.');from.owned=from.owned.filter(x=>x!==itemId);if(from.equipped[item.type]===itemId)from.equipped[item.type]=DEFAULTS[item.type];to.owned.push(itemId);db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(from.owned),JSON.stringify(from.equipped),id);db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(to.owned),to.id);audit(id,'gift',to.id,{item_id:itemId});return {ok:true,item,recipient:{id:to.id,name:to.name},user:user(id)};});}
+
+ function marketView(r){
+  if(!r)return null;
+  const item=CATALOG.find(x=>x.id===r.item_id),seller=user(r.seller_id),buyer=r.buyer_id?user(r.buyer_id):null;
+  return {id:r.id,item_id:r.item_id,item:item?{...item}:null,price:Number(r.price),status:r.status,created_at:Number(r.created_at),updated_at:Number(r.updated_at),seller:seller?{id:seller.id,name:seller.name,avatar_url:seller.avatar_url}:null,buyer:buyer?{id:buyer.id,name:buyer.name}:null};
+ }
+ function marketBrowse(dev,{type='all',sort='newest'}={}){
+  const order=({newest:'l.created_at DESC',price_low:'l.price ASC,l.created_at DESC',price_high:'l.price DESC,l.created_at DESC'})[sort]||'l.created_at DESC';
+  const allowed=['all','puck','paddle','trail','arena'];if(!allowed.includes(type))type='all';
+  const rows=db.prepare(`SELECT l.* FROM market_listings l JOIN users s ON s.id=l.seller_id WHERE l.status='active' AND s.dev=? AND s.banned=0 ORDER BY ${order} LIMIT 100`).all(Number(dev));
+  return rows.map(marketView).filter(x=>x&&x.item&&(type==='all'||x.item.type===type));
+ }
+ function marketMine(id){return db.prepare('SELECT * FROM market_listings WHERE seller_id=? ORDER BY created_at DESC LIMIT 50').all(id).map(marketView);}
+ function marketCreate(id,itemId,price,key){return idempotent(id,key,{action:'market_create',itemId,price},()=>{
+  if(!Number.isSafeInteger(price)||price<1||price>1000000)fail(400,'Цена должна быть целым числом от 1 до 1 000 000 лэйров.');
+  const seller=user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&Season.itemOffer(base,Season.parse(Season.read(db)));
+  if(!item||item.type==='surround'||item.price<=0||!item.for_sale)fail(409,'Этот предмет нельзя выставить на рынок.');
+  if(!seller.owned.includes(itemId))fail(409,'Предмет должен находиться в твоей коллекции.');
+  if(db.prepare("SELECT COUNT(*) AS n FROM market_listings WHERE seller_id=? AND status='active'").get(id).n>=10)fail(409,'Можно одновременно выставить не более 10 предметов.');
+  const now=Date.now(),listing={id:randomUUID(),seller_id:id,item_id:itemId,price,status:'active',buyer_id:null,created_at:now,updated_at:now};
+  seller.owned=seller.owned.filter(x=>x!==itemId);if(seller.equipped[item.type]===itemId)seller.equipped[item.type]=DEFAULTS[item.type];
+  db.prepare('UPDATE users SET owned=?,equipped=? WHERE id=?').run(JSON.stringify(seller.owned),JSON.stringify(seller.equipped),id);
+  db.prepare('INSERT INTO market_listings(id,seller_id,item_id,price,status,buyer_id,created_at,updated_at) VALUES(?,?,?,?,?,?,?,?)').run(listing.id,id,itemId,price,'active',null,now,now);
+  audit(id,'market_list',listing.id,{item_id:itemId,price});return {ok:true,listing:marketView(listing),user:user(id)};
+ });}
+ function marketCancel(id,listingId,key){return idempotent(id,key,{action:'market_cancel',listingId},()=>{
+  const listing=db.prepare('SELECT * FROM market_listings WHERE id=?').get(listingId);
+  if(!listing||listing.seller_id!==id)fail(404,'Активное объявление не найдено.');
+  if(listing.status!=='active')fail(409,'Это объявление уже закрыто.');
+  const seller=user(id);if(!seller.owned.includes(listing.item_id))seller.owned.push(listing.item_id);const now=Date.now();
+  db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify(seller.owned),id);
+  db.prepare("UPDATE market_listings SET status='cancelled',updated_at=? WHERE id=? AND status='active'").run(now,listingId);
+  audit(id,'market_cancel',listingId,{item_id:listing.item_id});return {ok:true,listing:marketView({...listing,status:'cancelled',updated_at:now}),user:user(id)};
+ });}
+ function marketBuy(id,listingId,key){return idempotent(id,key,{action:'market_buy',listingId},()=>{
+  const listing=db.prepare('SELECT * FROM market_listings WHERE id=?').get(listingId);
+  if(!listing||listing.status!=='active')fail(404,'Предложение уже недоступно.');
+  if(listing.seller_id===id)fail(409,'Нельзя купить собственное объявление.');
+  const buyer=user(id),seller=user(listing.seller_id),item=CATALOG.find(x=>x.id===listing.item_id);
+  if(!seller||seller.banned)fail(409,'Продавец временно недоступен.');
+  if(buyer.dev!==seller.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельный рынок.');
+  if(!item||item.type==='surround'||item.price<=0)fail(409,'Предмет больше нельзя передать.');
+  if(buyer.owned.includes(item.id))fail(409,'Этот предмет уже есть в твоей коллекции.');
+  if(buyer.balance<listing.price)fail(409,'Недостаточно лэйров.','insufficient_funds');
+  buyer.owned.push(item.id);
+  db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(listing.price,JSON.stringify(buyer.owned),id);
+  db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(listing.price,seller.id);
+  const now=Date.now();db.prepare("UPDATE market_listings SET status='sold',buyer_id=?,updated_at=? WHERE id=? AND status='active'").run(id,now,listingId);
+  audit(id,'market_buy',listingId,{item_id:item.id,price:listing.price,seller_id:seller.id});audit(seller.id,'market_sale',listingId,{item_id:item.id,price:listing.price,buyer_id:id});
+  return {ok:true,item,price:Number(listing.price),listing:marketView({...listing,status:'sold',buyer_id:id,updated_at:now}),user:user(id),seller:{name:seller.name}};
+ });}
+
+ function readChallenge(id,dev){
+  if(typeof id!=='string'||!/^[a-f0-9]{32}$/.test(id))fail(404,'Вызов не найден.');
+  const key='shot_challenge:'+id,row=db.prepare('SELECT value FROM meta WHERE key=?').get(key);
+  if(!row)fail(404,'Вызов не найден или уже завершён.');
+  const record=JSON.parse(row.value);
+  if(record.expires_at<=Date.now()){db.prepare('DELETE FROM meta WHERE key=?').run(key);fail(410,'Срок действия вызова закончился.');}
+  if(record.dev!==!!dev)fail(404,'Вызов не найден.');
+  return {key,record};
+ }
+ function createChallenge(id,matchId,key){return idempotent(id,key,{action:'challenge_create',matchId},()=>{
+  if(typeof matchId!=='string'||!matchId||matchId.length>128)fail(400,'Укажи завершённый матч.');
+  const row=db.prepare("SELECT result FROM matches WHERE id=? AND status='finished'").get(matchId);
+  const match=JSON.parse(row?.result||'{}');
+  const slot=Object.keys(match.roster||{}).find(k=>match.roster[k]===id);
+  if(!slot||match.void||!match.shots?.[slot])fail(404,'Для тебя нет гола в этом матче.');
+  const shot=match.shots[slot];
+  const owner=user(id),clean=validateChallengeShot(shot),now=Date.now(),challengeId=randomUUID().replace(/-/g,'');
+  if(!require('../public/js/shot_challenge').deadline(clean))fail(400,'Этот гол нельзя повторить.');
+  const record={id:challengeId,creator_id:id,creator_name:owner.name,dev:!!owner.dev,shot:clean,created_at:now,expires_at:now+7*24*60*60*1000,results:[]};
+  db.prepare('INSERT INTO meta(key,value) VALUES(?,?)').run('shot_challenge:'+challengeId,JSON.stringify(record));
+  audit(id,'challenge_create',challengeId,{map:clean.map});
+  return {ok:true,id:challengeId,challenge:challengeView(record)};
+ });}
+ function getChallenge(id,dev){return challengeView(readChallenge(id,dev).record);}
+ function submitChallengeResult(id,playerId,runs,key){return idempotent(playerId,key,{action:'challenge_result',id,runs},()=>{
+  if(!Array.isArray(runs))fail(400,'Нужны три попытки.');
+  const player=user(playerId),{key:storageKey,record}=readChallenge(id,player.dev),now=Date.now();
+  const saves=require('../public/js/shot_challenge').verify(record.shot,runs);
+  if(saves===null)fail(400,'Повтор попытки повреждён.');
+  const previous=record.results.find(x=>x.player_id===playerId);
+  if(!previous||saves>previous.saves){
+   record.results=record.results.filter(x=>x.player_id!==playerId);
+   record.results.push({player_id:playerId,player_name:player.name,saves,played_at:now});
+  }
+  record.results=record.results.slice(-100);
+  db.prepare('UPDATE meta SET value=? WHERE key=?').run(JSON.stringify(record),storageKey);
+  audit(playerId,'challenge_result',id,{saves});
+  return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
+ });}
  function beginMatch(id,blue,red,context={}){return tx(()=>{
   const roster=context.roster||{blue,red};
   if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
@@ -289,6 +399,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,equip,equipTitle,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
-module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail};
+module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};

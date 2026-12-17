@@ -6,6 +6,7 @@
 })(globalThis,()=>{
  'use strict';
  function attach(m,field,slots){
+  const shots={};
   const row=()=>({shots:0,onTarget:0,saves:0,peak:0});
   const teams={blue:row(),red:row()},goals={},clips={},turns={},recent=[],pending={};
   let shot=null,lastTouch=null,banks=0,topSave=0,topShot=0,bestBank=0,lastTick=-100;
@@ -18,6 +19,13 @@
     return x>field.goalLeft+18&&x<field.goalRight-18;
   };
   function sample(force=false){
+   if(shot&&!shot.candidate&&!force){
+     const p=m.puck,flip=shot.side==='blue',y=flip?field.height-p.y:p.y;
+     if(y>=field.height*.41&&y<=field.height*.61){
+      const vx=flip?-p.vx:p.vx,vy=flip?-p.vy:p.vy;
+      if(vy>=160&&Math.hypot(vx,vy)>=300)shot.candidate={map:m.map,x:Math.round(flip?field.width-p.x:p.x),y:Math.round(y),vx:Math.round(vx),vy:Math.round(vy)};
+     }
+   }
    if(!force&&m.tick-lastTick<6)return;
    const f=[m.tick,Math.round(m.puck.x),Math.round(m.puck.y)];
    for(const k of slots)f.push(Math.round(m[k].x),Math.round(m[k].y));
@@ -54,6 +62,7 @@
   function goal(side){
    sample(true);capture('goal',false);
    if(shot?.side===side){
+    if(shot.candidate&&lastTouch)shots[lastTouch]=shot.candidate;
     teams[side].onTarget++;
     if(banks>bestBank){bestBank=banks;capture('bank',false);}
    }
@@ -62,7 +71,7 @@
    shot=null;lastTouch=null;banks=0;recent.length=0;
    for(const k in pending)delete pending[k];
   }
-  m.observer={sample,contact,goal,rail(){if(shot)banks++;},
+  m.observer={shots,sample,contact,goal,rail(){if(shot)banks++;},
    report(){return {teams,goals,length:field.height};},
    replay(){return {slots,clips,turns,map:m.map};}};
   return m.observer;

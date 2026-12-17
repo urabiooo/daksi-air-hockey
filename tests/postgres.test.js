@@ -48,3 +48,61 @@ test('SQLite migration preserves wallet and refuses nonempty target without chan
   target=await open(pgdir);assert.equal((await target.user(u.id)).balance,731);
  }finally{local?.close();await target?.close();rmSync(dir,{recursive:true,force:true});}
 });
+
+
+test('PostgreSQL player market escrows items and settles a sale exactly once',async()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'leura-market-pg-'));let s;
+ try{
+  s=await open(dir);await s.createUser({id:'market_seller',name:'Seller',dev:true});await s.createUser({id:'market_buyer',name:'Buyer',dev:true});
+  const season=require('../server/season-control');
+  await season.save(s,'fixture',{...season.fresh(),freeCosmetics:false},require('../server/store').CATALOG,require('../server/store').BOXES);
+  await s.purchase('market_seller','paddle-volt','market_buy_item');
+  await s.equip('market_seller','paddle-volt','market_equip_item');
+  const created=await s.marketCreate('market_seller','paddle-volt',275,'market_create_lot');
+  assert.equal(created.user.owned.includes('paddle-volt'),false);
+  assert.equal(created.user.equipped.paddle,'paddle-ion');
+  assert.equal((await s.marketBrowse(true)).length,1);
+  assert.equal((await s.marketMine('market_seller'))[0].status,'active');
+  const results=await Promise.allSettled([
+   s.marketBuy('market_buyer',created.listing.id,'market_buyer_one'),
+   s.marketBuy('market_buyer',created.listing.id,'market_buyer_two')
+  ]);
+  assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+  assert.equal(results.filter(x=>x.status==='rejected').length,1);
+  assert.equal((await s.user('market_buyer')).balance,325);
+  assert.equal((await s.user('market_seller')).balance,475);
+  assert.equal((await s.user('market_buyer')).owned.includes('paddle-volt'),true);
+  assert.equal((await s.marketBrowse(true)).length,0);
+  assert.equal((await s.marketMine('market_seller'))[0].status,'sold');
+  const cancelItem=await s.purchase('market_seller','trail-photon','market_buy_second_item');
+  assert.equal(cancelItem.user.owned.includes('trail-photon'),true);
+  const lot=await s.marketCreate('market_seller','trail-photon',100,'market_create_cancel_lot');
+  const cancelled=await s.marketCancel('market_seller',lot.listing.id,'market_cancel_lot');
+  assert.equal(cancelled.user.owned.includes('trail-photon'),true);
+  assert.equal(cancelled.listing.status,'cancelled');
+ }finally{await s?.close();rmSync(dir,{recursive:true,force:true});}
+});
+
+test('PostgreSQL shot challenges share shots and retain best results',async()=>{
+ const dir=mkdtempSync(path.join(tmpdir(),'leura-challenge-pg-'));let s;
+ try{
+  s=await open(dir);await s.createUser({id:'challenge_creator',name:'Challenge creator',dev:true});await s.createUser({id:'challenge_player',name:'Challenge player',dev:true});
+  const shot={map:'classic',x:500,y:900,vx:120,vy:980};
+  const runs=n=>Array.from({length:3},(_,i)=>i<n?[[0,590,1600]]:[]);
+  await s.beginMatch('pgmatch','challenge_creator','challenge_player');
+  await s.finishMatch('pgmatch',{winner:'blue',score:{blue:5,red:2},reason:'goals',elapsed:90,shots:{blue:shot}});
+  const created=await s.createChallenge('challenge_creator','pgmatch','pg_challenge_create');
+  assert.match(created.id,/^[a-f0-9]{32}$/);
+  assert.deepEqual((await s.getChallenge(created.id,true)).shot,shot);
+  const first=await s.submitChallengeResult(created.id,'challenge_player',runs(1),'pg_challenge_result_1');
+  assert.equal(first.personal_best,1);
+  const best=await s.submitChallengeResult(created.id,'challenge_player',runs(3),'pg_challenge_result_3');
+  assert.equal(best.personal_best,3);
+  const lower=await s.submitChallengeResult(created.id,'challenge_player',runs(2),'pg_challenge_result_2');
+  assert.equal(lower.personal_best,3);
+  assert.equal((await s.getChallenge(created.id,true)).results[0].saves,3);
+  await s.createUser({id:'challenge_real',name:'Real player',dev:false});
+  await assert.rejects(s.getChallenge(created.id,false),error=>error.status===404);
+  await assert.rejects(s.createChallenge('challenge_creator',{...shot,vy:-100},'pg_challenge_bad_shot'),error=>error.status===400);
+ }finally{await s?.close();rmSync(dir,{recursive:true,force:true});}
+});

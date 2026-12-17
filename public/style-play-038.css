@@ -1,0 +1,58 @@
+/* Keep the three entry points together above the fold, including in Telegram. */
+@media(max-width:700px){
+ .circuit #home #arenaLobby:not([hidden]){grid-template-areas:"play" "news" "extras" "custom" "today" "drills" "footer"!important}
+ .circuit #home #arenaLobby .club-feature:not(.in-party) .festival-match{order:-3!important}
+ .circuit #home #arenaLobby .club-feature.in-party #friendRoom{order:-4!important}
+ .circuit #home #arenaLobby .festival-match .club-actions{gap:8px!important}
+ .circuit #home #arenaLobby .festival-match #quickMatchBtn{min-height:54px!important}
+ .circuit #home .arena-nav .nav-link span{font-size:clamp(9px,2.65vw,11px)!important;font-weight:650!important;letter-spacing:-.3px!important;text-transform:none!important}
+ .circuit #home .arena-nav .nav-link{padding-inline:0!important;gap:4px!important;min-height:46px}
+ .circuit #home .arena-nav .nav-link svg{width:21px!important;height:21px!important}
+ .circuit #home .arena-nav{gap:0!important}
+ .circuit #home #arenaLobby .festival-match #changeFormat{min-height:44px;font-size:12px}
+ .circuit #home #arenaLobby .festival-match .match-map{font-size:11px}
+ .circuit #home .account-loadout-actions button{min-height:44px;font-size:12px}
+ .circuit #home .account-loadout-card-copy p{font-size:12px}
+ .circuit #home .shop-toolbar .subtle-button,.circuit #home .cosmetic-legend{display:none!important}
+ .circuit #home .shop-toolbar .shop-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;gap:5px}
+ .circuit #home .shop-toolbar .shop-filters button{font-size:11px!important;min-height:44px;padding:3px!important}
+}
+#chooseArena, #shotRoom{width:min(94vw,480px);max-width:96vw;max-height:calc(94dvh - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px));margin:auto;color:#f5fbff;padding:14px;background:linear-gradient(145deg,#152b47,#071024 80%);border:1px solid #416586;border-radius:22px;overscroll-behavior:contain}
+#chooseArena::backdrop,#shotRoom::backdrop{background:#010613d9}
+#chooseArena header,#shotRoom header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#chooseArena h2,#shotRoom h2{margin:0;font:900 22px/1.1 var(--headline,sans-serif);letter-spacing:-.6px}
+#chooseArena header button,#shotRoom header button,.gear-pages button{display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:12px;color:#b5efff;border:1px solid #456181;background:#173352;font:600 22px/1 sans-serif}
+#chooseArena #clubModePicker{display:block!important;position:static!important;padding:0!important;margin:0!important;width:100%;background:none;border:0}
+#chooseArena summary,#chooseArena .club-mode-check,#chooseArena .club-map{display:none!important}
+#chooseArena #clubModePicker .club-mode-grid{display:grid!important;position:static!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;margin:0;max-height:none;overflow:visible}
+#chooseArena .club-mode-grid .club-mode{display:flex!important;position:relative;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:7px;min-height:clamp(102px,16dvh,136px);width:100%;padding:11px 9px;border-radius:14px;background:linear-gradient(125deg,#203653,#0e1e34);border:1px solid #395471;color:white}
+#chooseArena .club-mode>*{display:block;position:static;text-transform:none;white-space:normal;line-height:1.15}
+#chooseArena .club-mode strong{font-size:clamp(14px,4vw,18px);font-weight:850}
+#chooseArena .club-mode small{color:#b4cbe0;font-size:11px}
+#chooseArena .club-mode .club-format{font-size:11px;color:#97dbfc}
+#chooseArena .club-mode:nth-child(-n+2) .club-format{color:#ffda8e}
+#chooseArena .club-mode:nth-child(n+5) .club-format{color:#e2baff}
+#chooseArena .club-mode[aria-pressed=true]{border-color:#6de7ff;box-shadow:inset 0 0 0 1px #6de7ff;background:linear-gradient(145deg,#165a7d,#123152)}
+.gear-find,.gear-pages{display:flex;align-items:center;gap:7px;margin:9px 0;color:#d9ecff;font-size:13px;font-weight:700}
+.gear-find>*{width:50%;min-width:0;background:#0d1d35;border:1px solid #395476;color:white;border-radius:10px;font-size:12px;padding:8px;min-height:44px}
+.gear-find input::placeholder{color:#b4cbe0}
+.gear-pages{justify-content:space-between}
+.gear-pages button{min-width:64px}
+.gear-pages button:disabled{opacity:.42}
+#home .shop-grid .shop-card[hidden],.gear-pages[hidden],#chooseArena:not([open]),#shotRoom:not([open]){display:none!important}
+#resultReason{color:#ffd78a;margin:5px;font-weight:700}
+#shotRoom{width:min(94vw,440px);padding:16px}
+#shotRoom .shotNote{color:#8eeaff;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+#shotRoom canvas{display:block;touch-action:none;margin:8px auto 0;border-radius:12px}
+#shotRoom .shotStage{font-size:14px;line-height:1.55;color:#c5d6e8}
+#shotRoom .shotStage div{display:flex;justify-content:space-between;border-top:1px solid #415376;padding:9px 0}
+#shotRoom .shotStage input{background:#071024;color:white;min-height:44px;width:100%;margin-top:12px;padding:8px;border:1px solid #395476;border-radius:10px}
+#shotRoom .shotTools button,#resultModal #challengeGoal{width:100%;margin-top:10px;border:1px solid #507a99;background:#183655;color:white;min-height:46px;font-weight:750;border-radius:12px}
+#shotRoom .shotTools button:first-child{background:linear-gradient(145deg,#a3f6ff,#36c7ff);color:#082238}
+#resultModal #challengeGoal[hidden]{display:none!important}
+.circuit #resultModal .result-card .nextRound{width:100%;display:grid;grid-template-columns:1.55fr 1fr;gap:7px;margin:2px 0}
+.circuit #resultModal .result-card .nextRound button{font-size:12px!important;font-weight:800;letter-spacing:0!important;padding:5px!important;border-radius:12px;width:100%}
+.circuit #resultModal .result-card .nextRound #playAgainBtn{grid-column:1/-1;grid-row:1;font-size:16px!important;text-transform:none!important}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]~#homeBtn{grid-column:1/-1}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]{display:none!important}
+.circuit #resultModal .result-card #challengeGoal{margin:0!important;background:linear-gradient(130deg,#103357,#164e61)!important;border-color:#509db6!important}

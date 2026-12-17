@@ -60,7 +60,7 @@
       section.innerHTML =
         '<div class="cozy-heading"><div><span class="cozy-eyebrow">LEURA / МОЙ СТИЛЬ</span><h2>Примерочная</h2><p>Посмотри предмет до того, как надеть его.</p></div></div>' +
         '<div class="cozy-preview" id="cozyPreview" aria-live="polite"></div>' +
-        '<div class="cozy-heading"><div><h3>Мои комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
+        '<div class="cozy-heading"><div><h3>Тренировочные комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
         '<div class="cozy-slots" id="cozySlots"></div>';
       page.insertBefore(section, page.querySelector('.gear-groups'));
     }

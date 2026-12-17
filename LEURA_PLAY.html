@@ -4506,11 +4506,180 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 @media(max-height:600px){.circuit #rewardModal #caseOpeningStage{height:80px}}
 
 </style>
+  <style>
+/* LEURA player market — visual layer only; no puck artwork or physics changes. */
+#supplyMarket:not([hidden]){display:grid;gap:25px}
+#supplyMarket[hidden]{display:none!important}
+#arenaOnline .supply-tabs{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+#arenaOnline .supply-tabs::-webkit-scrollbar{display:none}
+#arenaOnline .supply-tabs button{flex:1 0 auto;white-space:nowrap;min-width:72px}
+.market-hero{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:27px 30px;border:1px solid #284b72;border-radius:17px;background:radial-gradient(ellipse at 82% 10%,#2d6c9b38,transparent 52%),linear-gradient(130deg,#102440,#080f22 76%);box-shadow:inset 0 1px #bdefff18,0 14px 36px #0004}
+.market-hero h2{font-size:clamp(25px,3vw,37px);letter-spacing:-1.3px;margin:8px 0}
+.market-hero p{max-width:560px;margin:0;color:#a8bdd2;font-size:12px;line-height:1.7}
+.market-hero .eyebrow{color:#7edcff}
+.market-stat{min-width:140px;display:grid;justify-items:end;gap:5px;text-align:right}
+.market-stat b{font-size:36px;line-height:1;font-variant-numeric:tabular-nums;color:#8ceaff;text-shadow:0 0 22px #53dfff52}
+.market-stat span,.market-stat small{font-size:8px;letter-spacing:1.4px;color:#a6bfd7;font-weight:800}
+.market-stat small{color:#a7f1dc}
+.market-listing-form{padding:22px 24px;border:1px solid #293d5d;border-radius:15px;background:linear-gradient(145deg,#111f39,#0b1429);box-shadow:inset 0 1px #ffffff0b}
+.market-form-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:16px}
+.market-form-heading h3{margin:0;font-size:18px}
+.market-form-heading .eyebrow{color:#8edfff;margin-bottom:5px}
+.market-form-heading>span{font-size:9px;color:#91a9c5}
+.market-form-fields{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(140px,.7fr) minmax(170px,.8fr);gap:12px;align-items:end}
+.market-form-fields label,.market-toolbar label{display:grid;gap:7px;color:#9eb4cd;font-size:10px;font-weight:700;letter-spacing:.5px}
+.market-form-fields select,.market-form-fields input,.market-toolbar select,.market-toolbar input{width:100%;min-height:43px;padding:0 12px;border:1px solid #344e70;border-radius:9px;background:#0a1427;color:#eaf6ff;font:inherit;font-size:12px;outline:none}
+.market-form-fields select:focus,.market-form-fields input:focus,.market-toolbar select:focus,.market-toolbar input:focus{border-color:#65dfff;box-shadow:0 0 0 3px #3ad9ff1a}
+.market-toolbar .market-search{min-width:0}
+.market-toolbar input::placeholder{color:#66829e}
+.market-toolbar input::-webkit-search-cancel-button{cursor:pointer}
+.market-submit,.market-buy{display:flex;align-items:center;justify-content:center;gap:9px;min-height:43px;padding:0 17px;border:1px solid #9df2ffb0;border-radius:9px;background:linear-gradient(165deg,#b7f7ff,#53c8f4 58%,#3683ed);color:#06162a;font-size:10px;font-weight:900;letter-spacing:.8px;box-shadow:inset 0 -2px #154e8c38,0 6px 18px #3aaeff20}
+.market-submit svg{width:16px;height:16px}
+.market-submit:disabled,.market-buy:disabled{opacity:.35;cursor:not-allowed}
+.market-form-note{margin:13px 0 0;color:#7892ae;font-size:10px;line-height:1.6}
+.market-toolbar{display:grid;grid-template-columns:minmax(175px,1.35fr) repeat(3,minmax(115px,.8fr)) auto;align-items:end;gap:12px;padding-bottom:17px;border-bottom:1px solid #263951}
+.market-toolbar label{min-width:170px}
+.market-refresh{min-height:42px;padding:0 15px;border:1px solid #365778;border-radius:9px;color:#a9d8ee;font-size:9px;font-weight:800;letter-spacing:1px}
+.market-section{display:grid;gap:14px}
+.market-section .section-heading{margin:0}
+.market-section .section-heading>span{color:#7da9c9}
+.market-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.market-card{min-width:0;display:grid;grid-template-columns:minmax(105px,.72fr) minmax(0,1fr);overflow:hidden;border:1px solid #293d5a;border-radius:13px;background:linear-gradient(145deg,#142440,#0a1224);box-shadow:inset 0 1px #ffffff0b,0 8px 20px #0002}
+.market-card-art{min-width:0;display:grid;place-items:center;padding:10px;background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--market-rarity) 18%,transparent),transparent 72%),linear-gradient(160deg,#1d3554,#101b31)}
+.market-card-art .item-art{width:100%;height:125px;min-height:100px;border:0;background:transparent}
+.market-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:13px}
+.market-card-top{display:flex;justify-content:space-between;gap:6px;color:#86a8c8;font-size:7px;font-weight:800;letter-spacing:.8px}
+.market-card-top span:last-child{color:var(--market-rarity)}
+.market-card h3{margin:9px 0 4px;color:#f1f8ff;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+.market-card p{margin:0;color:#8da5bf;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.market-price-stack{display:grid;gap:3px;min-width:0}
+.market-card-bottom strong{color:#a8f3ff;font-size:14px;white-space:nowrap}
+.market-price-stack small{color:#7693ad;font-size:7px;white-space:nowrap}
+.market-buy,.market-cancel{min-height:31px;padding:0 11px;font-size:8px;letter-spacing:.6px}
+.market-cancel{border:1px solid #8a5367;border-radius:8px;color:#ffb5c6;background:#4b2035}
+.market-status{font-size:8px;letter-spacing:.8px;color:#90a8c0}
+.market-own-grid .market-card{background:linear-gradient(145deg,#18233a,#0c1426)}
+.market-own-grid .market-card:has(.market-status){opacity:.82}
+@media(max-width:1050px){.market-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){#supplyMarket{gap:19px}.market-hero{padding:20px;align-items:flex-start}.market-hero p{font-size:10px}.market-stat{min-width:82px}.market-stat b{font-size:28px}.market-stat span,.market-stat small{font-size:6px;letter-spacing:.8px}.market-listing-form{padding:18px}.market-form-heading{align-items:flex-start}.market-form-heading>span{max-width:105px;text-align:right;line-height:1.5}.market-form-fields{grid-template-columns:1fr 1fr}.market-form-fields label:first-child{grid-column:1/-1}.market-submit{grid-column:1/-1}.market-toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.market-toolbar label{min-width:0}.market-refresh{grid-column:1/-1}.market-grid{grid-template-columns:1fr 1fr;gap:9px}.market-card{grid-template-columns:1fr}.market-card-art{padding:5px}.market-card-art .item-art{height:110px;min-height:95px}.market-card-info{padding:10px}.market-card h3{font-size:11px;min-height:28px}.market-card p{font-size:8px}.market-card-bottom{margin-top:10px;align-items:stretch;flex-direction:column}.market-buy,.market-cancel{width:100%;min-height:33px}.market-card-bottom strong{font-size:12px}}
+@media(max-width:370px){.market-grid{grid-template-columns:1fr}.market-card{grid-template-columns:110px minmax(0,1fr)}.market-card-bottom{flex-direction:row;align-items:center}.market-card-art .item-art{height:105px}}
+
+</style>
+  <style>
+/* LEURA 0.38 — navigation and synced outfit slots. */
+@media(max-width:700px){
+ .arena-edition .arena-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;height:100%;align-items:stretch}
+ .arena-edition .arena-nav .nav-link{min-width:0;width:100%;padding:7px 1px;gap:4px;overflow:hidden}
+ .arena-edition .arena-nav .nav-link span{display:block;min-width:0;max-width:100%;font-size:clamp(7px,2.2vw,8.5px);line-height:1.1;letter-spacing:-.2px;white-space:nowrap;text-align:center}
+ .arena-edition .arena-nav .nav-link svg{width:20px;height:20px;flex:0 0 20px}
+ .circuit .arena-nav .nav-link.active:before{inset:0 28% auto;width:44%;height:3px;background:#67dfff}
+}
+.arena-edition .arena-nav .nav-link.active{color:#7ee7ff}
+.circuit .arena-nav .nav-link.active{color:#8cecff;background:#17324855}
+.circuit .arena-nav .nav-link:hover{background:#18364b}
+.account-loadouts{margin-top:27px;padding:22px;border:1px solid #28465e;border-radius:16px;background:radial-gradient(ellipse at 92% 0,#1d658533,transparent 52%),linear-gradient(145deg,#101d31,#0a1322);box-shadow:inset 0 1px #bcefff0d,0 12px 30px #0002}
+.account-loadout-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;margin-bottom:17px}
+.account-loadout-eyebrow{display:block;color:#78dfff;font-size:8px;font-weight:850;letter-spacing:1.4px;margin-bottom:7px}
+.account-loadout-heading h3{margin:0;color:#effaff;font-size:20px;letter-spacing:-.5px}
+.account-loadout-heading p{margin:7px 0 0;color:#91abc2;font-size:10px;line-height:1.6}
+.account-loadout-sync{flex:0 0 auto;padding:7px 9px;border:1px solid #34718a;border-radius:20px;color:#8ceaff;font-size:7px;font-weight:850;letter-spacing:.8px}
+.account-loadout-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.account-loadout-card{min-width:0;padding:13px;border:1px solid #2a405a;border-radius:12px;background:linear-gradient(145deg,#172943,#0d192b);display:flex;flex-direction:column;gap:10px}
+.account-loadout-card.is-current{border-color:#5bd7f2;box-shadow:inset 0 0 0 1px #5bd7f222,0 0 20px #38c8e50b}
+.account-loadout-card-top{display:flex;justify-content:space-between;gap:5px;color:#7f9db8;font-size:7px;font-weight:850;letter-spacing:.7px}
+.account-loadout-card-top span:last-child{color:#8de9ff}
+.account-loadout-art{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.account-loadout-piece{min-width:0;display:grid;gap:4px;text-align:center}
+.account-loadout-piece .item-art{height:55px;min-height:55px;border:1px solid #314b65;border-radius:7px;background:radial-gradient(ellipse at 50% 70%,#45c8e52b,transparent 70%),#0b1728}
+.account-loadout-piece .item-art:before{display:none}
+.account-loadout-piece .item-art>*{transform:scale(.62)}
+.account-loadout-piece .item-meta,.account-loadout-piece .item-name,.account-loadout-piece .item-description,.account-loadout-piece .item-bottom{display:none}
+.account-loadout-piece>small{color:#87a9c5;font-size:7px}
+.account-loadout-missing,.account-loadout-empty-art{display:grid;place-items:center;min-height:55px;border:1px dashed #3c5269;border-radius:7px;color:#6d8ba5;font-size:15px;text-align:center}
+.account-loadout-empty-art{font-size:10px;font-weight:900;letter-spacing:2px}
+.account-loadout-empty-art small{font-size:6px;letter-spacing:1px}
+.account-loadout-card-copy{min-height:66px;display:grid;align-content:start;gap:5px}
+.account-loadout-card-copy strong{color:#eef8ff;font-size:12px}
+.account-loadout-card-copy p{margin:0;color:#91a9c0;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+.account-loadout-card-copy small{color:#66849e;font-size:8px}
+.account-loadout-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:auto}
+.account-loadout-actions button{min-height:34px;padding:8px 7px;border-radius:7px;font-size:8px;font-weight:900;letter-spacing:.5px}
+.account-loadout-save{border:1px solid #4f9bb5!important;background:#14344b!important;color:#9beaff!important}
+.account-loadout-apply{border:1px solid #85e7f2!important;background:linear-gradient(160deg,#b7f8ff,#52c6eb)!important;color:#07192a!important}
+.account-loadout-actions button:disabled{opacity:.35;cursor:not-allowed}
+.account-loadout-empty{grid-column:1/-1;display:grid;gap:7px;padding:24px;border:1px dashed #38536b;border-radius:10px;color:#9ab4cb;text-align:center;font-size:10px;line-height:1.6}
+.account-loadout-empty b{color:#e8f7ff;font-size:13px}
+@media(max-width:800px){.account-loadout-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.account-loadouts{padding:16px;margin-top:20px}.account-loadout-heading{gap:8px}.account-loadout-heading h3{font-size:17px}.account-loadout-sync{font-size:6px;padding:6px}.account-loadout-card{padding:12px}.account-loadout-art{grid-template-columns:repeat(4,minmax(0,1fr))}.account-loadout-piece .item-art{height:64px;min-height:64px}.account-loadout-card-copy{min-height:0}}
+
+</style>
 <style>
 #arenaLobby .club-feature{display:flex;flex-direction:column;gap:14px}
 #arenaLobby .festival-showcase{width:100%;min-width:0;box-sizing:border-box;order:-1}
 #arenaLobby .festival-match{width:100%;min-width:0;box-sizing:border-box}
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
+</style>
+<style>
+/* Keep the three entry points together above the fold, including in Telegram. */
+@media(max-width:700px){
+ .circuit #home #arenaLobby:not([hidden]){grid-template-areas:"play" "news" "extras" "custom" "today" "drills" "footer"!important}
+ .circuit #home #arenaLobby .club-feature:not(.in-party) .festival-match{order:-3!important}
+ .circuit #home #arenaLobby .club-feature.in-party #friendRoom{order:-4!important}
+ .circuit #home #arenaLobby .festival-match .club-actions{gap:8px!important}
+ .circuit #home #arenaLobby .festival-match #quickMatchBtn{min-height:54px!important}
+ .circuit #home .arena-nav .nav-link span{font-size:clamp(9px,2.65vw,11px)!important;font-weight:650!important;letter-spacing:-.3px!important;text-transform:none!important}
+ .circuit #home .arena-nav .nav-link{padding-inline:0!important;gap:4px!important;min-height:46px}
+ .circuit #home .arena-nav .nav-link svg{width:21px!important;height:21px!important}
+ .circuit #home .arena-nav{gap:0!important}
+ .circuit #home #arenaLobby .festival-match #changeFormat{min-height:44px;font-size:12px}
+ .circuit #home #arenaLobby .festival-match .match-map{font-size:11px}
+ .circuit #home .account-loadout-actions button{min-height:44px;font-size:12px}
+ .circuit #home .account-loadout-card-copy p{font-size:12px}
+ .circuit #home .shop-toolbar .subtle-button,.circuit #home .cosmetic-legend{display:none!important}
+ .circuit #home .shop-toolbar .shop-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;gap:5px}
+ .circuit #home .shop-toolbar .shop-filters button{font-size:11px!important;min-height:44px;padding:3px!important}
+}
+#chooseArena, #shotRoom{width:min(94vw,480px);max-width:96vw;max-height:calc(94dvh - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px));margin:auto;color:#f5fbff;padding:14px;background:linear-gradient(145deg,#152b47,#071024 80%);border:1px solid #416586;border-radius:22px;overscroll-behavior:contain}
+#chooseArena::backdrop,#shotRoom::backdrop{background:#010613d9}
+#chooseArena header,#shotRoom header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#chooseArena h2,#shotRoom h2{margin:0;font:900 22px/1.1 var(--headline,sans-serif);letter-spacing:-.6px}
+#chooseArena header button,#shotRoom header button,.gear-pages button{display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:12px;color:#b5efff;border:1px solid #456181;background:#173352;font:600 22px/1 sans-serif}
+#chooseArena #clubModePicker{display:block!important;position:static!important;padding:0!important;margin:0!important;width:100%;background:none;border:0}
+#chooseArena summary,#chooseArena .club-mode-check,#chooseArena .club-map{display:none!important}
+#chooseArena #clubModePicker .club-mode-grid{display:grid!important;position:static!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;margin:0;max-height:none;overflow:visible}
+#chooseArena .club-mode-grid .club-mode{display:flex!important;position:relative;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:7px;min-height:clamp(102px,16dvh,136px);width:100%;padding:11px 9px;border-radius:14px;background:linear-gradient(125deg,#203653,#0e1e34);border:1px solid #395471;color:white}
+#chooseArena .club-mode>*{display:block;position:static;text-transform:none;white-space:normal;line-height:1.15}
+#chooseArena .club-mode strong{font-size:clamp(14px,4vw,18px);font-weight:850}
+#chooseArena .club-mode small{color:#b4cbe0;font-size:11px}
+#chooseArena .club-mode .club-format{font-size:11px;color:#97dbfc}
+#chooseArena .club-mode:nth-child(-n+2) .club-format{color:#ffda8e}
+#chooseArena .club-mode:nth-child(n+5) .club-format{color:#e2baff}
+#chooseArena .club-mode[aria-pressed=true]{border-color:#6de7ff;box-shadow:inset 0 0 0 1px #6de7ff;background:linear-gradient(145deg,#165a7d,#123152)}
+.gear-find,.gear-pages{display:flex;align-items:center;gap:7px;margin:9px 0;color:#d9ecff;font-size:13px;font-weight:700}
+.gear-find>*{width:50%;min-width:0;background:#0d1d35;border:1px solid #395476;color:white;border-radius:10px;font-size:12px;padding:8px;min-height:44px}
+.gear-find input::placeholder{color:#b4cbe0}
+.gear-pages{justify-content:space-between}
+.gear-pages button{min-width:64px}
+.gear-pages button:disabled{opacity:.42}
+#home .shop-grid .shop-card[hidden],.gear-pages[hidden],#chooseArena:not([open]),#shotRoom:not([open]){display:none!important}
+#resultReason{color:#ffd78a;margin:5px;font-weight:700}
+#shotRoom{width:min(94vw,440px);padding:16px}
+#shotRoom .shotNote{color:#8eeaff;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+#shotRoom canvas{display:block;touch-action:none;margin:8px auto 0;border-radius:12px}
+#shotRoom .shotStage{font-size:14px;line-height:1.55;color:#c5d6e8}
+#shotRoom .shotStage div{display:flex;justify-content:space-between;border-top:1px solid #415376;padding:9px 0}
+#shotRoom .shotStage input{background:#071024;color:white;min-height:44px;width:100%;margin-top:12px;padding:8px;border:1px solid #395476;border-radius:10px}
+#shotRoom .shotTools button,#resultModal #challengeGoal{width:100%;margin-top:10px;border:1px solid #507a99;background:#183655;color:white;min-height:46px;font-weight:750;border-radius:12px}
+#shotRoom .shotTools button:first-child{background:linear-gradient(145deg,#a3f6ff,#36c7ff);color:#082238}
+#resultModal #challengeGoal[hidden]{display:none!important}
+.circuit #resultModal .result-card .nextRound{width:100%;display:grid;grid-template-columns:1.55fr 1fr;gap:7px;margin:2px 0}
+.circuit #resultModal .result-card .nextRound button{font-size:12px!important;font-weight:800;letter-spacing:0!important;padding:5px!important;border-radius:12px;width:100%}
+.circuit #resultModal .result-card .nextRound #playAgainBtn{grid-column:1/-1;grid-row:1;font-size:16px!important;text-transform:none!important}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]~#homeBtn{grid-column:1/-1}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]{display:none!important}
+.circuit #resultModal .result-card #challengeGoal{margin:0!important;background:linear-gradient(130deg,#103357,#164e61)!important;border-color:#509db6!important}
+
 </style>
 </head>
 <body class="browser-edition arena-edition circuit">
@@ -4536,12 +4705,12 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 
       <nav class="arena-nav" aria-label="Разделы приложения">
         <button class="nav-link" data-view="shop"><svg><use href="#i-shop"/></svg><span>Магазин</span></button>
-        <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
+        <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Коллекция</span></button>
         <button class="nav-link active" data-view="lobby" aria-current="page"><svg><use href="#i-arena"/></svg><span>Арена</span></button>
+        <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
-        <button class="nav-link" data-view="profile"><svg><use href="#i-profile"/></svg><span>Профиль</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.37.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.38.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -4700,7 +4869,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
           <div class="store-switch" aria-label="Выбрать магазин"><button class="active" data-view="shop" aria-current="page">Для тренировок</button><button data-view="online">Для матчей <svg><use href="#i-arrow"/></svg></button></div>
           <div class="cosmetic-showcase" id="practiceShowcase" aria-label="Витрина тренировочной косметики" hidden></div>
           <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="glass">Под стеклом</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
-          <div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+          <div class="gear-find"><input id="practiceFind" type="search" placeholder="Найти по названию" aria-label="Найти предмет"><select id="practiceGrade" aria-label="Редкость"><option value="">Любая редкость</option><option>Базовая</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
           <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><h2>Магазин аккаунта</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
         </main>
         <main class="arena-view" id="arenaCollection" hidden><button class="ice-main edit-kit" data-edit-puck="auto">Редактор шайбы</button><div class="page-heading"><div><h1>Раздевалка</h1></div><button class="outline-button" type="button" data-custom-background-open>Свой фон ↗</button></div><div class="wardrobe-switch"><button data-view="profile">Паспорт</button><button data-view="collection" aria-current="page">Раздевалка</button></div><div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
@@ -4727,9 +4896,33 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
           <div class="store-switch"><button data-view="shop">Для тренировок</button><button class="active" data-view="online" aria-current="page">Для матчей</button></div>
           <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты и следы</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
           <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
-          <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
+          <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="market" aria-pressed="false">Рынок</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
           <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="glass">Под стеклом</option><option value="arena">Покрытия арены</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="cosmetic-categories" role="group" aria-label="Категории косметики"><button type="button" data-cosmetic-filter="all" aria-pressed="true">Все</button><button type="button" data-cosmetic-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-cosmetic-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-cosmetic-filter="trail" aria-pressed="false">Следы</button><button type="button" data-cosmetic-filter="arena" aria-pressed="false">Арены</button></div><div class="cosmetic-showcase" id="accountShowcase" aria-label="Витрина косметики аккаунта" hidden></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
           <section class="supply-panel" id="supplyCases" hidden><div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="vault" data-tab-key="browse" aria-pressed="true">Все кейсы</button><button type="button" data-club-tab="vault" data-tab-key="history" aria-pressed="false">Мои награды</button></div><section data-club-panel="vault/browse"><button class="case-back" id="caseBack" type="button" hidden>‹ Все кейсы</button><div class="case-selector" id="caseSelector" role="group" aria-label="Выбери кейс"></div><div class="case-grid" id="caseGrid" hidden aria-live="polite"></div><details class="case-reward-note"><summary>Как выпадают награды за матч?</summary><p>Шанс 20% за полный наградной матч от 45 секунд. Пятый подходящий матч без выпадения гарантирует кейс. Среди заработанных кейсов 70% — Импульс, 25% — Неон, 5% — Элита.</p><p>Бесплатные тестовые открытия сохраняют заработанные кейсы, но не дают фрагментов за повторы. Открывай заработанные кейсы отдельно — повторы из них приносят фрагменты.</p><span id="caseProgress"></span></details></section><section data-club-panel="vault/history" hidden><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить ↻</button></div><div id="caseHistory" class="match-history"></div></section></section>
+          <section class="supply-panel" id="supplyMarket" hidden>
+            <div class="market-hero">
+              <div><span class="eyebrow">LEURA PLAYER EXCHANGE</span><h2>Рынок игроков</h2><p>Покупай и выставляй косметику других игроков за лэйры. Физика и рейтинг не затрагиваются.</p></div>
+              <div class="market-stat"><b id="marketCount">—</b><span>АКТИВНЫХ ЛОТОВ</span><small>КОМИССИЯ 0%</small></div>
+            </div>
+            <form class="market-listing-form" id="marketListingForm">
+              <div class="market-form-heading"><div><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h3>Выставить предмет</h3></div><span>До 10 активных объявлений</span></div>
+              <div class="market-form-fields">
+                <label>Предмет<select id="marketItem" required><option value="">Загружаем коллекцию…</option></select></label>
+                <label>Цена в лэйрах<input id="marketPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="250" required></label>
+                <button class="market-submit" type="submit">ВЫСТАВИТЬ ЛОТ <svg><use href="#i-arrow"/></svg></button>
+              </div>
+              <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
+            </form>
+            <div class="market-toolbar">
+              <label class="market-search">Поиск предмета<input id="marketSearch" type="search" placeholder="Название или продавец" autocomplete="off"></label>
+              <label>Категория<select id="marketType"><option value="all">Все предметы</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы</option><option value="arena">Арены</option></select></label>
+              <label>Редкость<select id="marketRarity"><option value="all">Все редкости</option></select></label>
+              <label>Сортировка<select id="marketSort"><option value="newest">Сначала новые</option><option value="price_low">Сначала дешевле</option><option value="price_high">Сначала дороже</option></select></label>
+              <button type="button" class="market-refresh" data-network="refresh-market">ОБНОВИТЬ ↻</button>
+            </div>
+            <section class="market-section"><div class="section-heading"><h2>Предложения игроков</h2><span>ПОКУПКА ЗА ЛЭЙРЫ</span></div><div class="market-grid" id="marketListings"><div class="empty-state">Загружаем рынок…</div></div></section>
+            <section class="market-section"><div class="section-heading"><h2>Мои объявления</h2><span>ИСТОРИЯ ЛОТОВ</span></div><div class="market-grid market-own-grid" id="marketMine"><div class="empty-state">Загружаем твои объявления…</div></div></section>
+          </section>
           <section class="supply-panel" id="supplyWallet" hidden><div class="wallet-intro"><h2>Пополнение баланса</h2><p>Зарабатывай в матчах или пополняй через Telegram Stars. Косметика не влияет на физику и рейтинг.</p></div><div id="paymentPacks" class="stars-shop"></div><p id="walletPaymentNote" class="account-notice"></p></section>
           <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><h2>Подарить предмет</h2><p>Передай приобретённый серверный предмет другому игроку. Базовые предметы подарить нельзя. При передаче надетого предмета сервер вернёт базовое оформление.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">ПОДАРИТЬ ПРЕДМЕТ <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
         </main>
@@ -4774,7 +4967,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 <div id="artSaves"></div></details><p id="editorStatus" role="status"></p>
  <div class="party-tools"><button id="previewArt">Проверить</button><button class="ice-main" id="saveArt">Сохранить</button></div>
 </dialog>
-<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">Результат матча</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><div id="matchDetails" hidden></div><button id="playClips" hidden>Смотреть моменты ▶</button><button id="resultCases" hidden>ПОСМОТРЕТЬ КЕЙСЫ</button><button id="rematchBtn" hidden>РЕВАНШ · БЕЗ RP</button><button id="playAgainBtn">ДРУГОЙ СОПЕРНИК →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div></div>
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">Результат матча</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><div id="resultReason" hidden></div><div class="nextRound"><button id="rematchBtn" hidden>РЕВАНШ · БЕЗ RP</button><button id="playAgainBtn">ДРУГОЙ СОПЕРНИК →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div><div id="matchDetails" hidden></div><button id="challengeGoal" hidden>Бросить вызов другу</button><button id="playClips" hidden>Смотреть моменты ▶</button><button id="resultCases" hidden>ПОСМОТРЕТЬ КЕЙСЫ</button></div></div>
   <div class="arena-dialog" id="customBackgroundDialog" hidden role="dialog" aria-modal="true" aria-labelledby="customBackgroundTitle">
  <div class="settings-card custom-bg-dialog">
   <div class="section-heading"><h2 id="customBackgroundTitle" tabindex="-1">Создай свой фон</h2><button type="button" id="customBackgroundClose" class="icon-button" aria-label="Закрыть">×</button></div>
@@ -5862,6 +6055,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
 })(globalThis,()=>{
  'use strict';
  function attach(m,field,slots){
+  const shots={};
   const row=()=>({shots:0,onTarget:0,saves:0,peak:0});
   const teams={blue:row(),red:row()},goals={},clips={},turns={},recent=[],pending={};
   let shot=null,lastTouch=null,banks=0,topSave=0,topShot=0,bestBank=0,lastTick=-100;
@@ -5874,6 +6068,13 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     return x>field.goalLeft+18&&x<field.goalRight-18;
   };
   function sample(force=false){
+   if(shot&&!shot.candidate&&!force){
+     const p=m.puck,flip=shot.side==='blue',y=flip?field.height-p.y:p.y;
+     if(y>=field.height*.41&&y<=field.height*.61){
+      const vx=flip?-p.vx:p.vx,vy=flip?-p.vy:p.vy;
+      if(vy>=160&&Math.hypot(vx,vy)>=300)shot.candidate={map:m.map,x:Math.round(flip?field.width-p.x:p.x),y:Math.round(y),vx:Math.round(vx),vy:Math.round(vy)};
+     }
+   }
    if(!force&&m.tick-lastTick<6)return;
    const f=[m.tick,Math.round(m.puck.x),Math.round(m.puck.y)];
    for(const k of slots)f.push(Math.round(m[k].x),Math.round(m[k].y));
@@ -5910,6 +6111,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
   function goal(side){
    sample(true);capture('goal',false);
    if(shot?.side===side){
+    if(shot.candidate&&lastTouch)shots[lastTouch]=shot.candidate;
     teams[side].onTarget++;
     if(banks>bestBank){bestBank=banks;capture('bank',false);}
    }
@@ -5918,7 +6120,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
    shot=null;lastTouch=null;banks=0;recent.length=0;
    for(const k in pending)delete pending[k];
   }
-  m.observer={sample,contact,goal,rail(){if(shot)banks++;},
+  m.observer={shots,sample,contact,goal,rail(){if(shot)banks++;},
    report(){return {teams,goals,length:field.height};},
    replay(){return {slots,clips,turns,map:m.map};}};
   return m.observer;
@@ -7533,7 +7735,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.37.0',
+ version:'0.38.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -7899,7 +8101,8 @@ render(null);
   const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
   let me = null, token = '', health = null, catalog = null, connected = false, lastError = '', toastTimer;
-  let ratingRequest = 0, shopRequest = 0, adminRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
+  let ratingRequest = 0, shopRequest = 0, adminRequest = 0, marketRequest = 0, pendingPurchase = null, purchaseBusy = false, rewardBusy = false;
+  let marketData = null;
   const activeInvoices=new Set();
   const caseReceipts=new Map();
   let casesRequest=0,rewardFinish=null,rewardAnimation=null,shownReward=null;
@@ -8204,6 +8407,7 @@ render(null);
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
         return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
+      window.LeuraHub.paginate($('#onlineShopGrid'),['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value));
     }
     if (!$('#arenaCollection').hidden) {
       const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
@@ -8211,6 +8415,7 @@ render(null);
       if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
     }
     if(activeSupply==='cases'&&!$('#arenaOnline').hidden)renderCases();
+    if(activeSupply==='market'&&!$('#arenaOnline').hidden)renderMarket();
     const packHost=$('#paymentPacks');
     if(packHost){
       const enabled=!!catalog.payments_enabled && !!me && !me.dev && typeof window.Telegram?.WebApp?.openInvoice==='function';
@@ -8219,7 +8424,7 @@ render(null);
       const note=$('#walletPaymentNote');if(note)note.textContent=enabled?'Лэйры выдаются после подтверждения платежа сервером. Закрытое окно или ответ клиента не подтверждают покупку.':'Цены настроены. Реальные покупки выключены владельцем; заработанные лэйры уже можно тратить в магазине и рулетке.';
     }
     if($('#caseProgress'))$('#caseProgress').textContent=me?'До гарантированного кейса: '+(5-(me.stats?.dropPity||0))+' полных наградных матчей. Сохранённых кейсов: '+Object.values(me.stats?.cases||{}).reduce((a,n)=>a+n,0):'Войди через Telegram, чтобы получать кейсы за игру.';
-    renderGifts(); renderAccount();
+    renderGifts(); if(activeSupply==='market')renderMarket(); renderAccount();
   }
   async function payPack(id,kind='pack'){
     const activeId=kind==='box'?'box:'+id:id;
@@ -8258,7 +8463,7 @@ render(null);
       catalog = await request('/api/shop');
       if (token) await refresh();
       if (epoch !== shopRequest) return;
-      renderShop(); window.dispatchEvent(new Event('leura:catalog')); if (activeSupply === 'cases') loadCases();
+      renderShop(); window.dispatchEvent(new Event('leura:catalog')); if (activeSupply === 'cases') loadCases(); if(activeSupply==='market')loadMarket();
     } catch (error) {
       if (epoch !== shopRequest) return;
       $('#onlineShopGrid').innerHTML = `<div class="empty-state"><h3>Магазин недоступен</h3><p>${escape(error.message)}</p><button class="outline-button" data-network="refresh-shop">Повторить ↻</button></div>`;
@@ -8272,6 +8477,56 @@ render(null);
     select.innerHTML = '<option value="">'+(gifts.length?'Выбери предмет':'Нет предметов для подарка')+'</option>' + gifts.map(item=>`<option value="${escape(item.id)}">${escape(item.name)}${me?.equipped?.[item.type]===item.id?' · сейчас надет':''}</option>`).join('');
     if (gifts.some(item=>item.id===previous)) select.value=previous;
     const submit = $('#giftForm button[type="submit"]'); if (submit) submit.disabled = !me || !gifts.length || giftBusy;
+  }
+
+  function marketCard(listing,{own=false}={}){
+    const item=listing.item||catalog?.items?.find(i=>i.id===listing.item_id);
+    if(!item)return '';
+    const status=({active:'НА ПРОДАЖЕ',sold:'ПРОДАНО',cancelled:'СНЯТО'})[listing.status]||'ЗАКРЫТО';
+    const seller=listing.seller?.name||'Игрок LEURA';
+    const action=own
+      ?listing.status==='active'?'<button type="button" class="market-cancel" data-market-cancel="'+escape(listing.id)+'">СНЯТЬ ЛОТ</button>':'<span class="market-status">'+status+'</span>'
+      :listing.seller?.id===me?.id?'<span class="market-status">ТВОЙ ЛОТ</span>':'<button type="button" class="market-buy" data-market-buy="'+escape(listing.id)+'" '+(!me||Number(me.balance)<Number(listing.price)?'disabled':'')+'>КУПИТЬ</button>';
+    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><div class="market-price-stack"><strong>◈ '+num(listing.price)+'</strong><small>В магазине · ◈ '+num(item.price||0)+'</small></div>'+action+'</div></div></article>';
+  }
+  function renderMarket(){
+    if(!catalog||!$('#supplyMarket'))return;
+    const owned=me?.owned||me?.inventory||[],mine=marketData?.mine||[];
+    const listed=new Set(mine.filter(x=>x.status==='active').map(x=>x.item_id));
+    const previous=$('#marketItem').value;
+    const available=(catalog.items||[]).filter(i=>i.type!=='surround'&&i.price>0&&i.for_sale!==false&&owned.includes(i.id)&&!listed.has(i.id));
+    $('#marketItem').innerHTML='<option value="">'+(available.length?'Выбери предмет из коллекции':'Нет доступных предметов')+'</option>'+available.map(i=>'<option value="'+escape(i.id)+'">'+escape(i.name)+' · '+escape(i.rarity)+'</option>').join('');
+    if(available.some(i=>i.id===previous))$('#marketItem').value=previous;
+    const form=$('#marketListingForm'),submit=form?.querySelector('button[type="submit"]');
+    if(submit)submit.disabled=!me||!available.length;
+    const listings=marketData?.listings||[];
+    const raritySelect=$('#marketRarity'),selectedRarity=raritySelect?.value||'all';
+    const rarities=[...new Set((catalog.items||[]).map(item=>item.rarity).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));
+    if(raritySelect){raritySelect.innerHTML='<option value="all">Все редкости</option>'+rarities.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join('');raritySelect.value=rarities.includes(selectedRarity)?selectedRarity:'all';}
+    const query=($('#marketSearch')?.value||'').trim().toLocaleLowerCase('ru-RU'),rarity=raritySelect?.value||'all';
+    const filtered=listings.filter(listing=>{
+      const item=listing.item||catalog.items.find(x=>x.id===listing.item_id),haystack=[item?.name,item?.id,listing.seller?.name].join(' ').toLocaleLowerCase('ru-RU');
+      return (!query||haystack.includes(query))&&(rarity==='all'||item?.rarity===rarity);
+    });
+    $('#marketCount').textContent=String(filtered.length);
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'?'По этим фильтрам ничего не найдено. Измени запрос или редкость.':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
+    if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
+    else if($('#marketFormNote'))$('#marketFormNote').textContent='Выставленный предмет временно хранится на рынке. Пока его не купили, ты можешь снять объявление и вернуть предмет. Продажа зачисляет продавцу всю указанную сумму — комиссия 0%.';
+  }
+  async function loadMarket(){
+    const epoch=++marketRequest;
+    if(!me){marketData={listings:[],mine:[]};renderMarket();return;}
+    try{
+      const type=$('#marketType')?.value||'all',sort=$('#marketSort')?.value||'newest';
+      const data=await request('/api/market?type='+encodeURIComponent(type)+'&sort='+encodeURIComponent(sort));
+      if(epoch!==marketRequest)return;
+      marketData=data;renderMarket();
+    }catch(error){
+      if(epoch!==marketRequest)return;
+      $('#marketListings').innerHTML='<div class="empty-state">'+escape(error.message)+' <button type="button" class="text-link" data-network="refresh-market">Повторить ↻</button></div>';
+      $('#marketMine').innerHTML='<div class="empty-state">Не удалось загрузить твои объявления.</div>';
+    }
   }
   async function loadCases() {
     if (!me) { $('#caseHistory').innerHTML='<div class="empty-state">Войди в аккаунт, чтобы увидеть награды.</div>'; return; }
@@ -8450,11 +8705,12 @@ render(null);
     catch(error){if(shownReward===result){button.disabled=false;button.textContent='ПОВТОРИТЬ';$('#rewardCopy').textContent=error.message;}}
   }
   function setSupply(name) {
-    if(!['items','cases','wallet','gifts'].includes(name))return;
-    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Кейсы',wallet:'Лэйры',gifts:'Подарки'})[name];
-    for(const part of ['items','cases','wallet','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
+    if(!['items','cases','market','wallet','gifts'].includes(name))return;
+    activeSupply=name;$('#arenaOnline').dataset.supply=name;if($('#supplyTitle'))$('#supplyTitle').textContent=({items:'Магазин',cases:'Кейсы',market:'Рынок игроков',wallet:'Лэйры',gifts:'Подарки'})[name];
+    for(const part of ['items','cases','market','wallet','gifts'])$('#supply'+part[0].toUpperCase()+part.slice(1)).hidden=part!==name;
     $$('button[data-supply]').forEach(button=>{button.classList.toggle('active',button.dataset.supply===name);button.setAttribute('aria-pressed',String(button.dataset.supply===name));});
     if(name==='items'&&catalog)renderShop();
+    if(name==='market'){marketData=null;renderMarket();loadMarket();}
     if(name==='cases'){if(catalog)renderCases();galleryScroll=0;chooseCaseView(false);window.LeuraClubhouse?.show('vault','browse');loadCases();}
     window.LeuraClubhouse?.markNav();
   }
@@ -8495,16 +8751,16 @@ render(null);
   }
   function navigate(next) { window.DaksiArena?.navigate?.(next); }
   async function openSection(section){
-    if(!['lobby','profile','rating','shop','cases','wallet'].includes(section))return;
+    if(!['lobby','profile','rating','shop','cases','market','wallet'].includes(section))return;
     if(section==='cases'&&location.protocol==='file:'){
       const items=window.LeuraPucks.items;
       const demoBox={id:'pitlane',name:'Пит-лейн',model:'titan',rewards:['fox','frog','vinyl','turbine','ninja','panther','koi','dragon'].map(id=>({item_id:'puck-'+id}))};
       return revealReward({id:'demo-pitlane',at:Date.now(),item:items.find(i=>i.id==='puck-turbine'),currency:'preview',spent:0},{preview:true,demoBox});
     }
     await window.LeuraOnline.ready;
-    navigate(['shop','cases','wallet'].includes(section)?'online':section);
+    navigate(['shop','cases','market','wallet'].includes(section)?'online':section);
     if(section==='rating')await loadRating();
-    if(['shop','cases','wallet'].includes(section)){setSupply(section==='shop'?'items':section);await loadShop();}
+    if(['shop','cases','market','wallet'].includes(section)){setSupply(section==='shop'?'items':section);await loadShop();}
   }
   window.LeuraOnline={
     get token(){return token;},
@@ -8520,6 +8776,14 @@ render(null);
     if(!id||!recipient)return;
     const item=catalog?.items?.find(i=>i.id===id);
     showPurchase({title:'Передать подарок?',copy:`${item?.name || id} будет передан аккаунту ${recipient}. Если предмет надет, сервер вернёт базовое оформление.`,signature:'gift:'+id+':'+recipient,path:'/api/gifts',body:{item_id:id,recipient_id:recipient},button:'Передать предмет',onSuccess:result=>{$('#giftStatus').textContent='Подарок передан: '+result.recipient.name;$('#giftRecipient').value='';notify('Подарок передан.');}});
+  });
+
+  $('#marketListingForm')?.addEventListener('submit',event=>{
+    event.preventDefault();if(!me||purchaseBusy)return;
+    const id=$('#marketItem').value,price=Number($('#marketPrice').value),item=catalog?.items?.find(i=>i.id===id);
+    if(!id||!item)return notify('Выбери предмет из своей коллекции.');
+    if(!Number.isSafeInteger(price)||price<1||price>1000000)return notify('Цена должна быть от 1 до 1 000 000 лэйров.');
+    showPurchase({product:item,title:'Выставить предмет на рынок?',copy:item.name+' будет временно снят с твоей коллекции и выставлен за '+num(price)+' лэйров. Ты получишь всю сумму без комиссии. До покупки лот можно отменить.',signature:'market-list:'+id+':'+price,path:'/api/market/list',body:{item_id:id,price},button:'Выставить за '+num(price)+' ◈',onSuccess:async()=>{await loadMarket();notify('Предмет выставлен на рынок.');}});
   });
   document.addEventListener('click',event=>{
     const button=event.target.closest('button,[data-view]');if(!button)return;
@@ -8544,6 +8808,8 @@ render(null);
     if(button.dataset.openEarnedBox)openBox(button.dataset.openEarnedBox,true);
     if(button.dataset.previewBox&&!rewardBusy){const box=catalog?.boxes.find(b=>b.id===button.dataset.previewBox),item=catalog?.items.find(i=>i.id===box?.rewards[0]?.item_id);if(item)revealReward({id:'preview-'+box.id,at:Date.now(),box_id:box.id,item,currency:'preview',spent:0},{preview:true});}
     if(button.dataset.replayReward&&!rewardBusy){const result=caseReceipts.get(button.dataset.replayReward);if(result)revealReward(result,{replay:true});}
+    if(button.dataset.marketBuy){const listing=marketData?.listings?.find(x=>x.id===button.dataset.marketBuy);if(listing){showPurchase({product:listing.item,title:'Купить предмет?',copy:listing.item.name+' · продавец '+(listing.seller?.name||'игрок')+'. Цена: '+num(listing.price)+' лэйров. Деньги будут списаны только после подтверждения покупки сервером.',signature:'market-buy:'+listing.id,path:'/api/market/buy',body:{listing_id:listing.id},button:'Купить за '+num(listing.price)+' ◈',onSuccess:async()=>{await loadMarket();notify('Покупка завершена. Предмет добавлен в коллекцию.');}});}}
+    if(button.dataset.marketCancel){const listing=marketData?.mine?.find(x=>x.id===button.dataset.marketCancel);if(listing){showPurchase({product:listing.item,title:'Снять объявление?',copy:'Предмет '+listing.item.name+' вернётся в твою коллекцию. Деньги не списываются.',signature:'market-cancel:'+listing.id,path:'/api/market/cancel',body:{listing_id:listing.id},button:'Снять с продажи',onSuccess:async()=>{await loadMarket();notify('Объявление снято, предмет возвращён.');}});}}
     if(button.dataset.buyPack)payPack(button.dataset.buyPack);
     if(button.dataset.buyBox)payPack(button.dataset.buyBox,'box');
     if(button.dataset.equipTitle){button.disabled=true;mutate('title:'+button.dataset.equipTitle,'/api/profile/title',{title_id:button.dataset.equipTitle}).then(()=>notify('Титул выбран. Его увидит соперник перед матчем.')).catch(error=>{notify(error.message);renderAchievements();});}
@@ -8559,6 +8825,7 @@ render(null);
       case'refresh-rating':loadRating();break;
       case'refresh-shop':loadShop();break;
       case'refresh-cases':loadCases();break;
+      case'refresh-market':loadMarket();break;
       case'cancel-purchase':if(!purchaseBusy){closeModal('onlinePurchaseModal');pendingPurchase=null;}break;
       case'close-reward':if(!rewardBusy)closeModal('rewardModal');break;
       case'skip-reward':if(performance.now()>=skipUnlockAt)rewardFinish?.();break;
@@ -8570,6 +8837,10 @@ render(null);
   let searchTimer;
   $('#adminSearch')?.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadAdmin,300);});
   $('#adminFilter')?.addEventListener('change',loadAdmin);
+  $('#marketType')?.addEventListener('change',loadMarket);
+  $('#marketSort')?.addEventListener('change',loadMarket);
+  $('#marketSearch')?.addEventListener('input',renderMarket);
+  $('#marketRarity')?.addEventListener('change',renderMarket);
   for(const id of ['catalogType','catalogRarity','catalogSearch'])$('#'+id)?.addEventListener('input',renderShop);
   for(const id of ['networkModal','onlinePurchaseModal','rewardModal'])$('#'+id)?.addEventListener('click',event=>{if(event.target.id!==id)return;if(id==='onlinePurchaseModal'&&purchaseBusy||id==='rewardModal'&&rewardBusy)return;closeModal(id);});
   document.addEventListener('keydown',event=>{
@@ -9149,14 +9420,14 @@ if(typeof window!=='undefined')(()=>{
  if(!stage)return;
  const slides=[...stage.querySelectorAll('[data-slide]')],tabs=[...stage.querySelectorAll('.story-tabs button')];
  const lobby=document.getElementById('arenaLobby');
- const ROTATION_MS=3500;
- let active=0,allowed=slides.map(()=>true),focused=false,touch=null,timer;
+ const ROTATION_MS=5600;
+ let active=0,allowed=slides.map(()=>true),focused=false,pointerPaused=false,touch=null,timer;
  function advance(step){let n=active;for(let i=0;i<slides.length;i++){n=(n+step+slides.length)%slides.length;if(allowed[n]){show(n);return;}}}
  function schedule(){
    clearTimeout(timer);
    // Automatic cycle is the normal behavior. Only suspend while hidden or while
    // a keyboard user is interacting with a slide; reduced motion uses instant changes.
-   if(!focused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
+   if(!focused&&!pointerPaused&&!lobby.hidden&&!document.hidden&&stage.getClientRects().length&&allowed.filter(Boolean).length>1)
      timer=setTimeout(()=>advance(1),ROTATION_MS);
    stage.querySelector('.showcase-controls').hidden=allowed.filter(Boolean).length<2;
  }
@@ -9173,6 +9444,8 @@ if(typeof window!=='undefined')(()=>{
  }
  stage.addEventListener('focusin',trackFocus);
  stage.addEventListener('focusout',()=>queueMicrotask(trackFocus));
+ stage.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){pointerPaused=true;schedule();}});
+ stage.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){pointerPaused=false;schedule();}});
  stage.addEventListener('touchstart',e=>{touch=[e.touches[0].clientX,e.touches[0].clientY];},{passive:true});
  stage.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],dx=t.clientX-touch[0],dy=t.clientY-touch[1];touch=null;if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.5)advance(dx<0?1:-1);},{passive:true});
  stage.addEventListener('touchcancel',()=>{touch=null;},{passive:true});
@@ -9527,6 +9800,242 @@ window.LeuraShow={field,begin,introduce,score,finish,tails,names,paintGoal};
 })();
 
 </script><script>
+/* Three independent defences. Same fixed-step code in browser and server.
+   Only quantized targets cross the wire. No rating, awards or elapsed-time claim. */
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./physics'));
+ else root.LeuraShots=factory(root.LeuraPhysics);
+})(globalThis,P=>{
+ 'use strict';
+ function begin(shot,empty=false){
+  const m=P.createMatch({map:shot.map,countdown:0,goalLimit:1});
+  m.serveNeeded=false;
+  Object.assign(m.puck,shot);
+  m.red.x=m.red.targetX=-3000;
+  if(empty)m.blue.x=m.blue.targetX=-3000;
+  else {
+   // Leave the line of fire open. The keeper must actually intervene.
+   const cross=shot.x+shot.vx*(m.blue.y-shot.y)/shot.vy;
+   m.blue.x=m.blue.targetX=m.board.width*(cross>=m.board.width/2?.28:.72);
+  }
+  m.observer={sample(){},goal(){},rail(){},contact(p){if(p===m.blue&&p.seq)m.touched=true}};
+  return m;
+ }
+ function deadline(shot){
+  const m=begin(shot,true);
+  while(m.tick<264&&!m.score.red&&!m.score.blue)P.step(m);
+  return m.score.red&&m.tick>=42?m.tick+36:0;
+ }
+ function tick(m,target){
+  if(target)P.input(m,'blue',{x:target[1],y:target[2],seq:m.tick+1});
+  P.step(m);
+ }
+ function defended(m){return !!(m.blue.seq&&m.touched&&!m.score.red)}
+ function verify(shot,runs){
+  const limit=deadline(shot);
+  if(!limit||!Array.isArray(runs)||runs.length!==3)return null;
+  let saves=0;
+  for(const trace of runs){
+   if(!Array.isArray(trace)||trace.length>limit)return null;
+   const m=begin(shot);
+   let last=-1;
+   for(const a of trace){
+    if(!Array.isArray(a)||a.length!==3||!a.every(Number.isSafeInteger))return null;
+    const [n,x,y]=a;
+    if(n<=last||n>=limit||x<0||x>m.board.width||y<0||y>m.board.height)return null;
+    last=n;
+   }
+   let i=0;
+   while(m.tick<limit&&!m.score.red&&!m.score.blue)tick(m,trace[i]?.[0]===m.tick?trace[i++]:null);
+   if(i!==trace.length)return null;
+   if(defended(m))saves++;
+  }
+  return saves;
+ }
+ return {begin,deadline,tick,defended,verify};
+});
+
+</script><script>
+(()=>{
+ 'use strict';
+ const S=window.LeuraShots,$=id=>document.getElementById(id);
+ const dialog=document.createElement('dialog');
+ dialog.id='shotRoom';dialog.setAttribute('aria-labelledby','shotTitle');
+ dialog.innerHTML='<header><h2 id="shotTitle">Сможешь отбить?</h2><button aria-label="Закрыть">×</button></header><div class="shotNote" role="status"></div><div class="shotStage"></div><div class="shotTools"></div>';
+ document.body.append(dialog);
+ const [,note,stage,tools]=dialog.children;
+ let version=0,frame=0,created=null;
+ const uuid=()=>crypto.randomUUID();
+ const call=(path,body,key)=>window.LeuraOnline.request('/api/challenges'+path,body?{method:'POST',headers:{'Idempotency-Key':key},body}:undefined);
+ function cancel(){version++;cancelAnimationFrame(frame)}
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>{cancel();stage.replaceChildren();window.DaksiArena?.restoreBack()};
+ function screen(label){
+  cancel();stage.replaceChildren();tools.replaceChildren();note.textContent=label;
+  if(!dialog.open)dialog.showModal();
+  window.DaksiArena?.setBack(()=>dialog.close());
+  return version;
+ }
+ function action(label,fn){
+  const btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;tools.append(btn);return btn;
+ }
+ function launchUrl(data){
+  return window.LeuraOnline.getProfile()?.dev?location.origin+'/?challenge='+data.id:data.link;
+ }
+ function share(data){
+  const link=launchUrl(data),v=screen('Твой гол · 3 попытки · 7 дней');
+  const input=document.createElement('input');input.value=link;input.readOnly=true;input.setAttribute('aria-label','Ссылка на вызов');stage.append(input);
+  action('Скопировать ссылку',async()=>{
+   try{await navigator.clipboard.writeText(link);if(v===version)note.textContent='Ссылка скопирована'}
+   catch{input.select();note.textContent='Выделили ссылку. Скопируй её вручную.'}
+  });
+  const tg=window.Telegram?.WebApp;
+  if(!window.LeuraOnline.getProfile()?.dev&&tg?.openTelegramLink)action('Поделиться в Telegram',()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Сможешь отбить мой гол в LEURA?')));
+  action('Попробовать самому',()=>load(data.id));
+ }
+ function offer(m){
+  const button=$('challengeGoal');
+  created=null;button.hidden=!m.has_shot||!m.match_id;
+  if(button.hidden)return;
+  const key=uuid();
+  const create=async()=>{
+   if(created)return share(created);
+   const v=screen('Готовим повтор гола…');
+   try{
+    const data=await call('',{match_id:m.match_id},key);
+    if(v===version){created=data;share(data)}
+   }catch(e){if(v===version){note.textContent=e.message;action('Повторить',create)}}
+  };
+  button.onclick=create;
+ }
+ function lobby(challenge,score){
+  const name=challenge.creator_name;
+  screen(score?'Отбито '+score.saves+' из 3 · Твой рекорд '+score.personal_best+'/3':'Удар игрока '+name);
+  const info=document.createElement('p');
+  info.textContent='Три попытки отбить один гол. Веди биту по нижней половине поля. Без изменения рейтинга.';
+  stage.append(info);
+  action(score?'Попробовать ещё':'Начать · 3 попытки',()=>play(challenge));
+  for(const entry of challenge.results.slice(0,5)){
+   const row=document.createElement('div');row.textContent=entry.name;
+   const val=document.createElement('b');val.textContent=entry.saves+'/3';row.append(val);stage.append(row);
+  }
+  action('Обновить результаты',()=>load(challenge.id));
+ }
+ async function load(id){
+  const v=screen('Загружаем удар…');
+  try{const item=await call('/'+id);if(v===version)lobby(item)}
+  catch(e){if(v===version){note.textContent=e.message;action('Повторить',()=>load(id))}}
+ }
+ function play(challenge){
+  const v=screen('Подготовься'),limit=S.deadline(challenge.shot),runs=[];
+  if(!limit){note.textContent='Удар недоступен';return}
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  stage.append(canvas);
+  let game,trace,point,prev,acc=0,ready=0,wait=0,ptr=null;
+  function reset(){
+   game=S.begin(challenge.shot);trace=[];point=null;ready=96;
+   note.textContent='Попытка '+(runs.length+1)+'/3 · Приготовься';
+  }
+  reset();
+  const f=game.board;
+  canvas.width=f.width;canvas.height=f.height;
+  canvas.style.width='min(100%, '+((f.width/f.height)*65)+'dvh)';
+  function move(e){
+   if(e.pointerId!==ptr)return;
+   const r=canvas.getBoundingClientRect(),lift=e.pointerType==='touch'?(window.DaksiArena?.touchLift()??42):0;
+   point=[Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*f.width),Math.round(Math.max(0,Math.min(1,(e.clientY-r.top-lift)/r.height))*f.height)];
+  }
+  canvas.onpointerdown=e=>{if(ptr!==null)return;ptr=e.pointerId;canvas.setPointerCapture(ptr);move(e)};
+  canvas.onpointermove=move;
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(ptr===e.pointerId)ptr=null};
+  function render(now){
+   const blue={...game.blue,ally:true,own:true,slot:'blue'};
+   window.DaksiArenaRenderer.draw(ctx,{W:f.width,H:f.height,field:f,court:'leura',paddles:[blue],puck:game.puck,local:blue,remote:game.red,players:{},style:{},phase:'playing',matchID:'challenge',now,reduced:true,tableLight:'night'});
+  }
+  function loop(now){
+   if(v!==version||!dialog.open)return;
+   acc+=Math.min(.065,(now-(prev??now))/1000)*120;prev=now;
+   while(acc>=1){
+    acc--;
+    if(wait){if(!--wait){if(runs.length===3)return submit();reset()}continue}
+    if(ready){if(!--ready)note.textContent='Попытка '+(runs.length+1)+'/3 · Отбей!';continue}
+    let target=null;
+    if(point){target=[game.tick,...point];trace.push(target);point=null}
+    S.tick(game,target);
+    if(game.tick>=limit||game.score.red||game.score.blue){
+     runs.push(trace);wait=92;note.textContent=(S.defended(game)?'Сейв!':'Пропущено')+' · '+runs.length+'/3';
+    }
+   }
+   render(now);frame=requestAnimationFrame(loop);
+  }
+  const key=uuid();
+  async function submit(){
+   const current=screen('Проверяем три попытки…');
+   try{const data=await call('/'+challenge.id+'/result',{runs},key);if(current===version)lobby(data.challenge,data)}
+   catch(e){if(current===version){note.textContent=e.message;action('Отправить ещё раз',submit)}}
+  }
+  frame=requestAnimationFrame(loop);
+ }
+ window.LeuraChallenge={offer};
+ const id=new URL(location.href).searchParams.get('challenge');
+ if(/^[a-f0-9]{32}$/.test(id||''))window.addEventListener('load',async()=>{
+  await window.LeuraOnline.ready;
+  if(!document.getElementById('game').classList.contains('active')&&!window.LeuraSocial?.expanded())load(id);
+ });
+})();
+
+</script><script>
+/* One page of gear at a time. Preserve position on equip or account refresh. */
+(()=>{
+ const pages=new WeakMap();
+ function paginate(grid,filters){
+  const cards=[...grid.querySelectorAll(':scope > .shop-card')],key=JSON.stringify(filters);
+  let page=pages.get(grid);
+  if(!page){
+   const bar=document.createElement('div');
+   bar.className='gear-pages';
+   bar.innerHTML='<button aria-label="Предыдущая страница">←</button><span aria-live="polite"></span><button aria-label="Следующая страница">→</button>';
+   grid.before(bar);
+   page={bar,index:0};pages.set(grid,page);
+  }
+  if(page.key!==key){page.index=0;page.key=key}
+  const size=12,count=Math.ceil(cards.length/size),[prev,label,next]=page.bar.children;
+  function show(n){
+   page.index=Math.max(0,Math.min(count-1,n));
+   const start=page.index*size;
+   cards.forEach((card,i)=>card.hidden=i<start||i>=start+size);
+   page.bar.hidden=!cards.length;
+   label.textContent=(start+1)+'–'+Math.min(start+size,cards.length)+' из '+cards.length;
+   prev.disabled=!page.index;next.disabled=page.index>=count-1;
+  }
+  prev.onclick=()=>show(page.index-1);next.onclick=()=>show(page.index+1);
+  show(page.index);
+ }
+ window.LeuraHub={paginate};
+ const picker=document.getElementById('clubModePicker'),button=document.getElementById('changeFormat');
+ const dialog=document.createElement('dialog');
+ dialog.id='chooseArena';dialog.setAttribute('aria-labelledby','chooseTitle');
+ dialog.innerHTML='<header><h2 id="chooseTitle">Выбери режим</h2><button aria-label="Закрыть">×</button></header>';
+ document.body.append(dialog);
+ const placeholder=document.createComment('arena picker');
+ picker.before(placeholder);
+ const close=()=>{picker.open=false;if(dialog.open)dialog.close()};
+ dialog.querySelector('button').onclick=close;
+ dialog.addEventListener('click',e=>{if(e.target.closest('[data-arena-mode]'))close()});
+ dialog.onclose=()=>{
+  picker.open=false;placeholder.after(picker);button.focus({preventScroll:true});
+  window.DaksiArena?.restoreBack();
+ };
+ picker.addEventListener('toggle',()=>{
+  if(!picker.open)return close();
+  if(dialog.open)return;
+  dialog.append(picker);dialog.showModal();
+  window.DaksiArena?.setBack(close);
+  picker.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ });
+})();
+
+</script><script>
 /* LEURA 0.10: shared deterministic practice physics; authoritative human PvP. */
 (async()=>{
 'use strict';
@@ -9719,16 +10228,21 @@ function receive(m){
   }return;
  }
  if(m.type==='result'){
-  if(resultSeen)return;$('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();resultSeen=true;requestedLeave=false;$('#leaveBtn').disabled=false;if(!practice())saveResume(null);phase='ended';endSearch();clearInterval(pingTimer);B.setPlaying(false);window.LeuraTelegramBridge?.setPlaying(false);stopInput();$('#countdown').classList.remove('show');
+  if(resultSeen)return;
+  $('#toast')?.classList.remove('show');
+  const cause={afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',disconnect:'Истекло время на возврат',double_disconnect:'Обе стороны потеряли связь',leave:'Досрочный выход',forfeit:'Досрочный выход',timeout:'Время вышло'}[m.reason];
+  window.LeuraChallenge.offer(m);$('#resultReason').hidden=!cause;set('resultReason',cause||'');
+  $('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();resultSeen=true;requestedLeave=false;$('#leaveBtn').disabled=false;if(!practice())saveResume(null);phase='ended';endSearch();clearInterval(pingTimer);B.setPlaying(false);window.LeuraTelegramBridge?.setPlaying(false);stopInput();$('#countdown').classList.remove('show');
   const score=m.score?C.toViewSnapshot({side,puck:renderPuck,blue:renderLocal,red:renderRemote,score:m.score}).localScore:lastView?.localScore||0;
   const against=m.score?(side==='blue'?m.score.red:m.score.blue):lastView?.remoteScore||0;
   const winner=m.side||m.winner,draw=winner==='draw'||m.draw===true;
   const result={id:practice()?practiceReceipt:matchID,win:winner===side,draw,blue:score,red:against,delta:m.delta||0};
   rematchCode=m.return_code||m.rematch_code||null;
+  $('#playAgainBtn').textContent=practice()?'Ещё тренировка':selected.friendly?'Найти соперника':'Ещё матч · '+(selected.size===4?'2 × 2':'1 × 1');
   $('#rematchBtn').textContent=m.return_code?'ВЕРНУТЬСЯ В ЛОББИ':'РЕВАНШ · БЕЗ RP';$('#rematchBtn').hidden=!rematchCode;
   if(practice()&&!drill)result.reward=window.DaksiArena?.recordResult(result);
   set('resultTitle',m.void?'МАТЧ АННУЛИРОВАН':draw?'НИЧЬЯ':result.win?'ПОБЕДА':'ПОРАЖЕНИЕ');set('finalBlue',score);set('finalRed',against);
-  const rule=(m.reason==='afk'?'10 секунд без движения · ':m.reason==='double_afk'?'Обе стороны бездействовали · ':'')+(window.LeuraRanks?.RULE_LABELS[m.record?.ratingRule]||'');
+  const rule=(window.LeuraRanks?.RULE_LABELS[m.record?.ratingRule]||'');
   set('drDelta',m.friendly?'Дружеский матч · без рейтинга и наград':m.void?'Рейтинг и баланс не изменились':practice()?'Тренировка без рейтинга':`${result.delta>=0?'+':''}${result.delta} RP · ${selected.ranked?(rule||'Рейтинговый матч'):'Без рейтинга'}`);
   const rankResult=$('#resultRank');rankResult.hidden=practice()||m.friendly||m.void||!m.record;
   if(!rankResult.hidden){const r=m.record;rankResult.replaceChildren();const strong=document.createElement('strong');strong.textContent=r.rankAfter;const line=document.createElement('span');line.textContent=`${r.ratingBefore} → ${r.ratingAfter} RP`;const detail=document.createElement('small');detail.textContent=(r.rankBefore!==r.rankAfter?'Новая стадия · ':'')+`+${r.reward} лэйров`;rankResult.append(strong,line,detail);}
@@ -9934,6 +10448,7 @@ const modePicker = $('#clubModePicker');
 for (const button of document.querySelectorAll('[data-arena-mode]')) {
   button.onclick = () => {
     selectedArena = button.dataset.arenaMode;
+    try{localStorage.setItem('leura.lastArena',selectedArena)}catch{}
     const mode = modes[selectedArena];
     for (const card of modePicker.querySelectorAll('[data-arena-mode]')) {
       card.classList.toggle('selected', card === button);
@@ -9950,9 +10465,14 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
 
   };
 }
+try{
+ const last=localStorage.getItem('leura.lastArena');
+ const saved=[...modePicker.querySelectorAll('[data-arena-mode]')].find(el=>el.dataset.arenaMode===last);
+ if(saved)saved.onclick();
+}catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.37.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
-document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#resultModal button:not([hidden]):not(:disabled)'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.38.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
 try{const saved=JSON.parse(sessionStorage.getItem('leura.activeMatch')||'null');if(saved?.id){await window.LeuraOnline?.ready;const account=window.LeuraOnline?.getProfile();if(account&&saved.user===account.id)start(modes[saved.mode]?saved.mode:'ranked',saved.id);else if(account)saveResume(null);}}catch{}
@@ -10126,9 +10646,12 @@ function impactSound(intensity){const now=performance.now();if(now-lastImpactSou
 function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
 const itemArt = window.LeuraStudio.itemArt;
+for(const el of [$('#practiceFind'),$('#practiceGrade')])el.oninput=()=>render();
 function card(item,state){const owned=state.inventory.includes(item.id),equipped=state.equipped[item.type]===item.id;return `<article data-gear-type="${item.type}" data-rarity="${item.rarity}" class="shop-card ${equipped?'is-equipped':''}" style="--item-color:${item.color}">${itemArt(item)}<div class="item-meta"><span class="item-type">${types[item.type]}</span><span class="item-rarity">${item.rarity}</span></div><h3 class="item-name">${item.name}</h3><p class="item-description">${item.description}</p><div class="item-bottom"><span class="item-price">${owned?'В коллекции':item.price===0?'Бесплатно':'◈ '+number(item.price)}</span><button class="item-buy" data-item="${item.id}" ${equipped?'disabled':''}>${equipped?'Надето ✓':owned?'Надеть':item.price===0?'Забрать бесплатно':'Купить ↗'}</button></div></article>`}
 function render(){const s=economy.getState();$$('[data-balance]').forEach(e=>e.textContent=number(s.balance));if($('#balanceValue'))$('#balanceValue').textContent=number(s.balance);
- if(view==='shop'){const items=catalog.filter(i=>filter==='all'||i.type===filter||(filter==='glass'&&i.glass));$('#shopGrid').innerHTML=items.map(i=>card(i,s)).join('')||'<div class="empty-state">В этой категории пока нет предметов.</div>';window.LeuraStudio.renderShowcase($('#practiceShowcase'),items,{owned:s.inventory,equipped:s.equipped});}
+ if(view==='shop'){
+ const query=$('#practiceFind').value.trim().toLowerCase(),grade=$('#practiceGrade').value;
+ const items=catalog.filter(i=>(filter==='all'||i.type===filter||(filter==='glass'&&i.glass))&&(!grade||grade===i.rarity)&&(!query||(i.name+' '+i.description).toLowerCase().includes(query)));$('#shopGrid').innerHTML=items.map(i=>card(i,s)).join('')||'<div class="empty-state">В этой категории пока нет предметов.</div>';window.LeuraHub.paginate($('#shopGrid'),[filter,grade,query]);window.LeuraStudio.renderShowcase($('#practiceShowcase'),items,{owned:s.inventory,equipped:s.equipped});}
  if(view==='collection')$('#collectionGrid').innerHTML=catalog.filter(i=>s.inventory.includes(i.id)).map(i=>card(i,s)).join('');
  renderWallet();const stats=s.stats;
  if(view==='profile')$('#profileStats').innerHTML=[['Уровень',stats.level],['Матчи',stats.matches],['Победы',stats.wins],['Побед, %',stats.matches?Math.round(stats.wins/stats.matches*100):'—'],['Забито',stats.goalsFor],['Опыт',number(stats.xp)+' XP']].map(([label,value])=>`<div class="stat-cell"><small>${label}</small><strong>${value}</strong></div>`).join('');
@@ -10198,7 +10721,7 @@ paidShop();
   }
   function markNav(){
     const online=!$('#arenaOnline').hidden, cases=online&&$('#arenaOnline').dataset.supply==='cases';
-    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'profile':
+    const active=cases?'cases':online?'shop':!$('#arenaCollection').hidden?'collection':
       ['lobby','shop','rating','profile'].find(k=>!$('#arena'+k[0].toUpperCase()+k.slice(1)).hidden);
     for(const b of all('.arena-nav .nav-link')){
       const selected=(b.dataset.view||b.dataset.openSection)===active;
@@ -10317,7 +10840,7 @@ paidShop();
       section.innerHTML =
         '<div class="cozy-heading"><div><span class="cozy-eyebrow">LEURA / МОЙ СТИЛЬ</span><h2>Примерочная</h2><p>Посмотри предмет до того, как надеть его.</p></div></div>' +
         '<div class="cozy-preview" id="cozyPreview" aria-live="polite"></div>' +
-        '<div class="cozy-heading"><div><h3>Мои комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
+        '<div class="cozy-heading"><div><h3>Тренировочные комплекты</h3><p>До трёх любимых образов для тренировок. Хранятся только на этом устройстве.</p></div></div>' +
         '<div class="cozy-slots" id="cozySlots"></div>';
       page.insertBefore(section, page.querySelector('.gear-groups'));
     }
@@ -10491,6 +11014,97 @@ paidShop();
   window.LeuraCozy={refresh};
   refresh();
 })();
+</script><script>
+/* Server-synchronised player outfits. Practice presets remain local and separate. */
+(()=> {
+ 'use strict';
+ const $=selector=>document.querySelector(selector);
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const kinds=['puck','paddle','trail','arena'];
+ const labels={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Поле'};
+ let busy=null,renderQueued=false;
+ function account(){return window.LeuraOnline?.getProfile?.();}
+ function catalog(){return window.LeuraOnline?.getCatalog?.()?.items||[];}
+ function ensure(){
+  const wardrobe=$('#cozyWardrobe');
+  if(!wardrobe||$('#accountLoadouts'))return;
+  const section=document.createElement('section');
+  section.id='accountLoadouts';section.className='account-loadouts';
+  section.setAttribute('aria-labelledby','accountLoadoutTitle');
+  section.innerHTML='<div class="account-loadout-heading"><div><span class="account-loadout-eyebrow">LEURA ONLINE / CLOUD SAVE</span><h3 id="accountLoadoutTitle">Сетевые комплекты</h3><p>Три образа, которые сохраняются в аккаунте и доступны на любом устройстве.</p></div><span class="account-loadout-sync" id="accountLoadoutSync">СИНХРОНИЗАЦИЯ</span></div><div class="account-loadout-grid" id="accountLoadoutSlots"></div>';
+  wardrobe.append(section);
+ }
+ function itemFor(id){return catalog().find(item=>item.id===id);}
+ function sameGear(a,b){return !!a&&!!b&&kinds.every(k=>a[k]===b[k]);}
+ function gearMarkup(gear){
+  if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
+  return '<div class="account-loadout-art">'+kinds.map(kind=>{
+   const item=itemFor(gear[kind]);
+   return '<div class="account-loadout-piece" title="'+esc(labels[kind]+': '+(item?.name||'Недоступно'))+'">'+
+    (item?(window.LeuraStudio?.itemArt?.(item)||'<span class="account-loadout-missing">?</span>'):'<span class="account-loadout-missing">?</span>')+
+    '<small>'+esc(labels[kind])+'</small></div>';
+  }).join('')+'</div>';
+ }
+ function render(){
+  ensure();
+  const host=$('#accountLoadoutSlots'),me=account(),items=catalog();
+  if(!host)return;
+  if(!me){
+   host.innerHTML='<div class="account-loadout-empty"><b>Твоя сетевая коллекция ждёт тебя</b><span>Открой LEURA через Telegram, чтобы сохранять и менять образы на всех устройствах.</span></div>';
+   $('#accountLoadoutSync').textContent='НУЖЕН АККАУНТ';return;
+  }
+  if(!items.length){
+   host.innerHTML='<div class="account-loadout-empty">Загружаем каталог экипировки…</div>';
+   $('#accountLoadoutSync').textContent='ЗАГРУЗКА';return;
+  }
+  const slots=Array.isArray(me.stats?.loadouts)?me.stats.loadouts:[];
+  const current=me.equipped||{};
+  host.innerHTML=Array.from({length:3},(_,i)=>{
+   const slot=slots[i],gear=slot?.gear,valid=gear&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
+   const equipped=sameGear(gear,current);
+   const names=gear?kinds.map(k=>itemFor(gear[k])?.name||'Недоступный предмет'):[];
+   const date=slot?.at?new Date(slot.at).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}):'Пустой слот';
+   return '<article class="account-loadout-card '+(equipped?'is-current':'')+'">'+
+    '<div class="account-loadout-card-top"><span>ОБРАЗ 0'+(i+1)+'</span><span>'+(equipped?'АКТИВЕН':slot?'СОХРАНЁН':'СВОБОДЕН')+'</span></div>'+
+    gearMarkup(gear)+
+    '<div class="account-loadout-card-copy"><strong>'+(slot?'Комплект №'+(i+1):'Свободный слот')+'</strong><p>'+(slot?esc(names.join(' · ')): 'Сохрани текущую экипировку в один тап.')+'</p><small>'+esc(date)+'</small></div>'+
+    '<div class="account-loadout-actions"><button type="button" class="account-loadout-save" data-account-loadout-save="'+i+'" '+(busy!==null?'disabled':'')+'>'+(slot?'ОБНОВИТЬ ОБРАЗ':'СОХРАНИТЬ ОБРАЗ')+'</button>'+
+    '<button type="button" class="account-loadout-apply" data-account-loadout-apply="'+i+'" '+(!valid||equipped||busy!==null?'disabled':'')+'>'+(equipped?'УЖЕ НАДЕТО':'НАДЕТЬ')+'</button></div></article>';
+  }).join('');
+  $('#accountLoadoutSync').textContent=busy===null?'СИНХРОНИЗИРОВАНО':'СОХРАНЯЕМ…';
+ }
+ async function operate(slot,action){
+  const me=account();
+  if(!me||busy!==null||!Number.isInteger(slot)||slot<0||slot>2)return;
+  const api=window.LeuraOnline;
+  if(!api?.request||!api?.refresh)return;
+  busy=slot;render();
+  try{
+   await api.ready;
+   await api.request('/api/collection/outfits/'+(action==='save'?'save':'apply'),{
+    method:'POST',body:{slot},
+    headers:{'Idempotency-Key':crypto.randomUUID?.()||('outfit-'+slot+'-'+Date.now())}
+   });
+   await api.refresh();
+   api.notify(action==='save'?'Образ сохранён в аккаунте.':'Комплект экипировки применён.');
+  }catch(error){api.notify(error.message||'Не удалось выполнить операцию.');}
+  finally{busy=null;render();}
+ }
+ document.addEventListener('click',event=>{
+  const button=event.target.closest('[data-account-loadout-save],[data-account-loadout-apply]');
+  if(!button)return;
+  const slot=Number(button.dataset.accountLoadoutSave??button.dataset.accountLoadoutApply);
+  const action=button.hasAttribute('data-account-loadout-save')?'save':'apply';
+  void operate(slot,action);
+ });
+ window.addEventListener('leura:account',render);
+ window.addEventListener('leura:catalog',render);
+ document.addEventListener('leura:practice-update',()=>{if(!renderQueued){renderQueued=true;queueMicrotask(()=>{renderQueued=false;render();});}});
+ window.LeuraAccountLoadouts={refresh:render};
+ render();
+ window.LeuraOnline?.ready?.then(render).catch(()=>render());
+})();
+
 </script><script>
 /* LEURA match rewards & collection journey.
    Strictly presentation: server records control ratings, drops, currencies and ownership.
