@@ -4553,7 +4553,9 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 .market-card h3{margin:9px 0 4px;color:#f1f8ff;font-size:13px;line-height:1.25;overflow-wrap:anywhere}
 .market-card p{margin:0;color:#8da5bf;font-size:9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .market-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:13px}
+.market-price-stack{display:grid;gap:3px;min-width:0}
 .market-card-bottom strong{color:#a8f3ff;font-size:14px;white-space:nowrap}
+.market-price-stack small{color:#7693ad;font-size:7px;white-space:nowrap}
 .market-buy,.market-cancel{min-height:31px;padding:0 11px;font-size:8px;letter-spacing:.6px}
 .market-cancel{border:1px solid #8a5367;border-radius:8px;color:#ffb5c6;background:#4b2035}
 .market-status{font-size:8px;letter-spacing:.8px;color:#90a8c0}
@@ -4618,6 +4620,67 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 #arenaLobby .festival-match{width:100%;min-width:0;box-sizing:border-box}
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
 </style>
+<style>
+/* Keep the three entry points together above the fold, including in Telegram. */
+@media(max-width:700px){
+ .circuit #home #arenaLobby:not([hidden]){grid-template-areas:"play" "news" "extras" "custom" "today" "drills" "footer"!important}
+ .circuit #home #arenaLobby .club-feature:not(.in-party) .festival-match{order:-3!important}
+ .circuit #home #arenaLobby .club-feature.in-party #friendRoom{order:-4!important}
+ .circuit #home #arenaLobby .festival-match .club-actions{gap:8px!important}
+ .circuit #home #arenaLobby .festival-match #quickMatchBtn{min-height:54px!important}
+ .circuit #home .arena-nav .nav-link span{font-size:clamp(9px,2.65vw,11px)!important;font-weight:650!important;letter-spacing:-.3px!important;text-transform:none!important}
+ .circuit #home .arena-nav .nav-link{padding-inline:0!important;gap:4px!important;min-height:46px}
+ .circuit #home .arena-nav .nav-link svg{width:21px!important;height:21px!important}
+ .circuit #home .arena-nav{gap:0!important}
+ .circuit #home #arenaLobby .festival-match #changeFormat{min-height:44px;font-size:12px}
+ .circuit #home #arenaLobby .festival-match .match-map{font-size:11px}
+ .circuit #home .account-loadout-actions button{min-height:44px;font-size:12px}
+ .circuit #home .account-loadout-card-copy p{font-size:12px}
+ .circuit #home .shop-toolbar .subtle-button,.circuit #home .cosmetic-legend{display:none!important}
+ .circuit #home .shop-toolbar .shop-filters{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;width:100%;gap:5px}
+ .circuit #home .shop-toolbar .shop-filters button{font-size:11px!important;min-height:44px;padding:3px!important}
+}
+#chooseArena, #shotRoom{width:min(94vw,480px);max-width:96vw;max-height:calc(94dvh - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px));margin:auto;color:#f5fbff;padding:14px;background:linear-gradient(145deg,#152b47,#071024 80%);border:1px solid #416586;border-radius:22px;overscroll-behavior:contain}
+#chooseArena::backdrop,#shotRoom::backdrop{background:#010613d9}
+#chooseArena header,#shotRoom header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#chooseArena h2,#shotRoom h2{margin:0;font:900 22px/1.1 var(--headline,sans-serif);letter-spacing:-.6px}
+#chooseArena header button,#shotRoom header button,.gear-pages button{display:grid;place-items:center;min-height:44px;min-width:44px;border-radius:12px;color:#b5efff;border:1px solid #456181;background:#173352;font:600 22px/1 sans-serif}
+#chooseArena #clubModePicker{display:block!important;position:static!important;padding:0!important;margin:0!important;width:100%;background:none;border:0}
+#chooseArena summary,#chooseArena .club-mode-check,#chooseArena .club-map{display:none!important}
+#chooseArena #clubModePicker .club-mode-grid{display:grid!important;position:static!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0;margin:0;max-height:none;overflow:visible}
+#chooseArena .club-mode-grid .club-mode{display:flex!important;position:relative;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;gap:7px;min-height:clamp(102px,16dvh,136px);width:100%;padding:11px 9px;border-radius:14px;background:linear-gradient(125deg,#203653,#0e1e34);border:1px solid #395471;color:white}
+#chooseArena .club-mode>*{display:block;position:static;text-transform:none;white-space:normal;line-height:1.15}
+#chooseArena .club-mode strong{font-size:clamp(14px,4vw,18px);font-weight:850}
+#chooseArena .club-mode small{color:#b4cbe0;font-size:11px}
+#chooseArena .club-mode .club-format{font-size:11px;color:#97dbfc}
+#chooseArena .club-mode:nth-child(-n+2) .club-format{color:#ffda8e}
+#chooseArena .club-mode:nth-child(n+5) .club-format{color:#e2baff}
+#chooseArena .club-mode[aria-pressed=true]{border-color:#6de7ff;box-shadow:inset 0 0 0 1px #6de7ff;background:linear-gradient(145deg,#165a7d,#123152)}
+.gear-find,.gear-pages{display:flex;align-items:center;gap:7px;margin:9px 0;color:#d9ecff;font-size:13px;font-weight:700}
+.gear-find>*{width:50%;min-width:0;background:#0d1d35;border:1px solid #395476;color:white;border-radius:10px;font-size:12px;padding:8px;min-height:44px}
+.gear-find input::placeholder{color:#b4cbe0}
+.gear-pages{justify-content:space-between}
+.gear-pages button{min-width:64px}
+.gear-pages button:disabled{opacity:.42}
+#home .shop-grid .shop-card[hidden],.gear-pages[hidden],#chooseArena:not([open]),#shotRoom:not([open]){display:none!important}
+#resultReason{color:#ffd78a;margin:5px;font-weight:700}
+#shotRoom{width:min(94vw,440px);padding:16px}
+#shotRoom .shotNote{color:#8eeaff;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+#shotRoom canvas{display:block;touch-action:none;margin:8px auto 0;border-radius:12px}
+#shotRoom .shotStage{font-size:14px;line-height:1.55;color:#c5d6e8}
+#shotRoom .shotStage div{display:flex;justify-content:space-between;border-top:1px solid #415376;padding:9px 0}
+#shotRoom .shotStage input{background:#071024;color:white;min-height:44px;width:100%;margin-top:12px;padding:8px;border:1px solid #395476;border-radius:10px}
+#shotRoom .shotTools button,#resultModal #challengeGoal{width:100%;margin-top:10px;border:1px solid #507a99;background:#183655;color:white;min-height:46px;font-weight:750;border-radius:12px}
+#shotRoom .shotTools button:first-child{background:linear-gradient(145deg,#a3f6ff,#36c7ff);color:#082238}
+#resultModal #challengeGoal[hidden]{display:none!important}
+.circuit #resultModal .result-card .nextRound{width:100%;display:grid;grid-template-columns:1.55fr 1fr;gap:7px;margin:2px 0}
+.circuit #resultModal .result-card .nextRound button{font-size:12px!important;font-weight:800;letter-spacing:0!important;padding:5px!important;border-radius:12px;width:100%}
+.circuit #resultModal .result-card .nextRound #playAgainBtn{grid-column:1/-1;grid-row:1;font-size:16px!important;text-transform:none!important}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]~#homeBtn{grid-column:1/-1}
+.circuit #resultModal .result-card .nextRound #rematchBtn[hidden]{display:none!important}
+.circuit #resultModal .result-card #challengeGoal{margin:0!important;background:linear-gradient(130deg,#103357,#164e61)!important;border-color:#509db6!important}
+
+</style>
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -4647,7 +4710,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.37.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.38.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -4806,7 +4869,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
           <div class="store-switch" aria-label="Выбрать магазин"><button class="active" data-view="shop" aria-current="page">Для тренировок</button><button data-view="online">Для матчей <svg><use href="#i-arrow"/></svg></button></div>
           <div class="cosmetic-showcase" id="practiceShowcase" aria-label="Витрина тренировочной косметики" hidden></div>
           <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="glass">Под стеклом</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
-          <div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+          <div class="gear-find"><input id="practiceFind" type="search" placeholder="Найти по названию" aria-label="Найти предмет"><select id="practiceGrade" aria-label="Редкость"><option value="">Любая редкость</option><option>Базовая</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
           <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><h2>Магазин аккаунта</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
         </main>
         <main class="arena-view" id="arenaCollection" hidden><button class="ice-main edit-kit" data-edit-puck="auto">Редактор шайбы</button><div class="page-heading"><div><h1>Раздевалка</h1></div><button class="outline-button" type="button" data-custom-background-open>Свой фон ↗</button></div><div class="wardrobe-switch"><button data-view="profile">Паспорт</button><button data-view="collection" aria-current="page">Раздевалка</button></div><div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
@@ -4904,7 +4967,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
 <div id="artSaves"></div></details><p id="editorStatus" role="status"></p>
  <div class="party-tools"><button id="previewArt">Проверить</button><button class="ice-main" id="saveArt">Сохранить</button></div>
 </dialog>
-<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">Результат матча</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><div id="matchDetails" hidden></div><button id="playClips" hidden>Смотреть моменты ▶</button><button id="resultCases" hidden>ПОСМОТРЕТЬ КЕЙСЫ</button><button id="rematchBtn" hidden>РЕВАНШ · БЕЗ RP</button><button id="playAgainBtn">ДРУГОЙ СОПЕРНИК →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div></div>
+<div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-card"><span class="eyebrow">Результат матча</span><h2 id="resultTitle">ПОБЕДА</h2><div class="result-score"><span id="finalBlue">5</span><i>:</i><span id="finalRed">3</span></div><strong id="drDelta">Тренировка без рейтинга</strong><div id="resultRank" class="result-rank" hidden></div><div id="arenaReward" class="result-reward"></div><div id="resultReason" hidden></div><div class="nextRound"><button id="rematchBtn" hidden>РЕВАНШ · БЕЗ RP</button><button id="playAgainBtn">ДРУГОЙ СОПЕРНИК →</button><button class="secondary" id="homeBtn">В МЕНЮ</button></div><div id="matchDetails" hidden></div><button id="challengeGoal" hidden>Бросить вызов другу</button><button id="playClips" hidden>Смотреть моменты ▶</button><button id="resultCases" hidden>ПОСМОТРЕТЬ КЕЙСЫ</button></div></div>
   <div class="arena-dialog" id="customBackgroundDialog" hidden role="dialog" aria-modal="true" aria-labelledby="customBackgroundTitle">
  <div class="settings-card custom-bg-dialog">
   <div class="section-heading"><h2 id="customBackgroundTitle" tabindex="-1">Создай свой фон</h2><button type="button" id="customBackgroundClose" class="icon-button" aria-label="Закрыть">×</button></div>
@@ -5992,6 +6055,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
 })(globalThis,()=>{
  'use strict';
  function attach(m,field,slots){
+  const shots={};
   const row=()=>({shots:0,onTarget:0,saves:0,peak:0});
   const teams={blue:row(),red:row()},goals={},clips={},turns={},recent=[],pending={};
   let shot=null,lastTouch=null,banks=0,topSave=0,topShot=0,bestBank=0,lastTick=-100;
@@ -6004,6 +6068,13 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
     return x>field.goalLeft+18&&x<field.goalRight-18;
   };
   function sample(force=false){
+   if(shot&&!shot.candidate&&!force){
+     const p=m.puck,flip=shot.side==='blue',y=flip?field.height-p.y:p.y;
+     if(y>=field.height*.41&&y<=field.height*.61){
+      const vx=flip?-p.vx:p.vx,vy=flip?-p.vy:p.vy;
+      if(vy>=160&&Math.hypot(vx,vy)>=300)shot.candidate={map:m.map,x:Math.round(flip?field.width-p.x:p.x),y:Math.round(y),vx:Math.round(vx),vy:Math.round(vy)};
+     }
+   }
    if(!force&&m.tick-lastTick<6)return;
    const f=[m.tick,Math.round(m.puck.x),Math.round(m.puck.y)];
    for(const k of slots)f.push(Math.round(m[k].x),Math.round(m[k].y));
@@ -6040,6 +6111,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
   function goal(side){
    sample(true);capture('goal',false);
    if(shot?.side===side){
+    if(shot.candidate&&lastTouch)shots[lastTouch]=shot.candidate;
     teams[side].onTarget++;
     if(banks>bestBank){bestBank=banks;capture('bank',false);}
    }
@@ -6048,7 +6120,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
    shot=null;lastTouch=null;banks=0;recent.length=0;
    for(const k in pending)delete pending[k];
   }
-  m.observer={sample,contact,goal,rail(){if(shot)banks++;},
+  m.observer={shots,sample,contact,goal,rail(){if(shot)banks++;},
    report(){return {teams,goals,length:field.height};},
    replay(){return {slots,clips,turns,map:m.map};}};
   return m.observer;
@@ -7663,7 +7735,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.37.0',
+ version:'0.38.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -8335,6 +8407,7 @@ render(null);
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
         return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
+      window.LeuraHub.paginate($('#onlineShopGrid'),['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value));
     }
     if (!$('#arenaCollection').hidden) {
       const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
@@ -8414,7 +8487,7 @@ render(null);
     const action=own
       ?listing.status==='active'?'<button type="button" class="market-cancel" data-market-cancel="'+escape(listing.id)+'">СНЯТЬ ЛОТ</button>':'<span class="market-status">'+status+'</span>'
       :listing.seller?.id===me?.id?'<span class="market-status">ТВОЙ ЛОТ</span>':'<button type="button" class="market-buy" data-market-buy="'+escape(listing.id)+'" '+(!me||Number(me.balance)<Number(listing.price)?'disabled':'')+'>КУПИТЬ</button>';
-    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><strong>◈ '+num(listing.price)+'</strong>'+action+'</div></div></article>';
+    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+art(item)+'</div><div class="market-card-info"><div class="market-card-top"><span>'+escape(types[item.type]||'КОСМЕТИКА')+'</span><span>'+escape(item.rarity||'Базовая')+'</span></div><h3>'+escape(item.name)+'</h3><p>'+escape(own?'Твоё объявление':seller)+'</p><div class="market-card-bottom"><div class="market-price-stack"><strong>◈ '+num(listing.price)+'</strong><small>В магазине · ◈ '+num(item.price||0)+'</small></div>'+action+'</div></div></article>';
   }
   function renderMarket(){
     if(!catalog||!$('#supplyMarket'))return;
@@ -9727,6 +9800,242 @@ window.LeuraShow={field,begin,introduce,score,finish,tails,names,paintGoal};
 })();
 
 </script><script>
+/* Three independent defences. Same fixed-step code in browser and server.
+   Only quantized targets cross the wire. No rating, awards or elapsed-time claim. */
+(function(root,factory){
+ if(typeof module==='object'&&module.exports)module.exports=factory(require('./physics'));
+ else root.LeuraShots=factory(root.LeuraPhysics);
+})(globalThis,P=>{
+ 'use strict';
+ function begin(shot,empty=false){
+  const m=P.createMatch({map:shot.map,countdown:0,goalLimit:1});
+  m.serveNeeded=false;
+  Object.assign(m.puck,shot);
+  m.red.x=m.red.targetX=-3000;
+  if(empty)m.blue.x=m.blue.targetX=-3000;
+  else {
+   // Leave the line of fire open. The keeper must actually intervene.
+   const cross=shot.x+shot.vx*(m.blue.y-shot.y)/shot.vy;
+   m.blue.x=m.blue.targetX=m.board.width*(cross>=m.board.width/2?.28:.72);
+  }
+  m.observer={sample(){},goal(){},rail(){},contact(p){if(p===m.blue&&p.seq)m.touched=true}};
+  return m;
+ }
+ function deadline(shot){
+  const m=begin(shot,true);
+  while(m.tick<264&&!m.score.red&&!m.score.blue)P.step(m);
+  return m.score.red&&m.tick>=42?m.tick+36:0;
+ }
+ function tick(m,target){
+  if(target)P.input(m,'blue',{x:target[1],y:target[2],seq:m.tick+1});
+  P.step(m);
+ }
+ function defended(m){return !!(m.blue.seq&&m.touched&&!m.score.red)}
+ function verify(shot,runs){
+  const limit=deadline(shot);
+  if(!limit||!Array.isArray(runs)||runs.length!==3)return null;
+  let saves=0;
+  for(const trace of runs){
+   if(!Array.isArray(trace)||trace.length>limit)return null;
+   const m=begin(shot);
+   let last=-1;
+   for(const a of trace){
+    if(!Array.isArray(a)||a.length!==3||!a.every(Number.isSafeInteger))return null;
+    const [n,x,y]=a;
+    if(n<=last||n>=limit||x<0||x>m.board.width||y<0||y>m.board.height)return null;
+    last=n;
+   }
+   let i=0;
+   while(m.tick<limit&&!m.score.red&&!m.score.blue)tick(m,trace[i]?.[0]===m.tick?trace[i++]:null);
+   if(i!==trace.length)return null;
+   if(defended(m))saves++;
+  }
+  return saves;
+ }
+ return {begin,deadline,tick,defended,verify};
+});
+
+</script><script>
+(()=>{
+ 'use strict';
+ const S=window.LeuraShots,$=id=>document.getElementById(id);
+ const dialog=document.createElement('dialog');
+ dialog.id='shotRoom';dialog.setAttribute('aria-labelledby','shotTitle');
+ dialog.innerHTML='<header><h2 id="shotTitle">Сможешь отбить?</h2><button aria-label="Закрыть">×</button></header><div class="shotNote" role="status"></div><div class="shotStage"></div><div class="shotTools"></div>';
+ document.body.append(dialog);
+ const [,note,stage,tools]=dialog.children;
+ let version=0,frame=0,created=null;
+ const uuid=()=>crypto.randomUUID();
+ const call=(path,body,key)=>window.LeuraOnline.request('/api/challenges'+path,body?{method:'POST',headers:{'Idempotency-Key':key},body}:undefined);
+ function cancel(){version++;cancelAnimationFrame(frame)}
+ dialog.querySelector('button').onclick=()=>dialog.close();
+ dialog.onclose=()=>{cancel();stage.replaceChildren();window.DaksiArena?.restoreBack()};
+ function screen(label){
+  cancel();stage.replaceChildren();tools.replaceChildren();note.textContent=label;
+  if(!dialog.open)dialog.showModal();
+  window.DaksiArena?.setBack(()=>dialog.close());
+  return version;
+ }
+ function action(label,fn){
+  const btn=document.createElement('button');btn.textContent=label;btn.onclick=fn;tools.append(btn);return btn;
+ }
+ function launchUrl(data){
+  return window.LeuraOnline.getProfile()?.dev?location.origin+'/?challenge='+data.id:data.link;
+ }
+ function share(data){
+  const link=launchUrl(data),v=screen('Твой гол · 3 попытки · 7 дней');
+  const input=document.createElement('input');input.value=link;input.readOnly=true;input.setAttribute('aria-label','Ссылка на вызов');stage.append(input);
+  action('Скопировать ссылку',async()=>{
+   try{await navigator.clipboard.writeText(link);if(v===version)note.textContent='Ссылка скопирована'}
+   catch{input.select();note.textContent='Выделили ссылку. Скопируй её вручную.'}
+  });
+  const tg=window.Telegram?.WebApp;
+  if(!window.LeuraOnline.getProfile()?.dev&&tg?.openTelegramLink)action('Поделиться в Telegram',()=>tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Сможешь отбить мой гол в LEURA?')));
+  action('Попробовать самому',()=>load(data.id));
+ }
+ function offer(m){
+  const button=$('challengeGoal');
+  created=null;button.hidden=!m.has_shot||!m.match_id;
+  if(button.hidden)return;
+  const key=uuid();
+  const create=async()=>{
+   if(created)return share(created);
+   const v=screen('Готовим повтор гола…');
+   try{
+    const data=await call('',{match_id:m.match_id},key);
+    if(v===version){created=data;share(data)}
+   }catch(e){if(v===version){note.textContent=e.message;action('Повторить',create)}}
+  };
+  button.onclick=create;
+ }
+ function lobby(challenge,score){
+  const name=challenge.creator_name;
+  screen(score?'Отбито '+score.saves+' из 3 · Твой рекорд '+score.personal_best+'/3':'Удар игрока '+name);
+  const info=document.createElement('p');
+  info.textContent='Три попытки отбить один гол. Веди биту по нижней половине поля. Без изменения рейтинга.';
+  stage.append(info);
+  action(score?'Попробовать ещё':'Начать · 3 попытки',()=>play(challenge));
+  for(const entry of challenge.results.slice(0,5)){
+   const row=document.createElement('div');row.textContent=entry.name;
+   const val=document.createElement('b');val.textContent=entry.saves+'/3';row.append(val);stage.append(row);
+  }
+  action('Обновить результаты',()=>load(challenge.id));
+ }
+ async function load(id){
+  const v=screen('Загружаем удар…');
+  try{const item=await call('/'+id);if(v===version)lobby(item)}
+  catch(e){if(v===version){note.textContent=e.message;action('Повторить',()=>load(id))}}
+ }
+ function play(challenge){
+  const v=screen('Подготовься'),limit=S.deadline(challenge.shot),runs=[];
+  if(!limit){note.textContent='Удар недоступен';return}
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  stage.append(canvas);
+  let game,trace,point,prev,acc=0,ready=0,wait=0,ptr=null;
+  function reset(){
+   game=S.begin(challenge.shot);trace=[];point=null;ready=96;
+   note.textContent='Попытка '+(runs.length+1)+'/3 · Приготовься';
+  }
+  reset();
+  const f=game.board;
+  canvas.width=f.width;canvas.height=f.height;
+  canvas.style.width='min(100%, '+((f.width/f.height)*65)+'dvh)';
+  function move(e){
+   if(e.pointerId!==ptr)return;
+   const r=canvas.getBoundingClientRect(),lift=e.pointerType==='touch'?(window.DaksiArena?.touchLift()??42):0;
+   point=[Math.round(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*f.width),Math.round(Math.max(0,Math.min(1,(e.clientY-r.top-lift)/r.height))*f.height)];
+  }
+  canvas.onpointerdown=e=>{if(ptr!==null)return;ptr=e.pointerId;canvas.setPointerCapture(ptr);move(e)};
+  canvas.onpointermove=move;
+  canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(ptr===e.pointerId)ptr=null};
+  function render(now){
+   const blue={...game.blue,ally:true,own:true,slot:'blue'};
+   window.DaksiArenaRenderer.draw(ctx,{W:f.width,H:f.height,field:f,court:'leura',paddles:[blue],puck:game.puck,local:blue,remote:game.red,players:{},style:{},phase:'playing',matchID:'challenge',now,reduced:true,tableLight:'night'});
+  }
+  function loop(now){
+   if(v!==version||!dialog.open)return;
+   acc+=Math.min(.065,(now-(prev??now))/1000)*120;prev=now;
+   while(acc>=1){
+    acc--;
+    if(wait){if(!--wait){if(runs.length===3)return submit();reset()}continue}
+    if(ready){if(!--ready)note.textContent='Попытка '+(runs.length+1)+'/3 · Отбей!';continue}
+    let target=null;
+    if(point){target=[game.tick,...point];trace.push(target);point=null}
+    S.tick(game,target);
+    if(game.tick>=limit||game.score.red||game.score.blue){
+     runs.push(trace);wait=92;note.textContent=(S.defended(game)?'Сейв!':'Пропущено')+' · '+runs.length+'/3';
+    }
+   }
+   render(now);frame=requestAnimationFrame(loop);
+  }
+  const key=uuid();
+  async function submit(){
+   const current=screen('Проверяем три попытки…');
+   try{const data=await call('/'+challenge.id+'/result',{runs},key);if(current===version)lobby(data.challenge,data)}
+   catch(e){if(current===version){note.textContent=e.message;action('Отправить ещё раз',submit)}}
+  }
+  frame=requestAnimationFrame(loop);
+ }
+ window.LeuraChallenge={offer};
+ const id=new URL(location.href).searchParams.get('challenge');
+ if(/^[a-f0-9]{32}$/.test(id||''))window.addEventListener('load',async()=>{
+  await window.LeuraOnline.ready;
+  if(!document.getElementById('game').classList.contains('active')&&!window.LeuraSocial?.expanded())load(id);
+ });
+})();
+
+</script><script>
+/* One page of gear at a time. Preserve position on equip or account refresh. */
+(()=>{
+ const pages=new WeakMap();
+ function paginate(grid,filters){
+  const cards=[...grid.querySelectorAll(':scope > .shop-card')],key=JSON.stringify(filters);
+  let page=pages.get(grid);
+  if(!page){
+   const bar=document.createElement('div');
+   bar.className='gear-pages';
+   bar.innerHTML='<button aria-label="Предыдущая страница">←</button><span aria-live="polite"></span><button aria-label="Следующая страница">→</button>';
+   grid.before(bar);
+   page={bar,index:0};pages.set(grid,page);
+  }
+  if(page.key!==key){page.index=0;page.key=key}
+  const size=12,count=Math.ceil(cards.length/size),[prev,label,next]=page.bar.children;
+  function show(n){
+   page.index=Math.max(0,Math.min(count-1,n));
+   const start=page.index*size;
+   cards.forEach((card,i)=>card.hidden=i<start||i>=start+size);
+   page.bar.hidden=!cards.length;
+   label.textContent=(start+1)+'–'+Math.min(start+size,cards.length)+' из '+cards.length;
+   prev.disabled=!page.index;next.disabled=page.index>=count-1;
+  }
+  prev.onclick=()=>show(page.index-1);next.onclick=()=>show(page.index+1);
+  show(page.index);
+ }
+ window.LeuraHub={paginate};
+ const picker=document.getElementById('clubModePicker'),button=document.getElementById('changeFormat');
+ const dialog=document.createElement('dialog');
+ dialog.id='chooseArena';dialog.setAttribute('aria-labelledby','chooseTitle');
+ dialog.innerHTML='<header><h2 id="chooseTitle">Выбери режим</h2><button aria-label="Закрыть">×</button></header>';
+ document.body.append(dialog);
+ const placeholder=document.createComment('arena picker');
+ picker.before(placeholder);
+ const close=()=>{picker.open=false;if(dialog.open)dialog.close()};
+ dialog.querySelector('button').onclick=close;
+ dialog.addEventListener('click',e=>{if(e.target.closest('[data-arena-mode]'))close()});
+ dialog.onclose=()=>{
+  picker.open=false;placeholder.after(picker);button.focus({preventScroll:true});
+  window.DaksiArena?.restoreBack();
+ };
+ picker.addEventListener('toggle',()=>{
+  if(!picker.open)return close();
+  if(dialog.open)return;
+  dialog.append(picker);dialog.showModal();
+  window.DaksiArena?.setBack(close);
+  picker.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ });
+})();
+
+</script><script>
 /* LEURA 0.10: shared deterministic practice physics; authoritative human PvP. */
 (async()=>{
 'use strict';
@@ -9919,16 +10228,21 @@ function receive(m){
   }return;
  }
  if(m.type==='result'){
-  if(resultSeen)return;$('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();resultSeen=true;requestedLeave=false;$('#leaveBtn').disabled=false;if(!practice())saveResume(null);phase='ended';endSearch();clearInterval(pingTimer);B.setPlaying(false);window.LeuraTelegramBridge?.setPlaying(false);stopInput();$('#countdown').classList.remove('show');
+  if(resultSeen)return;
+  $('#toast')?.classList.remove('show');
+  const cause={afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',disconnect:'Истекло время на возврат',double_disconnect:'Обе стороны потеряли связь',leave:'Досрочный выход',forfeit:'Досрочный выход',timeout:'Время вышло'}[m.reason];
+  window.LeuraChallenge.offer(m);$('#resultReason').hidden=!cause;set('resultReason',cause||'');
+  $('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();resultSeen=true;requestedLeave=false;$('#leaveBtn').disabled=false;if(!practice())saveResume(null);phase='ended';endSearch();clearInterval(pingTimer);B.setPlaying(false);window.LeuraTelegramBridge?.setPlaying(false);stopInput();$('#countdown').classList.remove('show');
   const score=m.score?C.toViewSnapshot({side,puck:renderPuck,blue:renderLocal,red:renderRemote,score:m.score}).localScore:lastView?.localScore||0;
   const against=m.score?(side==='blue'?m.score.red:m.score.blue):lastView?.remoteScore||0;
   const winner=m.side||m.winner,draw=winner==='draw'||m.draw===true;
   const result={id:practice()?practiceReceipt:matchID,win:winner===side,draw,blue:score,red:against,delta:m.delta||0};
   rematchCode=m.return_code||m.rematch_code||null;
+  $('#playAgainBtn').textContent=practice()?'Ещё тренировка':selected.friendly?'Найти соперника':'Ещё матч · '+(selected.size===4?'2 × 2':'1 × 1');
   $('#rematchBtn').textContent=m.return_code?'ВЕРНУТЬСЯ В ЛОББИ':'РЕВАНШ · БЕЗ RP';$('#rematchBtn').hidden=!rematchCode;
   if(practice()&&!drill)result.reward=window.DaksiArena?.recordResult(result);
   set('resultTitle',m.void?'МАТЧ АННУЛИРОВАН':draw?'НИЧЬЯ':result.win?'ПОБЕДА':'ПОРАЖЕНИЕ');set('finalBlue',score);set('finalRed',against);
-  const rule=(m.reason==='afk'?'10 секунд без движения · ':m.reason==='double_afk'?'Обе стороны бездействовали · ':'')+(window.LeuraRanks?.RULE_LABELS[m.record?.ratingRule]||'');
+  const rule=(window.LeuraRanks?.RULE_LABELS[m.record?.ratingRule]||'');
   set('drDelta',m.friendly?'Дружеский матч · без рейтинга и наград':m.void?'Рейтинг и баланс не изменились':practice()?'Тренировка без рейтинга':`${result.delta>=0?'+':''}${result.delta} RP · ${selected.ranked?(rule||'Рейтинговый матч'):'Без рейтинга'}`);
   const rankResult=$('#resultRank');rankResult.hidden=practice()||m.friendly||m.void||!m.record;
   if(!rankResult.hidden){const r=m.record;rankResult.replaceChildren();const strong=document.createElement('strong');strong.textContent=r.rankAfter;const line=document.createElement('span');line.textContent=`${r.ratingBefore} → ${r.ratingAfter} RP`;const detail=document.createElement('small');detail.textContent=(r.rankBefore!==r.rankAfter?'Новая стадия · ':'')+`+${r.reward} лэйров`;rankResult.append(strong,line,detail);}
@@ -10134,6 +10448,7 @@ const modePicker = $('#clubModePicker');
 for (const button of document.querySelectorAll('[data-arena-mode]')) {
   button.onclick = () => {
     selectedArena = button.dataset.arenaMode;
+    try{localStorage.setItem('leura.lastArena',selectedArena)}catch{}
     const mode = modes[selectedArena];
     for (const card of modePicker.querySelectorAll('[data-arena-mode]')) {
       card.classList.toggle('selected', card === button);
@@ -10150,9 +10465,14 @@ for (const button of document.querySelectorAll('[data-arena-mode]')) {
 
   };
 }
+try{
+ const last=localStorage.getItem('leura.lastArena');
+ const saved=[...modePicker.querySelectorAll('[data-arena-mode]')].find(el=>el.dataset.arenaMode===last);
+ if(saved)saved.onclick();
+}catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.37.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
-document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const first=$('#resultModal button:not([hidden]):not(:disabled)'),last=$('#homeBtn');if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.38.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
 try{const saved=JSON.parse(sessionStorage.getItem('leura.activeMatch')||'null');if(saved?.id){await window.LeuraOnline?.ready;const account=window.LeuraOnline?.getProfile();if(account&&saved.user===account.id)start(modes[saved.mode]?saved.mode:'ranked',saved.id);else if(account)saveResume(null);}}catch{}
@@ -10326,9 +10646,12 @@ function impactSound(intensity){const now=performance.now();if(now-lastImpactSou
 function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
 const itemArt = window.LeuraStudio.itemArt;
+for(const el of [$('#practiceFind'),$('#practiceGrade')])el.oninput=()=>render();
 function card(item,state){const owned=state.inventory.includes(item.id),equipped=state.equipped[item.type]===item.id;return `<article data-gear-type="${item.type}" data-rarity="${item.rarity}" class="shop-card ${equipped?'is-equipped':''}" style="--item-color:${item.color}">${itemArt(item)}<div class="item-meta"><span class="item-type">${types[item.type]}</span><span class="item-rarity">${item.rarity}</span></div><h3 class="item-name">${item.name}</h3><p class="item-description">${item.description}</p><div class="item-bottom"><span class="item-price">${owned?'В коллекции':item.price===0?'Бесплатно':'◈ '+number(item.price)}</span><button class="item-buy" data-item="${item.id}" ${equipped?'disabled':''}>${equipped?'Надето ✓':owned?'Надеть':item.price===0?'Забрать бесплатно':'Купить ↗'}</button></div></article>`}
 function render(){const s=economy.getState();$$('[data-balance]').forEach(e=>e.textContent=number(s.balance));if($('#balanceValue'))$('#balanceValue').textContent=number(s.balance);
- if(view==='shop'){const items=catalog.filter(i=>filter==='all'||i.type===filter||(filter==='glass'&&i.glass));$('#shopGrid').innerHTML=items.map(i=>card(i,s)).join('')||'<div class="empty-state">В этой категории пока нет предметов.</div>';window.LeuraStudio.renderShowcase($('#practiceShowcase'),items,{owned:s.inventory,equipped:s.equipped});}
+ if(view==='shop'){
+ const query=$('#practiceFind').value.trim().toLowerCase(),grade=$('#practiceGrade').value;
+ const items=catalog.filter(i=>(filter==='all'||i.type===filter||(filter==='glass'&&i.glass))&&(!grade||grade===i.rarity)&&(!query||(i.name+' '+i.description).toLowerCase().includes(query)));$('#shopGrid').innerHTML=items.map(i=>card(i,s)).join('')||'<div class="empty-state">В этой категории пока нет предметов.</div>';window.LeuraHub.paginate($('#shopGrid'),[filter,grade,query]);window.LeuraStudio.renderShowcase($('#practiceShowcase'),items,{owned:s.inventory,equipped:s.equipped});}
  if(view==='collection')$('#collectionGrid').innerHTML=catalog.filter(i=>s.inventory.includes(i.id)).map(i=>card(i,s)).join('');
  renderWallet();const stats=s.stats;
  if(view==='profile')$('#profileStats').innerHTML=[['Уровень',stats.level],['Матчи',stats.matches],['Победы',stats.wins],['Побед, %',stats.matches?Math.round(stats.wins/stats.matches*100):'—'],['Забито',stats.goalsFor],['Опыт',number(stats.xp)+' XP']].map(([label,value])=>`<div class="stat-cell"><small>${label}</small><strong>${value}</strong></div>`).join('');

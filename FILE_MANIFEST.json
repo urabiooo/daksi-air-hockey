@@ -1,5 +1,5 @@
 {
-  "version": "0.37.0",
+  "version": "0.38.0",
   "configured": false,
   "source_version": "0.12.7",
   "source_archive_sha256": "61b5c3e1f002fbc1d1dd397ed05fc4019850fb71e1f3d818dac40c6bd7881792",
@@ -191,14 +191,19 @@
       "sha256": "23e9f56bf0d559bdc7cf342cfb9c72393db398e1dea56325bda713aae40b4fa8"
     },
     {
+      "path": "CHECK_038_RU.md",
+      "bytes": 7794,
+      "sha256": "bf22f53da139bce81273fb85de2dca8a3b92f0cd7b966aec017fcb692fa78910"
+    },
+    {
       "path": "DIAGNOSE.bat",
       "bytes": 1625,
       "sha256": "9a37fa759abbba1104509c23a88db8f3239d2eb3b221d2580c1a3bae1060b649"
     },
     {
       "path": "LEURA_PLAY.html",
-      "bytes": 5333363,
-      "sha256": "8f391c404e09dac5a846c0beff4db795996b4daa33bdb418f273b9fccccc8467"
+      "bytes": 5353686,
+      "sha256": "878fc43be6341eeedc69688c353fd8625ae0c884afed6ae64de536f3a24a1b5f"
     },
     {
       "path": "LEURA_START_RU.md",
@@ -217,8 +222,8 @@
     },
     {
       "path": "README_RU.md",
-      "bytes": 1581,
-      "sha256": "d6687b5932f3840479dda01c8e242d127f35fff07c78892084be2a467e9b693b"
+      "bytes": 2001,
+      "sha256": "2be6f4c73cbe47b9360c00bedcbd8eb8d3a118fb197f616b0ea9e3c8b6004bea"
     },
     {
       "path": "SETUP_TELEGRAM.bat",
@@ -1573,12 +1578,12 @@
     {
       "path": "package-lock.json",
       "bytes": 9714,
-      "sha256": "773f1222cd11e9d0a021e25a1499cd74cc5762675c34baedc83efeff196fadd9"
+      "sha256": "d28bd36af58efaed6458a88351b829a77deaa2ef7a408af1524eb7305212c9eb"
     },
     {
       "path": "package.json",
       "bytes": 1441,
-      "sha256": "87d8489d5934de1045c59b299485aba58af2ec0090842d4302c7cf4a8bad0472"
+      "sha256": "bc22c8cccc667de8d6a5f28984fa9d6cd5f4a51f0024ca66c2befa7a4bbcef1e"
     },
     {
       "path": "public/assets/championship/medals.webp",
@@ -1757,8 +1762,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 77253,
-      "sha256": "9d0468175205cfe8038333fb3414d7abbb92767e636f3898a9984daecfa55b27"
+      "bytes": 78012,
+      "sha256": "29a3e7486465929761d930f12c4cb09b0b72ecf2867a83afc7bd6e0edfe934b9"
     },
     {
       "path": "public/js/account_loadouts.js",
@@ -1767,8 +1772,8 @@
     },
     {
       "path": "public/js/arena_ui.js",
-      "bytes": 18771,
-      "sha256": "5d66808d094b30f8916da88f7cb3877c8d3ea67b9d84060f2b1ca5ba8ea4cf3e"
+      "bytes": 19107,
+      "sha256": "10396bc301c512c0efa4ed2e415ba8bc084539392f8ecf35cd5d1ff49d552498"
     },
     {
       "path": "public/js/bootstrap.js",
@@ -1837,8 +1842,8 @@
     },
     {
       "path": "public/js/game.js",
-      "bytes": 40355,
-      "sha256": "a9f934f530cd08efbc0bcc93bacf396f32926f61208adb66ae34430b34a95fe3"
+      "bytes": 41261,
+      "sha256": "57dfe8272aa75d54528fe1bd192543d7a916ed327bd4dc4266b77361c5400e76"
     },
     {
       "path": "public/js/glass_catalog.js",
@@ -1852,8 +1857,8 @@
     },
     {
       "path": "public/js/highlights.js",
-      "bytes": 2994,
-      "sha256": "dd923f5b580fdaa863a66ce701e8f06a3e864a9f2c7fa04c526a1104e8c2e3cc"
+      "bytes": 3469,
+      "sha256": "66c63b0db5eafb7b63b60648996e72f0b5821a3715e6bd4cc5c584ecb07b74d6"
     },
     {
       "path": "public/js/layout-preview.js",
@@ -1877,13 +1882,18 @@
     },
     {
       "path": "public/js/online_ui.js",
-      "bytes": 77317,
-      "sha256": "b7b239a552f7d1500409ded24cb8766d123627fd2bda1df0db8f55729f5b462f"
+      "bytes": 77547,
+      "sha256": "34d4062c402a91409bbd32ab16c18b49dd74896dced4dcf2b190035dde03208b"
     },
     {
       "path": "public/js/physics.js",
       "bytes": 19194,
       "sha256": "9532053c5d5f392face302c0a1a221122ee4c6008ac0627458d31a36b7ab0628"
+    },
+    {
+      "path": "public/js/play_hub.js",
+      "bytes": 2343,
+      "sha256": "0dbf1ae315c5f0decf3db8f0197b872b07625b81054d50e04e1473b5bd0a7af4"
     },
     {
       "path": "public/js/practice_socket.js",
@@ -1913,7 +1923,7 @@
     {
       "path": "public/js/renderer.js",
       "bytes": 40471,
-      "sha256": "5b5c9e3e7359a450204e2d1d9ab4a2f974951b8707b8176ca1010d34671d0904"
+      "sha256": "f2780720b7fd27ca86a25afe2c25ca24093434f2f68e1b8c04d666b9ee35c6d8"
     },
     {
       "path": "public/js/reward_animation.js",
@@ -1934,6 +1944,16 @@
       "path": "public/js/season_ui.js",
       "bytes": 10534,
       "sha256": "3f8d6b2c9222ae09bbbdfcfe662cd72e4c2e58b3346609032f6ef5b2d728694f"
+    },
+    {
+      "path": "public/js/shot_challenge.js",
+      "bytes": 2001,
+      "sha256": "38c1b1a2b3933ba8b8b878af651d477cb0812c43dc5f185fbcdef7731e7c2385"
+    },
+    {
+      "path": "public/js/shot_room.js",
+      "bytes": 6999,
+      "sha256": "842ebebffdcae4c76698c7684eed6c69e72c0c3419f9e120622bd0a1d9b4c08f"
     },
     {
       "path": "public/js/social.js",
@@ -2082,8 +2102,8 @@
     },
     {
       "path": "public/style-market-038.css",
-      "bytes": 6876,
-      "sha256": "64fe3b6456c9fee72ae67d651c50179cfacb6b2ae2ed12ebc3cc83d8d87ad886"
+      "bytes": 7004,
+      "sha256": "d943042fab13c5573423327938e0cd10d4f8f542e1c12416f54d59db72455277"
     },
     {
       "path": "public/style-match.css",
@@ -2104,6 +2124,11 @@
       "path": "public/style-navigation-038.css",
       "bytes": 4889,
       "sha256": "15665baac49471ac7dbd5a97a022f04c9e1d32a9df7e65ed3112a7f2738f9cca"
+    },
+    {
+      "path": "public/style-play-038.css",
+      "bytes": 6242,
+      "sha256": "d5864e6d9c36bfc0c05fc8b0e1a93ef6c0388faf93caf3d79d53d6bcef8d9e69"
     },
     {
       "path": "public/style-refresh-029.css",
@@ -2203,7 +2228,7 @@
     {
       "path": "scripts/diagnose.js",
       "bytes": 18350,
-      "sha256": "6013856a3f265608b3442b69f66a2ac3f9a012ad311953226d5c851117ac9928"
+      "sha256": "1e5c0cd500175440bec1ea6a97462b237dc4cecffee7079e2da896e992afdd2c"
     },
     {
       "path": "scripts/free-tunnel.js",
@@ -2252,8 +2277,8 @@
     },
     {
       "path": "scripts/telegram-bot.js",
-      "bytes": 13836,
-      "sha256": "39f0f790c6cc99f123ca6c1dbaeb8e8679282025b620940593c9b46ed3b2e3d6"
+      "bytes": 14038,
+      "sha256": "9551c9425ac55cbdbee424cb117fb443bd130447096310ebd74773f07e88bc5b"
     },
     {
       "path": "scripts/tunnel-probe-headers.js",
@@ -2262,8 +2287,8 @@
     },
     {
       "path": "scripts/update-manifest.py",
-      "bytes": 2400,
-      "sha256": "30880540ccc11d21111c243c1d8002852c7ee14cb913d51df92e8005906e3b72"
+      "bytes": 2616,
+      "sha256": "6d2e3dfb9f83013f49d7ed95b1b0719e48fd0dbe913060cb92f5b87942f02617"
     },
     {
       "path": "server/bot-launch.js",
@@ -2297,8 +2322,8 @@
     },
     {
       "path": "server/index.js",
-      "bytes": 58020,
-      "sha256": "9c8fe37c08867d739664d5999554c0b2b9e39c7cfbf88c762cc8b48f3ef05ae3"
+      "bytes": 59482,
+      "sha256": "403d2494aabda5ed7a1887357a462553b873af96271805da039adf7b48d84606"
     },
     {
       "path": "server/match-activity.js",
@@ -2337,8 +2362,8 @@
     },
     {
       "path": "server/postgres-store.js",
-      "bytes": 34222,
-      "sha256": "ddcede48baaa781cb8ea0fdc5b9af07912a4f7ade5f52e1a6bd1cb61bfbd0510"
+      "bytes": 37525,
+      "sha256": "9daed3bab6eb987c734f72717d83426cd5a16d2779eed165055948dd4368ff5e"
     },
     {
       "path": "server/puck-art.js",
@@ -2357,8 +2382,8 @@
     },
     {
       "path": "server/store.js",
-      "bytes": 38849,
-      "sha256": "974f5f517b0bf2aa4573afd64d330e27953dfabdc2066a55eb160d0c8e29216c"
+      "bytes": 43012,
+      "sha256": "b74d676c8907b0bba7902acc570c234b3f2eb33b8f1df30e0070824660cde0c3"
     },
     {
       "path": "server/telegram.js",
@@ -2522,13 +2547,13 @@
     },
     {
       "path": "tests/browser-market-038.cjs",
-      "bytes": 4336,
-      "sha256": "69f123f283110c760e6503624a05c894bd422aeef4494dfc62cf6797e22b5972"
+      "bytes": 4706,
+      "sha256": "4987c6097141d7e737f3e26c17f2b8dc58fc11962261c367cf0d5fcdde24b563"
     },
     {
       "path": "tests/browser-match-037.cjs",
-      "bytes": 5071,
-      "sha256": "3ee11c17a8812a147c2e91a860f290205574cf89e6c63f14b556afcd7be072ed"
+      "bytes": 5070,
+      "sha256": "a98256a23e784ef41ceff99c30367e9d59a87ba4f113f40b293a748e688dd35e"
     },
     {
       "path": "tests/browser-match-equipment.cjs",
@@ -2554,6 +2579,11 @@
       "path": "tests/browser-network-017.cjs",
       "bytes": 4488,
       "sha256": "a80570c285af0c49859dacdee60493f5832d1489039a597a8661deb6896f9549"
+    },
+    {
+      "path": "tests/browser-play-038.cjs",
+      "bytes": 4909,
+      "sha256": "ce1899838347855e4a0030b42b561e40ef9016d0b98de033bcee32d3bfa4faf9"
     },
     {
       "path": "tests/browser-power-0231.cjs",
@@ -2607,8 +2637,8 @@
     },
     {
       "path": "tests/browser-shell-038.cjs",
-      "bytes": 3375,
-      "sha256": "ae3507fb13fe28ce8258a5935b7e3d8d01dfb331a3fc99edb815e9d77ba454b3"
+      "bytes": 3427,
+      "sha256": "48c6a6d4dd48351fc322f26315045c92fffecf74f8bc29cb3a316fc85da8e757"
     },
     {
       "path": "tests/browser-signature-ui.cjs",
@@ -2676,9 +2706,14 @@
       "sha256": "9d1d0ec3a06cc8ad392643b425da09d2181d080069a0cdbc980d74c6f984c648"
     },
     {
+      "path": "tests/challenges.test.js",
+      "bytes": 4867,
+      "sha256": "d70efc4db1ec74ba2ac30006bf94af1d4d764b77b452c8de03a89523fcf99c9e"
+    },
+    {
       "path": "tests/cloud.test.js",
-      "bytes": 1891,
-      "sha256": "3b0647c9b1888a186530439e533aea9a72acf9e66f13548dead093fe6c4e2050"
+      "bytes": 2255,
+      "sha256": "844e0117d04db2bbcc1922b23afe1fe45380cbc7208f18b77e5db46d5e0d360c"
     },
     {
       "path": "tests/comfort-014.test.js",
@@ -2822,8 +2857,8 @@
     },
     {
       "path": "tests/postgres.test.js",
-      "bytes": 8279,
-      "sha256": "6f70d2c3bd1539da7ddd784647c516a7b25006b901dc3411031e3b4f7007559f"
+      "bytes": 10017,
+      "sha256": "bb3eb834a45cd6b0caac758de7f9c6286b176cbef120fde999f175429834d4f3"
     },
     {
       "path": "tests/power-shot-0231.test.js",
@@ -2957,8 +2992,8 @@
     },
     {
       "path": "tests/telegram.test.js",
-      "bytes": 5720,
-      "sha256": "4d4b29478145c5bbc2e39b8f1fb61ca861077aad9b379721dfaf47d33be9c1e3"
+      "bytes": 6517,
+      "sha256": "e1169ed9ac9c5c7c2aa3424640d24eba298017124f556e92b3d19766c7318dc6"
     },
     {
       "path": "tests/winter-019.test.js",
