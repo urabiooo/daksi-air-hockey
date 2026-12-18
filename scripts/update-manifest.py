@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "FILE_MANIFEST.json"
 PACKAGE_PATH = ROOT / "package.json"
 NEW_TRACKED_FILES = (
+    "server/ui-assets.js",
+    "tests/ui-assets.test.js",
+    "public/js/tour.js",
+    "public/style-tour-039.css",
+    "tests/browser-tour-039.cjs",
+    "CHECK_039_RU.md",
     "public/js/play_hub.js",
     "public/js/shot_challenge.js",
     "public/js/shot_room.js",

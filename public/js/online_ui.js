@@ -90,7 +90,7 @@
     if ($('#rankAccountLabel')) $('#rankAccountLabel').textContent = me ? me.dev ? 'Локальная тестовая лига' : me.title || 'Серверный рейтинг LEURA' : 'Нужен серверный аккаунт';
     const progress = Math.max(0, Math.min(1, Number(me?.progress) || 0));
     if ($('#rankProgressFill')) $('#rankProgressFill').style.width = progress * 100 + '%';
-    if ($('#rankProgressLabel')) $('#rankProgressLabel').textContent = me ? me.nextRating > me.rating ? `До следующей стадии: ${num(me.nextRating - me.rating)} RP` : 'Верхняя лига · продолжай повышать рейтинг' : 'Начни с 0 RP после авторизации';
+    if ($('#rankProgressLabel')) $('#rankProgressLabel').textContent = me ? me.nextRating > me.rating ? `Ещё ${num(me.nextRating - me.rating)} RP до новой стадии` : 'Верхняя лига · продолжай повышать рейтинг' : 'Начни с 0 RP после авторизации';
     const stats = me?.stats || {};
     if ($('#onlineStats')) $('#onlineStats').innerHTML = [['Матчи', stats.matches ?? me?.matches ?? 0],['Победы', stats.wins ?? me?.wins ?? 0],['Побед, %', stats.matches ? Math.round(stats.wins / stats.matches * 100) + '%' : '—'],['Забито', stats.goalsFor || 0]].map(([label,value]) => `<div class="online-stat"><span>${label}</span><strong>${escape(value)}</strong></div>`).join('');
     if ($('#onlineBalance')) $('#onlineBalance').textContent = me ? num(me.balance ?? me.chips) : '—';
@@ -335,7 +335,7 @@
       const enabled=!!catalog.payments_enabled && !!me && !me.dev && typeof window.Telegram?.WebApp?.openInvoice==='function';
       packHost.hidden=false;
       packHost.innerHTML=(catalog.packs||[]).map((pack,i)=>`<article class="stars-pack"><span class="pack-coin" aria-hidden="true">L<span>◈</span></span><span class="eyebrow">${['СТАРТ','ЗАПАС','КОЛЛЕКЦИОНЕР'][i]||'ЛЭЙРЫ'}</span><h3>${num(pack.chips)} <small>лэйров</small></h3><p>Для предметов и рулетки</p><button class="solid-button" data-buy-pack="${escape(pack.id)}" ${!enabled||activeInvoices.has(pack.id)?'disabled':''}>★ ${num(pack.stars)} ${pack.stars===1?'Star':'Stars'}</button><small>${enabled?'Подтверждение в Telegram':'Реальные списания выключены'}</small></article>`).join('');
-      const note=$('#walletPaymentNote');if(note)note.textContent=enabled?'Лэйры выдаются после подтверждения платежа сервером. Закрытое окно или ответ клиента не подтверждают покупку.':'Цены настроены. Реальные покупки выключены владельцем; заработанные лэйры уже можно тратить в магазине и рулетке.';
+      const note=$('#walletPaymentNote');if(note)note.textContent=enabled?'Лэйры выдаются после подтверждения платежа сервером. Закрытое окно или ответ клиента не подтверждают покупку.':'Пополнение через Stars пока отключено. Заработанные лэйры доступны в магазине.';
     }
     if($('#caseProgress'))$('#caseProgress').textContent=me?'До гарантированного кейса: '+(5-(me.stats?.dropPity||0))+' полных наградных матчей. Сохранённых кейсов: '+Object.values(me.stats?.cases||{}).reduce((a,n)=>a+n,0):'Войди через Telegram, чтобы получать кейсы за игру.';
     renderGifts(); if(activeSupply==='market')renderMarket(); renderAccount();
@@ -558,7 +558,7 @@
     if(forceEarned&&!owned){notify('Этот заработанный кейс уже открыт.');return;}
     const promo=box.free&&!owned;
     const run=promo&&batch?.total>1?batch:null;
-    showPurchase({box,title:run?'Серия ×'+run.total+' · '+box.name:'Открыть '+box.name+'?',copy:owned?'Это твой заработанный кейс. Он будет списан после открытия; за повтор предмета начислятся фрагменты.':box.free?'Бесплатно. Нажимай «Следующий» для каждого открытия. Заработанные кейсы сохраняются. Повторы без компенсации.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned,promo_only:!!promo},button:owned?'Открыть заработанный кейс':box.free?'Открыть бесплатно':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result,{run})});
+    showPurchase({box,title:run?'Серия ×'+run.total+' · '+box.name:'Открыть '+box.name+'?',copy:owned?'Это твой заработанный кейс. Он будет списан после открытия; за повтор предмета начислятся фрагменты.':box.free?(run?'Каждый кейс открывай кнопкой «Следующий». ':'')+'Лэйры и заработанные кейсы останутся у тебя. За повтор предмета фрагменты не начисляются.':`Стоимость: ${num(box.price)} лэйров. Баланс: ${num(me.balance??me.chips)}. Вероятности указаны на карточке.`,signature:'box:'+id+(owned?':inventory':''),path:'/api/boxes/open',body:{box_id:id,use_inventory:owned,promo_only:!!promo},button:owned?'Открыть заработанный кейс':box.free?'Открыть бесплатно':'Открыть за '+num(box.price)+' ◈',onSuccess:result=>revealReward(result,{run})});
   }
   async function revealReward(result,{run=null,replay=false,recovered=false,preview=false,demoBox=null}={}) {
     if(rewardBusy)return;
@@ -588,7 +588,7 @@
         $('#rewardProduct').hidden=true;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
         reel.className='reward-reel settled';$('#rewardTitle').textContent=result.item.name;$('#rewardRarity').textContent=types[result.item.type]+' / '+result.item.rarity;$('#rewardRarity').style.color=rarityColor(result.item);
-        $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Повтор из бесплатного тестового открытия: без фрагментов и лэйров.':`Повтор! +${num(result.fragments||0)} фрагментов и +${num(result.refund||0)} лэйров.`):'Новый предмет сохранён в коллекции. Надень его и выходи на арену.';
+        $('#rewardCopy').textContent=result.duplicate?(result.currency==='promo'?'Этот предмет уже есть в коллекции. За бесплатный повтор фрагменты и лэйры не начисляются.':`Повтор! +${num(result.fragments||0)} фрагментов и +${num(result.refund||0)} лэйров.`):'Предмет добавлен в коллекцию. Его можно надеть сейчас.';
         if(recovered||result.duplicate_request)$('#rewardCopy').textContent+=' Награда восстановлена из истории, повторного списания нет.';
         $('#rewardReceipt').textContent=`${replay?'ИЗ ИСТОРИИ · ':''}${stamp(result.at)} · ${receiptCost(result)} · #${String(result.id).slice(0,8)}`;
         const equipped=me?.equipped?.[result.item.type]===result.item.id,owned=!preview&&(me?.owned||[]).includes(result.item.id);
