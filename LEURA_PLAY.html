@@ -5256,6 +5256,71 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
  }
 }
 
+</style><style>
+#home #openAtelier{width:100%;display:flex;align-items:center;text-align:left;gap:12px;padding:2px 16px 2px 4px;color:#fff;border-radius:17px;border:1px solid #9273cb60;background:radial-gradient(circle at 12% 65%,#9344d7 0%,transparent 34%),linear-gradient(112deg,#4d268e,#161329 73%);margin:0 0 10px}
+#openAtelier canvas{width:77px;height:77px}#openAtelier small,#openAtelier b{display:block}#openAtelier b{font-size:19px;font-weight:840}#openAtelier small{font-size:10px;letter-spacing:1px;color:#dfc4ff;margin-bottom:4px}#openAtelier i{font:24px sans-serif;margin-left:auto}
+#home #arenaCollection .gear-filter{grid-template-columns:repeat(3,1fr)!important}
+#home #arenaCollection[data-filter=crest] [data-gear-type]:not([data-gear-type=crest]){display:none!important}
+#home [data-photo=on]::after{content:'✓';color:#48d6a5}
+.relic-case,.regalia-art{display:grid!important;place-items:center;overflow:hidden;width:100%;height:100%;background:radial-gradient(ellipse at center,#76629845,transparent 71%)!important}
+.relic-case{position:absolute;inset:0;background:radial-gradient(ellipse,var(--shine),#161421 71%)!important}
+.relic-case img,.regalia-art img{width:100%;height:100%;max-height:100%;object-fit:contain;min-height:0}
+.relic-case img{position:absolute;inset:9% 0;width:100%;height:82%;filter:drop-shadow(0 8px 8px #0009)}
+#atelier::backdrop{background:#04040bbf;backdrop-filter:blur(7px)}
+#atelier{--jewel:#cf95ff;background:#101118;color:#fff;width:min(462px,100vw);height:min(820px,calc(100dvh - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px) - 16px));max-height:96dvh;max-width:100vw;padding:0;border:1px solid #353644;border-radius:22px;overflow:hidden;box-shadow:0 20px 70px #000a;margin:auto}
+#atelier[open]{display:flex;flex-direction:column}
+#atelier :is(header,footer,nav,.a-line,#aColors){display:flex;align-items:center;gap:6px}
+#atelier header,#atelier footer{flex:none;padding:10px 14px;border-bottom:1px solid #282934}
+#atelier footer{border-top:1px solid #30303e;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+#atelier header b{font-size:21px;margin-right:auto}
+#atelier section{min-height:0;overflow:auto;overscroll-behavior:contain;padding:10px 14px}
+#atelier button{background:#222431;color:#fff;min-width:0;min-height:35px;padding:6px 10px;border:1px solid transparent;border-radius:10px;font:inherit;font-weight:650;font-size:13px;touch-action:manipulation;cursor:pointer}
+#atelier button:disabled{opacity:.42}
+#atelier :is(nav,footer,.a-line)>button{flex:1}
+#atelier button[aria-pressed=true]{border-color:var(--jewel);background:#333043;color:var(--jewel)}
+#atelier .a-stage{position:relative;margin:10px 0 4px;overflow:hidden;border-radius:15px}
+#atelier canvas{display:block;width:100%}
+#atelier .a-stage>div{position:absolute;inset:0 51% 0 4%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px}
+#atelier .a-stage strong{font-size:clamp(20px,6.6vw,32px);font-weight:860;line-height:1.04}
+#atelier .a-stage small{color:var(--jewel);font-weight:bold;font-size:10px;letter-spacing:1px}
+#atelier .a-stage button{background:#ffffff1a;border:1px solid #ffffff36;font-size:12px}
+#atelier .a-line{font-size:13px;font-weight:700;justify-content:space-between;padding:6px 0}
+#atelier #aColors{gap:4px}
+#atelier #aColors button{border:3px solid #181925;min-height:0;height:clamp(26px,8vw,35px);width:clamp(26px,8vw,35px);border-radius:100%;background:var(--swatch);padding:0}
+#atelier #aColors [aria-pressed=true]{outline:1.8px solid white;outline-offset:0}
+#aParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0}
+#atelier #aParts button{display:flex;flex-direction:column;align-items:center;padding:6px 3px 8px;background:linear-gradient(155deg,#262739,#181a25);border-color:#37394b}
+#atelier #aParts [aria-pressed=true]{border-color:var(--gem);box-shadow:inset 0 0 22px color-mix(in srgb,var(--gem) 21%,transparent)}
+#atelier #aParts small{display:flex;justify-content:space-between;width:94%;color:#e2e0eb;font-size:10px}
+#aParts em{color:var(--gem);font-style:normal}
+#atelier #aParts .regalia-art{height:clamp(48px,8.5dvh,82px);margin:3px 0;width:90%;border-radius:7px}
+#atelier #aParts img{position:static;max-height:clamp(48px,8.5dvh,82px)}
+#atelier #aParts b{color:#fff;font-size:clamp(11px,3vw,13px);line-height:1.08;flex:1}
+#aParts span{color:var(--gem);font-size:10px;margin-top:3px}
+#atelier footer button{font-size:15px;min-height:46px}
+#atelier [data-act=apply]{background:var(--jewel);color:#110f1b}
+#atelier #aHint{font-size:12px;color:#cbcbd7;line-height:1.45;margin:3px 0}
+@media(max-width:360px){#atelier section{padding:8px}#atelier button{font-size:12px;padding:5px}#atelier #aParts small{font-size:9px}}
+#inspectProduct,.vault-window,.case-photograph{position:relative}
+.relic-case,.relic-case img{pointer-events:none}
+#inspectProduct .relic-case{position:relative;height:min(180px,23dvh);border-radius:14px}
+#home #openAtelier i{font-size:0}#home #openAtelier i:before{content:'';display:block;width:11px;height:11px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+html body.circuit #home #arenaCollection .gear-filter{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#customBackgroundDialog .custom-bg-buttons{position:sticky;bottom:-1px;background:var(--club-pane);padding:4px 0}
+#customBackgroundDialog .custom-bg-upload input{position:absolute;inset:0;height:100%;width:100%;opacity:0;cursor:pointer}
+#customBackgroundDialog .custom-bg-upload:focus-within{outline:2px solid #eead83}
+@media(max-width:640px){#customBackgroundPreview{max-height:27dvh}#customBackgroundDialog .custom-bg-layout{gap:9px}#customBackgroundDialog .custom-bg-controls{gap:6px}}
+@layer tour {
+ #home #arenaCollection .gear-filter{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #home #arenaCollection[data-filter=crest] [data-gear-type]:not([data-gear-type=crest]){display:none!important}
+ #accountLoadoutSlots .account-loadout-art:has(> :nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media(max-width:640px){#customBackgroundDialog .custom-bg-dialog{padding:10px 12px}#customBackgroundDialog .custom-bg-range input{margin:0;min-height:20px}#customBackgroundDialog .custom-bg-range{gap:0}#customBackgroundPreview{max-height:24dvh}}
+.prism-glint{position:fixed;pointer-events:none;z-index:2147483645;width:15px;height:20px;margin:-10px -8px;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+#rewardModal[data-relic=mythic] .reward-dialog{border-color:var(--case-color)!important;box-shadow:0 0 42px color-mix(in srgb,var(--case-color) 45%,transparent)!important}
+#rewardModal[data-relic=mythic] #rewardTitle{color:var(--case-color)!important}
+#rewardModal[data-relic=mythic] .chosen img{filter:drop-shadow(0 0 10px var(--case-color))}
+
 </style>
 </head>
 <body class="browser-edition arena-edition circuit">
@@ -5290,7 +5355,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.39.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.40.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -5394,8 +5459,8 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
         </main>
         <main class="arena-view" id="arenaCollection" hidden>
           <div class="page-heading"><h1>Коллекция</h1><button class="edit-kit" data-edit-puck="auto"><svg aria-hidden="true"><use href="#i-pen"/></svg>Редактор</button></div>
-          <div class="kit-links"><button data-custom-background-open>Свой фон</button><button data-tour-jump="tourPresets">Комплекты ↓</button><button data-tour-jump="leuraCrafting">Мастерская ↓</button></div>
-          <div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Для матчей</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Для тренировок</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
+          <button id="openAtelier" type="button"><canvas width="170" height="170"></canvas><span><small>3 СЕРИИ · 18 ПРЕДМЕТОВ</small><b>Собрать биту</b></span><i>↗</i></button><div class="kit-links"><button data-custom-background-open>Свой фон</button><button data-tour-jump="tourPresets">Комплекты ↓</button><button data-tour-jump="leuraCrafting">Мастерская ↓</button></div>
+          <div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="crest" aria-pressed="false">Накладки</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Для матчей</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Для тренировок</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
         <main class="arena-view" id="arenaProfile" hidden>
           <div class="page-heading"><h1>Профиль</h1><button id="ownerProfile" class="outline-button" data-view="admin" hidden>Управление клубом</button></div>
           <section class="passport"><div class="passport-person"><span id="passportAvatar" class="passport-avatar" aria-hidden="true">Л</span><div><p class="passport-caption">Игрок клуба</p><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div></div><div class="passport-league"><div><small>Текущий ранг</small><strong id="passportLeague">—</strong><span id="passportRating">— RP</span></div><div class="profile-emblem" aria-hidden="true"></div></div></section>
@@ -5495,7 +5560,7 @@ html[data-tags=off] .net-label,html[data-fx=performance] .net-label,#game:not([d
   <div class="arena-dialog" id="customBackgroundDialog" hidden role="dialog" aria-modal="true" aria-labelledby="customBackgroundTitle">
  <div class="settings-card custom-bg-dialog">
   <div class="section-heading"><h2 id="customBackgroundTitle" tabindex="-1">Создай свой фон</h2><button type="button" id="customBackgroundClose" class="icon-button" aria-label="Закрыть">×</button></div>
-  <p class="custom-bg-note">Фото видно только тебе. Оно не загружается на сервер и не влияет на игру.</p>
+  <p class="custom-bg-note">Фото видно только тебе. При высокой контрастности вместо фото используется обычное поле.</p>
   <div class="custom-bg-layout"><canvas id="customBackgroundPreview" width="320" height="520" aria-label="Предпросмотр игрового поля"></canvas>
    <div class="custom-bg-controls">
     <label class="custom-bg-upload"><span>Загрузить изображение</span><small>JPG, PNG, WebP · до 15 МБ</small><input type="file" id="customBackgroundFile" accept="image/jpeg,image/png,image/webp"></label>
@@ -7058,6 +7123,222 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
 })(globalThis);
 
 </script><script>
+/* Shared drop tables. Browser art is generated once per combination, then cached. */
+(function(root,make){
+ const api=make();
+ if(typeof module==='object'&&module.exports)module.exports=api;
+ else root.LeuraRegalia=api;
+})(globalThis,function(){
+ 'use strict';
+ const sets=[
+ {id:'lilac',name:'Лиловый сон',short:'Лиловый',ink:'#160b32',mid:'#7435df',glow:'#d394ff',hi:'#ffe3ff',metal:'#efb7ff',names:['Искры сирени','Аметист','Звёздный дождь','Четыре луча','Лунный цветок','Сердце туманности']},
+ {id:'onyx',name:'Чёрное солнце',short:'Оникс',ink:'#070911',mid:'#302f3c',glow:'#ffb540',hi:'#fff2bd',metal:'#f4aa43',names:['Золотой песок','Чёрный агат','Затмение','Печать солнца','Роза ветров','Корона затмения']},
+ {id:'boreal',name:'Северное сияние',short:'Сияние',ink:'#041932',mid:'#075da8',glow:'#31ffe1',hi:'#d4ffff',metal:'#84eaff',names:['Ледяная крошка','Аквамарин','Полярное небо','Кристалл','Снежинка','Крылья авроры']}
+ ];
+ const edges=[null,'#fcf5ff','#ff7cc6','#ae70ff','#ffc555','#4afcea','#1a1b29'];
+ const types=['trail','paddle','arena','crest','crest','crest'];
+ const chances=[34,26,19,15,5,1];
+ const rarities=['Редкая','Эпическая','Эпическая','Редкая','Легендарная','Мифическая'];
+ const items=[],boxes=[];
+ for(const s of sets){
+  const rewards=s.names.map((name,i)=>{
+   const type=types[i],id=type+'-'+s.id+(i>2?'-'+(i-2):'');
+   items.push({id,name,type,price:0,color:s.glow,rarity:rarities[i],collection:s.name,suite:s.id,
+    tier:Math.max(0,i-2),seasonExclusive:'atelier-040',description:['Сверкающий след шайбы','Гранёный корпус биты','Оформление поля','Накладка на биту','Рельефная накладка','Светящаяся накладка с орбитальным сиянием'][i]+' · '+s.name});
+   return {item_id:id,probability:chances[i]/100};
+  });
+  boxes.push({id:'set-'+s.id,name:s.name,suite:s.id,rarity:'Тематический',model:'aurora',price:0,stars:0,color:s.glow,rewards});
+ }
+ const byId=new Map(items.map(i=>[i.id,i])),theme=id=>sets.find(t=>t.id===id);
+ const tau=Math.PI*2;
+ function disc(c,x,y,r,fill,line,w=1){
+  c.beginPath();c.arc(x,y,r,0,tau);
+  if(fill){c.fillStyle=fill;c.fill()}
+  if(line){c.lineWidth=w;c.strokeStyle=line;c.stroke()}
+ }
+ function linear(c,n,colors){
+  const g=c.createLinearGradient(-n*.52,-n,n*.52,n);
+  colors.forEach((v,i)=>g.addColorStop(i/(colors.length-1),v));return g;
+ }
+ function radial(c,x,y,r,a,b){
+  const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,a);g.addColorStop(1,b);return g;
+ }
+ function poly(c,points,fill,stroke,width=1){
+  c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+  c.closePath();c.fillStyle=fill;c.fill();
+  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
+ }
+ function repeat(c,n,fn){c.save();for(let i=0;i<n;i++){fn(i);c.rotate(tau/n)}c.restore()}
+ function spark(c,x,y,r,col){
+  c.save();c.translate(x,y);
+  poly(c,[0,-r,r*.19,-r*.2,r*.76,0,r*.18,r*.16,0,r,-r*.18,r*.16,-r*.76,0,-r*.19,-r*.2],col);c.restore();
+ }
+ function cut(c,x,y,w,h,t){
+  poly(c,[x,y-h,x+w,y,x,y+h,x-w,y],t.glow,t.hi,.8);
+  poly(c,[x,y-h,x,y,x-w,y],t.hi);
+  poly(c,[x,y+h,x+w,y,x,y],t.mid);
+  poly(c,[x,y+h,x-w,y,x,y],t.ink+'91');
+ }
+ function emblem(c,t,tier){
+  const chrome=linear(c,55,['#ffffff',t.metal,t.hi,t.mid,t.metal,'#ffffff']);
+  c.lineJoin='round';
+  if(tier===1){
+   if(t.id==='lilac')repeat(c,4,()=>cut(c,0,-23,10,23,t));
+   if(t.id==='onyx'){repeat(c,12,()=>poly(c,[-4,-28,0,-44,4,-28],chrome));disc(c,0,0,24,chrome,t.hi,1.5);disc(c,7,-4,18,t.ink)}
+   if(t.id==='boreal'){cut(c,0,0,28,44,t);spark(c,25,-20,10,'white')}
+  }else if(tier===2){
+   const n=t.id==='lilac'?8:t.id==='onyx'?4:6;
+   repeat(c,n,()=>{
+    if(n===8){
+     c.beginPath();c.moveTo(0,0);c.bezierCurveTo(-22,-29,-10,-42,0,-48);c.bezierCurveTo(10,-42,22,-29,0,0);
+     c.fillStyle=linear(c,39,[t.hi,t.glow,t.mid]);c.fill();c.strokeStyle=t.hi;c.lineWidth=1;c.stroke();
+    }else if(n===4){cut(c,0,-25,11,26,t);c.save();c.rotate(tau/8);cut(c,0,-25,6,12,t);c.restore()}
+    else{poly(c,[-2,0,-3,-28,-14,-36,-13,-40,-3,-34,0,-52,3,-34,13,-40,14,-36,3,-28,2,0],chrome)}
+   });disc(c,0,0,13,t.ink,t.metal,3);cut(c,0,0,8,11,t);
+  }else if(t.id==='lilac'){
+   const heart=new Path2D('M0 43 C-13 30 -54 8 -47 -20 C-43 -44 -14 -49 0 -29 C14 -49 43 -44 47 -20 C54 8 13 30 0 43Z');
+   c.lineWidth=7;c.strokeStyle='#7d1ecc';c.stroke(heart);c.fillStyle=linear(c,44,['#fff3ff','#ff8dff','#aa30fd','#57049d','#ffadff']);c.fill(heart);
+   c.save();c.clip(heart);
+   for(const [a,b,d,e,col] of [[-50,-39,0,-29,'#ffffffac'],[0,-29,31,-43,'#ffecff80'],[31,-43,49,0,'#5e10848c'],[49,0,0,44,'#ec58ff91'],[0,44,-49,0,'#4a05897a'],[-49,0,-50,-39,'#fb89ffb0']])poly(c,[1,5,a,b,d,e],col);
+   c.restore();c.lineWidth=3.5;c.strokeStyle='#ffeaff';c.stroke(heart);spark(c,-25,-25,14,'#fff');spark(c,32,1,7,'#fff');
+  }else if(t.id==='onyx'){
+   const crown=[-48,-29,-22,-9,0,-41,22,-9,48,-29,34,23,-34,23];
+   poly(c,crown,linear(c,42,['#fff9c8','#f59b27','#fff5ac','#af5511','#ffbc29']),t.hi,2);
+   poly(c,[-34,28,34,28,30,36,-30,36],chrome,t.hi);
+   for(const k of [-1,1]){disc(c,k*48,-32,5,t.hi);poly(c,[k*41,-19,k*31,19,k*20,19],t.ink)}
+   disc(c,0,-44,5,t.hi);cut(c,0,0,12,18,{...t,glow:'#ff9945',mid:'#d8520b'});spark(c,26,-9,10,'white');
+  }else{
+   for(const k of [-1,1]){
+    c.save();c.scale(k,1);
+    poly(c,[3,0,18,-23,49,-35,42,-5,24,8,9,10],chrome,t.hi,2);
+    poly(c,[8,11,32,7,36,26,17,40],linear(c,43,[t.hi,t.glow,t.mid]),t.hi,2);
+    poly(c,[7,5,38,-23,31,-6],t.mid);poly(c,[12,14,28,14,21,29],t.ink);
+    c.restore();
+   }cut(c,0,0,8,33,t);spark(c,-36,-26,11,'white');
+  }
+ }
+ function medallion(c,gear){
+  const base=byId.get(gear.paddle),jewel=byId.get(gear.crest),j=theme(jewel?.suite);
+  const t=theme(base?.suite)||{ink:'#0a1021',mid:'#263952',hi:'#eefaff',glow:gear.color||'#76c9ff',metal:gear.color||'#76c9ff'};
+  const edge=edges[gear.edge]||t.metal;
+  const metal=linear(c,94,['#fff',edge,t.ink,edge,'#fff',t.ink,edge,t.hi]);
+  disc(c,0,2,97,t.ink,'#080918',3);disc(c,0,0,95,metal,edge,2);
+  disc(c,0,0,88,t.ink,t.ink,2);
+  repeat(c,t.id==='onyx'?12:16,i=>{
+   const w=t.id==='onyx'?20:14;
+   poly(c,[-w,-84,0,-88,w,-83,w-4,-67,0,-63,-w+3,-68],linear(c,82,[t.hi,t.mid,t.ink]),edge,1);
+   poly(c,[-w,-84,0,-88,0,-63,-w+3,-68],t.mid);
+   poly(c,[0,-88,w,-83,w-4,-67,0,-63],t.ink+'b9');
+   if(t.id==='lilac')disc(c,0,-76,4.8,radial(c,-2,-78,7,'white',t.mid),t.hi,.8);
+   else if(i%2===0)cut(c,0,-76,5,9,{...t,glow:edge});
+   else poly(c,[-7,-82,6,-82,0,-69],edge);
+  });
+  disc(c,0,0,65,metal,t.ink,2);disc(c,0,0,60,radial(c,-20,-35,89,t.mid,t.ink),t.ink,3);
+  disc(c,0,0,55,null,edge,1.2);
+  repeat(c,36,()=>{disc(c,0,-57,1,edge)});
+  if(jewel){c.shadowColor=j.glow;c.shadowBlur=6;emblem(c,j,jewel.tier);c.shadowBlur=0}
+  else {repeat(c,3,()=>{c.save();c.rotate(.3);poly(c,[-9,-13,2,-45,15,-42,4,-10],metal);c.restore()});disc(c,0,0,9,metal)}
+  c.beginPath();c.arc(0,0,52,3.54,5.86);c.quadraticCurveTo(-5,-33,-48,-20);c.fillStyle='#ffffff18';c.fill();
+ }
+ const cache=new Map();
+ function sprite(gear){
+  const k=[gear.paddle,gear.crest,gear.edge,gear.color].join('/');
+  if(!cache.has(k)){
+   const cv=document.createElement('canvas');cv.width=cv.height=384;const ctx=cv.getContext('2d');
+   ctx.translate(192,192);ctx.scale(1.9,1.9);medallion(ctx,gear);
+   if(cache.size>=56)cache.delete(cache.keys().next().value);cache.set(k,cv);
+  }return cache.get(k);
+ }
+ function draw(c,gear,x,y,r,time=0,team){
+  if(!gear||(!gear.preview&&!gear.edge&&!byId.has(gear.paddle)&&!byId.has(gear.crest)))return;
+  c.save();c.translate(x,y);c.scale(r/100,r/100);
+  const crest=byId.get(gear.crest);
+  if(crest?.tier===3){
+   const t=theme(crest.suite);
+   disc(c,0,0,123,radial(c,0,0,123,t.glow+'ad',t.glow+'00'));
+   c.save();c.rotate(time*.00065);
+   repeat(c,3,()=>{c.beginPath();c.arc(0,0,107,0,.92);c.strokeStyle=t.glow;c.lineWidth=2;c.stroke();spark(c,107,0,10,t.hi)});
+   c.restore();
+  }
+  c.drawImage(sprite(gear),-100,-100,200,200);
+  if(team){
+   c.lineWidth=5;c.strokeStyle=team;
+   for(const a of [-1,1]){c.beginPath();c.arc(0,0,98,a*1.57-.56,a*1.57+.56);c.stroke()}
+  }
+  if(crest?.tier===3){
+   c.rotate(-time*.0009);repeat(c,5,i=>spark(c,0,-76,6+3*Math.sin(i+time*.003),'#fff'));
+  }
+  c.restore();
+ }
+ function field(c,x,y,w,h,id){
+  const t=theme(byId.get(id)?.suite);if(!t)return false;
+  c.save();c.translate(x,y);c.beginPath();c.rect(0,0,w,h);c.clip();
+  c.fillStyle=linear(c,w,[t.mid,t.ink,t.mid]);c.fillRect(0,0,w,h);
+  c.fillStyle=radial(c,w*.5,h*.45,h*.6,t.ink,t.mid+'33');c.fillRect(0,0,w,h);
+  for(let i=1;i<=45;i++){
+   const u=w*((i*.618)%1),v=h*((i*.24953)%1),r=w*(.014+(i%6)*.008);
+   if(t.id==='lilac'){
+    disc(c,u,v,r,radial(c,u-r*.4,v-r*.5,r*1.6,'#ffeaff3e','#d583ff03'),t.glow+'42',w*.0016);
+    disc(c,u-r*.35,v-r*.6,r*.11,'#ffffff88');
+   }else if(t.id==='boreal'){
+    c.beginPath();c.moveTo(-w*.1,h*.15+i*w*.008);c.bezierCurveTo(w*.25,h*.5,w*.5,-h*.12+i*h*.007,w*1.2,h*.2+i*w*.006);
+    c.strokeStyle=i%2?'#00ffdb15':'#4fc4ff16';c.lineWidth=w*.004;c.stroke();
+   }else if(i<=13)disc(c,w/2,h/2,w*(.29+i*.034),null,t.glow+'29',w*.0015);
+   spark(c,u,v,r*.24,t.hi+'95');
+  }
+  for(const a of [0,Math.PI]){
+   c.save();c.translate(w/2,h/2);c.rotate(a);c.translate(0,-h*.29);c.scale(w/450,w/450);c.globalAlpha=.38;emblem(c,t,3);c.restore();
+  }
+  c.restore();return true;
+ }
+ function trail(c,id,x,y,r,time){
+  const t=theme(byId.get(id)?.suite);if(!t)return;
+  spark(c,x,y,r*(.8+.2*Math.sin(time*.008)),t.hi);
+  disc(c,x,y,r*.2,t.glow);
+ }
+ const urls=new Map();
+ function icon(item){
+  if(urls.has(item.id))return urls.get(item.id);
+  const cv=document.createElement('canvas');cv.width=cv.height=260;const c=cv.getContext('2d'),t=theme(item.suite);
+  if(item.type==='arena')field(c,0,0,260,260,item.id);
+  else if(item.type==='trail'){
+   c.lineCap='round';
+   for(let i=0;i<3;i++){c.beginPath();c.moveTo(30,197+i*14);c.quadraticCurveTo(108,186,202-i*21,44);c.strokeStyle=i===0?t.hi:t.glow;c.lineWidth=9-i*3;c.stroke()}
+   for(let i=1;i<=8;i++)spark(c,37+i*22,240-i*23+Math.sin(i*12)*45,6+i*2,t.glow);
+  }else if(item.type==='crest'){c.translate(130,130);c.scale(2,2);c.shadowColor=t.glow;c.shadowBlur=11;emblem(c,t,item.tier)}
+  else draw(c,{paddle:item.id},130,130,119);
+  const url=cv.toDataURL();urls.set(item.id,url);return url;
+ }
+ function art(item){const i=byId.get(item.id);return i?'<div class="item-art regalia-art"><img alt="" src="'+icon(i)+'"></div>':''}
+ function kit(id){return {paddle:'paddle-'+id,arena:'arena-'+id,trail:'trail-'+id,crest:'crest-'+id+'-3',edge:0}}
+ function vault(id){
+  const t=theme(id);if(!t)return '';
+  const key='set-'+id;
+  if(!urls.has(key))urls.set(key,sprite(kit(id)).toDataURL());
+  return '<span class="relic-case" style="--shine:'+t.glow+'"><img alt="" src="'+urls.get(key)+'"></span>';
+ }
+ function gleam(el,id){
+  const item=byId.get(id);
+  if(!el||item?.tier!==3||!el.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const t=theme(item.suite);
+  const a=el.getBoundingClientRect();
+  const x=a.left+a.width/2,y=a.top+a.height/2;
+  for(let n=0;n<16;n++){
+   const mote=document.createElement('i'),angle=tau*n/16;
+   const r=(n%2?108:83),dx=Math.cos(angle)*r,dy=Math.sin(angle)*r*.77;
+   mote.className='prism-glint';
+   Object.assign(mote.style,{left:x+'px',top:y+'px',background:n%3?t.glow:t.hi});
+   document.body.append(mote);
+   const done=()=>mote.remove();
+   mote.animate([{transform:'translate('+dx*.36+'px,'+dy*.36+'px) scale(.1)',opacity:0},
+    {opacity:1,offset:.34},{transform:'translate('+dx+'px,'+dy+'px) scale(1.3) rotate(60deg)',opacity:0}],
+    {duration:540+n%3*70,easing:'ease-out'}).finished.then(done,done);
+  }
+ }
+ return {items,boxes,byId,sets,edges,draw,field,trail,art,kit,vault,gleam};
+});
+
+</script><script>
 
 /* Local practice cosmetics. These credits have no cash/Stars value and are not
  * authoritative multiplayer currency. Every API returns independent objects.
@@ -7172,6 +7453,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
    {id:'trail-season-aurora',type:'trail',name:'AURORA / Полярное сияние',description:'Финальный мифический след ледового пути.',rarity:'Мифическая',price:0,color:'#b3ffe2',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'}
   );
 
+  CATALOG.push(...(typeof module==='object'&&module.exports?require('./regalia'):window.LeuraRegalia).items);
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;
@@ -7478,7 +7760,7 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
  function draw(c,f,opts,img){if(!opts.enabled||!img)return false;const x=f.left,y=f.top,w=f.right-x,h=f.bottom-y;const crop=cover(img.naturalWidth,img.naturalHeight,w,h,opts);if(!crop)return false;c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.drawImage(img,crop.sx,crop.sy,crop.sw,crop.sh,x,y,w,h);c.fillStyle='rgba(0,8,22,'+opts.dim/100+')';c.fillRect(x,y,w,h);c.restore();return true;}
  function paint(c,s){return usable(s)&&draw(c,s.field,active,image);}
  function key(s){return usable(s)&&active.enabled&&image?'custom:'+revision:'';}
- function changed(){revision++;root.dispatchEvent?.(new Event('leura:custom-background'));}
+ function changed(){revision++; for(const b of doc.querySelectorAll('[data-custom-background-open]')){b.dataset.photo=active.enabled&&image?'on':'off';}root.dispatchEvent?.(new Event('leura:custom-background'));}
  async function load(){const start=revision;try{const saved=normalize(JSON.parse(root.localStorage.getItem(STORAGE)||'{}'));const loaded=saved.src?await decode(saved.src):null;if(revision!==start)return;active=saved;image=loaded;changed();}catch{}}
  function preview(){const cv=el('customBackgroundPreview'),c=cv?.getContext('2d');if(!c||!draft)return;
   const w=cv.width,h=cv.height,f={left:10,top:10,right:w-10,bottom:h-10};
@@ -7493,21 +7775,29 @@ return { createMatch, step, input, snapshot, constants: C, board, keys };
  const fields={customZoom:'zoom',customX:'x',customY:'y',customDim:'dim',customEnabled:'enabled'};
  function status(t){el('customBackgroundStatus').textContent=t;}
  function sync(){for(const [id,k] of Object.entries(fields)){const input=el(id);if(k==='enabled')input.checked=draft[k];else input.value=draft[k];}preview();}
- function open(button){if(!doc||!el('customBackgroundDialog').hidden)return;epoch++;busy=false;opener=button;draft={...active};draftImage=image;el('customBackgroundFile').value='';el('customBackgroundApply').disabled=false;status('');sync();el('customBackgroundDialog').hidden=false;el('customBackgroundTitle').focus();root.DaksiArena?.setBack(close);}
+ function open(button){if(!doc||!el('customBackgroundDialog').hidden)return;epoch++;busy=false;opener=button;draft={...active};draftImage=image;el('customBackgroundFile').value='';el('customBackgroundApply').disabled=false;status(image?'Фото сохранено на этом устройстве.':'');sync();el('customBackgroundDialog').hidden=false;el('customBackgroundTitle').focus();root.DaksiArena?.setBack(close);}
  function close(){if(!doc||el('customBackgroundDialog').hidden)return;epoch++;busy=false;el('customBackgroundDialog').hidden=true;draft=null;draftImage=null;el('customBackgroundFile').value='';opener?.focus();opener=null;root.DaksiArena?.restoreBack();}
  async function choose(file){if(!draft||!file)return;const ticket=++epoch;
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>15*1024*1024){busy=false;el('customBackgroundApply').disabled=false;status('Выбери JPG, PNG или WebP размером до 15 МБ.');return;}
- busy=true;el('customBackgroundApply').disabled=true;status('Подготавливаем фото…');let url='';
- try{url=root.URL.createObjectURL(file);const source=await decode(url);if(source.naturalWidth*source.naturalHeight>50000000)throw Error('Фото слишком большое. Выбери изображение поменьше.');
- const scale=Math.min(1,1200/source.naturalWidth,1600/source.naturalHeight);const cv=doc.createElement('canvas');cv.width=Math.max(1,Math.round(source.naturalWidth*scale));cv.height=Math.max(1,Math.round(source.naturalHeight*scale));const c=cv.getContext('2d');c.fillStyle='#18273c';c.fillRect(0,0,cv.width,cv.height);c.drawImage(source,0,0,cv.width,cv.height);const src=cv.toDataURL('image/jpeg',.84);const loaded=await decode(src);
+ if(!(/^(image\/(jpeg|png|webp|jpg))$/i.test(file.type)||(!file.type&&/\.(png|jpe?g|webp)$/i.test(file.name)))||file.size>15*1024*1024){busy=false;el('customBackgroundApply').disabled=false;status('Выбери JPG, PNG или WebP размером до 15 МБ.');return;}
+ busy=true;el('customBackgroundApply').disabled=true;status('Подготавливаем фото…');// The production CSP permits data images but deliberately excludes blob URLs.
+ try{
+ const url=await new Promise((ok,fail)=>{
+   const reader=new root.FileReader();
+   reader.onload=()=>ok(reader.result);
+   reader.onerror=reader.onabort=()=>fail(Error('Нет доступа к фото. Попробуй выбрать его ещё раз.'));
+   reader.readAsDataURL(file);
+ });
+ if(ticket!==epoch||!draft)return;
+ const source=await decode(url);if(source.naturalWidth*source.naturalHeight>50000000)throw Error('Фото слишком большое. Выбери изображение поменьше.');
+ const scale=Math.min(1,1200/source.naturalWidth,1600/source.naturalHeight);const cv=doc.createElement('canvas');cv.width=Math.max(1,Math.round(source.naturalWidth*scale));cv.height=Math.max(1,Math.round(source.naturalHeight*scale));const c=cv.getContext('2d');c.fillStyle='#18273c';c.fillRect(0,0,cv.width,cv.height);c.drawImage(source,0,0,cv.width,cv.height);let src;for(const q of [.86,.74,.60,.46]){src=cv.toDataURL('image/jpeg',q);if(src.length<1800000)break;}const loaded=await decode(src);
  if(ticket!==epoch||!draft)return;
  const next=normalize({...defaults(),src});if(!next.src)throw Error('Не удалось сжать фото. Выбери другой файл.');draft=next;draftImage=loaded;sync();status('Фото готово. Настрой и нажми «Применить».');
- }catch(e){if(ticket===epoch&&draft)status(e.message||'Ошибка загрузки фото.');}finally{if(url)root.URL.revokeObjectURL(url);if(ticket===epoch&&draft){busy=false;el('customBackgroundApply').disabled=false;}}
+ }catch(e){if(ticket===epoch&&draft)status(e.message||'Ошибка загрузки фото.');}finally{if(ticket===epoch&&draft){busy=false;el('customBackgroundApply').disabled=false;}}
  }
  function apply(){if(!draft||busy)return;try{if(draft.src)root.localStorage.setItem(STORAGE,JSON.stringify(draft));else root.localStorage.removeItem(STORAGE);}catch{status('Не удалось сохранить: проверь свободное место и доступ к хранилищу.');return;}active={...draft};image=draftImage;changed();close();}
  function init(){if(!el('customBackgroundDialog'))return;doc.addEventListener('click',e=>{const b=e.target.closest('[data-custom-background-open]');if(b)open(b);});el('customBackgroundClose').addEventListener('click',close);el('customBackgroundFile').addEventListener('change',e=>choose(e.target.files[0]));el('customBackgroundApply').addEventListener('click',apply);el('customBackgroundReset').addEventListener('click',()=>{epoch++;busy=false;draft=defaults();draftImage=null;el('customBackgroundApply').disabled=false;el('customBackgroundFile').value='';sync();status('Стандартное поле. Нажми «Применить», чтобы сохранить.');});for(const [id,k] of Object.entries(fields))el(id).addEventListener('input',e=>{if(!draft)return;draft[k]=k==='enabled'?e.target.checked:Number(e.target.value);preview();});el('customBackgroundDialog').addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const nodes=[...el('customBackgroundDialog').querySelectorAll('button:not([disabled]),input:not([disabled])')];const first=nodes[0],last=nodes[nodes.length-1];if(e.shiftKey&&doc.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&doc.activeElement===last){e.preventDefault();first.focus();}}});load();}
  if(doc){if(doc.readyState==='loading')doc.addEventListener('DOMContentLoaded',init,{once:true});else init();}
- return {paint,key,normalize,cover};
+ return {paint,key,normalize,cover,hasPhoto:()=>!!(active.enabled&&image)};
 });
 
 </script><script>
@@ -8032,7 +8322,8 @@ function drawPremiumTable(c,s,theme,colors){
  const surface=c.createLinearGradient(x,y,x+w,y+h);
  surface.addColorStop(0,surfaceTop);surface.addColorStop(.52,mix(surfaceTop,surfaceBottom,.45));surface.addColorStop(1,surfaceBottom);
  c.fillStyle=surface;c.fillRect(x,y,w,h);
- const custom=!!root.LeuraCustomBackground?.paint(c,s);
+ const custom=!!root.LeuraCustomBackground?.paint(c,s)||
+   (!s.highContrast&&!!root.LeuraRegalia?.field(c,x,y,w,h,s.style?.arenaId));
  const mark=custom?'#dceeff':p.line;
  const edge=c.createLinearGradient(x,0,x+w,0);
  edge.addColorStop(0,alpha(accent,night?.12:.08));edge.addColorStop(.12,alpha(accent,.018));
@@ -8076,7 +8367,7 @@ function drawPremiumTable(c,s,theme,colors){
 }
 function customArena(s){return Boolean(s.style?.arenaId&&s.style.arenaId!=='arena-graphite'||root.LeuraCustomBackground?.key(s));}
 function customPuck(s){return Boolean(s.puckId&&s.puckId!==root.LeuraPucks?.starter&&root.LeuraPucks?.find(s.puckId));}
-function customPaddle(s,p){const id=s.players?.[p?.slot]?.paddle||(p?.own?s.style?.paddleId:null);return Boolean(id&&id!=='paddle-ion');}
+function customPaddle(s,p){const id=s.players?.[p?.slot]?.paddle||(p?.own?s.style?.paddleId:null);return Boolean(id&&id!=='paddle-ion'||s.players?.[p?.slot]?.crest||s.players?.[p?.slot]?.edge||p?.own&&(s.style?.crest||s.style?.edge));}
 function metalRails(c,s){
  if(!c.fillText||s.highContrast||s.court==='neon'||s.style?.arenaId&&s.style.arenaId!=='arena-graphite')return;
  const f=s.field,w=s.W,h=s.H;
@@ -8138,7 +8429,7 @@ function buildCache(c,s,state,colors){
  const displayWidth=(rotated?c.canvas?.height:c.canvas?.width)||s.W;
  const width=Math.max(240,Math.min(s.reduced?650:1000,displayWidth)),height=Math.round(width*s.H/s.W);
  const glass=root.LeuraGlassMotion?.select(s.style?.arenaId);
- const f=s.field,key=[glass?.id,width,height,s.W,s.H,colors.arena,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast,root.LeuraCustomBackground?.key(s)||''].join('|');
+ const f=s.field,key=[glass?.id,width,height,s.W,s.H,colors.arena,s.style?.arenaId,f.id,f.left,f.right,f.top,f.bottom,f.goalLeft,f.goalRight,f.post,night,s.court,s.highContrast,root.LeuraCustomBackground?.key(s)||''].join('|');
  if(state.surfaceKey!==key){
   state.surfaceKey=key;state.surface=layer(width,height);state.surfaceBuilds++;
   const ctx=state.surface?.getContext('2d');if(ctx){ctx.scale(width/s.W,height/s.H);tableSurface(ctx,s,colors);}else state.surface=null;
@@ -8206,6 +8497,11 @@ function drawTrail(c,state,s,colors,now){
  const gradient=c.createLinearGradient(first.x,first.y,last.x+.01,last.y+.01);
  gradient.addColorStop(0,alpha(colors.trail,0));gradient.addColorStop(.55,alpha(colors.trail,.20));gradient.addColorStop(1,alpha(colors.trail,.42));
  c.fillStyle=gradient;c.fill();c.restore();
+ if(root.LeuraRegalia?.byId.has(s.style?.trailId)){
+  for(let i=0;i<points.length;i+=3){
+   const p=points[i];root.LeuraRegalia.trail(c,s.style.trailId,p.x+Math.sin(i*3)*16,p.y+Math.cos(i*3)*16,5+i,now);
+  }
+ }
 }
 function drawImpacts(c,state,colors,now){
  if(!state.impacts.length)return;
@@ -8240,6 +8536,12 @@ function drawMallet(c,position,spriteImage,tint,teamColor){
  else{c.translate(-96,-90);drawMalletMaterial(c,tint,teamColor);}
  c.restore();
 }
+function ornament(c,s,p,id,tint,team,now){
+ const card=s.players?.[p.slot], style=p.own?s.style:null;
+ const crest=card?.crest||style?.crest,edge=card?.edge||style?.edge;
+ if(!crest&&!edge&&!root.LeuraRegalia?.byId.has(id))return;
+ root.LeuraRegalia?.draw(c,{paddle:id,crest,edge,color:tint},p.x,p.y,root.LeuraPhysics.constants.malletRadius,s.reduced||s.paused?0:now,team);
+}
 function drawTeamLabel(c,paddle,s){
  c.save();
  c.translate(paddle.x,paddle.y);
@@ -8259,7 +8561,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.39.0',
+ version:'0.40.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -8288,7 +8590,7 @@ root.DaksiArenaRenderer={
       const material=tint===REMOTE&&team===REMOTE?state.remoteSprite:tint===colors.paddle&&team===HOME?state.localSprite:sprite(192,ctx=>drawMalletMaterial(ctx,tint,team));
       state.mallets.set(key,{tint,material});
     }
-    const mallet=state.mallets.get(key);drawMallet(c,paddle,mallet.material,mallet.tint,team);
+    const mallet=state.mallets.get(key);drawMallet(c,paddle,mallet.material,mallet.tint,team);ornament(c,s,paddle,id,tint,team,now);
     if(paddle.ally&&s.paddles.length>2)drawTeamLabel(c,paddle,s);
    }
   }
@@ -8297,6 +8599,9 @@ root.DaksiArenaRenderer={
     neonDisc(c,s.remote,radius,'#54ff00',false);
     if(customPaddle(s,{own:true}))drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);else neonDisc(c,s.local,radius,'#ff1523',false);
   }else {drawMallet(c,s.remote,state.remoteSprite,REMOTE,REMOTE);drawMallet(c,s.local,state.localSprite,colors.paddle,HOME);}
+  if(!(s.paddles?.length && (s.players||s.paddles.length>2||s.court==='neon'))&&s.style){
+    ornament(c,s,{x:s.local.x,y:s.local.y,own:true},s.style.paddleId,colors.paddle,HOME,now);
+  }
   if((s.arcade||s.court==='neon') && s.phase==='countdown'){c.restore();return;}
   if(s.court==='neon'&&!customPuck(s)&&!s.stickers?.length&&!s.finish?.some(Boolean)){neonDisc(c,s.puck,root.LeuraPhysics.constants.puckRadius,'#ffda08',true);c.restore();return;}
   const puckScale=root.LeuraPhysics.constants.puckRadius/36;
@@ -8435,6 +8740,7 @@ render(null);
   function model(id) { return models.has(id) ? id : 'club'; }
 
   function itemArt(item) {
+    if(item?.suite&&root.LeuraRegalia)return root.LeuraRegalia.art(item);
     const glass=root.LeuraGlass?.find(item.id);
     if(glass||item.type==='arena'){
       const src=root.LeuraGlassMotion.poster(item.id);
@@ -8465,7 +8771,7 @@ render(null);
   // Cosmetic showcase is presentation only; it never issues purchases or alters inventory.
   const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeColor=value=>/^#[0-9a-f]{6}$/i.test(value||'')?value:'#72bce8';
-  const typeNames={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Арена'};
+  const typeNames={puck:'Шайба',paddle:'Бита',crest:'Накладка',trail:'След',arena:'Арена'};
   const rarityRank={'Базовая':0,'Редкая':1,'Эпическая':2,'Легендарная':3,'Мифическая':4};
   const showcases=new WeakMap();
   function renderShowcase(host,items,options={}){
@@ -8620,7 +8926,7 @@ render(null);
   const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
   const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
-  const types = {puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
+  const types = {puck:'ШАЙБА',paddle:'БИТА',crest:'НАКЛАДКА',trail:'СЛЕД',arena:'АРЕНА'};
   const receiptCost=r=>r.currency==='promo'?'Бесплатное открытие':r.currency==='reward'?'Заработанный кейс · бесплатно':Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
   const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
@@ -8762,6 +9068,7 @@ render(null);
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
     cachedStyle.arenaId = cachedEquipment?.arena;
+    cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
     cachedStyle.paddleId = cachedEquipment?.paddle;
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
@@ -8816,6 +9123,7 @@ render(null);
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
   function vaultArt(box, opened=false) {
+    if(box?.suite)return window.LeuraRegalia.vault(box.suite);
     const i=Math.max(0,studioVaults.indexOf(studioVaults.includes(box?.id)?box.id:box?.model));
     return '<i class="vault-art '+(opened?'vault-open':'vault-sealed')+'" style="--vx:'+(i%3)*50+'%;--vy:'+Math.floor(i/3)*50+'%" aria-hidden="true"></i>';
   }
@@ -8842,7 +9150,7 @@ render(null);
 
   function renderCases() {
     const grid = $('#caseGrid'), selector = $('#caseSelector');
-    const boxes = catalog?.boxes || [];
+    const boxes = [...(catalog?.boxes || [])].sort((a,b)=>Number(!!b.suite)-Number(!!a.suite));
     const box = boxes.find(b => b.id === selectedBox) || boxes[0];
     if (!box) {
       selector.innerHTML='<div class="empty-state">Кейсы пока недоступны.</div>';
@@ -8893,7 +9201,7 @@ render(null);
 
   function showCaseStage(box, pending) {
     const modal=$('#rewardModal');let stage=$('#caseOpeningStage');
-    modal.dataset.phase=pending?'waiting':'rolling';
+    delete modal.dataset.relic;modal.dataset.phase=pending?'waiting':'rolling';
     modal.style.setProperty('--case-color',safeColor(box?.color));
     // A distinct stage for each roll resets filled CSS / Web Animations in embedded WebViews.
     const next=stage.cloneNode(false);stage.replaceWith(next);stage=next;
@@ -9194,6 +9502,10 @@ render(null);
     await new Promise(resolve=>{
       function finish(){rewardFinish=null;
         $('#rewardModal').dataset.phase='revealed';
+        if(result.item.suite&&result.item.tier===3){
+          $('#rewardModal').dataset.relic='mythic';
+          window.LeuraRegalia.gleam(reel,result.item.id);
+        }
         $('#rewardProduct').innerHTML=art(result.item);
         $('#rewardProduct').hidden=true;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
@@ -9288,7 +9600,12 @@ render(null);
   }
   window.LeuraOnline={
     get token(){return token;},
-    request,refresh,getProfile:()=>me,getStyle,notify,navigate,openSection,
+    request,refresh,
+    async dress(gear){
+      const r=await request('/api/shop/dress',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{gear}});
+      setAccount(r.user);window.dispatchEvent(new Event('leura:equipped-account'));renderShop();
+    },
+    getProfile:()=>me,getStyle,notify,navigate,openSection,
     getCatalog:()=>catalog,caseBackAction,
     setConnection(value){connected=!!value;renderAccount();},
     ready:null
@@ -10748,7 +11065,7 @@ function receive(m){
   else if(phase==='paused'&&!practice())showReconnecting(m.pause);
   if(lastView.impactSeq>(prev?.impactSeq||0)&&phase==='playing'&&!B.paused)window.DaksiArena?.onImpact?.(lastView.impactIntensity);
   if(prev&&prev.matchID===lastView.matchID&&(prev.localScore!==lastView.localScore||prev.remoteScore!==lastView.remoteScore)){
-   const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',window.LeuraShow?.score(m,local,style()||{})||(local?'ГОЛ!':'ГОЛ СОПЕРНИКА'));$('#goalCallout').classList.add('show');after(650,()=>$('#goalCallout').classList.remove('show'));
+   const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',window.LeuraShow?.score(m,local,style()||{})||(local?'ГОЛ!':'ГОЛ СОПЕРНИКА'));$('#goalCallout').classList.add('show');if(local&&!window.DaksiArena?.reducedMotion())window.LeuraRegalia?.gleam($('#goalCallout'),style()?.crest);after(650,()=>$('#goalCallout').classList.remove('show'));
   }return;
  }
  if(m.type==='result'){
@@ -11000,7 +11317,7 @@ try{
  if(saved)saved.onclick();
 }catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.39.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.40.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();
@@ -11550,7 +11867,7 @@ paidShop();
  const $=selector=>document.querySelector(selector);
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const kinds=['puck','paddle','trail','arena'];
- const labels={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Поле'};
+ const labels={puck:'Шайба',paddle:'Бита',crest:'Накладка',trail:'След',arena:'Поле'};
  let busy=null,renderQueued=false;
  function account(){return window.LeuraOnline?.getProfile?.();}
  function catalog(){return window.LeuraOnline?.getCatalog?.()?.items||[];}
@@ -11564,10 +11881,10 @@ paidShop();
   wardrobe.append(section);
  }
  function itemFor(id){return catalog().find(item=>item.id===id);}
- function sameGear(a,b){return !!a&&!!b&&kinds.every(k=>a[k]===b[k]);}
+ function sameGear(a,b){return !!a&&!!b&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
  function gearMarkup(gear){
   if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
-  return '<div class="account-loadout-art">'+kinds.map(kind=>{
+  return '<div class="account-loadout-art">'+(gear.crest?[...kinds,'crest']:kinds).map(kind=>{
    const item=itemFor(gear[kind]);
    return '<div class="account-loadout-piece" title="'+esc(labels[kind]+': '+(item?.name||'Недоступно'))+'">'+
     (item?(window.LeuraStudio?.itemArt?.(item)||'<span class="account-loadout-missing">?</span>'):'<span class="account-loadout-missing">?</span>')+
@@ -11589,7 +11906,7 @@ paidShop();
   const slots=Array.isArray(me.stats?.loadouts)?me.stats.loadouts:[];
   const current=me.equipped||{};
   host.innerHTML=Array.from({length:3},(_,i)=>{
-   const slot=slots[i],gear=slot?.gear,valid=gear&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
+   const slot=slots[i],gear=slot?.gear,valid=gear&&(!gear.crest||me.owned.includes(gear.crest))&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
    const equipped=sameGear(gear,current);
    const names=gear?kinds.map(k=>itemFor(gear[k])?.name||'Недоступный предмет'):[];
    const date=slot?.at?new Date(slot.at).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}):'Пустой слот';
@@ -12072,6 +12389,119 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
    toggle.setAttribute('aria-expanded',String(!drills.hidden));
    if(!drills.hidden)drills.scrollIntoView({block:'nearest'});
  });
+})();
+
+</script><script>
+(()=>{
+ 'use strict';
+ const R=window.LeuraRegalia, online=window.LeuraOnline, entry=document.querySelector('#openAtelier');
+ const modal=document.createElement('dialog');
+ modal.id='atelier';modal.setAttribute('aria-labelledby','atelierTitle');
+ modal.innerHTML='<header><b id="atelierTitle">Моя бита</b><button data-act="reset">Сбросить</button><button data-act="close" aria-label="Закрыть">✕</button></header>'+
+ '<section><nav>'+R.sets.map(s=>'<button data-choose="'+s.id+'">'+s.short+'</button>').join('')+'</nav>'+
+ '<div class="a-stage"><canvas width="720" height="356"></canvas><div><small id="aCount"></small><strong></strong><button data-act="try">Примерить сет</button></div></div>'+
+ '<div class="a-line">Обод <span id="aColors"></span></div>'+
+ '<div id="aParts"></div><div class="a-line"><button data-act="strip">Снять накладку</button><button data-act="owned">Выбрать свои</button></div>'+
+ '<p id="aHint" role="status"></p></section>'+
+ '<footer><button data-act="case">К кейсу</button><button data-act="apply">Применить</button></footer>';
+ document.body.append(modal);
+ const $=s=>modal.querySelector(s),cv=$('canvas'),ctx=cv.getContext('2d');
+ const profile=()=>online?.getProfile(),local=()=>window.DaksiArena.getPracticeEquipment();
+ const labels=['След','Корпус','Поле','Накладка','Накладка','Накладка'];
+ const edgeNames=['Родной','Жемчуг','Роза','Сирень','Золото','Мята','Графит'];
+ const button=a=>$('[data-act="'+a+'"]');
+ const colors=['#7fb4ff','#bb7fff','#bb7fff','#7fb4ff','#ffc467','#ff89de'];
+ $('#aColors').innerHTML=R.edges.map((e,i)=>'<button data-edge="'+i+'" style="--swatch:'+(e||'conic-gradient(#faa,#aef,#fc8,#faa)')+'" aria-label="'+edgeNames[i]+'"></button>').join('');
+ const panel=document.createElement('canvas');panel.width=cv.width;panel.height=cv.height;
+ const g=panel.getContext('2d');
+ let suite=R.sets[0],gear,base,busy=false,frame=0,last=0;
+ const box=()=>online?.getCatalog()?.boxes?.find(b=>b.id==='set-'+suite.id);
+ const owns=i=>profile()?.owned.includes(i.id);
+ function badge(){
+  const c=entry.querySelector('canvas').getContext('2d'),e=profile()?.equipped;
+  c.clearRect(0,0,170,170);R.draw(c,e&&(R.byId.has(e.paddle)||e.crest||e.edge)?e:R.kit('lilac'),85,85,70);
+ }
+ function draw(now){
+  const t=modal.open&&!matchMedia('(prefers-reduced-motion: reduce)').matches?now:0;
+  ctx.drawImage(panel,0,0);ctx.save();
+  ctx.shadowColor='#080319';ctx.shadowBlur=24;ctx.shadowOffsetY=16;
+  const item=online.getCatalog()?.items?.find(i=>i.id===gear.paddle);
+  R.draw(ctx,{...gear,color:item?.color,edge:gear.edge||0,preview:true},513,178,142,t);ctx.restore();
+ }
+ function tick(t){
+  if(!modal.open)return;
+  if(t-last>40){draw(t);last=t}
+  frame=requestAnimationFrame(tick);
+ }
+ function refresh(){
+  modal.style.setProperty('--jewel',suite.glow);
+  const items=R.items.filter(i=>i.suite===suite.id),source=box()||R.boxes.find(b=>b.suite===suite.id);
+  $('#aCount').textContent=profile()?'СОБРАНО  '+items.filter(owns).length+' / 6':'ПРИМЕРКА';
+  $('.a-stage strong').textContent=suite.name;
+  for(const b of modal.querySelectorAll('[data-choose]'))b.setAttribute('aria-pressed',String(b.dataset.choose===suite.id));
+  for(const b of modal.querySelectorAll('[data-edge]'))b.setAttribute('aria-pressed',String(+b.dataset.edge===(gear.edge||0)));
+  const selected=items.filter(i=>gear[i.type]===i.id);
+  $('#aParts').innerHTML=items.map((i,n)=>{
+   const w=source.rewards.find(r=>r.item_id===i.id)?.probability;
+   return '<button data-piece="'+i.id+'" aria-pressed="'+selected.includes(i)+'" style="--gem:'+colors[n]+'"><small>'+labels[n]+' <em>'+(owns(i)?'✓':w?+(w*100).toFixed(2)+'%':'—')+'</em></small>'+R.art(i)+'<b>'+i.name+'</b><span>'+i.rarity+'</span></button>';
+  }).join('');
+  const pending=['paddle','trail','arena','crest'].map(k=>R.byId.get(gear[k])).filter(i=>i&&!owns(i));
+  button('apply').disabled=busy||!profile()||pending.length>0;
+  button('apply').textContent=pending.length?'Примерка':'Применить';
+  button('case').disabled=busy||!box()||!profile();
+  button('case').textContent='Кейс серии ↗';
+  button('owned').disabled=!items.some(owns);
+  button('strip').disabled=!gear.crest;
+  $('#aHint').textContent=!profile()?'Для получения предметов и сохранения войди через Telegram.':pending.length?
+    'Примерка. Осталось получить '+pending.map(i=>'«'+i.name+'»').join(', ')+'.':
+    (window.LeuraCustomBackground.hasPhoto()?'Твоё фото пока заменяет поле серии. ':'')+'Обод и накладку увидят соперники.';
+  const selectedField=R.byId.get(gear.arena);
+  g.fillStyle='#141927';g.fillRect(0,0,720,356);
+  if(selectedField)R.field(g,0,-200,720,756,gear.arena);
+  else {const bg=g.createRadialGradient(515,150,20,560,150,380);bg.addColorStop(0,suite.mid);bg.addColorStop(1,suite.ink);g.fillStyle=bg;g.fillRect(0,0,720,356)}
+  const grad=g.createLinearGradient(0,0,480,0);grad.addColorStop(0,'#080913f5');grad.addColorStop(1,'#08091300');g.fillStyle=grad;g.fillRect(0,0,720,356);
+  for(let n=0;n<9;n++)R.trail(g,gear.trail,285+n*31,332-1.6*n*n,6+n,0);
+  draw(0);
+ }
+ function reset(){
+  const eq=profile()?.equipped||local();
+  base={puck:eq.puck,paddle:eq.paddle,trail:eq.trail,arena:eq.arena,crest:eq.crest,edge:eq.edge||0};gear={...base};refresh();
+ }
+ function close(){if(!busy&&modal.open)modal.close()}
+ modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+ modal.addEventListener('close',()=>{cancelAnimationFrame(frame);window.DaksiArena.restoreBack();entry.focus({preventScroll:true})});
+ entry.onclick=()=>{
+  modal.showModal();reset();$('section').scrollTop=0;window.DaksiArena.setBack(close);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(tick);
+ };
+ modal.onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  const {act,choose,piece,edge}=b.dataset;
+  if(choose){suite=R.sets.find(s=>s.id===choose);refresh();return}
+  if(edge!==undefined)gear.edge=+edge;
+  if(piece){const i=R.byId.get(piece);gear[i.type]=gear[i.type]===piece?base[i.type]:piece}
+  if(act==='close')return close();
+  if(act==='reset')return reset();
+  if(act==='try')Object.assign(gear,R.kit(suite.id));
+  if(act==='owned'){
+   for(const k of ['crest','arena','trail','paddle'])if(gear[k]&&!profile()?.owned.includes(gear[k]))gear[k]=base[k];
+   for(const i of R.items)if(i.suite===suite.id&&owns(i))gear[i.type]=i.id;
+  }
+  if(act==='strip')delete gear.crest;
+  if(act==='case'){
+   const id=box()?.id;if(!id)return;
+   close();await online.openSection('cases');document.querySelector('[data-pick-case="'+id+'"]')?.click();return;
+  }
+  if(act==='apply'){
+   busy=true;b.disabled=true;b.textContent='Сохраняем…';
+   try{await online.dress(gear);busy=false;badge();close();online.notify('Комплект надет')}
+   catch(err){busy=false;b.disabled=false;$('#aHint').textContent=err.message}
+   finally{b.textContent='Применить'}
+   return;
+  }
+  refresh();
+ };
+ window.addEventListener('leura:account',badge);badge();
 })();
 
 </script>
