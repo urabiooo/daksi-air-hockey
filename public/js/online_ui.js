@@ -10,7 +10,7 @@
   const stamp = value => { const d = new Date(value); return Number.isNaN(d.valueOf()) ? '' : d.toLocaleString('ru-RU', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); };
   const uuid = () => crypto.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
   const safeColor = color => /^#[\da-f]{3,8}$/i.test(color || '') ? color : '#c8ff43';
-  const types = {puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
+  const types = {puck:'ШАЙБА',paddle:'БИТА',crest:'НАКЛАДКА',trail:'СЛЕД',arena:'АРЕНА'};
   const receiptCost=r=>r.currency==='promo'?'Бесплатное открытие':r.currency==='reward'?'Заработанный кейс · бесплатно':Number.isSafeInteger(r.spent)&&r.spent>=0?num(r.spent)+(r.currency==='XTR'?' ★':' ◈'):'старый чек · стоимость не записана';
   const rarityColor=item=>({'Мифическая':'#ee8ea6','Редкая':'#79d7ff','Эпическая':'#c6a9ff','Легендарная':'#ffb57d'})[item?.rarity]||'#b9cbda';
   const leagueNames = {Bronze:'Бронза',Silver:'Серебро',Gold:'Золото',Platinum:'Платина',Diamond:'Алмаз',Master:'Мастер'};
@@ -152,6 +152,7 @@
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
     cachedStyle.arenaId = cachedEquipment?.arena;
+    cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
     cachedStyle.paddleId = cachedEquipment?.paddle;
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
@@ -206,6 +207,7 @@
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
   function vaultArt(box, opened=false) {
+    if(box?.suite)return window.LeuraRegalia.vault(box.suite);
     const i=Math.max(0,studioVaults.indexOf(studioVaults.includes(box?.id)?box.id:box?.model));
     return '<i class="vault-art '+(opened?'vault-open':'vault-sealed')+'" style="--vx:'+(i%3)*50+'%;--vy:'+Math.floor(i/3)*50+'%" aria-hidden="true"></i>';
   }
@@ -232,7 +234,7 @@
 
   function renderCases() {
     const grid = $('#caseGrid'), selector = $('#caseSelector');
-    const boxes = catalog?.boxes || [];
+    const boxes = [...(catalog?.boxes || [])].sort((a,b)=>Number(!!b.suite)-Number(!!a.suite));
     const box = boxes.find(b => b.id === selectedBox) || boxes[0];
     if (!box) {
       selector.innerHTML='<div class="empty-state">Кейсы пока недоступны.</div>';
@@ -283,7 +285,7 @@
 
   function showCaseStage(box, pending) {
     const modal=$('#rewardModal');let stage=$('#caseOpeningStage');
-    modal.dataset.phase=pending?'waiting':'rolling';
+    delete modal.dataset.relic;modal.dataset.phase=pending?'waiting':'rolling';
     modal.style.setProperty('--case-color',safeColor(box?.color));
     // A distinct stage for each roll resets filled CSS / Web Animations in embedded WebViews.
     const next=stage.cloneNode(false);stage.replaceWith(next);stage=next;
@@ -584,6 +586,10 @@
     await new Promise(resolve=>{
       function finish(){rewardFinish=null;
         $('#rewardModal').dataset.phase='revealed';
+        if(result.item.suite&&result.item.tier===3){
+          $('#rewardModal').dataset.relic='mythic';
+          window.LeuraRegalia.gleam(reel,result.item.id);
+        }
         $('#rewardProduct').innerHTML=art(result.item);
         $('#rewardProduct').hidden=true;
         $('#caseOpeningStage').hidden=true;$('#rewardProgress').style.width='100%';
@@ -678,7 +684,12 @@
   }
   window.LeuraOnline={
     get token(){return token;},
-    request,refresh,getProfile:()=>me,getStyle,notify,navigate,openSection,
+    request,refresh,
+    async dress(gear){
+      const r=await request('/api/shop/dress',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{gear}});
+      setAccount(r.user);window.dispatchEvent(new Event('leura:equipped-account'));renderShop();
+    },
+    getProfile:()=>me,getStyle,notify,navigate,openSection,
     getCatalog:()=>catalog,caseBackAction,
     setConnection(value){connected=!!value;renderAccount();},
     ready:null

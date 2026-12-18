@@ -4,7 +4,7 @@
  const $=selector=>document.querySelector(selector);
  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const kinds=['puck','paddle','trail','arena'];
- const labels={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Поле'};
+ const labels={puck:'Шайба',paddle:'Бита',crest:'Накладка',trail:'След',arena:'Поле'};
  let busy=null,renderQueued=false;
  function account(){return window.LeuraOnline?.getProfile?.();}
  function catalog(){return window.LeuraOnline?.getCatalog?.()?.items||[];}
@@ -18,10 +18,10 @@
   wardrobe.append(section);
  }
  function itemFor(id){return catalog().find(item=>item.id===id);}
- function sameGear(a,b){return !!a&&!!b&&kinds.every(k=>a[k]===b[k]);}
+ function sameGear(a,b){return !!a&&!!b&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
  function gearMarkup(gear){
   if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
-  return '<div class="account-loadout-art">'+kinds.map(kind=>{
+  return '<div class="account-loadout-art">'+(gear.crest?[...kinds,'crest']:kinds).map(kind=>{
    const item=itemFor(gear[kind]);
    return '<div class="account-loadout-piece" title="'+esc(labels[kind]+': '+(item?.name||'Недоступно'))+'">'+
     (item?(window.LeuraStudio?.itemArt?.(item)||'<span class="account-loadout-missing">?</span>'):'<span class="account-loadout-missing">?</span>')+
@@ -43,7 +43,7 @@
   const slots=Array.isArray(me.stats?.loadouts)?me.stats.loadouts:[];
   const current=me.equipped||{};
   host.innerHTML=Array.from({length:3},(_,i)=>{
-   const slot=slots[i],gear=slot?.gear,valid=gear&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
+   const slot=slots[i],gear=slot?.gear,valid=gear&&(!gear.crest||me.owned.includes(gear.crest))&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
    const equipped=sameGear(gear,current);
    const names=gear?kinds.map(k=>itemFor(gear[k])?.name||'Недоступный предмет'):[];
    const date=slot?.at?new Date(slot.at).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}):'Пустой слот';
