@@ -112,6 +112,7 @@
    {id:'trail-season-aurora',type:'trail',name:'AURORA / Полярное сияние',description:'Финальный мифический след ледового пути.',rarity:'Мифическая',price:0,color:'#b3ffe2',collection:'Ледовый путь',seasonExclusive:'polar-path-2026-01'}
   );
 
+  CATALOG.push(...(typeof module==='object'&&module.exports?require('./regalia'):window.LeuraRegalia).items);
   const byID = new Map(CATALOG.map(item => [item.id, item]));
   const clone = value => JSON.parse(JSON.stringify(value));
   const integer = (n, max=1000000000) => Number.isSafeInteger(n) && n >= 0 && n <= max;

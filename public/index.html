@@ -43,7 +43,7 @@
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
 </style>
 <link rel="stylesheet" href="style-play-038.css">
-<link rel="stylesheet" href="style-tour-039.css">
+<link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -77,7 +77,7 @@
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.39.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.40.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -181,8 +181,8 @@
         </main>
         <main class="arena-view" id="arenaCollection" hidden>
           <div class="page-heading"><h1>Коллекция</h1><button class="edit-kit" data-edit-puck="auto"><svg aria-hidden="true"><use href="#i-pen"/></svg>Редактор</button></div>
-          <div class="kit-links"><button data-custom-background-open>Свой фон</button><button data-tour-jump="tourPresets">Комплекты ↓</button><button data-tour-jump="leuraCrafting">Мастерская ↓</button></div>
-          <div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Для матчей</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Для тренировок</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
+          <button id="openAtelier" type="button"><canvas width="170" height="170"></canvas><span><small>3 СЕРИИ · 18 ПРЕДМЕТОВ</small><b>Собрать биту</b></span><i>↗</i></button><div class="kit-links"><button data-custom-background-open>Свой фон</button><button data-tour-jump="tourPresets">Комплекты ↓</button><button data-tour-jump="leuraCrafting">Мастерская ↓</button></div>
+          <div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="crest" aria-pressed="false">Накладки</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Для матчей</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Для тренировок</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
         <main class="arena-view" id="arenaProfile" hidden>
           <div class="page-heading"><h1>Профиль</h1><button id="ownerProfile" class="outline-button" data-view="admin" hidden>Управление клубом</button></div>
           <section class="passport"><div class="passport-person"><span id="passportAvatar" class="passport-avatar" aria-hidden="true">Л</span><div><p class="passport-caption">Игрок клуба</p><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div></div><div class="passport-league"><div><small>Текущий ранг</small><strong id="passportLeague">—</strong><span id="passportRating">— RP</span></div><div class="profile-emblem" aria-hidden="true"></div></div></section>
@@ -282,7 +282,7 @@
   <div class="arena-dialog" id="customBackgroundDialog" hidden role="dialog" aria-modal="true" aria-labelledby="customBackgroundTitle">
  <div class="settings-card custom-bg-dialog">
   <div class="section-heading"><h2 id="customBackgroundTitle" tabindex="-1">Создай свой фон</h2><button type="button" id="customBackgroundClose" class="icon-button" aria-label="Закрыть">×</button></div>
-  <p class="custom-bg-note">Фото видно только тебе. Оно не загружается на сервер и не влияет на игру.</p>
+  <p class="custom-bg-note">Фото видно только тебе. При высокой контрастности вместо фото используется обычное поле.</p>
   <div class="custom-bg-layout"><canvas id="customBackgroundPreview" width="320" height="520" aria-label="Предпросмотр игрового поля"></canvas>
    <div class="custom-bg-controls">
     <label class="custom-bg-upload"><span>Загрузить изображение</span><small>JPG, PNG, WebP · до 15 МБ</small><input type="file" id="customBackgroundFile" accept="image/jpeg,image/png,image/webp"></label>
@@ -340,7 +340,7 @@
 </div>
 <!-- TELEGRAM_SDK -->
 
-<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/highlights.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/glass_catalog.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/glass_motion.js"></script><script src="js/custom_background.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
+<script src="js/telegram_loader.js"></script><script src="js/telegram_identity.js"></script><script src="js/camera.js"></script><script src="js/client_helpers.js"></script><script src="js/modes.js"></script><script src="js/physics.js"></script><script src="js/presentation.js"></script><script src="js/tactics.js"></script><script src="js/highlights.js"></script><script src="js/practice_socket.js"></script><script src="js/bootstrap.js"></script><script src="js/pucks.js"></script><script src="js/glass_catalog.js"></script><script src="js/regalia.js"></script><script src="js/economy.js"></script><script src="js/courts.js"></script><script src="js/glass_motion.js"></script><script src="js/custom_background.js"></script><script src="js/renderer.js"></script><script src="js/ranks.js"></script><script src="js/competitive_ui.js"></script><script src="js/studio.js"></script><script src="js/reward_animation.js"></script><script src="js/online_ui.js"></script><script src="js/comfort.js"></script>
 <script src="js/puck_editor.js"></script><script src="js/social.js"></script><script src="js/season_ui.js"></script><script src="js/festival.js"></script>
 <script src="js/club37.js"></script><script src="js/match_show.js"></script><script src="js/shot_challenge.js"></script><script src="js/shot_room.js"></script><script src="js/play_hub.js"></script><script src="js/game.js"></script><script src="js/telegram_bridge.js"></script><script src="js/arena_ui.js"></script><script src="js/clubhouse.js"></script><script src="js/cozy_upgrade.js"></script><script src="js/account_loadouts.js"></script><script src="js/engagement_upgrade.js"></script><script src="js/live_rewards_030.js"></script>
 <!-- Go runtime license:
@@ -373,6 +373,6 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 -->
-<script src="js/tour.js"></script>
+<script src="js/tour.js"></script><script src="js/atelier.js"></script>
 </body>
 </html>

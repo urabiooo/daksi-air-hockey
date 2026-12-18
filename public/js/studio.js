@@ -5,6 +5,7 @@
   function model(id) { return models.has(id) ? id : 'club'; }
 
   function itemArt(item) {
+    if(item?.suite&&root.LeuraRegalia)return root.LeuraRegalia.art(item);
     const glass=root.LeuraGlass?.find(item.id);
     if(glass||item.type==='arena'){
       const src=root.LeuraGlassMotion.poster(item.id);
@@ -35,7 +36,7 @@
   // Cosmetic showcase is presentation only; it never issues purchases or alters inventory.
   const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const safeColor=value=>/^#[0-9a-f]{6}$/i.test(value||'')?value:'#72bce8';
-  const typeNames={puck:'Шайба',paddle:'Бита',trail:'След',arena:'Арена'};
+  const typeNames={puck:'Шайба',paddle:'Бита',crest:'Накладка',trail:'След',arena:'Арена'};
   const rarityRank={'Базовая':0,'Редкая':1,'Эпическая':2,'Легендарная':3,'Мифическая':4};
   const showcases=new WeakMap();
   function renderShowcase(host,items,options={}){

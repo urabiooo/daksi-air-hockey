@@ -167,6 +167,15 @@ async function createPostgresStore(options = {}) {
       };
     });
   }
+  async function dress(id,gear,key){
+    return await idempotent(id,key,{action:'dress',gear},async ()=>{
+      await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+      const u=await user(id), next=require('./dress')(u,gear,CATALOG,fail);
+      await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(next),id);
+      await audit(id,'dress',next.paddle);
+      return {ok:true,user:await user(id)};
+    });
+  }
   async function equip(id, itemId, key) {
     return await idempotent(id, key, {
       action: 'equip',
@@ -451,6 +460,8 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
       if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'Нельзя сохранить комплект: часть предметов отсутствует.');
       gear[type]=itemId;
     }
+    if(u.equipped.crest)gear.crest=u.equipped.crest;
+    if(u.equipped.edge)gear.edge=u.equipped.edge;
     const slots=Array.isArray(u.stats.loadouts)?u.stats.loadouts.slice(0,3):[null,null,null];
     while(slots.length<3)slots.push(null);
     slots[slot]={gear,at:Date.now()};
@@ -468,7 +479,7 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
       const itemId=gear[type],item=CATALOG.find(x=>x.id===itemId);
       if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'В комплекте есть предмет, которого уже нет в коллекции.');
     }
-    await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify({...u.equipped,...gear}),id);
+    await db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(require('./dress')(u,gear,CATALOG,fail)),id);
     await audit(id,'outfit_apply',String(slot),{gear});
     return {ok:true,slot,user:await user(id)};
   });}
@@ -640,6 +651,7 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
     audit,
     idempotent,
     purchase,
+    dress,
     equip,
     equipTitle,
     openBox,
