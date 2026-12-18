@@ -76,7 +76,7 @@ function refresh(){
  const finish=account?account.stats?.finishes?.[id]:window.LeuraPuckArt.localFinish(id);
  favorites(account,id);
  $('soloName').textContent=item.name;
- $('soloGrade').textContent=item.rarity+'  /  '+(account?.stats?.puckGoals?.[id]||0)+' гол.';
+ $('soloGrade').textContent=item.rarity+' · Голы: '+(account?.stats?.puckGoals?.[id]||0);
  window.LeuraPuckArt.face($('soloDisk'),id,art,finish);
 }
 window.refreshKit=refresh;

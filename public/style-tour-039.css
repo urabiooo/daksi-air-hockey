@@ -1,0 +1,573 @@
+/* LEURA Tour. These explicit component rules take precedence over past season
+   skins. Layout insets and canvas scaling are still owned by the TG bridge. */
+:root {
+ --track:#0e1015;--panel:#1a1d24;--base:#14161d;--action:#272b34;--edge39:#333741;--paper:#f8f8f6;--muted:#b2b6c2;--hi:#ff7344;--onhi:#19130f;--tint:#ff895c;--brand:#fc6332;
+}
+:root[data-ice=obsidian]{--track:#030304;--panel:#111214;--base:#09090b;--action:#202125;--edge39:#37383a;--hi:#eff2ff;--tint:#edf1ff;--brand:#c5d2f3}
+:root[data-ice=sakura]{--track:#160f20;--panel:#261b30;--action:#33253f;--edge39:#533855;--hi:#ffa2cc;--tint:#ffc1e6;--brand:#f17db3}
+:root[data-ice=polar]{--track:#051619;--panel:#10292e;--action:#16383c;--edge39:#285056;--hi:#69f1d7;--tint:#96ffe5;--brand:#41e0cc}
+:root[data-ice=blood]{--track:#140b12;--panel:#26161e;--action:#38202b;--edge39:#54313e;--hi:#ff786e;--tint:#ff928f;--brand:#ff485f}
+:root[data-theme=light]{--track:#f1f2f5;--panel:#fff;--base:#f9fafc;--action:#e6e9ef;--edge39:#d1d6de;--paper:#141823;--muted:#505865;--tint:#af3511;--hi:#ff7442;--brand:#ec5728}
+.tour-home{display:none}
+.tour-profile{display:none}
+@layer tour {
+ #home,#home .arena-main,#home .arena-content,#home .arena-sidebar,#home .arena-nav,#home .arena-topbar {
+  background:var(--track)!important;color:var(--paper)!important;box-shadow:none!important;border-color:var(--edge39)!important;
+ }
+ #home .arena-sidebar,#home .arena-topbar{background:var(--base)!important}
+ #home :is(.arena-main,.arena-content,.arena-nav,.arena-topbar,.nav-link,.page-heading,.arena-view,.club-feature,.festival-match,.soloKit,.club-practice,.club-play,.club-telegram-play,.profile-button,.wallet-button,.club-shortcut,.club-rank-shortcut,.gear-filter button,.club-tabs button,.store-switch button,.supply-tabs button,.shop-filters button,.edit-kit,.gear-pages button,.shop-card,.vault-access,.outline-button,.text-link)::before,
+ #home :is(.arena-main,.arena-content,.arena-nav,.arena-topbar,.nav-link,.page-heading,.arena-view,.club-feature,.festival-match,.soloKit,.club-practice,.club-play,.club-telegram-play,.profile-button,.club-shortcut,.club-rank-shortcut,.gear-filter button,.club-tabs button,.store-switch button,.supply-tabs button,.shop-filters button,.edit-kit,.gear-pages button,.vault-access,.outline-button,.text-link)::after{content:none!important}
+ #home button,#home a,#home :is(h1,h2,h3,b,strong,small,span){text-shadow:none!important}
+ #home button,#home a{touch-action:manipulation!important;transition:background-color .15s,transform .12s,border-color .15s!important}
+ #home button:active:not(:disabled){transform:scale(.976)!important}
+ #home .arena-topbar{border-bottom:1px solid var(--edge39)!important}
+ #home .arena-nav{gap:4px!important;background:transparent!important;border:none!important}
+ #home .arena-nav .nav-link{color:var(--muted)!important;background:none!important;border:0!important;box-shadow:none!important;letter-spacing:0!important;position:relative!important;border-radius:12px!important}
+ #home .arena-nav .nav-link svg{width:24px!important;height:24px!important;stroke-width:1.75!important;filter:none!important;color:inherit!important}
+ #home .arena-nav .nav-link[aria-current=page]{color:var(--tint)!important;background:color-mix(in srgb,var(--brand) 11%,transparent)!important}
+ #home .arena-nav .nav-link span{font-weight:620!important;letter-spacing:-.25px!important;color:inherit!important}
+ #home .topbar-right{gap:8px!important;align-items:center!important}
+ #home .topbar-right :is(.wallet-button,.profile-button,.topbar-settings){border:1px solid var(--edge39)!important;box-shadow:none!important;border-radius:13px!important;background:var(--panel)!important;color:var(--paper)!important;height:44px!important;min-height:44px!important;min-width:44px!important;justify-content:center!important;align-items:center!important;gap:7px!important}
+ #home .wallet-button{padding:0 10px!important}
+ #home .wallet-button b{font-size:14px!important;color:var(--paper)!important;font-variant-numeric:tabular-nums!important}
+ #home .wallet-plus{color:var(--muted)!important}
+ #home .wallet-button .coin-icon{background:#ffcf5f!important;box-shadow:none!important;color:#422609!important;border:0!important}
+ #home .profile-button{width:auto!important;padding:4px 10px 4px 6px!important}
+ #home #profileAvatar,#home #passportAvatar{background:var(--action)!important;color:var(--tint)!important;border:0!important;border-radius:50%!important;box-shadow:none!important}
+ #home .profile-button[aria-current=page]{border-color:var(--tint)!important}
+ #home .club-top-title,#home .arena-wordmark,#home .sidebar-settings{color:var(--paper)!important}
+ #home .club-monogram{background-color:var(--brand)!important;background-image:none!important}
+ #home .arena-content{padding:clamp(16px,2.4vw,36px)!important;scroll-padding-block:16px!important}
+ #home .arena-view{max-width:1180px!important;margin:0 auto!important;padding:0!important;min-width:0!important}
+ #home #arenaLobby:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)!important;grid-template-areas:"play news" "play extras" "kit today" "drills drills" "links links" "footer footer"!important;gap:16px!important;align-items:stretch!important;align-content:start!important;grid-template-rows:auto auto auto auto auto auto!important}
+ #arenaLobby .club-feature{display:contents!important}
+ #arenaLobby .festival-match{grid-area:play!important;display:flex!important;flex-direction:column!important;gap:12px!important;border:none!important;background:none!important;padding:0!important;margin:0!important;border-radius:0!important;box-shadow:none!important;align-self:stretch!important;min-height:0!important;overflow:visible!important}
+ #arenaLobby .in-party .festival-match,#arenaLobby .club-rule,#arenaLobby>.custom-bg-entry{display:none!important}
+ #arenaLobby #friendRoom:not([hidden]){grid-area:play!important}
+ #arenaLobby .festival-showcase{grid-area:news!important;min-height:210px!important;height:100%!important;border:1px solid var(--edge39)!important;box-shadow:none!important;border-radius:20px!important;margin:0!important}
+ #arenaLobby .club-secondary{grid-area:extras!important}
+ #arenaLobby .club-drills{grid-area:drills!important}
+ #arenaLobby #leuraToday{grid-area:today!important}
+ #arenaLobby #seasonLinks{grid-area:links!important}
+ #arenaLobby .arena-footer{grid-area:footer!important}
+ #arenaLobby .tour-kit{grid-area:kit!important}
+ #arenaLobby .tour-field{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;isolation:isolate!important;min-height:clamp(228px,33vh,380px)!important;flex:1!important;overflow:hidden!important;padding:clamp(18px,2vw,34px)!important;border-radius:22px!important;background:linear-gradient(90deg,#2c07036e,transparent 71%),linear-gradient(0deg,#23040045,transparent 55%),#cc361a url('assets/studio/arena-poster.webp') center 53%/cover no-repeat!important;box-shadow:inset 0 0 0 1px #ffffff20!important}
+ #arenaLobby .tour-format{display:inline-flex!important;align-items:center!important;gap:6px!important;font:750 12px/1.3 var(--headline)!important;text-transform:uppercase!important;letter-spacing:.7px!important;color:white!important}
+ #arenaLobby .tour-format svg{height:17px!important;width:17px!important;stroke-width:2!important}
+ #arenaLobby #chosenModeName{color:inherit!important;font:inherit!important;letter-spacing:inherit!important;text-transform:inherit!important;background:none!important;padding:0!important}
+ #arenaLobby .tour-field #clubModeTitle{max-width:77%!important;position:relative!important;inset:auto!important;margin:12px 0 8px!important;padding:0 5px 0 0!important;font:italic 950 clamp(50px,5.1vw,90px)/.93 var(--headline)!important;letter-spacing:-.05em!important;color:#fff9e9!important;text-transform:none!important;text-align:left!important;overflow:visible!important;white-space:normal!important;text-wrap:balance!important;transform:none!important}
+ #arenaLobby .long-mode #clubModeTitle{font-size:clamp(33px,3.8vw,60px)!important}
+ #arenaLobby .tour-field .poster-rule{display:block!important;font-size:15px!important;color:white!important;font-weight:570!important;line-height:1.3!important}
+ #arenaLobby #changeFormat{display:inline-flex!important;align-items:center!important;gap:8px!important;width:auto!important;min-height:44px!important;padding:0 15px!important;margin:22px 0 0!important;position:static!important;background:#19191ef2!important;color:#fff!important;border-radius:12px!important;border:1px solid #ffffff20!important;font:650 14px/1.15 var(--headline)!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+ #arenaLobby #changeFormat svg{width:19px!important;height:19px!important;color:white!important}
+ #arenaLobby .club-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;position:static!important;margin:0!important;padding:0!important;align-items:stretch!important;width:100%!important;background:none!important;border:0!important}
+ #arenaLobby .club-actions :is(.club-play,.club-telegram-play){grid-area:1/1/2/-1!important;align-items:center!important;justify-content:space-between!important;border:0!important;border-radius:15px!important;background:var(--hi)!important;color:var(--onhi)!important;min-height:62px!important;box-shadow:none!important;gap:5px!important;width:100%!important;min-width:0!important;padding:0 20px!important}
+ #arenaLobby .club-actions :is(.club-play,.club-telegram-play) b{font:850 clamp(21px,2vw,26px)/1 var(--headline)!important;letter-spacing:-.6px!important;color:var(--onhi)!important;text-transform:none!important}
+ #arenaLobby .club-actions :is(.club-play,.club-telegram-play) svg{width:30px!important;height:30px!important;color:var(--onhi)!important;stroke-width:2!important;display:block!important}
+ #arenaLobby .club-actions :is(.club-play,.club-telegram-play) small{display:none!important}
+ #arenaLobby .club-actions .club-practice:not([hidden]){display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:11px!important;grid-column:auto!important;grid-row:2!important;order:1!important;min-height:68px!important;padding:10px 14px!important;border:1px solid var(--edge39)!important;border-radius:15px!important;box-shadow:none!important;background:var(--panel)!important;color:var(--paper)!important;text-align:left!important;width:100%!important;min-width:0!important}
+ #arenaLobby .club-actions #friendOpen{order:0!important}
+ #arenaLobby .club-actions:has(#friendOpen[hidden]) #botMatchBtn{grid-column:1/-1!important}
+ #arenaLobby .club-practice span{display:grid!important;gap:4px!important}
+ #arenaLobby .club-actions .club-practice b{color:inherit!important;font:700 clamp(14px,1.3vw,18px)/1.12 var(--headline)!important;letter-spacing:-.3px!important;text-transform:none!important}
+ #arenaLobby .club-actions .club-practice small{color:var(--muted)!important;display:block!important;font:500 12px/1.15 var(--headline)!important;letter-spacing:0!important;white-space:normal!important}
+ #arenaLobby .club-actions .club-practice svg{color:var(--tint)!important;width:25px!important;height:25px!important;display:block!important;flex:none!important;stroke-width:1.8!important}
+ #arenaLobby .tour-kit{display:grid!important;grid-template-columns:auto 1fr auto!important;align-items:center!important;gap:12px!important;padding:10px 14px!important;margin:0!important;width:100%!important;position:relative!important;height:auto!important;min-height:0!important;background:var(--panel)!important;border-radius:17px!important;border:1px solid var(--edge39)!important;box-shadow:none!important}
+ #arenaLobby #soloFace{display:grid!important;place-items:center!important;width:64px!important;height:64px!important;min-height:0!important;padding:0!important;margin:0!important;box-shadow:none!important;filter:none!important;border:0!important;background:none!important}
+ #arenaLobby #soloDisk{height:100%!important;width:100%!important;filter:none!important}
+ #arenaLobby .tour-kit-info{min-width:0!important;display:grid!important;gap:3px!important}
+ #arenaLobby .tour-kit-info small{color:var(--muted)!important;font:500 11px/1.13 var(--headline)!important;letter-spacing:0!important;text-transform:none!important}
+ #arenaLobby .tour-kit-info b{font:740 17px/1.14 var(--headline)!important;color:var(--paper)!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #arenaLobby .tour-edit{background:var(--action)!important;color:var(--paper)!important;font:640 13px/1.1 var(--headline)!important;border-radius:12px!important;box-shadow:none!important;border:0!important;min-height:44px!important;display:flex!important;align-items:center!important;gap:6px!important;padding:0 14px!important}
+ #arenaLobby .tour-edit svg{width:17px!important;height:17px!important}
+ #arenaLobby .club-secondary{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-self:stretch!important;margin:0!important;min-width:0!important}
+ #arenaLobby .club-secondary button,#arenaLobby #leuraToday,#arenaLobby .club-drill-grid button{background:var(--panel)!important;border:1px solid var(--edge39)!important;border-radius:16px!important;color:var(--paper)!important;box-shadow:none!important;margin:0!important}
+ #arenaLobby .club-secondary button{min-height:94px!important;padding:13px!important}
+ #arenaLobby .club-secondary small{color:var(--muted)!important;font-size:11px!important}
+ #arenaLobby .club-secondary b,#arenaLobby #leuraToday summary,#arenaLobby .club-drills h2,#arenaLobby .club-drill-grid b{color:var(--paper)!important}
+ #arenaLobby .club-secondary .club-supply i{opacity:.9!important;right:-8px!important;bottom:-13px!important;transform:scale(.8)!important}
+ #arenaLobby .club-shortcut .shortcut-copy{align-self:start!important}
+ #arenaLobby .club-secondary .club-supply .shortcut-copy small{color:var(--muted)!important}
+ #arenaLobby #lobbyStageProgress,.story-tabs button[aria-pressed=true]:after{background:var(--hi)!important;box-shadow:none!important}
+ #arenaLobby .story-tabs{background:#090c13b5!important}
+ #arenaLobby .story-link{font-size:13px!important;color:#fff!important;min-height:42px!important}
+ #arenaLobby .feature-story h2{color:#fff!important;font-size:clamp(24px,2.8vw,45px)!important;font-weight:830!important;letter-spacing:-.035em!important}
+ #arenaLobby .club-drills{padding:0!important;margin:0!important;background:none!important;border:0!important}
+ #arenaLobby .club-drill-grid button{min-height:62px!important}
+ #arenaLobby .club-drill-grid :is(small,svg),#arenaLobby .arena-footer :is(summary,button){color:var(--muted)!important}
+ #arenaLobby #leuraToday{padding:12px 16px!important;align-content:center!important}
+ #arenaLobby #leuraToday summary{font-size:15px!important;min-height:44px!important;line-height:44px!important}
+}
+@layer tour {
+ #arenaLobby .poster-rule:before,#arenaLobby #soloFace:after{content:none!important}
+ #arenaLobby .poster-rule{margin:0!important}
+ #home .club-monogram{background:linear-gradient(90deg,currentColor 0 15%,transparent 15% 23%,currentColor 23% 45%,transparent 45% 53%,currentColor 53%)!important;color:var(--brand)!important}
+ #home .arena-wordmark span:not(.club-monogram),#home .sidebar-bottom small,#home .profile-copy :is(b,small){color:inherit!important}
+ #arenaLobby .tour-kit-info{align-content:center!important;justify-content:stretch!important;justify-items:start!important}
+ #arenaLobby .tour-kit-info b{max-width:100%!important}
+ #arenaLobby .club-secondary .club-supply i{transform:none!important;width:86px!important;height:64px!important;right:5px!important;bottom:0!important}
+ #arenaLobby .tour-field{background-position:center 47%!important}
+ #arenaLobby .tour-field[data-mode=duo]{background-image:linear-gradient(90deg,#020711c9,transparent),url('assets/club-court.webp')!important}
+ #arenaLobby .tour-field[data-mode^=casual]{background-image:linear-gradient(90deg,#00121e90,transparent),url('assets/winter/midnight.webp')!important}
+ #arenaLobby .tour-field[data-mode^=ricochet]{background-image:linear-gradient(90deg,#12082299,transparent),url('assets/studio/concept-rink-029.webp')!important}
+ #home .arena-nav .nav-link[hidden],#home .club-actions #friendOpen[hidden],#arenaLobby .club-secondary button[hidden],#home .arena-view[hidden],#home [data-club-panel][hidden],#home .supply-panel[hidden]{display:none!important}
+ #home .club-secondary:has(button[hidden]) button:not([hidden]){grid-column:1/-1!important}
+ #home .arena-content{padding-bottom:30px!important}
+ #arenaLobby:has(.in-party) .tour-kit{display:none!important}
+ #arenaLobby .club-feature.in-party #friendRoom{align-self:start!important}
+ @media(max-width:1060px) {
+  #home #arenaLobby:not([hidden]){grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"play" "kit" "news" "extras" "today" "links" "drills" "footer"!important;gap:12px!important;max-width:740px!important}
+  #arenaLobby .festival-showcase{height:clamp(168px,44vw,290px)!important;min-height:0!important}
+  #arenaLobby .club-secondary button{min-height:107px!important}
+  #arenaLobby .tour-kit{padding:9px 13px!important}
+  #arenaLobby .club-secondary .club-supply i{width:72px!important;height:54px!important}
+ }
+ @media(max-width:700px) {
+  #home .arena-content{padding:14px 14px 26px!important}
+  #home .arena-topbar{padding-inline:14px!important;gap:4px!important;justify-content:space-between!important}
+  #home .topbar-right{gap:6px!important}
+  #home .topbar-right .profile-button{padding:4px 10px 4px 5px!important;gap:5px!important}
+  #home .profile-button .profile-copy{display:none!important}
+  #home .topbar-right .tour-profile{display:inline!important;font:630 12px/1 var(--headline)!important;color:inherit!important}
+  #home #profileAvatar{height:29px!important;width:29px!important;min-width:0!important;font-size:13px!important}
+  #home .tour-home{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;height:44px!important;padding:0!important;border:none!important;background:none!important;box-shadow:none!important;color:var(--paper)!important;font:italic 950 clamp(22px,6.9vw,33px)/1 var(--headline)!important;letter-spacing:-.06em!important}
+  #home .tour-home i{display:block!important;transform:skewX(-19deg)!important;width:24px!important;height:.65em!important;margin-left:3px!important;background:linear-gradient(90deg,var(--brand) 0 15%,transparent 15% 23%,var(--brand) 23% 45%,transparent 45% 53%,var(--brand) 53%)!important}
+  #home .arena-nav{padding:0!important;grid-template-columns:1fr 1.16fr 1fr 1fr 1fr!important;gap:0!important}
+  #home .arena-nav:has(.nav-link[hidden]){grid-template-columns:repeat(4,1fr)!important}
+  #home .arena-sidebar{padding-inline:6px!important}
+  #home .arena-nav .nav-link{padding:3px 0!important;gap:5px!important;justify-content:center!important;height:100%!important}
+  #home .arena-nav .nav-link span{font-size:clamp(10px,2.88vw,13px)!important}
+  #home .arena-nav .nav-link svg{width:22px!important;height:22px!important}
+  #arenaLobby .tour-field{min-height:clamp(186px,53vw,302px)!important;padding:20px!important}
+  #arenaLobby .club-actions{gap:10px!important}
+  #arenaLobby .tour-field #clubModeTitle{max-width:88%!important;font-size:clamp(48px,13.4vw,70px)!important;line-height:1!important;letter-spacing:-.05em!important;margin:10px 0 6px!important}
+  #arenaLobby .long-mode .tour-field #clubModeTitle{font-size:clamp(31px,8.4vw,45px)!important;max-width:94%!important}
+  #arenaLobby .tour-field .poster-rule{font-size:14px!important}
+  #arenaLobby #changeFormat{margin-top:19px!important;font-size:13px!important}
+  #arenaLobby .club-actions .club-practice:not([hidden]){padding:9px 10px!important;gap:9px!important;min-height:66px!important}
+  #arenaLobby .club-actions .club-practice b{font-size:clamp(14px,3.8vw,16px)!important}
+  #arenaLobby .club-actions .club-practice small{font-size:clamp(11px,3vw,13px)!important}
+  #arenaLobby .tour-kit-info small{font-size:12px!important}
+  #arenaLobby .club-actions .club-practice svg{width:23px!important;height:23px!important}
+  #arenaLobby .festival-showcase .feature-story{gap:5px!important}
+  #arenaLobby .club-actions .club-play{min-height:58px!important}
+  #arenaLobby .club-secondary .club-supply small{font-size:11px!important}
+ }
+ @media(max-width:370px) {
+  #home .arena-content{padding:10px 10px 20px!important}
+  #home .arena-topbar{padding-inline:9px!important}
+  #home .tour-home i,#home .wallet-plus{display:none!important}
+  #home .topbar-right .profile-button{padding:3px 6px!important}
+  #home #profileAvatar{height:24px!important;width:24px!important}
+  #home .wallet-button{padding:0 6px!important;gap:5px!important}
+  #home .topbar-right{gap:4px!important}
+  #arenaLobby .tour-kit{gap:8px!important;padding:7px!important}
+  #arenaLobby #soloFace{width:53px!important;height:53px!important}
+  #arenaLobby .tour-edit{padding:0 9px!important}
+  #arenaLobby .club-actions .club-practice:not([hidden]){padding-inline:8px!important;gap:6px!important}
+  #arenaLobby .club-actions .club-practice svg{width:20px!important;height:20px!important}
+  #arenaLobby .tour-field{padding:16px!important}
+  #arenaLobby .tour-format{font-size:11px!important}
+ }
+ @media(max-height:650px) and (max-width:1060px){
+  #arenaLobby .festival-match{gap:8px!important}
+  #arenaLobby .tour-field{min-height:170px!important;padding-block:12px!important}
+  #arenaLobby #changeFormat{margin-top:10px!important}
+  #arenaLobby .club-actions .club-practice:not([hidden]){min-height:56px!important}
+  #arenaLobby .club-actions .club-play{min-height:53px!important}
+ }
+ #chooseArena,#shotRoom,.arena-dialog .settings-card{border:1px solid var(--edge39)!important;background:var(--base)!important;border-radius:22px!important;color:var(--paper)!important;box-shadow:0 22px 65px #0005!important}
+ #chooseArena{padding:20px!important;max-height:calc(96dvh - var(--arena-safe-top,0px) - var(--arena-safe-bottom,0px))!important}
+ #chooseArena::backdrop,#shotRoom::backdrop{background:#04060bcf!important}
+ #chooseArena #clubModePicker .club-mode-grid{display:flex!important;flex-direction:column!important;gap:0!important}
+ #chooseArena .mode-pair{display:grid!important;grid-template-columns:1fr 1fr!important;gap:0 9px!important;padding:14px 0!important;border-top:1px solid var(--edge39)!important}
+ #chooseArena .mode-pair:last-child{padding-bottom:0!important}
+ #chooseArena :is(h3,p){grid-column:1/-1!important;margin:0!important;letter-spacing:0!important;color:var(--paper)!important;text-transform:none!important}
+ #chooseArena h3{font:740 18px/1.2 var(--headline)!important}
+ #chooseArena p{font-size:13px!important;color:var(--muted)!important;margin:4px 0 12px!important}
+ #chooseArena .club-mode-grid .club-mode{display:flex!important;flex-direction:row!important;align-items:center!important;min-height:55px!important;justify-content:center!important;padding:6px!important;gap:10px!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;background:var(--action)!important;box-shadow:none!important;border-radius:13px!important}
+ #chooseArena .club-mode strong{font:800 19px/1 var(--headline)!important}
+ #chooseArena .club-mode[aria-pressed=true]{color:var(--onhi)!important;border-color:transparent!important;background:var(--hi)!important}
+ #chooseArena .club-mode svg{height:20px!important;width:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.6!important}
+ #chooseArena .club-mode[aria-pressed=false] svg{visibility:hidden!important}
+ #chooseArena .pair-mark{width:20px!important}
+ #chooseArena header button,#shotRoom header button,#home .gear-pages button,.arena-dialog .icon-button{width:44px!important;min-height:44px!important;background:var(--action)!important;border:0!important;box-shadow:none!important;color:var(--paper)!important;border-radius:12px!important}
+ #chooseArena header h2{color:var(--paper)!important;font-size:25px!important}
+}
+@layer tour {
+ #home .arena-content>.arena-view{zoom:1!important;letter-spacing:0!important;color:var(--paper)!important}
+ #home .arena-main{position:relative!important}
+ #tourTop:not([hidden]){position:absolute!important;bottom:15px!important;right:14px!important;padding:0!important;display:grid!important;place-items:center!important;width:44px!important;height:44px!important;background:var(--action)!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;box-shadow:0 4px 14px #0006!important;border-radius:50%!important;z-index:6!important}
+ #tourTop svg{transform:rotate(-90deg)!important;width:21px!important;height:21px!important}
+ #home #drillList[hidden],#tourTop[hidden]{display:none!important}
+ #home #clubDrillsTitle{margin:0!important;padding:0!important}
+ #home #drillToggle{width:100%!important;display:flex!important;align-items:center!important;gap:8px!important;color:var(--paper)!important;background:var(--panel)!important;font-size:15px!important;border-radius:14px!important;min-height:60px!important;text-transform:none!important;letter-spacing:0!important;border:1px solid var(--edge39)!important;box-shadow:none!important;padding:0 14px!important}
+ #home #drillToggle span{font-size:12px!important;font-weight:500!important;color:var(--muted)!important;margin-left:auto!important}
+ #home #drillToggle svg{color:var(--tint)!important}
+ #home #drillToggle[aria-expanded=true]{border-color:var(--tint)!important}
+ #home #drillList{margin-top:8px!important}
+ #home .page-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;min-height:44px!important;margin:0 0 15px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+ #home .page-heading h1{margin:0!important;padding:0!important;color:var(--paper)!important;background:none!important;font:850 clamp(28px,4.2vw,45px)/1.08 var(--headline)!important;text-transform:none!important;letter-spacing:-.047em!important}
+ #home .page-heading h1:before,#home .page-heading h1:after{content:none!important}
+ #home .page-heading .account-balance{display:none!important}
+ #home .page-heading .outline-badge,#home .page-heading .outline-button:not([hidden]),#home .edit-kit,#home .kit-links button,#home .cozy-inspect,#home .cosmetic-carousel button,#home #caseBack:not([hidden]),#home .case-demo,#home .case-earned-action,#home .custom-bg-entry{background:var(--action)!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;box-shadow:none!important;font-size:13px!important;font-weight:650!important;border-radius:12px!important;padding:7px 12px!important;min-height:44px!important;letter-spacing:0!important;text-transform:none!important}
+ #home .edit-kit{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;width:auto!important;margin:0!important}
+ #home .edit-kit svg{width:17px!important;height:17px!important}
+ #home #arenaProfile .edit-kit{width:100%!important;margin-top:12px!important}
+ #home .kit-links{display:grid!important;gap:5px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #home .kit-links button{font-size:clamp(11px,3vw,14px)!important;padding:4px!important;border:0!important}
+ #home .text-link{padding:5px 0!important;min-height:44px!important;color:var(--tint)!important;background:none!important;box-shadow:none!important;border:0!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+ #home .section-heading{border-color:var(--edge39)!important;gap:9px!important;align-items:center!important}
+ #home .section-heading h2,#home .catalog-heading h2,#home .cozy-heading h3,#home .leura-today-heading :is(h2,h3),#home #accountLoadoutTitle{color:var(--paper)!important;font:750 clamp(17px,2.1vw,22px)/1.18 var(--headline)!important;letter-spacing:-.4px!important;text-transform:none!important}
+ #home .section-heading>span{font-size:10px!important;color:var(--muted)!important}
+ #home :is(.gear-filter,.club-tabs,.supply-tabs,.store-switch,.shop-filters){background:var(--panel)!important;padding:4px!important;gap:3px!important;box-shadow:none!important;border-radius:14px!important;border:1px solid var(--edge39)!important;width:100%!important;min-width:0!important;height:auto!important;max-width:none!important;margin:0 0 14px!important;overflow:visible!important}
+ #home :is(.gear-filter,.club-tabs,.supply-tabs,.store-switch,.shop-filters) button,#home .burst37 button{background:transparent!important;flex:1 1 0!important;border:none!important;border-radius:10px!important;box-shadow:none!important;min-width:0!important;margin:0!important;padding:5px 2px!important;min-height:44px!important;letter-spacing:-.25px!important;color:var(--muted)!important;font:630 clamp(12px,1.4vw,16px)/1.13 var(--headline)!important;text-transform:none!important}
+ #home :is(.gear-filter,.club-tabs,.supply-tabs,.store-switch,.shop-filters) button:is([aria-pressed=true],[aria-current=page],.active),#home .burst37 button[aria-pressed=true]{color:var(--onhi)!important;background:var(--hi)!important}
+ #home .shop-filters,#home .gear-filter{display:grid!important;grid-template-columns:repeat(6,1fr)!important;gap:2px!important;background:none!important;padding:0!important;border:0!important}
+ #home .gear-filter{grid-template-columns:repeat(5,1fr)!important;margin:0!important}
+ #home :is(.shop-filters,.gear-filter) button{font-size:clamp(11px,3vw,14px)!important;letter-spacing:-.18px!important;white-space:normal!important}
+ #home :is(.shop-filters,.gear-filter) button:is(.active,[aria-pressed=true]){color:var(--paper)!important;background:var(--action)!important;box-shadow:inset 0 0 0 1px var(--edge39)!important}
+ #home #cozyWardrobe{margin:14px 0 18px!important;padding:0!important;gap:12px!important;border:0!important;background:none!important;box-shadow:none!important}
+ #home #cozyWardrobe>.cozy-heading:first-child,#home .cozy-preview-copy p,#home .cosmetic-categories,#home .cosmetic-series,#home .cosmetic-hero-stamp,#home .cosmetic-legend,#home .catalog-heading,#home .cosmetic-kicker,#home .cozy-heading .cozy-eyebrow{display:none!important}
+ #home .cozy-heading{margin-top:12px!important}
+ #home :is(.cozy-heading,.account-loadout-heading,.leura-today-heading,.account-loadout-card-copy) p{font-size:13px!important;line-height:1.45!important;color:var(--muted)!important}
+ #home :is(.cozy-slot,.account-loadouts,.account-loadout-card,.leura-crafting,.leura-online-outfits,.leura-craft-card,.leura-outfit-card,.leura-mission,.achievement,.empty-state,.rank-stop,.season-panel,.rating-rules,.rating-history-row,.empty-history,.market-listing-form,.market-toolbar,.market-card,.market-hero,.custom-bg-entry,.cozy-milestones,.cozy-goal,.profile-stats>*,.admin-panel) {background:var(--panel)!important;border:1px solid var(--edge39)!important;color:var(--paper)!important;border-radius:15px!important;box-shadow:none!important}
+ #home .cozy-preview,#home .cosmetic-showcase:not([hidden]){border-radius:18px!important;background:linear-gradient(115deg,#242732,#191d27)!important;border:1px solid #ffffff17!important;box-shadow:none!important;color:#fff!important;padding:12px!important;margin:0!important;overflow:hidden!important}
+ #home .cozy-preview{grid-template-columns:minmax(0,41%) minmax(0,1fr)!important;align-items:center!important;gap:14px!important}
+ #home .cozy-preview-art,#home .cosmetic-hero-art{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
+ #home .cozy-preview-art .item-art{width:100%!important;min-height:120px!important;height:clamp(120px,24vw,180px)!important}
+ #home .cozy-preview-copy{display:grid!important;gap:6px!important;align-content:center!important}
+ #home :is(.cozy-preview-copy,.cosmetic-hero-info) :is(h2,h3){font:780 clamp(18px,2vw,25px)/1.18 var(--headline)!important;letter-spacing:-.45px!important;color:#fff!important;margin:0!important;overflow-wrap:anywhere!important}
+ #home .cozy-preview-copy .cozy-eyebrow,#home .cosmetic-hero-info p{color:#c6c8d1!important;font-size:12px!important;line-height:1.3!important;letter-spacing:0!important}
+ #home .cozy-preview-copy .cozy-eyebrow{font-size:10px!important}
+ #home .cozy-rarity{background:#ffffff12!important;border:0!important;justify-self:start!important}
+ #home .cozy-preview-actions{margin-top:1px!important}
+ #home .cozy-primary,#home .cozy-inspect{width:100%!important;min-height:44px!important;font-size:13px!important;padding:6px!important}
+ #home .gear-groups,#home .gear-group{margin:0!important;gap:16px!important}
+ #home .gear-group>.section-heading{margin-top:0!important}
+ #home .shop-grid{gap:12px!important}
+ #home .shop-card{--edge-item:#78829b;border-radius:17px!important;border:1px solid var(--edge39)!important;background:var(--panel)!important;color:var(--paper)!important;box-shadow:none!important;overflow:hidden!important}
+ #home .shop-card[data-rarity="Редкая"]{--edge-item:#51c6ff}
+ #home .shop-card[data-rarity="Эпическая"]{--edge-item:#bd89ff}
+ #home .shop-card[data-rarity="Легендарная"]{--edge-item:#ffc566}
+ #home .shop-card[data-rarity="Мифическая"]{--edge-item:#ff6ba1}
+ #home .shop-card .item-art{background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--edge-item) 24%,#10141e),#151720 85%)!important;border-bottom:2px solid var(--edge-item)!important}
+ #home .shop-card :is(.item-meta,.item-name,.item-bottom){color:var(--paper)!important}
+ #home .shop-card .item-name{font:740 clamp(14px,1.36vw,18px)/1.23 var(--headline)!important;letter-spacing:-.35px!important;overflow-wrap:anywhere!important}
+ #home .shop-card .item-rarity{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;color:var(--edge-item)!important;font-size:10.5px!important}
+ #home .shop-card .item-type{font-size:10px!important;letter-spacing:0!important;color:var(--muted)!important}
+ #home .shop-card .item-description,#home .shop-disclaimer,#home .gear-pages{color:var(--muted)!important;font-size:13px!important}
+ #home .shop-card .item-price,#home .shop-card .item-bottom strong{color:var(--paper)!important;font-size:12px!important}
+ #home .shop-card .item-buy,#home .shop-card button[data-server-item],#home .cosmetic-action,#home .cozy-primary,#home .case-actions button[data-open-box],#home .account-loadout-apply,#home .market-submit,#home .market-buy,#home #roomAction,#createFriend,#playAgainBtn,#rewardAgain,#rewardEquip,#onlinePurchaseConfirm{background:var(--hi)!important;color:var(--onhi)!important;padding:8px 11px!important;min-height:44px!important;font:720 14px/1.15 var(--headline)!important;letter-spacing:0!important;text-transform:none!important;border-radius:11px!important;border:0!important;box-shadow:none!important}
+ #home .shop-card button:disabled,#home :is(.cozy-primary,.cosmetic-action,#roomAction):disabled{background:var(--action)!important;color:var(--muted)!important;opacity:1!important}
+ #home .cosmetic-showcase .cosmetic-hero-info{padding:5px!important}
+ #home .cosmetic-hero-info p{margin:6px 0 0!important}
+ #home .cosmetic-hero-footer{margin:0!important;padding:10px 0 0!important;border-color:#ffffff20!important}
+ #home .cosmetic-carousel button{background:#363946!important;color:#fff!important;border:0!important}
+ #home .cosmetic-hero-actions .cosmetic-price{color:#fff!important;font-size:12px!important}
+ #home .shop-toolbar{margin:12px 0 0!important;padding:0!important;gap:0!important}
+ #home .shop-toolbar .shop-filters{margin-bottom:0!important}
+ #home .gear-find{margin-top:5px!important}
+ #home :is(input:not([type=checkbox],[type=range]),select),.settings-card :is(input:not([type=checkbox],[type=range]),select),#shotRoom input{background:var(--panel)!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;border-radius:11px!important;box-shadow:none!important;min-height:44px!important;font-size:13px!important;font-weight:520!important}
+ #home input::placeholder,.settings-card input::placeholder{color:var(--muted)!important}
+ #home .online-shop-intro{margin:0 0 12px!important;background:linear-gradient(90deg,#181d2bff,#0b0f18a8),url('assets/winter/auroralake.webp') center/cover!important;border:1px solid #ffffff17!important;border-radius:16px!important}
+ #home .catalog-toolbar{margin:0 0 13px!important;padding:0!important;gap:9px!important;color:var(--muted)!important}
+ #home .catalog-toolbar label{font-size:12px!important;color:var(--muted)!important}
+ #home .market-hero .eyebrow,#home .account-loadout-eyebrow{display:none!important}
+ #home .market-hero{margin:8px 0!important}
+ #home .gear-pages button{font-size:22px!important;min-width:54px!important}
+ #home #caseSelector{gap:12px!important}
+ #home .vault-card{background:var(--panel)!important;border:1px solid var(--edge39)!important;box-shadow:none!important;border-radius:18px!important;overflow:hidden!important;text-align:left!important}
+ #home .vault-window{background:radial-gradient(ellipse at 50% 62%,color-mix(in srgb,var(--vault-color) 25%,#12161f),#161921 90%)!important;border-bottom:2px solid var(--vault-color)!important}
+ #home .vault-caption{padding:12px!important;gap:5px!important;background:none!important}
+ #home .vault-caption small{color:var(--muted)!important;font-size:12px!important;letter-spacing:0!important}
+ #home .vault-caption strong{font:740 clamp(16px,1.85vw,22px)/1.23 var(--headline)!important;color:var(--paper)!important;letter-spacing:-.45px!important}
+ #home .vault-access{display:flex!important;justify-content:space-between!important;align-items:center!important;background:none!important;border:none!important;box-shadow:none!important;padding:0!important;min-height:23px!important;color:var(--tint)!important;font-size:13px!important}
+ #home .vault-access b{display:block!important;color:inherit!important}
+ #home .studio-case,#home .case-equipment,#home .case-preview,#home .case-odds,#home .burst37{background:var(--panel)!important;border-color:var(--edge39)!important;color:var(--paper)!important;box-shadow:none!important}
+ #home .case-poster{background:radial-gradient(ellipse at 80% 47%,#bd734638,transparent 58%),#211c1d!important}
+ #home .case-equipment .case-heading :is(h4,small),#home .owned-case-count,#home .case-preview b,#home .case-odds summary,#home .case-odds span{color:var(--paper)!important}
+ #home .case-equipment :is(.case-preview small,.odds-row b){color:var(--tint)!important}
+ #home .case-actions button{min-height:55px!important}
+ #home .burst37{border-radius:10px!important;border:1px solid var(--edge39)!important}
+ #home .burst37 button{min-height:44px!important;font-size:15px!important}
+ #home .case-actions button svg{display:none!important}
+ @media(max-width:700px){
+  #home .topbar-right .wallet-plus{display:none!important}
+  #home .topbar-right .wallet-button{padding:0 7px!important;gap:5px!important}
+  #home .topbar-right .profile-button{padding:4px 8px 4px 5px!important}
+  #home .tour-home{font-size:clamp(20px,6.1vw,28px)!important}
+  #home .tour-home i{width:21px!important}
+  #home .shop-grid,#home #caseSelector{gap:9px!important}
+  #home .page-heading{margin-bottom:11px!important}
+  #home .shop-filters button,#home .gear-filter button{padding-inline:1px!important;font-size:clamp(10.5px,2.98vw,14px)!important}
+  #home .cosmetic-showcase .cosmetic-hero-art .item-art{height:122px!important;min-height:122px!important}
+  #home .cosmetic-hero-art{height:126px!important}
+  #home .shop-card .item-name{font-size:15px!important}
+  #home .vault-caption{padding:10px!important}
+  #home .cozy-preview{padding:10px!important}
+  #home .catalog-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ }
+}
+@layer tour {
+ #home .shop-card .cozy-inspect{width:calc(100% - 16px)!important;margin:8px!important;align-self:center!important}
+ #home .gear-group{background:none!important;border:0!important;padding:0!important}
+ #home .cosmetic-hero-footer{background:none!important}
+ #home .shop-card .cosmetic-action,#home .shop-card .item-buy{font-size:13px!important}
+ #home .cosmetic-carousel button{width:44px!important;min-width:44px!important;padding:4px!important;flex:none!important;font-size:19px!important}
+ #home .cosmetic-hero-actions .cosmetic-action{padding:6px 9px!important;font-size:13px!important}
+ #home .rating-hero,#home .passport{
+  display:grid!important;grid-template-columns:104px minmax(0,1fr) auto!important;align-items:center!important;gap:12px!important;
+  background:linear-gradient(115deg,#161922 46%,#10151d44),repeating-linear-gradient(115deg,transparent 0 15px,#ffffff08 15px 25px),radial-gradient(ellipse at 87% 55%,#84432d,#241f25 73%)!important;
+  color:#fff!important;box-shadow:none!important;border-radius:20px!important;border:1px solid #ffffff1c!important;
+  padding:clamp(16px,2.4vw,27px)!important;margin:0 0 14px!important;position:relative!important;overflow:hidden!important;min-height:165px!important;
+ }
+ #home :is(.rating-hero,.passport,.rank-mark,.profile-emblem,.online-stat,.leader-row,.leaderboard-panel,.shop-card .item-rarity,.studio-case,.case-poster):before,#home :is(.rating-hero,.passport,.rank-mark,.profile-emblem,.online-stat,.leaderboard-panel,.shop-card .item-rarity,.case-poster):after{content:none!important}
+ #home .rating-hero .rank-mark,#home .passport .profile-emblem{display:grid!important;place-items:center!important;position:static!important;background:none!important;box-shadow:none!important;transform:none!important;padding:0!important;border:none!important;width:100%!important;height:auto!important;min-height:0!important}
+ #home :is(.rating-hero .rank-mark,.passport .profile-emblem) .rank-emblem{width:100%!important;height:auto!important;aspect-ratio:1!important;filter:drop-shadow(0 8px 11px #0007)!important}
+ #home .rating-hero .rank-copy{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;min-width:0!important}
+ #home .rank-copy .eyebrow,#home .passport-caption{display:block!important;font:700 11px/1.2 var(--headline)!important;color:#ffab85!important;letter-spacing:.8px!important;text-transform:uppercase!important;margin:0!important}
+ #home #rankLeague,#home #arenaProfileName{font:810 clamp(23px,3vw,34px)/1.12 var(--headline)!important;letter-spacing:-.7px!important;color:white!important;margin:0!important;overflow-wrap:anywhere!important;white-space:normal!important;text-wrap:pretty!important}
+ #home :is(#rankAccountLabel,#rankProgressLabel,#passportRating,#profileTitle){font-size:13px!important;line-height:1.35!important;margin:0!important;letter-spacing:0!important;color:#d9dce6!important}
+ #home .rank-progress{width:100%!important;height:7px!important;background:#ffffff20!important;border-radius:7px!important;overflow:hidden!important;margin:6px 0 3px!important;box-shadow:none!important}
+ #home .rank-progress span{background:var(--hi)!important}
+ #home .rank-value{display:flex!important;flex-direction:column!important;gap:1px!important;align-items:flex-end!important;padding:0!important;text-align:right!important}
+ #home #rankNumber{font:850 clamp(25px,3vw,40px)/1 var(--headline)!important;color:#fff!important;letter-spacing:-1px!important;margin:0!important}
+ #home .rank-value span{font-size:13px!important;color:#ffbd9d!important;font-weight:700!important}
+ #home .passport{grid-template-columns:minmax(0,1fr) clamp(84px,16vw,132px)!important;grid-template-rows:auto auto!important;gap:12px 9px!important}
+ #home .passport-person{display:flex!important;gap:12px!important;align-items:center!important;min-width:0!important;grid-column:1!important}
+ #home .passport-person>div{display:grid!important;gap:5px!important;min-width:0!important}
+ #home .passport-person #passportAvatar{background:#ff714321!important;border:1px solid #ffab8544!important;color:#ffb589!important;width:54px!important;height:54px!important;flex:0 0 54px!important}
+ #home .passport-league{display:contents!important}
+ #home .passport-league>div:first-child{display:flex!important;justify-content:flex-start!important;align-items:center!important;flex-wrap:wrap!important;gap:6px 12px!important;padding-top:12px!important;border-top:1px solid #ffffff20!important}
+ #home .passport-league small{display:none!important}
+ #home #passportLeague{font-size:18px!important;color:#fff!important}
+ #home .passport .profile-emblem{grid-area:1/2/3/3!important}
+ #home .online-stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:13px 0!important;gap:0!important;background:var(--panel)!important;border:1px solid var(--edge39)!important;border-radius:15px!important;margin:0 0 16px!important;box-shadow:none!important}
+ #home .online-stat{display:flex!important;flex-direction:column-reverse!important;align-items:center!important;justify-content:flex-end!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;gap:6px!important;padding:0 4px!important;margin:0!important;min-width:0!important;min-height:0!important;text-align:center!important}
+ #home .online-stat+.online-stat{border-left:1px solid var(--edge39)!important}
+ #home .online-stat strong{font:780 21px/1.05 var(--headline)!important;color:var(--paper)!important}
+ #home .online-stat span{font:500 12px/1.13 var(--headline)!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important;white-space:normal!important}
+ #home .leaderboard-panel,#home .leaderboard-panel .section-heading,#home .gear-group>.section-heading{border:0!important;background:none!important;box-shadow:none!important;padding:0!important}
+ #home #leaderboard{background:var(--panel)!important;box-shadow:none!important;border:1px solid var(--edge39)!important;border-radius:16px!important;overflow:hidden!important}
+ #home .leader-row{display:grid!important;grid-template-columns:30px minmax(0,1fr) 74px 56px!important;gap:4px!important;align-items:center!important;min-height:60px!important;background:var(--panel)!important;padding:9px 12px!important;border:0!important;border-bottom:1px solid var(--edge39)!important;color:var(--paper)!important;box-shadow:none!important}
+ #home .leader-row.self{background:color-mix(in srgb,var(--brand) 13%,var(--panel))!important;box-shadow:inset 3px 0 var(--hi)!important}
+ #home .leader-row :is(.leader-name,b,span){font-size:14px!important;font-weight:630!important;letter-spacing:0!important;color:var(--paper)!important}
+ #home .leader-row .leader-name{min-width:0!important;overflow-wrap:anywhere!important;white-space:normal!important}
+ #home .leader-row.header{min-height:42px!important}
+ #home .leader-row small,#home .leader-row.header span{font:540 11px/1.25 var(--headline)!important;color:var(--muted)!important;letter-spacing:0!important}
+ #home .leader-row.self>b{color:var(--tint)!important}
+ #home .passport-gear{gap:7px!important}
+ #home :is(.passport-gear button,#favoriteDisks>div,.achievement-card,.achievement-grid>*,.rank-stop,.cozy-slot,.leura-mission){background:var(--panel)!important;box-shadow:none!important;border:1px solid var(--edge39)!important;border-radius:14px!important;color:var(--paper)!important}
+ #home .passport-gear button .item-art{background:#232832!important;min-height:62px!important;border-bottom:1px solid var(--edge39)!important}
+ #home .passport-gear button :is(small,strong){color:inherit!important;font-size:12px!important;letter-spacing:0!important}
+ #home .passport-gear button small{color:var(--muted)!important}
+ #home #favoriteNote{font-size:13px!important;color:var(--muted)!important}
+ @media(max-width:700px){
+  #home .rating-hero{grid-template-columns:minmax(0,1fr) 86px!important;grid-template-rows:auto auto!important;gap:3px 12px!important;min-height:0!important}
+  #home .rating-hero .rank-mark{grid-area:1/2/2/3!important}
+  #home .rank-copy{grid-area:1/1/3/2!important}
+  #home .rank-value{grid-area:2/2/3/3!important;flex-direction:row!important;justify-content:center!important;align-items:baseline!important;gap:4px!important}
+  #home #rankNumber{font-size:21px!important}
+  #home .rating-hero #rankLeague{font-size:28px!important}
+  #home #arenaProfileName{font-size:21px!important}
+  #home .leader-row{grid-template-columns:25px minmax(0,1fr) 66px 45px!important;gap:1px!important}
+  #home .leader-row :is(.leader-name,b,span){font-size:13px!important}
+  #home .leader-row.header span{font-size:10px!important}
+ }
+ @media(max-width:360px) {
+  #home .cosmetic-hero-footer{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  #home .cosmetic-hero-actions{flex:auto!important}
+  #home .cosmetic-hero-actions .cosmetic-price{font-size:11px!important}
+  #home .cosmetic-carousel{flex:auto!important;justify-content:space-between!important}
+  #home .page-heading h1{font-size:25px!important}
+  #home .online-stat span{font-size:11px!important}
+  #home .passport{grid-template-columns:minmax(0,1fr) 68px!important;padding:12px!important}
+  #home .passport-person{gap:8px!important}
+  #home .passport-person #passportAvatar{width:42px!important;height:42px!important;flex-basis:42px!important}
+  #home #arenaProfileName{font-size:18px!important}
+ }
+}
+@layer tour {
+ #friendRoom:not([hidden]),.ice-panel,#settingsModal .settings-card,.arena-dialog :is(.purchase-dialog,.network-dialog,.reward-dialog),#resultModal .result-card{
+  background:var(--base)!important;border:1px solid var(--edge39)!important;box-shadow:none!important;border-radius:20px!important;color:var(--paper)!important;
+ }
+ #home #friendRoom:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-areas:"hd hd" "team team" "msg msg" "main main" "cfg cfg" "rules rules" "react react" "bottom bottom"!important;gap:9px!important;padding:14px!important}
+ #friendRoom .partyConfig{flex-direction:row!important;align-self:stretch!important;gap:8px!important}
+ #friendRoom .ice-head{padding-bottom:10px!important;border-bottom:1px solid var(--edge39)!important}
+ #friendRoom .ice-head small{font-size:11px!important;display:block!important;line-height:1.35!important}
+ .ice-panel .ice-head small,#friendShortCode,.settings-card :is(output,.settings-group>summary:after),#friendRoom .waiting{color:var(--tint)!important}
+ .ice-panel .ice-head h2,#friendCount,#friendRoom .party-name b,.settings-card h2,.arena-dialog :is(.purchase-dialog,.network-dialog,.reward-dialog) h2,#resultTitle{color:var(--paper)!important;text-shadow:none!important;font-style:normal!important;letter-spacing:-.6px!important}
+ #friendRoom #friendCount{font-size:14px!important;white-space:nowrap!important;color:var(--muted)!important}
+ #friendRoom #friendRoster{gap:7px!important}
+ #friendRoom #friendRoster:after{content:none!important}
+ #friendRoom #friendRoster li{overflow:hidden!important;padding:8px 3px!important;gap:4px!important;justify-content:center!important;align-items:center!important;border-radius:16px!important;background:radial-gradient(ellipse at 50% 20%,#2d3747,transparent 71%),#1c202b!important;border:1px solid #ffffff0f!important}
+ #friendRoom #friendRoster li:nth-child(2n){background:radial-gradient(ellipse at 50% 20%,#42314c,transparent 71%),#201d2b!important}
+ #friendRoom #friendRoster .podium{height:clamp(95px,29vw,140px)!important;width:100%!important}
+ #friendRoom #friendRoster .show-puck{width:clamp(88px,27vw,122px)!important;top:3%!important;transform:translateX(-50%) rotateX(28deg)!important}
+ #friendRoom #friendRoster.duo .show-puck{width:70px!important}
+ #friendRoom #friendRoster.duo .podium{height:70px!important}
+ #friendRoom #friendRoster .party-name b{font-size:15px!important;color:white!important}
+ #friendRoom #friendRoster .party-rp{font-size:12px!important;color:#c5c7d7!important}
+ #friendRoom #friendRoster .party-state{font-size:12px!important;padding:4px 9px!important}
+ #friendRoom .ice-head h2{white-space:normal!important}
+ #friendRoom #copyFriend{padding:7px!important;font-size:17px!important}
+ #friendRoom #friendStatus,.ice-panel #editorStatus,.ice-panel #partyRules p,#entryStatus,.settings-card .room-divider,.settings-card :is(small,.settings-online-note),.arena-dialog :is(.purchase-dialog,.network-dialog,.reward-dialog) p{color:var(--muted)!important;font-size:13px!important;line-height:1.42!important}
+ #friendRoom .party-tools button,#friendRoom #partyForm button,#friendRoom :is(#copyFriend,#minParty),.ice-panel :is(button:not(.ice-main),select),.settings-card .outline-button,.settings-card .solid-button:not(#createFriend),#rewardModal #rewardClose,#rewardSkip,.purchase-actions .outline-button,#resultModal :is(#homeBtn,#rematchBtn,#playClips,#challengeGoal,#resultCases),#shotRoom .shotTools button,#matchTools button{
+  background:var(--action)!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;border-radius:12px!important;min-height:44px!important;box-shadow:none!important;font-weight:650!important;letter-spacing:0!important;text-shadow:none!important;text-transform:none!important;
+ }
+ #friendRoom #roomAction{font-size:17px!important;min-height:54px!important}
+ #friendRoom .party-tools button{font-size:14px!important}
+ #friendRoom .reactions button{font-size:19px!important;background:var(--panel)!important}
+ #friendRoom #leaveFriend{color:#ff917c!important}
+ #friendRoom #partyRules{border-radius:14px!important;background:var(--panel)!important;border-color:var(--edge39)!important}
+ #friendRoom #partyForm label{color:var(--paper)!important}
+ #friendDialog .room-card{padding:18px!important}
+ #friendDialog .room-divider{margin:12px 0 7px!important;text-align:center!important}
+ #friendJoinForm{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+ #friendDialog #createFriend{min-height:52px!important;font-size:16px!important}
+ #friendDialog #friendCode{font-size:16px!important;min-width:0!important;width:100%!important}
+ #friendDialog #joinFriend{min-width:85px!important}
+ #friendDialog .room-card label{margin-bottom:6px!important}
+ #settingsModal .settings-card>.section-heading{position:sticky!important;top:-2px!important;z-index:4!important;background:var(--base)!important;padding:6px 0!important;margin:0 0 6px!important}
+ .settings-card .settings-group{background:var(--panel)!important;color:var(--paper)!important;border:1px solid var(--edge39)!important;border-radius:16px!important}
+ .settings-card :is(.comfort-settings,summary,.setting-row,.theme-choice,label,.comfort-settings b){color:var(--paper)!important;letter-spacing:0!important;border-color:var(--edge39)!important}
+ .settings-card .settings-group summary{min-height:50px!important;font-size:16px!important}
+ .settings-card .comfort-settings label{line-height:1.4!important;font-size:14px!important}
+ .settings-card :is(.comfort-settings,.setting-row){background:none!important}
+ .settings-card .settings-group select{background:var(--action)!important;font-size:14px!important}
+ .settings-card input,.ice-panel input{accent-color:var(--hi)!important}
+ #settingsModal .settings-card .comfort-settings input[type=range]{width:100%!important;min-height:40px!important}
+ #settingsModal .settings-card .comfort-settings select{min-width:0!important;max-width:100%!important}
+ .ice-panel .art-stage{background:radial-gradient(ellipse,#38323d,transparent 75%),#0e1119!important;border-radius:16px!important}
+ #puckEditor .party-tools{background:var(--base)!important}
+ #puckEditor #styleTabs button{color:var(--muted)!important;font-size:13px!important;background:var(--panel)!important}
+ #puckEditor :is(#styleTabs,#styleChoices,#artLayers) button[aria-pressed=true]{color:var(--tint)!important;border:1px solid var(--tint)!important;background:var(--panel)!important}
+ #puckEditor #saveArt,#settingsModal [data-action=close-settings].solid-button,#purchaseConfirm,#shotRoom .shotTools button:first-child{background:var(--hi)!important;color:var(--onhi)!important;box-shadow:none!important;border-radius:12px!important;border:none!important}
+ #puckEditor :is(.art-tools,summary,#artKits,#artCount){color:var(--paper)!important}
+ #puckEditor #styleChoices button{font-size:14px!important}
+ #puckEditor .ice-head{margin-bottom:8px!important}
+ #resultModal .result-card{background:linear-gradient(180deg,#ffffff06,transparent 32%),var(--base)!important}
+ #resultModal .result-card #resultTitle{font:italic 870 clamp(26px,5vw,36px)/1.1 var(--headline)!important;color:var(--tint)!important;text-shadow:none!important}
+ #resultModal .result-score{color:var(--paper)!important;text-shadow:none!important}
+ #resultModal .result-score span,#resultModal .result-card :is(#matchDetails,#resultReason,#drDelta){color:var(--paper)!important;text-shadow:none!important}
+ #resultModal :is(#resultRank,#arenaReward){background:var(--panel)!important;border-color:var(--edge39)!important;color:var(--paper)!important}
+ #resultModal #resultRank :is(b,small),#resultModal #arenaReward :is(b,strong,small,p){color:var(--paper)!important}
+ #resultModal .result-card .nextRound #playAgainBtn{min-height:50px!important}
+ #resultModal .result-card :is(#challengeGoal,#playClips){font-size:14px!important;background:var(--panel)!important}
+ #resultModal #matchDetails>div{border-color:var(--edge39)!important}
+ #rewardModal :is(#rewardCopy,#rewardReceipt){color:var(--muted)!important}
+ #rewardModal #rewardAgain{background:var(--action)!important;color:var(--paper)!important}
+ #rewardModal #rewardClose{padding:7px 12px!important}
+ #shotRoom .shotStage,#shotRoom header h2{color:var(--paper)!important}
+ #shotRoom .shotNote{color:var(--tint)!important}
+ #game #rinkClock{border-radius:9px!important;color:#fff!important;background:#10131cdc!important;font-size:13px!important;border:1px solid #ffffff40!important;box-shadow:none!important}
+ #game #rinkMenu{background:#121621ee!important;box-shadow:0 2px 6px #0005!important;border:2px solid #fff!important}
+ #game #rinkScore span{text-shadow:0 2px 4px #07111e!important}
+ #game #matchTools{background:var(--base)!important;color:var(--paper)!important;border-color:var(--edge39)!important}
+ #game #matchTools #pauseBtn{background:var(--hi)!important;color:var(--onhi)!important}
+ #game #matchTools #leaveBtn{color:#ffaf91!important}
+ @media(max-width:700px){
+  #home .passport-gear{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #home .passport-gear button{display:grid!important;grid-template-columns:39% 61%!important;grid-template-rows:1fr 1.4fr!important;text-align:left!important;align-items:center!important;min-height:75px!important}
+  #home .passport-gear button .item-art{grid-area:1/1/3/2!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important}
+  #home .passport-gear button :is(small,strong){margin:0!important;padding:3px 6px!important;line-height:1.21!important;width:100%!important;white-space:normal!important;overflow-wrap:anywhere!important}
+  #home .passport-gear button small{align-self:end!important}
+  #home .passport-gear button strong{align-self:start!important}
+ }
+ @media(max-width:359px){
+  #home #friendRoom:not([hidden]){padding:9px!important;gap:6px!important}
+  #friendRoom .ice-head h2{font-size:19px!important}
+  #friendRoom #friendRoster .party-name b{font-size:13px!important}
+  #friendRoom #friendRoster .party-state{font-size:11px!important}
+  #friendRoom #friendRoster.duo .podium{height:58px!important}
+  #friendRoom #friendRoster.duo .show-puck{width:56px!important}
+ }
+ @media(hover:hover){
+  #home :is(.tour-kit,.club-actions,.arena-nav,.club-secondary,.club-drill-grid,.gear-pages,.shop-grid,.kit-links) button:hover:not(:disabled),#home .vault-card:hover{filter:brightness(1.13)!important}
+ }
+ #home :is(button,a,select,input,summary):focus-visible,dialog :is(button,input,select):focus-visible,.arena-dialog :is(button,select,input):focus-visible{outline:2px solid var(--tint)!important;outline-offset:2px!important}
+ @media(prefers-reduced-motion:reduce){#home :is(button,a,.arena-view){transition:none!important;animation:none!important}}
+}
+@layer tour {
+ #arenaLobby .tour-field{background-size:cover!important;background-repeat:no-repeat!important}
+ #arenaLobby .showcase-controls .story-tabs button[aria-pressed=true]:before{background:var(--hi)!important;box-shadow:none!important}
+ #home .tour-home strong,#home:has(#arenaLobby[hidden]) .tour-home :is(i,span){display:none!important}
+ #home:has(#arenaLobby[hidden]) .tour-home strong{display:block!important;font:720 15px/1.1 var(--headline)!important;color:var(--paper)!important;text-transform:none!important;letter-spacing:-.3px!important;white-space:nowrap!important}
+ #home .profile-button{display:flex!important}
+ #home .wallet-button b{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+ #home #friendRoster{align-items:stretch!important}
+ #home #friendRoster li{justify-content:flex-start!important}
+ #home #friendRoster .waiting{color:#ffd7c7!important}
+ #home #friendRoster .vacant{background:#ffffff17!important;border:1.5px dashed #ffffffab!important;border-radius:50%!important;color:#fff!important}
+ #home .tour-kit #soloFace:before{display:none!important}
+ #home .tour-kit-info{grid-template-rows:auto auto auto!important;align-content:center!important;gap:4px!important}
+ #home .gear-group .section-heading .text-link{padding-inline:6px!important}
+ #home .gear-groups .shop-card{min-width:0!important}
+ #home #supplyMarket:not([hidden]){display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;width:100%!important;min-width:0!important}
+ #home #supplyMarket>*{min-width:0!important;max-width:100%!important;margin:0!important}
+ #home .market-hero{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;background:transparent!important;border:none!important;padding:0!important}
+ #home .market-stat{min-width:0!important;flex:auto!important;text-align:left!important;align-items:center!important;display:flex!important;gap:6px!important}
+ #home .market-stat b{font:800 21px/1 var(--headline)!important;color:var(--paper)!important}
+ #home .market-stat span{font-size:13px!important;font-weight:550!important;color:var(--muted)!important;text-transform:none!important;letter-spacing:0!important}
+ #home .market-hero button,#home .market-refresh,#home .gift-form button,#home .stars-pack button,#home .cozy-slot-actions button,#home .account-loadout-save,#home .leura-crafting button,#home .leura-online-outfits button,#home .achievement-grid button,#home #arenaAdmin button:not([hidden]){
+  background:var(--action)!important;color:var(--paper)!important;min-height:44px!important;border-radius:12px!important;font:620 13px/1.15 var(--headline)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;border:1px solid var(--edge39)!important;padding:6px 12px!important;white-space:normal!important
+ }
+ #home .market-hero .sell-link,#home .stars-pack button:enabled,#home .gift-form button:enabled{color:var(--onhi)!important;background:var(--hi)!important;border-color:transparent!important}
+ #home .market-toolbar{display:grid!important;grid-template-columns:1.2fr 1fr 1fr 1fr auto!important;align-items:end!important;padding:14px!important;gap:8px!important}
+ #home :is(.market-toolbar,.market-form-fields,.gift-form) label{min-width:0!important;font:540 12px/1.17 var(--headline)!important;color:var(--muted)!important;letter-spacing:0!important}
+ #home :is(.market-toolbar,.market-form-fields,.gift-form) :is(input,select){width:100%!important;min-width:0!important;padding:7px!important;background:var(--base)!important}
+ #home .market-submit{font-size:14px!important}
+ #home .market-form-note,#home .market-form-heading>span,#home .market-section .section-heading span{font-size:12px!important;letter-spacing:0!important;color:var(--muted)!important;line-height:1.4!important}
+ #home .market-section .section-heading span,#home .market-form-heading .eyebrow{display:none!important}
+ #home .market-form-heading h3{margin:0!important;font-size:19px!important;color:var(--paper)!important}
+ #home .market-section .section-heading{margin:2px 0 11px!important}
+ #home .market-grid>.empty-state{grid-column:1/-1!important;padding:18px!important}
+ #home :is(.wallet-intro,.stars-pack,.gift-intro,.gift-form,.season-editor,.table-scroll,.leura-player-path,.leura-path-goal,.leura-vault-journey,.leura-vault-collection,.leura-featured-set,.case-history-row,.case-odds,.leura-result-journey,.season-rewards){background:var(--panel)!important;color:var(--paper)!important;border-radius:16px!important;border:1px solid var(--edge39)!important;box-shadow:none!important}
+ #home :is(.wallet-intro,.gift-intro,.gift-form,.stars-pack,.season-editor,.leura-player-path,.leura-vault-collection){padding:16px!important}
+ #home :is(.wallet-intro,.gift-intro,.gift-form,.stars-pack,.season-editor,.leura-player-path,.leura-vault-collection,.leura-vault-journey,.leura-craft-grid,.leura-online-outfits,.cozy-slot,.leura-mission,.rank-stop,.season-panel,.leura-featured-set) :is(h2,h3,b,strong,summary,label){color:var(--paper)!important;letter-spacing:0!important}
+ #home :is(.wallet-intro,.gift-intro,.gift-form,.stars-pack,.leura-player-path,.leura-vault-collection,.cozy-slot,.leura-mission,.leura-vault-journey,.leura-craft-grid,.leura-online-outfits,.rank-stop,.season-panel,.leura-featured-set) :is(p,small),#home #walletPaymentNote{font-size:13px!important;line-height:1.45!important;color:var(--muted)!important}
+ #home :is(.wallet-intro,.gift-intro) h2{font-size:21px!important;margin:0 0 8px!important}
+ #home .wallet-intro p,#home .gift-intro p{margin:0!important;max-width:100%!important}
+ #home .gift-intro:after{display:none!important}
+ #home :is(.leura-path-line,.leura-collection-track,.leura-mission-track){background:var(--action)!important}
+ #home :is(.leura-path-line,.leura-collection-track,.leura-mission-track) span{background:var(--hi)!important}
+ #home .leura-path-goal{padding:14px!important}
+ #home #leuraPlayerPath header>span,#home .leura-path-top>span,#home .leura-today-kicker,#home .cozy-slot>span{font-size:12px!important;letter-spacing:.25px!important;color:var(--tint)!important}
+ #home .admin-table :is(th,td){background:var(--panel)!important;color:var(--paper)!important;border-color:var(--edge39)!important;font-size:13px!important;padding:13px 10px!important}
+ #home .admin-table th{color:var(--muted)!important;background:var(--action)!important}
+ #home #adminUsers{overflow:auto!important}
+ #home .admin-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,170px)!important;gap:10px!important}
+ #home .admin-toolbar>*{min-width:0!important}
+ #home .market-toolbar label,#home .admin-toolbar label{overflow-wrap:anywhere!important}
+ @media(max-width:1130px){
+  #home .market-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))!important;padding:12px!important}
+  #home .market-toolbar .market-search{grid-column:1/-1!important}
+  #home .market-toolbar>*:not(.market-search){grid-column:auto!important}
+  #home .market-form-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+  #home .market-form-fields label:first-child{grid-column:1/-1!important}
+ }
+ @media(min-width:701px) and (max-width:900px){
+  #home .arena-nav .nav-link{height:auto!important;display:flex!important;flex-direction:column!important;gap:7px!important;justify-content:center!important;align-items:center!important;padding:8px 0!important;min-height:60px!important}
+  #home .arena-nav .nav-link span,#home .topbar-right .tour-profile{display:block!important;font-size:11px!important}
+  #home .arena-nav{width:80px!important;align-self:center!important}
+  #home .profile-copy,#home .sidebar-bottom{display:none!important}
+  #home .topbar-settings{display:flex!important}
+  #home .club-top-title b{display:inline!important;margin-inline:4px!important}
+ }
+ @media(max-width:700px){
+  #home .wallet-button b{max-width:clamp(43px,13vw,68px)!important;font-size:13px!important}
+  #home .wallet-button{min-width:0!important}
+  #home .market-form-fields button svg{display:none!important}
+  #home .market-hero button{font-size:12px!important;padding:5px 9px!important}
+  #home .market-listing-form{padding:15px!important}
+  #home .admin-toolbar{grid-template-columns:minmax(0,1fr)!important}
+  #home .market-stat{flex-direction:column!important;align-items:start!important;gap:2px!important}
+  #home .admin-toolbar>*{width:100%!important}
+ }
+ @media(max-width:370px){
+  #home .market-toolbar label,#home .market-toolbar select{font-size:12px!important}
+  #home .wallet-button b{max-width:44px!important}
+  #home .topbar-right .wallet-button{padding:0 5px!important}
+ }
+}

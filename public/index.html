@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script src="js/runtime-config.js"></script>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#efece5">
+  <meta name="theme-color" content="#14161d">
   <meta name="description" content="LEURA by DAKSI. Аэрохоккей: тренируй реакцию, собирай свою коллекцию и выходи на арену.">
   <title>LEURA by DAKSI — Competitive Air Hockey</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101211'/%3E%3Cpath d='M18 14h11v34H18zm13 23h18v11H31z' fill='%2368f1ef'/%3E%3C/svg%3E">
@@ -43,6 +43,7 @@
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
 </style>
 <link rel="stylesheet" href="style-play-038.css">
+<link rel="stylesheet" href="style-tour-039.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -59,7 +60,11 @@
  <symbol id="i-link" viewBox="0 0 24 24"><path d="M9 7 7 9a5 5 0 0 0 7 7l2-2M15 17l2-2a5 5 0 0 0-7-7L8 10m1 5 6-6"/></symbol>
  <symbol id="i-case" viewBox="0 0 24 24"><path d="M3 9V6l3-3h12l3 3v3M3 9h18v10l-2 2H5l-2-2V9Z"/><path d="M3 12h18M8 3v6m8-6v6M8 12v9m8-9v9"/><rect x="10" y="10" width="4" height="5" rx="1" fill="currentColor" stroke="none"/></symbol>
  <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-5 9-9 10-4-1-9-5-9-10V6Zm-5 9 3 3 7-7"/></symbol>
-</defs></svg>
+<symbol id="i-crew" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 4a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5"/></symbol>
+ <symbol id="i-aim" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 1v5M1 12h5m12 0h5M12 18v5"/></symbol>
+ <symbol id="i-adjust" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="m3 21 5-1L21 7l-4-4L4 16ZM14 6l4 4M3 21h18"/></symbol>
+ </defs></svg>
 <div class="app" id="app">
   <section class="screen home-screen active" id="home">
     <aside class="arena-sidebar">
@@ -72,12 +77,12 @@
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
         <button class="nav-link" data-view="rating"><svg><use href="#i-rank"/></svg><span>Рейтинг</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.38.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.39.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
-        <div class="topbar-location"><span class="club-mobile-brand"><i aria-hidden="true"></i>LEURA</span><span class="club-top-title">LEURA <b>/</b> Аэрохоккей</span><span class="topbar-divider">/</span><button class="network-pill" id="connectionPill" data-network="diagnostics" aria-label="Состояние подключения">ПОДКЛЮЧЕНИЕ…</button></div>
-        <div class="topbar-right"><button class="wallet-button" data-view="shop" aria-label="Открыть магазин и баланс"><span class="coin-icon">L</span><b id="balanceValue" data-balance>0</b><span class="wallet-plus">+</span></button><button class="profile-button" data-view="profile"><span class="avatar player-avatar" id="profileAvatar" aria-hidden="true">D</span><span class="profile-copy"><b id="playerName">Игрок</b><small id="coreLeague">ЛИЧНЫЙ ПРОГРЕСС</small><strong id="coreDr" hidden>0</strong></span></button><button class="topbar-settings icon-button" data-action="settings" aria-label="Настройки"><svg><use href="#i-settings"/></svg></button></div>
+        <div class="topbar-location"><button type="button" class="tour-home" data-view="lobby" aria-current="page" aria-label="На арену"><i></i><span>LEURA</span><strong>← Арена</strong></button><span class="club-top-title">LEURA <b>·</b> Аэрохоккей</span><span class="topbar-divider">/</span><button class="network-pill" id="connectionPill" data-network="diagnostics" aria-label="Состояние подключения">ПОДКЛЮЧЕНИЕ…</button></div>
+        <div class="topbar-right"><button class="wallet-button" data-view="shop" aria-label="Открыть магазин и баланс"><span class="coin-icon">L</span><b id="balanceValue" data-balance>0</b><span class="wallet-plus">+</span></button><button class="profile-button" data-view="profile"><span class="avatar player-avatar" id="profileAvatar" aria-hidden="true">D</span><span class="tour-profile">Профиль</span><span class="profile-copy"><b id="playerName">Игрок</b><small id="coreLeague">ЛИЧНЫЙ ПРОГРЕСС</small><strong id="coreDr" hidden>0</strong></span></button><button class="topbar-settings icon-button" data-action="settings" aria-label="Настройки"><svg><use href="#i-settings"/></svg></button></div>
       </header>
       <div class="arena-content">
         <main class="arena-view" id="arenaLobby">
@@ -96,7 +101,7 @@
                 <div class="feature-story"><p class="feature-kicker"><span>Кейсы</span></p><h2>Фабрика<br>масок</h2><button type="button" class="story-link" data-story="cases">К наградам <span aria-hidden="true">↗</span></button></div>
               </article>
 <article class="feature-slide" data-slide="teams" aria-label="Командная арена" hidden><img class="feature-visual" src="assets/championship/midnight.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Командная арена</h2><button class="story-link" data-story="duo">Выбрать 2 × 2 ↗</button></div></article>
-<article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя раздевалка</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
+<article class="feature-slide" data-slide="gear" aria-label="Моя раздевалка" hidden><img class="feature-visual" src="assets/festival/village.webp" alt=""><div class="feature-story"><p class="feature-kicker">В клубе</p><h2>Моя коллекция</h2><button class="story-link" data-story="wardrobe">Примерить предмет ↗</button></div></article>
               <article class="feature-slide glass-slide" data-slide="glass" aria-label="Герои под стеклом" hidden><div class="feature-story"><p class="feature-kicker">Твой стиль</p><h2>Свой<br>фон</h2><button class="story-link" data-custom-background-open type="button">Создать фон ↗</button></div></article>
               <div class="showcase-controls"><div class="story-tabs" role="group" aria-label="Выбор новости"><button aria-label="Зимний корт" aria-pressed="true"></button><button aria-label="Коллекция шайб" aria-pressed="false"></button><button aria-label="Кейс Фабрика масок" aria-pressed="false"></button><button aria-label="Командная арена" aria-pressed="false"></button><button aria-label="Моя раздевалка" aria-pressed="false"></button><button aria-label="Герои под стеклом" aria-pressed="false"></button></div></div>
             </section>
@@ -116,91 +121,26 @@
  <div class="party-tools partyFooter"><button id="shareFriend">Пригласить</button><button id="leaveFriend">Выйти</button></div>
 </section>
 <section class="festival-match" aria-label="Подготовка к матчу">
-              <div class="soloKit">
-<button id="soloFace" data-edit-puck="auto" aria-label="Редактировать шайбу"><canvas id="soloDisk" width="300" height="300"></canvas></button>
-<div><small id="soloGrade"></small><b id="soloName"></b><button data-edit-puck="auto">Редактор шайбы ↗</button></div>
-</div><div class="match-format"><span id="chosenModeName">Рейтинг · 1 × 1</span><button type="button" id="changeFormat" aria-expanded="false" aria-controls="clubModePicker">Сменить режим <span aria-hidden="true">⌄</span></button></div>
-              <div class="match-rink-glyph premium-rink" aria-hidden="true"><svg class="premium-rink-art" viewBox="0 0 360 205" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-<defs>
-<linearGradient id="lr-room" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#030a17"/><stop offset=".54" stop-color="#133557"/><stop offset="1" stop-color="#071724"/></linearGradient>
-<linearGradient id="lr-floor" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0e2b43"/><stop offset=".6" stop-color="#154968"/><stop offset="1" stop-color="#071724"/></linearGradient>
-<linearGradient id="lr-ice" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#315d89"/><stop offset=".31" stop-color="#112e55"/><stop offset=".67" stop-color="#0b2b48"/><stop offset="1" stop-color="#1b587d"/></linearGradient>
-<linearGradient id="lr-edge" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#ffb5c5"/><stop offset=".32" stop-color="#98dfff"/><stop offset=".68" stop-color="#1cb7e4"/><stop offset=".95" stop-color="#cbffff"/></linearGradient>
-<linearGradient id="lr-base" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#467991"/><stop offset=".16" stop-color="#18394f"/><stop offset=".65" stop-color="#06121d"/><stop offset="1" stop-color="#02070d"/></linearGradient>
-<radialGradient id="lr-blue" cx=".28" cy=".2" r=".83"><stop stop-color="#efffff"/><stop offset=".19" stop-color="#8eefff"/><stop offset=".48" stop-color="#19b7e9"/><stop offset=".79" stop-color="#06648f"/><stop offset="1" stop-color="#023049"/></radialGradient>
-<radialGradient id="lr-red" cx=".28" cy=".16" r=".86"><stop stop-color="#fff5ed"/><stop offset=".2" stop-color="#ffb6bc"/><stop offset=".59" stop-color="#f24566"/><stop offset="1" stop-color="#67192d"/></radialGradient>
-<radialGradient id="lr-halo"><stop stop-color="#9bf4ff" stop-opacity=".85"/><stop offset=".22" stop-color="#40cfff" stop-opacity=".42"/><stop offset="1" stop-color="#40cfff" stop-opacity="0"/></radialGradient>
-<radialGradient id="lr-puck" cx=".3" cy=".18" r=".8"><stop stop-color="#fff"/><stop offset=".7" stop-color="#e4f6ff"/><stop offset="1" stop-color="#729ab4"/></radialGradient>
-<pattern id="lr-grain" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 4 4 0" stroke="#bce6ff" stroke-opacity=".09" stroke-width=".45"/><circle cx="2" cy="3" r=".3" fill="#fff" opacity=".16"/></pattern>
-<clipPath id="lr-surface"><path d="M112 48Q116 43 128 43H232Q244 43 248 48L306 167Q313 183 291 184H69Q47 183 54 167Z"/></clipPath>
-<filter id="lr-soft"><feGaussianBlur stdDeviation="6"/></filter><filter id="lr-rim"><feGaussianBlur stdDeviation="2.5"/></filter>
-</defs>
-<rect width="360" height="205" rx="8" fill="url(#lr-room)"/>
-<!-- Arena architecture and the reflection of the floodlights. -->
-<path d="M0 23L95 58 180 65 265 58 360 23V92L180 78 0 92Z" fill="#081725"/>
-<path d="M0 38L99 70H261L360 38M0 49L104 78H256L360 49" stroke="#3b82a7" stroke-width="2" opacity=".55" fill="none"/>
-<g fill="#7faac7" opacity=".45"><rect x="10" y="24.1" width="3" height="2" rx=".7"/><rect x="30" y="24.8" width="3" height="2" rx=".7"/><rect x="50" y="25.4" width="3" height="2" rx=".7"/><rect x="70" y="26.1" width="3" height="2" rx=".7"/><rect x="90" y="26.9" width="3" height="2" rx=".7"/><rect x="110" y="27.6" width="3" height="2" rx=".7"/><rect x="130" y="28.3" width="3" height="2" rx=".7"/><rect x="150" y="28.9" width="3" height="2" rx=".7"/><rect x="170" y="29.6" width="3" height="2" rx=".7"/><rect x="190" y="29.6" width="3" height="2" rx=".7"/><rect x="210" y="28.9" width="3" height="2" rx=".7"/><rect x="230" y="28.3" width="3" height="2" rx=".7"/><rect x="250" y="27.6" width="3" height="2" rx=".7"/><rect x="270" y="26.9" width="3" height="2" rx=".7"/><rect x="290" y="26.1" width="3" height="2" rx=".7"/><rect x="310" y="25.4" width="3" height="2" rx=".7"/><rect x="330" y="24.8" width="3" height="2" rx=".7"/><rect x="350" y="24.1" width="3" height="2" rx=".7"/><rect x="10" y="37.0" width="3" height="2" rx=".7"/><rect x="30" y="37.8" width="3" height="2" rx=".7"/><rect x="50" y="38.5" width="3" height="2" rx=".7"/><rect x="70" y="39.1" width="3" height="2" rx=".7"/><rect x="90" y="39.9" width="3" height="2" rx=".7"/><rect x="110" y="40.5" width="3" height="2" rx=".7"/><rect x="130" y="41.3" width="3" height="2" rx=".7"/><rect x="150" y="42.0" width="3" height="2" rx=".7"/><rect x="170" y="42.6" width="3" height="2" rx=".7"/><rect x="190" y="42.6" width="3" height="2" rx=".7"/><rect x="210" y="42.0" width="3" height="2" rx=".7"/><rect x="230" y="41.3" width="3" height="2" rx=".7"/><rect x="250" y="40.5" width="3" height="2" rx=".7"/><rect x="270" y="39.9" width="3" height="2" rx=".7"/><rect x="290" y="39.1" width="3" height="2" rx=".7"/><rect x="310" y="38.5" width="3" height="2" rx=".7"/><rect x="330" y="37.8" width="3" height="2" rx=".7"/><rect x="350" y="37.0" width="3" height="2" rx=".7"/></g>
-<path d="M0 86H360V205H0Z" fill="url(#lr-floor)"/>
-<g stroke="#6496bd" stroke-width=".65" opacity=".25"><path d="M180 87L0 205M180 87L70 205M180 87L135 205M180 87L225 205M180 87L290 205M180 87L360 205M0 112H360M0 152H360M0 194H360"/></g>
-<g><ellipse cx="20" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="16" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M20 20L60 140" stroke="#69ceff" opacity=".12" stroke-width="5"/><ellipse cx="40" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="36" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M40 20L75 140" stroke="#69ceff" opacity=".12" stroke-width="5"/><ellipse cx="60" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="56" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M60 20L90 140" stroke="#69ceff" opacity=".12" stroke-width="5"/><ellipse cx="300" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="296" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M300 20L270 140" stroke="#69ceff" opacity=".12" stroke-width="5"/><ellipse cx="320" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="316" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M320 20L285 140" stroke="#69ceff" opacity=".12" stroke-width="5"/><ellipse cx="340" cy="18" rx="26" ry="25" fill="url(#lr-halo)"/><rect x="336" y="16" width="8" height="3" rx="1.5" fill="#d7faff"/><path d="M340 20L300 140" stroke="#69ceff" opacity=".12" stroke-width="5"/></g>
-<path d="M0 88Q180 80 360 88" stroke="#57cfff" stroke-width="2" opacity=".65" fill="none"/>
-<ellipse cx="180" cy="184" rx="162" ry="22" fill="url(#lr-halo)" opacity=".6"/><ellipse cx="180" cy="194" rx="136" ry="9" fill="#000" opacity=".85" filter="url(#lr-soft)"/>
-<!-- Machined table body, legs, polished rail, patterned ice. -->
-<path d="M78 171L92 171 87 198 73 198ZM268 171H282L287 198H273Z" fill="#07111b" stroke="#31546a" stroke-width="1.2"/>
-<path d="M112 56Q116 51 128 51H232Q244 51 248 56L306 175Q314 194 291 196H69Q46 194 54 175Z" fill="url(#lr-base)" stroke="#173b52" stroke-width="2"/>
-<path d="M67 189H293" stroke="#4db6df" opacity=".48" stroke-width="1.2"/><path d="M112 48Q116 43 128 43H232Q244 43 248 48L306 167Q313 183 291 184H69Q47 183 54 167Z" fill="#2ac8ff" stroke="#66e5ff" stroke-width="7" filter="url(#lr-rim)" opacity=".6"/>
-<g clip-path="url(#lr-surface)"><rect x="47" y="40" width="266" height="148" fill="url(#lr-ice)"/><rect x="47" y="40" width="266" height="148" fill="url(#lr-grain)"/>
-<path d="M80 111H280" stroke="#8bd3f4" stroke-width="1.7" opacity=".62"/><ellipse cx="180" cy="111" rx="38" ry="30" fill="none" stroke="#8bd3f4" stroke-width="1.6" opacity=".58"/>
-<ellipse cx="180" cy="43" rx="31" ry="22" fill="none" stroke="#8bd3f4" stroke-width="1.5" opacity=".58"/><ellipse cx="180" cy="184" rx="48" ry="29" fill="none" stroke="#8bd3f4" stroke-width="1.6" opacity=".58"/>
-<path d="M143 43h74M128 184h104" stroke="#c3f6ff" stroke-opacity=".65" stroke-width="2"/>
-<path d="M115 53L64 172M122 53L71 172M245 53L295 172" stroke="#d7f7ff" opacity=".10" stroke-width="2"/><path d="M100 78L272 135" stroke="#a8e8ff" stroke-width="7" opacity=".04"/>
-</g>
-<path d="M112 48Q116 43 128 43H232Q244 43 248 48L306 167Q313 183 291 184H69Q47 183 54 167Z" fill="none" stroke="url(#lr-edge)" stroke-width="4"/>
-<path d="M123 45H237" stroke="#ffe0e4" stroke-width="1.4"/><path d="M69 182H291" stroke="#d0ffff" stroke-width="1.2"/>
-<g transform="translate(224 83)"><ellipse cy="9" rx="23" ry="11" fill="#000" opacity=".65" filter="url(#lr-rim)"/><ellipse cy="5" rx="20" ry="13" fill="#68182d"/><ellipse rx="20" ry="13" fill="url(#lr-red)" stroke="#ffacbe"/><ellipse rx="12" ry="8" fill="url(#lr-red)" stroke="#ffc2ce" stroke-opacity=".5"/><ellipse cx="-5" cy="-5" rx="7" ry="2.5" fill="#fff" opacity=".3"/></g>
-<g transform="translate(128 145)"><ellipse cy="10" rx="28" ry="15" fill="#000" opacity=".65" filter="url(#lr-rim)"/><ellipse cy="6" rx="25" ry="17" fill="#063e5c"/><ellipse rx="25" ry="17" fill="url(#lr-blue)" stroke="#acf4ff" stroke-width="1.2"/><ellipse rx="15" ry="10" fill="url(#lr-blue)" stroke="#b6faff" stroke-opacity=".5"/><ellipse cx="-7" cy="-6" rx="8" ry="3" fill="#fff" opacity=".4"/></g>
-<g transform="translate(195 115)"><ellipse cy="5" rx="10" ry="5" fill="#000" opacity=".6"/><ellipse cy="3" rx="10" ry="6" fill="#789bad"/><ellipse rx="10" ry="6" fill="url(#lr-puck)" stroke="#e8faff" stroke-width=".8"/></g>
-</svg><img class="concept-rink-photo" src="assets/studio/concept-rink-029.webp" alt="" width="240" height="134" decoding="async" fetchpriority="high"></div><h1 id="clubModeTitle">Дуэль</h1><div class="match-map"><span id="chosenMap">Центральный корт</span><span class="poster-rule">До 5 голов · 3 минуты</span></div>
+              <div class="tour-field">
+                <div class="tour-format"><svg aria-hidden="true"><use href="#i-rank"/></svg><span id="chosenModeName">Рейтинг · 1 × 1</span></div>
+                <h1 id="clubModeTitle">Дуэль</h1>
+                <div class="poster-rule">До 5 голов · 3 минуты</div>
+                <button type="button" id="changeFormat" aria-expanded="false" aria-haspopup="dialog" aria-controls="chooseArena"><svg aria-hidden="true"><use href="#i-adjust"/></svg>Сменить режим</button>
+                <span id="chosenMap" class="sr-only">Центральный корт</span>
+              </div>
           <details class="club-mode-picker" id="clubModePicker">
             <summary><span><strong id="arenaModesTitle">Выбор режима</strong></span><span class="club-picker-value" id="clubPickerValue">Дуэль</span><span class="club-chevron" aria-hidden="true"></span></summary>
             <div class="club-mode-grid">
-                <button class="club-mode selected" data-arena-mode="ranked" aria-pressed="true">
-                  <span class="club-map classic" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Рейтинг · 1 × 1</span><strong>Дуэль</strong><small>Центральный корт</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
-                <button class="club-mode" data-arena-mode="duo" aria-pressed="false">
-                  <span class="club-map stadium" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Рейтинг · 2 × 2</span><strong>Командный</strong><small>Большая арена</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
-                <button class="club-mode" data-arena-mode="casual" aria-pressed="false">
-                  <span class="club-map casual" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Без RP · 1 × 1</span><strong>Свободная игра</strong><small>Центральный корт</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
-                <button class="club-mode" data-arena-mode="casual_duo" aria-pressed="false">
-                  <span class="club-map stadium casual" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Без RP · 2 × 2</span><strong>Командная разминка</strong><small>Большая арена</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
-                <button class="club-mode" data-arena-mode="ricochet" aria-pressed="false">
-                  <span class="club-map orbit" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Аркада · 1 × 1</span><strong>Рикошет</strong><small>Орбита</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
-                <button class="club-mode" data-arena-mode="ricochet_duo" aria-pressed="false">
-                  <span class="club-map orbit stadium" aria-hidden="true"><i></i><b></b><em></em></span>
-                  <span class="club-format">Аркада · 2 × 2</span><strong>Орбита команд</strong><small>Орбита команд</small>
-                  <span class="club-mode-check" aria-hidden="true"><svg aria-hidden="true"><use href="#i-check"/></svg></span>
-                </button>
+              <div class="mode-pair"><h3>Рейтинг</h3><p>Побеждай и поднимайся в лигах</p><button class="club-mode selected" data-arena-mode="ranked" aria-pressed="true" aria-label="Рейтинг, 1 × 1, Дуэль"><span class="pair-mark" aria-hidden="true"></span><strong>1 × 1</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button><button class="club-mode" data-arena-mode="duo" aria-pressed="false" aria-label="Рейтинг, 2 × 2, Командный"><span class="pair-mark" aria-hidden="true"></span><strong>2 × 2</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button></div>
+              <div class="mode-pair"><h3>Без рейтинга</h3><p>Результат не влияет на ранг</p><button class="club-mode" data-arena-mode="casual" aria-pressed="false" aria-label="Без рейтинга, 1 × 1, Свободная игра"><span class="pair-mark" aria-hidden="true"></span><strong>1 × 1</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button><button class="club-mode" data-arena-mode="casual_duo" aria-pressed="false" aria-label="Без рейтинга, 2 × 2, Командная разминка"><span class="pair-mark" aria-hidden="true"></span><strong>2 × 2</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button></div>
+              <div class="mode-pair"><h3>Рикошет</h3><p>Аркада с препятствиями на поле</p><button class="club-mode" data-arena-mode="ricochet" aria-pressed="false" aria-label="Рикошет, 1 × 1, Рикошет"><span class="pair-mark" aria-hidden="true"></span><strong>1 × 1</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button><button class="club-mode" data-arena-mode="ricochet_duo" aria-pressed="false" aria-label="Рикошет, 2 × 2, Орбита команд"><span class="pair-mark" aria-hidden="true"></span><strong>2 × 2</strong><svg aria-hidden="true"><use href="#i-check"/></svg></button></div>
             </div>
           </details>
             <div class="club-actions">
               <button class="club-play" id="quickMatchBtn" disabled><span><b class="play-title">Найти матч</b><small>До +8 RP за победу</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <a class="club-telegram-play" href="https://t.me/test_daksi_bot" target="_blank" rel="noopener noreferrer"><span><b>Играть в Telegram</b></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
-              <button class="club-practice" id="botMatchBtn" disabled><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Тренировка</b><small>С ИИ · без рейтинга</small></span></button>
-              <button type="button" id="friendOpen" class="club-practice menu-friend"><svg aria-hidden="true"><use href="#i-profile"/></svg><span><b>С другом</b><small>Комната по коду</small></span></button>
+              <button class="club-practice" id="botMatchBtn" disabled><svg aria-hidden="true"><use href="#i-aim"/></svg><span><b>Тренировка</b><small>Против ИИ</small></span></button>
+              <button type="button" id="friendOpen" class="club-practice menu-friend"><svg aria-hidden="true"><use href="#i-crew"/></svg><span><b>С друзьями</b><small>По коду комнаты</small></span></button>
             </div>
             <p class="club-rule" id="modeRules">Играй от борта или направь шайбу точно в угол.</p>
             <span class="club-load-status" id="browserLoadStatus" role="status" aria-live="polite">Подготавливаем арену…</span>
@@ -209,14 +149,19 @@
 
           </section>
 
+          <div class="tour-kit soloKit">
+            <button type="button" id="soloFace" data-edit-puck="auto" aria-label="Редактировать шайбу"><canvas id="soloDisk" width="300" height="300"></canvas></button>
+            <div class="tour-kit-info"><small>Моя шайба</small><b id="soloName"></b><small id="soloGrade"></small></div>
+            <button class="tour-edit" data-edit-puck="auto"><svg aria-hidden="true"><use href="#i-pen"/></svg>Редактор</button>
+          </div>
           <section class="club-secondary" aria-label="Кейсы и рейтинг">
             <button class="club-shortcut club-supply" data-open-section="cases"><span class="shortcut-copy"><b>Кейсы</b><small>Открыть награды</small></span><i class="vault-art vault-shortcut" style="--vx:0%;--vy:100%" aria-hidden="true"></i><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
 
             <button class="club-rank-shortcut" data-view="rating"><span class="division-icon"><svg aria-hidden="true"><use href="#i-rank"/></svg></span><span class="club-rank-copy"><small id="lobbyStage">Рейтинг</small><b id="lobbyRank">Твой дивизион</b><small id="lobbyRankInfo">Подключаем аккаунт…</small><span class="lobby-stage-track"><span id="lobbyStageProgress"></span></span></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
           </section>
           <button class="custom-bg-entry" data-custom-background-open type="button"><span class="custom-bg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-photo"/></svg></span><span><b>Свой фон</b><small>Поставь любимое фото на лёд</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div id="seasonLinks" hidden></div><section class="club-drills" aria-labelledby="clubDrillsTitle">
-            <h2 id="clubDrillsTitle">Тренажёры</h2>
-            <div class="club-drill-grid">
+            <h2 id="clubDrillsTitle"><button type="button" id="drillToggle" aria-expanded="false" aria-controls="drillList"><svg aria-hidden="true"><use href="#i-aim"/></svg>Отработка ударов <span>5 упражнений</span></button></h2>
+            <div class="club-drill-grid" id="drillList" hidden>
               <button data-drill="receive"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Приём и бросок</b><small>Погаси подачу и забей</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="accuracy"><svg aria-hidden="true"><use href="#i-arena"/></svg><span><b>Точность</b><small>Попади в мишень</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
               <button data-drill="banks"><svg aria-hidden="true"><use href="#i-bolt"/></svg><span><b>Отскоки</b><small>Удар через борт</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -230,16 +175,19 @@
           <div class="page-heading"><div><h1>Магазин</h1></div></div>
           <div class="store-switch" aria-label="Выбрать магазин"><button class="active" data-view="shop" aria-current="page">Для тренировок</button><button data-view="online">Для матчей <svg><use href="#i-arrow"/></svg></button></div>
           <div class="cosmetic-showcase" id="practiceShowcase" aria-label="Витрина тренировочной косметики" hidden></div>
-          <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Все предметы</button><button data-shop-filter="glass">Под стеклом</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
-          <div class="gear-find"><input id="practiceFind" type="search" placeholder="Найти по названию" aria-label="Найти предмет"><select id="practiceGrade" aria-label="Редкость"><option value="">Любая редкость</option><option>Базовая</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
+          <div class="shop-toolbar"><div class="shop-filters" role="group" aria-label="Тип предметов"><button class="active" data-shop-filter="all">Всё</button><button data-shop-filter="glass">Фоны</button><button data-shop-filter="puck">Шайбы</button><button data-shop-filter="paddle">Биты</button><button data-shop-filter="trail">Следы</button><button data-shop-filter="arena">Арены</button></div><button class="subtle-button" data-action="shop-info">Как получить монеты?</button></div>
+          <div class="gear-find"><input id="practiceFind" type="search" placeholder="Поиск" aria-label="Найти предмет"><select id="practiceGrade" aria-label="Редкость"><option value="">Любая редкость</option><option>Базовая</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="shopGrid" aria-live="polite"></div>
           <p class="shop-disclaimer">Монеты тренировки сохраняются на этом устройстве. Косметика не даёт преимущества в матче.</p><section class="online-callout"><h2>Магазин аккаунта</h2><p>Серверные предметы, ящики и подарки. Баланс аккаунта хранится отдельно от тренировочных лэйров.</p><button class="outline-button" data-view="online">Открыть серверный магазин <svg><use href="#i-arrow"/></svg></button></section>
         </main>
-        <main class="arena-view" id="arenaCollection" hidden><button class="ice-main edit-kit" data-edit-puck="auto">Редактор шайбы</button><div class="page-heading"><div><h1>Раздевалка</h1></div><button class="outline-button" type="button" data-custom-background-open>Свой фон ↗</button></div><div class="wardrobe-switch"><button data-view="profile">Паспорт</button><button data-view="collection" aria-current="page">Раздевалка</button></div><div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Коллекция аккаунта</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Тренировочная коллекция</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
+        <main class="arena-view" id="arenaCollection" hidden>
+          <div class="page-heading"><h1>Коллекция</h1><button class="edit-kit" data-edit-puck="auto"><svg aria-hidden="true"><use href="#i-pen"/></svg>Редактор</button></div>
+          <div class="kit-links"><button data-custom-background-open>Свой фон</button><button data-tour-jump="tourPresets">Комплекты ↓</button><button data-tour-jump="leuraCrafting">Мастерская ↓</button></div>
+          <div class="gear-filter" role="group" aria-label="Категория экипировки"><button type="button" data-gear-filter="all" aria-pressed="true">Все</button><button type="button" data-gear-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-gear-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-gear-filter="trail" aria-pressed="false">Следы</button><button type="button" data-gear-filter="arena" aria-pressed="false">Поля</button></div><div class="gear-groups"><section class="gear-group account-gear"><div class="section-heading"><h2>Для матчей</h2><button class="text-link" data-view="online">В магазин ↗</button></div><div class="shop-grid" id="onlineCollectionGrid"><div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div></div></section><section class="gear-group practice-gear"><div class="section-heading"><h2>Для тренировок</h2><span>НА ЭТОМ УСТРОЙСТВЕ</span></div><div class="shop-grid" id="collectionGrid"></div></section></div></main>
         <main class="arena-view" id="arenaProfile" hidden>
           <div class="page-heading"><h1>Профиль</h1><button id="ownerProfile" class="outline-button" data-view="admin" hidden>Управление клубом</button></div>
-          <button class="ice-main edit-kit" data-edit-puck="auto">Редактор шайбы</button><div class="wardrobe-switch"><button data-view="profile" aria-current="page">Паспорт</button><button data-view="collection">Раздевалка</button></div><section class="passport"><div class="passport-person"><span id="passportAvatar" class="passport-avatar" aria-hidden="true">Л</span><div><p class="passport-caption">Игрок клуба</p><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div></div><div class="passport-league"><div><small>Текущий ранг</small><strong id="passportLeague">—</strong><span id="passportRating">— RP</span></div><div class="profile-emblem" aria-hidden="true"></div></div></section>
+          <section class="passport"><div class="passport-person"><span id="passportAvatar" class="passport-avatar" aria-hidden="true">Л</span><div><p class="passport-caption">Игрок клуба</p><h2 id="arenaProfileName">Игрок</h2><p id="profileTitle">На старте</p></div></div><div class="passport-league"><div><small>Текущий ранг</small><strong id="passportLeague">—</strong><span id="passportRating">— RP</span></div><div class="profile-emblem" aria-hidden="true"></div></div></section>
           <div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="profile" data-tab-key="overview" aria-pressed="true">Обзор</button><button type="button" data-club-tab="profile" data-tab-key="titles" aria-pressed="false">Титулы</button><button type="button" data-club-tab="profile" data-tab-key="practice" aria-pressed="false">Тренировки</button></div>
-          <section data-club-panel="profile/overview"><div class="section-heading"><h2>В матчах</h2></div><div class="online-stats" id="profileCompetitiveStats"></div><div class="section-heading"><h2 id="passportGearTitle">Экипировка</h2><button class="text-link" data-view="collection">Вся коллекция ↗</button></div><div id="passportGear" class="passport-gear"></div>
+          <section data-club-panel="profile/overview"><div class="section-heading"><h2>В матчах</h2></div><div class="online-stats" id="profileCompetitiveStats"></div><div class="section-heading"><h2 id="passportGearTitle">Экипировка</h2><button class="text-link" data-view="collection">Вся коллекция ↗</button></div><div id="passportGear" class="passport-gear"></div><button class="edit-kit" data-edit-puck="auto"><svg aria-hidden="true"><use href="#i-pen"/></svg>Редактор шайбы</button>
             <div class="section-heading"><h2>Моя витрина</h2><button class="text-link" id="makePassport">Сохранить PNG</button></div>
             <div id="favoriteDisks"></div><small id="favoriteNote">Выбери три шайбы на этом устройстве</small><button class="custom-bg-entry" data-custom-background-open type="button"><span class="custom-bg-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-photo"/></svg></span><span><b>Свой фон</b><small>Редактор оформления поля</small></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button><div class="trophy-shelf" id="seasonTrophies" hidden></div><details class="account-details"><summary>Аккаунт и подключение</summary><div class="profile-account" id="onlineProfileCard"><div><strong id="profileOnlineTitle">Подключение…</strong><p id="profileOnlineCopy">Подключаем аккаунт…</p></div><button class="outline-button" data-view="rating">Мой рейтинг ↗</button></div><p class="telegram-identity-note" id="telegramIdentityNote" hidden></p></details><div id="profilePuck" hidden></div><div id="displayGear" hidden></div></section>
           <section data-club-panel="profile/titles" hidden><div class="section-heading"><h2>Титулы и достижения</h2></div><div class="achievement-grid" id="achievementGrid"></div></section>
@@ -247,7 +195,7 @@
         </main>
 
         <main class="arena-view" id="arenaRating" hidden>
-          <div class="page-heading"><div><h1>Рейтинг</h1></div><button class="outline-badge" data-network="refresh-rating">Обновить ↻</button></div>
+          <div class="page-heading"><div><h1>Рейтинг</h1></div><button class="outline-badge" data-network="refresh-rating">Обновить</button></div>
           <div class="rating-hero"><div class="rank-mark" aria-hidden="true"><svg><use href="#i-rank"/></svg></div><div class="rank-copy"><span class="eyebrow">ТВОЙ ДИВИЗИОН</span><h2 id="rankLeague">—</h2><p id="rankAccountLabel">Подключаем аккаунт…</p><div class="rank-progress"><span id="rankProgressFill"></span></div><small id="rankProgressLabel">Рейтинг появится после авторизации</small></div><div class="rank-value"><strong id="rankNumber">—</strong><span>RP</span></div></div>
           <div class="online-stats" id="onlineStats"></div>
           <div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="rating" data-tab-key="leaders" aria-pressed="true">Лидеры</button><button type="button" data-club-tab="rating" data-tab-key="history" aria-pressed="false">Матчи</button><button type="button" data-club-tab="rating" data-tab-key="road" aria-pressed="false">Лиги</button><button type="button" data-club-tab="rating" data-tab-key="cup" aria-pressed="false">Кубок</button></div><section data-club-panel="rating/leaders" class="leaderboard-panel"><div class="section-heading"><h2>Таблица лидеров</h2></div><div class="leaderboard-table" id="leaderboard"><div class="empty-state">Загружаем рейтинг…</div></div></section><aside data-club-panel="rating/cup" hidden class="season-panel"><section class="season-rewards" aria-live="polite"><h2>Кубок месяца</h2><p>Загружаем турнир…</p></section><details class="rating-rules"><summary>Как считается рейтинг?</summary><p>Старт с 0 RP. Победа: +2…+8; обычное поражение: до −5. Ничья: 0. Ниже нуля рейтинг не падает.</p><div class="season-rule"><span>01</span><p>Подбор по рейтингу.<br>Диапазон расширяется с ожиданием.</p></div><div class="season-rule"><span>02</span><p>Суммарно 30 секунд на возвращение.<br>Затем — техническое поражение.</p></div><div class="season-rule"><span>03</span><p>Нано и выше: сдача до 10 с — −9;<br>до 60 с — −6. За обрыв связи — обычное поражение.</p></div><div class="season-rule"><span>04</span><p>Первые 3 матча с одним соперником за 24 часа дают рейтинг. При завершении до минуты из-за выхода: победителю до +2, лэйры не выдаются.</p></div></details></aside><section data-club-panel="rating/history" hidden><div class="section-heading history-heading"><h2>Сетевые матчи</h2><span>РЕЙТИНГ · ИСТОРИЯ</span></div><div id="onlineHistory" class="match-history"><div class="empty-state">Здесь будет твоя история матчей.</div></div></section>
@@ -256,39 +204,40 @@
         <main class="arena-view" id="arenaOnline" hidden>
           <div class="page-heading"><div><h1 id="supplyTitle">Магазин</h1></div><div class="account-balance"><span>Лэйры</span><b id="onlineBalance">—</b></div></div>
           <div class="store-switch"><button data-view="shop">Для тренировок</button><button class="active" data-view="online" aria-current="page">Для матчей</button></div>
-          <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01 · Шайбы, биты и следы</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать все 16 шайб"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
+          <div class="online-shop-intro"><div><h2 id="seasonShopName">Полярная ночь</h2><p>Коллекция сезона 01</p></div><button id="shopFaces" class="shop-faces-link" type="button" aria-label="Показать шайбы"><i class="puck-face" style="--fx:33.333%;--fy:33.333%" aria-hidden="true"></i><i class="puck-face" style="--fx:0%;--fy:0%" aria-hidden="true"></i><span>Шайбы ↗</span></button></div>
           <div class="account-notice" id="onlineAccountNote">Подключаем серверный аккаунт…</div>
           <div class="supply-tabs" role="group" aria-label="Раздел магазина"><button data-supply="items" class="active" aria-pressed="true">Предметы</button><button data-supply="cases" aria-pressed="false">Кейсы</button><button data-supply="market" aria-pressed="false">Рынок</button><button data-supply="wallet" aria-pressed="false">Лэйры</button><button data-supply="gifts" aria-pressed="false">Подарки</button></div>
           <section class="supply-panel" id="supplyItems"><div class="catalog-heading"><h2>Каталог <small id="catalogCount"></small></h2><button class="text-link" data-view="collection">Коллекция ↗</button></div><div class="catalog-toolbar"><label>Категория<select id="catalogType"><option value="all">Вся косметика</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы шайбы</option><option value="glass">Под стеклом</option><option value="arena">Покрытия арены</option></select></label><label>Редкость<select id="catalogRarity"><option value="all">Все редкости</option><option>Редкая</option><option>Эпическая</option><option>Легендарная</option><option>Мифическая</option></select></label><label class="catalog-search"><span class="sr-only">Поиск</span><input id="catalogSearch" placeholder="Поиск по названию" maxlength="50"></label></div><div class="cosmetic-categories" role="group" aria-label="Категории косметики"><button type="button" data-cosmetic-filter="all" aria-pressed="true">Все</button><button type="button" data-cosmetic-filter="puck" aria-pressed="false">Шайбы</button><button type="button" data-cosmetic-filter="paddle" aria-pressed="false">Биты</button><button type="button" data-cosmetic-filter="trail" aria-pressed="false">Следы</button><button type="button" data-cosmetic-filter="arena" aria-pressed="false">Арены</button></div><div class="cosmetic-showcase" id="accountShowcase" aria-label="Витрина косметики аккаунта" hidden></div><div class="cosmetic-legend" aria-label="Цвета редкости"><span data-rarity="Базовая">Базовая</span><span data-rarity="Редкая">Редкая</span><span data-rarity="Эпическая">Эпическая</span><span data-rarity="Легендарная">Легендарная</span><span data-rarity="Мифическая">Мифическая</span></div><div class="shop-grid" id="onlineShopGrid"><div class="empty-state">Загружаем предметы…</div></div></section>
-          <section class="supply-panel" id="supplyCases" hidden><div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="vault" data-tab-key="browse" aria-pressed="true">Все кейсы</button><button type="button" data-club-tab="vault" data-tab-key="history" aria-pressed="false">Мои награды</button></div><section data-club-panel="vault/browse"><button class="case-back" id="caseBack" type="button" hidden>‹ Все кейсы</button><div class="case-selector" id="caseSelector" role="group" aria-label="Выбери кейс"></div><div class="case-grid" id="caseGrid" hidden aria-live="polite"></div><details class="case-reward-note"><summary>Как выпадают награды за матч?</summary><p>Шанс 20% за полный наградной матч от 45 секунд. Пятый подходящий матч без выпадения гарантирует кейс. Среди заработанных кейсов 70% — Импульс, 25% — Неон, 5% — Элита.</p><p>Бесплатные тестовые открытия сохраняют заработанные кейсы, но не дают фрагментов за повторы. Открывай заработанные кейсы отдельно — повторы из них приносят фрагменты.</p><span id="caseProgress"></span></details></section><section data-club-panel="vault/history" hidden><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить ↻</button></div><div id="caseHistory" class="match-history"></div></section></section>
+          <section class="supply-panel" id="supplyCases" hidden><div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="vault" data-tab-key="browse" aria-pressed="true">Все кейсы</button><button type="button" data-club-tab="vault" data-tab-key="history" aria-pressed="false">Мои награды</button></div><section data-club-panel="vault/browse"><button class="case-back" id="caseBack" type="button" hidden>‹ Все кейсы</button><div class="case-selector" id="caseSelector" role="group" aria-label="Выбери кейс"></div><div class="case-grid" id="caseGrid" hidden aria-live="polite"></div><details class="case-reward-note"><summary>Как выпадают награды за матч?</summary><p>Шанс 20% за полный наградной матч от 45 секунд. Пятый подходящий матч без выпадения гарантирует кейс. Среди заработанных кейсов 70% — Импульс, 25% — Неон, 5% — Элита.</p><p>Бесплатные тестовые открытия сохраняют заработанные кейсы, но не дают фрагментов за повторы. Открывай заработанные кейсы отдельно — повторы из них приносят фрагменты.</p><span id="caseProgress"></span></details></section><section data-club-panel="vault/history" hidden><div class="section-heading history-heading"><h2>История наград</h2><button class="text-link" data-network="refresh-cases">Обновить</button></div><div id="caseHistory" class="match-history"></div></section></section>
           <section class="supply-panel" id="supplyMarket" hidden>
             <div class="market-hero">
-              <div><span class="eyebrow">LEURA PLAYER EXCHANGE</span><h2>Рынок игроков</h2><p>Покупай и выставляй косметику других игроков за лэйры. Физика и рейтинг не затрагиваются.</p></div>
-              <div class="market-stat"><b id="marketCount">—</b><span>АКТИВНЫХ ЛОТОВ</span><small>КОМИССИЯ 0%</small></div>
+              <div class="market-stat"><b id="marketCount">—</b><span>Лотов</span></div>
+              <button type="button" class="sell-link" data-tour-jump="marketListingForm">Продать предмет</button>
+              <button type="button" data-tour-jump="myLots">Мои лоты</button>
             </div>
-            <form class="market-listing-form" id="marketListingForm">
-              <div class="market-form-heading"><div><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h3>Выставить предмет</h3></div><span>До 10 активных объявлений</span></div>
-              <div class="market-form-fields">
-                <label>Предмет<select id="marketItem" required><option value="">Загружаем коллекцию…</option></select></label>
-                <label>Цена в лэйрах<input id="marketPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="250" required></label>
-                <button class="market-submit" type="submit">ВЫСТАВИТЬ ЛОТ <svg><use href="#i-arrow"/></svg></button>
-              </div>
-              <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
-            </form>
             <div class="market-toolbar">
               <label class="market-search">Поиск предмета<input id="marketSearch" type="search" placeholder="Название или продавец" autocomplete="off"></label>
               <label>Категория<select id="marketType"><option value="all">Все предметы</option><option value="puck">Шайбы</option><option value="paddle">Биты</option><option value="trail">Следы</option><option value="arena">Арены</option></select></label>
               <label>Редкость<select id="marketRarity"><option value="all">Все редкости</option></select></label>
               <label>Сортировка<select id="marketSort"><option value="newest">Сначала новые</option><option value="price_low">Сначала дешевле</option><option value="price_high">Сначала дороже</option></select></label>
-              <button type="button" class="market-refresh" data-network="refresh-market">ОБНОВИТЬ ↻</button>
+              <button type="button" class="market-refresh" data-network="refresh-market">Обновить</button>
             </div>
             <section class="market-section"><div class="section-heading"><h2>Предложения игроков</h2><span>ПОКУПКА ЗА ЛЭЙРЫ</span></div><div class="market-grid" id="marketListings"><div class="empty-state">Загружаем рынок…</div></div></section>
-            <section class="market-section"><div class="section-heading"><h2>Мои объявления</h2><span>ИСТОРИЯ ЛОТОВ</span></div><div class="market-grid market-own-grid" id="marketMine"><div class="empty-state">Загружаем твои объявления…</div></div></section>
+            <form class="market-listing-form" id="marketListingForm">
+              <div class="market-form-heading"><div><span class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</span><h3>Выставить предмет</h3></div><span>До 10 активных объявлений</span></div>
+              <div class="market-form-fields">
+                <label>Предмет<select id="marketItem" required><option value="">Загружаем коллекцию…</option></select></label>
+                <label>Цена в лэйрах<input id="marketPrice" type="number" inputmode="numeric" min="1" max="1000000" step="1" value="250" required></label>
+                <button class="market-submit" type="submit">Выставить лот <svg><use href="#i-arrow"/></svg></button>
+              </div>
+              <p class="market-form-note" id="marketFormNote">Предмет временно помещается в хранилище рынка. Его можно снять с продажи в любой момент, пока он не куплен.</p>
+            </form>
+            <section class="market-section" id="myLots"><div class="section-heading"><h2>Мои объявления</h2><span>ИСТОРИЯ ЛОТОВ</span></div><div class="market-grid market-own-grid" id="marketMine"><div class="empty-state">Загружаем твои объявления…</div></div></section>
           </section>
           <section class="supply-panel" id="supplyWallet" hidden><div class="wallet-intro"><h2>Пополнение баланса</h2><p>Зарабатывай в матчах или пополняй через Telegram Stars. Косметика не влияет на физику и рейтинг.</p></div><div id="paymentPacks" class="stars-shop"></div><p id="walletPaymentNote" class="account-notice"></p></section>
-          <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><h2>Подарить предмет</h2><p>Передай приобретённый серверный предмет другому игроку. Базовые предметы подарить нельзя. При передаче надетого предмета сервер вернёт базовое оформление.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">ПОДАРИТЬ ПРЕДМЕТ <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
+          <section class="supply-panel" id="supplyGifts" hidden><div class="gift-layout"><article class="gift-intro"><h2>Подарить предмет</h2><p>Передай предмет из коллекции другому игроку. Если вещь надета, её заменит базовая.</p><svg><use href="#i-case"/></svg></article><form class="gift-form" id="giftForm"><label>Предмет из коллекции<select id="giftItem" required><option value="">Загрузка…</option></select></label><label>ID получателя<input id="giftRecipient" name="recipient" required autocomplete="off" placeholder="ID серверного аккаунта"></label><p class="form-help">Свой ID получатель найдёт в профиле. Предмет будет передан, а не скопирован.</p><button class="solid-button" type="submit">Подарить предмет <svg><use href="#i-arrow"/></svg></button><span id="giftStatus" role="status"></span></form></div></section>
         </main>
-        <main class="arena-view" id="arenaAdmin" hidden><div class="page-heading"><div><h1>Управление клубом</h1></div><button class="outline-button" data-network="admin-refresh">Обновить ↻</button></div><section id="seasonEditor" class="season-editor"><h2>Редактор сезона</h2><button type="button" id="editSeason" class="outline-button">Открыть редактор</button><div id="seasonFields" hidden></div><p id="seasonAdminStatus" role="status"></p></section><div class="admin-toolbar"><label class="search-field"><svg><use href="#i-profile"/></svg><input id="adminSearch" placeholder="Имя или ID игрока" aria-label="Поиск пользователей"></label><select id="adminFilter" aria-label="Фильтр пользователей"><option value="all">Все игроки</option><option value="active">Активные</option><option value="banned">Заблокированные</option></select></div><div class="table-scroll" id="adminUsers"></div><div class="section-heading history-heading"><h2>Журнал действий</h2><span>АУДИТ</span></div><div id="adminAudit" class="match-history"></div></main>
+        <main class="arena-view" id="arenaAdmin" hidden><div class="page-heading"><div><h1>Управление клубом</h1></div><button class="outline-button" data-network="admin-refresh">Обновить</button></div><section id="seasonEditor" class="season-editor"><h2>Редактор сезона</h2><button type="button" id="editSeason" class="outline-button">Открыть редактор</button><div id="seasonFields" hidden></div><p id="seasonAdminStatus" role="status"></p></section><div class="admin-toolbar"><label class="search-field"><svg><use href="#i-profile"/></svg><input id="adminSearch" placeholder="Имя или ID игрока" aria-label="Поиск пользователей"></label><select id="adminFilter" aria-label="Фильтр пользователей"><option value="all">Все игроки</option><option value="active">Активные</option><option value="banned">Заблокированные</option></select></div><div class="table-scroll" id="adminUsers"></div><div class="section-heading history-heading"><h2>Журнал действий</h2><span>АУДИТ</span></div><div id="adminAudit" class="match-history"></div></main>
       </div>
     </div>
   </section>
@@ -306,7 +255,7 @@
   <div class="arena-dialog" id="friendDialog" hidden role="dialog" aria-modal="true" aria-labelledby="friendTitle"><div class="settings-card room-card"><div class="section-heading"><h2 id="friendTitle">С друзьями</h2><button id="closeFriend" class="icon-button" aria-label="Закрыть комнату">×</button></div>
 <div id="friendEntry"><label>Формат<select id="friendMode"><option value="friend">Дуэль · 1 × 1</option><option value="friend_duo">Команды · 2 × 2</option></select></label>
 <button id="createFriend" class="solid-button">Создать комнату</button><div class="room-divider">или войди по коду</div>
-<form id="friendJoinForm"><label class="sr-only" for="friendCode">Код комнаты</label><input id="friendCode" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Код друга"><button id="joinFriend" class="outline-button">Войти</button></form></div>
+<form id="friendJoinForm"><label class="sr-only" for="friendCode">Код комнаты</label><input id="friendCode" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Код комнаты"><button id="joinFriend" class="outline-button">Войти</button></form></div>
 <p id="entryStatus" role="status"></p></div></div>
 <dialog id="clipDialog" class="ice-panel" aria-label="Повтор матча">
 <div class="ice-head"><select aria-label="Момент" id="clipSelect"></select><button id="clipDone" aria-label="Закрыть повтор">×</button></div>
@@ -359,7 +308,7 @@
 </div></details>
 <details class="settings-group"><summary>Графика и эффекты</summary>
 <div class="comfort-settings">
-<label>Стиль LEURA<select id="theme37"><option value="cyber">Cyber Ice</option><option value="obsidian">Obsidian</option><option value="blood">Blood Moon</option><option value="sakura">Sakura</option><option value="polar">Polar Night</option></select></label>
+<label>Стиль LEURA<select id="theme37"><option value="cyber">Мандарин</option><option value="obsidian">Obsidian</option><option value="blood">Blood Moon</option><option value="sakura">Sakura</option><option value="polar">Polar Night</option></select></label>
 <label>Графика<select id="qualityMode"><option value="auto">Баланс · авто</option><option value="performance">Киберспорт</option><option value="quality">Ультра</option></select></label>
 <label>Вид арены<select id="rinkStyle"><option value="leura">LEURA · на весь экран</option><option value="classic-leura">Классика · верхнее табло</option><option value="arcade-neon">Чёрный неон</option></select></label>
 <label>Освещение стола<select id="tableLight"><option value="theme">Как тема приложения</option><option value="day">Дневное</option><option value="night">Вечернее</option></select></label>
@@ -424,5 +373,6 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 -->
+<script src="js/tour.js"></script>
 </body>
 </html>

@@ -121,6 +121,7 @@ function createApp(options = {}) {
     perMessageDeflate: false
   });
   const publicDir = options.publicDir || path.join(__dirname, '../public');
+  const ui = options.publicDir ? null : require('./ui-assets').uiAssets();
   const mime = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -519,22 +520,30 @@ function createApp(options = {}) {
       if (file === '/') file = '/index.html';
       const target = path.resolve(publicDir, '.' + file);
       if (!target.startsWith(path.resolve(publicDir) + path.sep)) fail(403, 'Недоступный файл.');
+      const resource = ui?.get(file);
+      const gzip = resource && /(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding'] || '');
+      const payload = resource && (gzip ? resource.gz : resource.raw);
       let stat;
       try {
-        stat = fs.statSync(target);
+        if (!resource) stat = fs.statSync(target);
       } catch {
         fail(404, 'Файл не найден.');
       }
-      if (!stat.isFile()) fail(404, 'Файл не найден.');
+      if (!resource && !stat.isFile()) fail(404, 'Файл не найден.');
       res.writeHead(200, {
         'Content-Type': mime[path.extname(target)] || 'application/octet-stream',
-        'Content-Length': stat.size,
-        'Cache-Control': file.endsWith('.wasm') ? 'public, max-age=3600' : 'no-cache',
+        'Content-Length': payload ? payload.length : stat.size,
+        ...(resource ? {Vary: 'Origin, Accept-Encoding'} : {}),
+        ...(gzip ? {'Content-Encoding': 'gzip'} : {}),
+        'Cache-Control': resource && file!=='/index.html' ? 'public, max-age=31536000, immutable' :
+          file.endsWith('.wasm') ? 'public, max-age=3600' : 'no-cache',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
         'Content-Security-Policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://telegram.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org; worker-src 'self' blob:"
       });
-      if (req.method === 'HEAD') res.end();else fs.createReadStream(target).pipe(res);
+      if (req.method === 'HEAD') res.end();
+      else if (payload) res.end(payload);
+      else fs.createReadStream(target).pipe(res);
     } catch (e) {
       if (!res.headersSent) json(res, e.status || 500, {
         error: e.status ? e.message : 'Ошибка сервера. Попробуй ещё раз.',
