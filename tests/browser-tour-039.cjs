@@ -75,6 +75,7 @@ function shell(data) {
    await tap('#friendOpen');await snap('friends');await tap('#closeFriend');
    await tap('.arena-nav [data-view=shop]');await select('#onlineShopGrid .shop-card').waitFor();
    await snap('shop');await fit('shop');
+   await tap('#filter42');
    for(const section of ['market','wallet','gifts','items']){
     await tap('[data-supply='+section+']');await snap(section);await fit(section);
     if(section==='market'){
@@ -84,14 +85,14 @@ function shell(data) {
     }
    }
    await tap('.arena-nav [data-view=collection]');await snap('gear');await fit('collection');
-   await tap('[data-tour-jump=tourPresets]');await snap('presets');
+   await tap('#options42');await tap('[data-tour-jump=tourPresets]');await snap('presets');
    assert(await select('#tourPresets').evaluate(el=>el.getBoundingClientRect().top<innerHeight/2));
    await tap('.arena-nav [data-view=collection]');await tap('[data-tour-jump=leuraCrafting]');
    assert(await select('#leuraCrafting').evaluate(el=>el.getBoundingClientRect().top<innerHeight));
    if(!desktop){await tap('.tour-home');await select('#arenaLobby').waitFor()}
    await tap('.topbar-right .profile-button');await fit('profile');await snap('profile');
    await tap('[data-tab-key=titles]');await snap('titles');
-   await tap('.arena-nav [data-view=rating]');await fit('rating');await snap('rank');
+   await tap('.arena-nav [data-view=lobby]');await tap('.club-rank-shortcut');await fit('rating');await snap('rank');
    for(const selector of ['[data-tab-key=road]','[data-tab-key=leaders]'])await tap(selector);
    await tap('.arena-nav [data-open-section=cases]');await select('[data-pick-case]').waitFor();await fit('cases');await snap('cases');
    await tap('[data-pick-case]');await snap('detail');

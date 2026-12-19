@@ -59,11 +59,11 @@ function shell(data) {
    await page.reload();await page.waitForFunction(()=>window.LeuraOnline?.getProfile()?.equipped?.design&&window.LeuraOnline.getCatalog()?.items?.length);
    assert.deepEqual(await page.evaluate(()=>LeuraOnline.getStyle().design),expected);
    await tap('.arena-nav [data-view=shop]');await page.waitForSelector('#onlineShopGrid .shop-card');await snap('shop');
-   await tap('#matchColor41');await tap('#switchColor41');assert.equal(await page.evaluate(()=>LeuraPersonal.colorKey()),'#d8fa44');
+   await tap('#filter42');await tap('#matchColor41');await tap('#switchColor41');assert.equal(await page.evaluate(()=>LeuraPersonal.colorKey()),'#d8fa44');
    await page.selectOption('#catalogType','puck');await snap('sorted');
    await tap('.arena-nav [data-view=collection]');await page.waitForSelector('#onlineCollectionGrid .shop-card');await snap('locker');
    await tap('[data-gear-filter=crest]');await snap('empty');
-   await tap('[data-scope41=practice]');await tap('[data-gear-filter=all]');await snap('practice');
+   await tap('#options42');await tap('[data-scope41=practice]');await tap('[data-gear-filter=all]');await snap('practice');
    await tap('#openAtelier');await tap('[data-page-to=owned]');await snap('details');
    await tap('[data-act=close]');await tap('.arena-nav [data-view=lobby]');await snap('final');await tap('#soloFace');await page.waitForSelector('#puckEditor[open]');await tap('#closeEditor');
    await page.close();console.log(width,'OK');

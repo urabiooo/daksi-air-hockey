@@ -16,7 +16,7 @@ const {createApp}=require('../server/index');
   await page.waitForFunction(()=>window.LeuraOnline?.getProfile()?.dev&&window.LeuraOnline?.getCatalog()?.items?.length);
   await page.locator('#accountLoadoutSlots').waitFor({state:'attached'});
   const labels=await page.locator('.arena-nav .nav-link span').allTextContents();
-  assert.deepEqual(labels,['Магазин','Коллекция','Арена','Кейсы','Рейтинг']);
+  assert.deepEqual(labels,['Магазин','Рынок','Арена','Вещи','Кейсы']);
   for(const width of [320,360,390,430]){
    await page.setViewportSize({width,height:720});
    const geometry=await page.locator('.arena-nav .nav-link').evaluateAll(nodes=>nodes.map(node=>{

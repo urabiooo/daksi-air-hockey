@@ -148,7 +148,11 @@
   opener=target;modal.showModal();reset();switchPage('design');window.DaksiArena.setBack(close);
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame=requestAnimationFrame(tick);
  }
- window.LeuraPersonal={practice:look=>(localPaint||localEdge)&&!profile()?{...look,design:localPaint,edge:localEdge}:look,open,badge:paintBadge};
+ window.LeuraPersonal={practice:look=>(localPaint||localEdge)&&!profile()?{...look,design:localPaint,edge:localEdge}:look,open,badge:paintBadge,tryAmethyst(target){
+   open(target);suite=R.sets.find(s=>s.id==='lilac');
+   gear.paddle='paddle-lilac';delete gear.crest;delete gear.design;gear.edge=0;
+   switchPage('sets');
+  }};
  document.addEventListener('click',ev=>{const target=ev.target.closest('[data-paint-open]');if(target)open(target)});
  window.addEventListener('leura:catalog',paintBadge);document.addEventListener('leura:practice-update',paintBadge);
 

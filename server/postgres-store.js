@@ -19,7 +19,7 @@ const {
   CATALOG,
   BOXES,
   PACKS,
-  DEFAULTS,
+  DEFAULTS,marketOffer,transferable,
   SEASON,
   league,
   hash,
@@ -300,15 +300,16 @@ async function createPostgresStore(options = {}) {
   }
   async function marketBrowse(dev,{type='all',sort='newest'}={}){
     const order=({newest:'l.created_at DESC',price_low:'l.price ASC,l.created_at DESC',price_high:'l.price DESC,l.created_at DESC'})[sort]||'l.created_at DESC';
-    const allowed=['all','puck','paddle','trail','arena'];if(!allowed.includes(type))type='all';
+    const allowed=['all','puck','paddle','trail','arena','crest'];if(!allowed.includes(type))type='all';
     const rows=await db.prepare(`SELECT l.* FROM market_listings l JOIN users s ON s.id=l.seller_id WHERE l.status='active' AND s.dev=? AND s.banned=0 ORDER BY ${order} LIMIT 100`).all(Number(dev));
     const views=await Promise.all(rows.map(marketView));return views.filter(x=>x&&x.item&&(type==='all'||x.item.type===type));
   }
   async function marketMine(id){const rows=await db.prepare('SELECT * FROM market_listings WHERE seller_id=? ORDER BY created_at DESC LIMIT 50').all(id);return Promise.all(rows.map(marketView));}
   async function marketCreate(id,itemId,price,key){return await idempotent(id,key,{action:'market_create',itemId,price},async()=>{
     if(!Number.isSafeInteger(price)||price<1||price>1000000)fail(400,'Цена должна быть целым числом от 1 до 1 000 000 лэйров.');
-    const seller=await user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&Season.itemOffer(base,Season.parse(await Season.read(db)));
-    if(!item||item.type==='surround'||item.price<=0||!item.for_sale)fail(409,'Этот предмет нельзя выставить на рынок.');
+    const seller=await user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&marketOffer(base,Season.parse(await Season.read(db)));
+    if(!item?.marketable)fail(409,'Этот предмет нельзя выставить на рынок.');
+    if(await db.prepare("SELECT id FROM market_listings WHERE seller_id=? AND item_id=? AND status='active'").get(id,itemId))fail(409,'Этот предмет уже выставлен на рынок.');
     if(!seller.owned.includes(itemId))fail(409,'Предмет должен находиться в твоей коллекции.');
     const active=(await db.prepare("SELECT COUNT(*) AS n FROM market_listings WHERE seller_id=? AND status='active'").get(id)).n;
     if(active>=10)fail(409,'Можно одновременно выставить не более 10 предметов.');
@@ -331,7 +332,7 @@ async function createPostgresStore(options = {}) {
     if(listing.seller_id===id)fail(409,'Нельзя купить собственное объявление.');
     const buyer=await user(id),seller=await user(listing.seller_id),item=CATALOG.find(x=>x.id===listing.item_id);
     if(!seller||seller.banned)fail(409,'Продавец временно недоступен.');if(buyer.dev!==seller.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельный рынок.');
-    if(!item||item.type==='surround'||item.price<=0)fail(409,'Предмет больше нельзя передать.');
+    if(!transferable(item))fail(409,'Предмет больше нельзя передать.');
     if(buyer.owned.includes(item.id))fail(409,'Этот предмет уже есть в твоей коллекции.');
     if(buyer.balance<listing.price)fail(409,'Недостаточно лэйров.','insufficient_funds');
     buyer.owned.push(item.id);
