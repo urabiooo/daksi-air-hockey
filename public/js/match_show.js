@@ -45,7 +45,7 @@ function begin(m,train,style,drill){
  own=m.side||'blue';duelId=m.match_id;practice=train;pulse=null;record=null;lastWinner=null;competition=!drill;
  if(!reconnect)roster=m.players||{};
  const me=window.LeuraOnline.getProfile();
- if(train)roster={blue:{name:me?.name||'Игрок',avatar_url:me?.avatar_url,rankLabel:'Тренировка',title:'Тренировка',puck:style.puckId,paddle:style.paddleId,stickers:style.stickers,finish:style.finish},red:{name:'DAKSI AI',rankLabel:'ИИ',puck:'puck-turbine',title:'Тренер'}};
+ if(train)roster={blue:{name:me?.name||'Игрок',avatar_url:me?.avatar_url,rankLabel:'Тренировка',title:'Тренировка',puck:style.puckId,paddle:style.paddleId,stickers:style.stickers,finish:style.finish},red:{name:window.DaksiBrowser?.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI',rankLabel:'ИИ',puck:'puck-turbine',title:'Тренер'}};
  const line=team=>Object.entries(roster).filter(([k])=>k.startsWith(team)).map(([,p])=>p.name+(p.rankLabel?' · '+p.rankLabel:'')).join('  /  ');
  $('tagHome').textContent=line(own);$('tagAway').textContent=line(own==='blue'?'red':'blue');
  $('boardWrap').classList.remove('match-point');

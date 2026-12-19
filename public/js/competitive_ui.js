@@ -46,7 +46,7 @@ function intro(players,side,practice,friendly=false,slot=side){
  const panel=$('#matchIntro');if(!panel)return;
  const me=window.LeuraOnline?.getProfile();
  const own=practice?{name:me?.name||'Игрок',title:'Тренировка',rankLabel:'Без рейтинга',rating:0}:players?.[side];
- const rival=practice?{name:'DAKSI AI',title:'Тренировочный соперник',rankLabel:'Без рейтинга',rating:0}:players?.[side==='blue'?'red':'blue'];
+ const rival=practice?{name:window.DaksiBrowser?.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI',title:'Тренировочный соперник',rankLabel:'Без рейтинга',rating:0}:players?.[side==='blue'?'red':'blue'];
  if(!own||!rival){panel.hidden=true;return;}
  const duo=!!players?.blue2;$('#matchIntroCards').classList.toggle('duo-intro',duo);
  if(duo){const group=team=>'<div class="versus-team">'+Object.entries(players).filter(([k])=>k.startsWith(team)).map(([k,p])=>card({...p,name:p.name+(k===slot?' · ТЫ':'')},team===side)).join('')+'</div>';$('#matchIntroCards').innerHTML=group(side)+'<span class="versus-divider">VS</span>'+group(side==='blue'?'red':'blue');}

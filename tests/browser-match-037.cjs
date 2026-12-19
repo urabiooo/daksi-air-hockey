@@ -31,7 +31,7 @@ async function run(){
   await a.waitForTimeout(1530);await shot(a,'atelier');await a.click('#saveArt');await a.waitForSelector('#puckEditor',{state:'hidden'});
   assert.deepEqual(app.store.user('test_1').stats.finishes['puck-apex'],[3,1,3,2]);
   await a.click('.topbar-right .profile-button');await shot(a,'profile');
-  await a.click('.arena-nav [data-view=rating]');await a.waitForTimeout(350);await shot(a,'rating');
+  await a.click('.arena-nav [data-view=lobby]');await a.click('#rankStrip');await a.waitForTimeout(350);await shot(a,'rating');
   await a.click('.arena-nav [data-view=shop]');await shot(a,'store');
   await a.click('.arena-nav [data-open-section=cases]');await a.waitForTimeout(350);await shot(a,'vault');
   await a.click('.arena-nav [data-view=lobby]');

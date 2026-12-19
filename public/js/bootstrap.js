@@ -22,6 +22,7 @@
     setPaused(paused) {
       browser.paused = browser.active && Boolean(paused);
       current?.setPaused(browser.paused);
+      if(browser.paused)document.dispatchEvent(new Event('leura:practice-paused'));
       get('browserPause').hidden = !browser.paused;
       get('pauseBtn').setAttribute('aria-pressed', String(browser.paused));
     },

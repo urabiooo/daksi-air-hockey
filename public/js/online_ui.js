@@ -244,9 +244,12 @@
     selectedBox = box.id;
     selector.innerHTML = boxes.map(b=>{
       const own=me?.stats?.cases?.[b.id]||0;
+      const pool=[...new Set((b.rewards||[]).map(r=>r.item_id).filter(id=>catalog.items.some(i=>i.id===id)))];
+      const found=pool.filter(id=>me?.owned?.includes(id)).length;
+      const progress=me&&pool.length?'<span class="caseProgress43" aria-label="Собрано '+found+' из '+pool.length+'"><i style="--pct:'+100*found/pool.length+'%"></i>'+found+' / '+pool.length+'</span>':'';
       const access=b.free?'Бесплатно':own?'В запасе · '+num(own):num(b.price)+' ◈';
       return '<button class="case-chip vault-card" data-pick-case="'+escape(b.id)+'" aria-pressed="'+(b.id===selectedBox)+'" style="--vault-color:'+safeColor(b.color)+'">'+
-        '<span class="vault-window">'+vaultArt(b)+'</span><span class="vault-caption"><small>'+escape(b.rarity||'Клубный')+'</small><strong>'+escape(b.name)+'</strong><span class="vault-access">'+access+' <b aria-hidden="true">↗</b></span></span></button>';
+        '<span class="vault-window">'+vaultArt(b)+progress+'</span><span class="vault-caption"><small>'+escape(b.rarity||'Клубный')+'</small><strong>'+escape(b.name)+'</strong><span class="vault-access">'+access+' <b aria-hidden="true">↗</b></span></span></button>';
     }).join('');
     const inventory = me?.stats?.cases?.[box.id] || 0;
     const isFree = box.free || inventory > 0;
@@ -416,15 +419,15 @@
     if(activeSupply==='items'&&!$('#arenaOnline').hidden){
       const featured=['puck-panther','paddle-cryo','trail-plasma','puck-dragon','paddle-eclipse','puck-koi'];
       const priority=i=>featured.includes(i.id)?10-featured.indexOf(i.id):i.collection==='Полярная ночь'?1:0;
-      const visibleItems=filteredItems().sort((a,b)=>priority(b)-priority(a));
+      const visibleItems=filteredItems().filter(i=>window.LeuraPulse?.include(i,owned)??true).sort((a,b)=>priority(b)-priority(a));
       window.LeuraPersonal?.sort?.(visibleItems);if($('#catalogCount'))$('#catalogCount').textContent=String(visibleItems.length);
       window.LeuraStudio.renderShowcase($('#accountShowcase'),visibleItems,{online:true,owned,equipped:me?.equipped});
       window.LeuraStudio.syncCategory($('#catalogType')?.value||'all');
       $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
-        return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${window.Vault42?.art(item)||art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
-      }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
-      window.LeuraHub.paginate($('#onlineShopGrid'),[...['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value),window.LeuraPersonal?.colorKey?.()]);
+        return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${window.Vault42?.art(item)||art(item)}${window.LeuraPulse?.star(item)||""}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
+      }).join('') || '<div class="empty-state">По этим фильтрам вещей нет. <button class="clear43" data-clear43="shop">Показать все</button></div>';
+      window.LeuraHub.paginate($('#onlineShopGrid'),[...['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value),window.LeuraPersonal?.colorKey?.(),window.LeuraPulse?.shopScope()]);
     }
     renderCollection();
     if(activeSupply==='cases'&&!$('#arenaOnline').hidden)renderCases();
@@ -473,12 +476,18 @@
   async function loadShop() {
     const epoch = ++shopRequest;
     try {
-      catalog = await request('/api/shop');
+      const data = await request('/api/shop');
+      if(epoch!==shopRequest)return;
+      if(!data.items?.length)throw Error('Каталог временно недоступен.');
+      catalog=data;
       if (token) await refresh();
       if (epoch !== shopRequest) return;
       renderShop(); window.dispatchEvent(new Event('leura:catalog')); if (activeSupply === 'cases') loadCases(); if(activeSupply==='market')loadMarket();
     } catch (error) {
       if (epoch !== shopRequest) return;
+      if(catalog?.items?.length&&me){
+        renderShop();notify('Нет связи. Показаны последние загруженные вещи.');return;
+      }
       $('#onlineShopGrid').innerHTML = `<div class="empty-state"><h3>Магазин недоступен</h3><p>${escape(error.message)}</p><button class="outline-button" data-network="refresh-shop">Повторить ↻</button></div>`;
     }
   }
@@ -522,15 +531,26 @@
     if(raritySelect){raritySelect.innerHTML='<option value="all">Редкость</option>'+rarities.map(value=>'<option value="'+escape(value)+'">'+escape(value)+'</option>').join('');raritySelect.value=rarities.includes(selectedRarity)?selectedRarity:'all';}
     const query=($('#marketSearch')?.value||'').trim().toLocaleLowerCase('ru-RU'),rarity=raritySelect?.value||'all';
     const filtered=listings.filter(listing=>{
-      const item=listing.item||catalog.items.find(x=>x.id===listing.item_id),haystack=[item?.name,item?.id,listing.seller?.name].join(' ').toLocaleLowerCase('ru-RU');
+      const item=catalog.items.find(x=>x.id===listing.item_id)||listing.item,haystack=[item?.name,item?.id,listing.seller?.name].join(' ').toLocaleLowerCase('ru-RU');
+      if($('#tradeNew').getAttribute('aria-pressed')==='true'&&owned.includes(listing.item_id))return false;
+      if($('#tradeBudget').getAttribute('aria-pressed')==='true'&&Number(listing.price)>Number(me?.balance))return false;
+      if($('#tradeCase').getAttribute('aria-pressed')==='true'&&item?.for_sale!==false)return false;
       return (!query||haystack.includes(query))&&(rarity==='all'||item?.rarity===rarity);
     });
     $('#marketCount').textContent=String(filtered.length);
-    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'?'По этим фильтрам ничего не найдено. Измени запрос или редкость.':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'||$('#marketType').value!=='all'||$('#tradeScope [aria-pressed=true]')?'Нет подходящих лотов. <button data-clear43="market" class="clear43">Сбросить фильтры</button>':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
     $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
     if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
     else $('#marketFormNote').textContent=listed.size>=10?'У тебя 10 активных лотов. Сними один, чтобы выставить новый.':!available.length?'Все доступные вещи уже выставлены или привязаны к аккаунту. В кейсах можно получить предметы для продажи.':'Лот можно снять до покупки. После сделки ты получишь всю сумму без комиссии.';
   }
+  for(const b of $$('#tradeScope button'))b.onclick=()=>{
+    b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));renderMarket();
+  };
+  $('#marketListings').addEventListener('click',e=>{
+    if(!e.target.closest('[data-clear43=market]'))return;
+    for(const b of $$('#tradeScope button'))b.setAttribute('aria-pressed','false');
+    $('#marketSearch').value='';$('#marketRarity').value='all';$('#marketType').value='all';loadMarket();
+  });
   async function loadMarket(){
     const epoch=++marketRequest;
     if(!me){marketData={listings:[],mine:[]};renderMarket();return;}

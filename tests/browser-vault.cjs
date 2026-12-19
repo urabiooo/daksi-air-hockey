@@ -122,6 +122,10 @@ function shell(data) {
   for(const [i,name] of ['paddle-lilac','puck-dragon','paddle-eclipse'].entries())app.store.marketCreate(id,name,300+i*100,key());
   await b.tap(nav);await b.waitForSelector('#marketListings [data-market-buy]');await shot(b,'mini');
   await b.setViewportSize({width:390,height:844});await shot(b,'market');
+  await b.tap('#tradeCase');
+  assert.equal(await b.locator('#marketListings .market-card').count(),2);
+  await b.tap('#tradeCase');
+  assert.equal(await b.locator('#marketListings .market-card').count(),4);
   await b.selectOption('#marketType','crest');await b.waitForFunction(()=>document.querySelectorAll('#marketListings .market-card').length===1);
   await b.tap('#marketListings [data-market-buy]');await b.tap('#onlinePurchaseConfirm');
   await b.waitForFunction(()=>LeuraOnline.getProfile().owned.includes('crest-onyx-3'));

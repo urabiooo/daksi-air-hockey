@@ -121,5 +121,151 @@
       physics.input(m,slot,{seq:b.seq+1,x:b.x+dx*k,y:b.y+dy*k});
     };
   }
-  return {club:Object.freeze({reactionTicks:15,speed:1080,error:33,skill:.78}),shot, controller};
+  // Singles practice. Only observed positions and puck velocity are used.
+  // Submit ordinary input targets. The shared physics kernel limits every stroke.
+  function professional(physics,seed) {
+    const C=physics.constants,R=C.malletRadius,r=C.puckRadius,touch=R+r;
+    let next=0,target=null,speed,goal=-1,phase='',lastContact=-Infinity;
+    // Test a small fan of reachable swing angles against the observed puck.
+    // Rank the projected finish at the goal line, including a possible bank.
+    function strike(m,blocker,cx,cy) {
+      const c=m.board,b=m.red,p=m.puck;
+      const base=Math.atan2(cy-b.y,cx-b.x);
+      const lo=c.left+r,hi=c.right-r,dt=C.fixedDt,v=2530,mid=c.width/2;
+      const samples=[];
+      let {x,y,vx,vy}=p;
+      for(let j=1;j<=23;j++){
+        x+=vx*dt;y+=vy*dt;
+        if(x<lo||x>hi){x=2*(x<lo?lo:hi)-x;vx*=-C.wallRestitution;vy*=C.wallRestitution;}
+        const speed=Math.hypot(vx,vy);
+        if(speed>C.puckCruiseSpeed){
+          const k=(C.puckCruiseSpeed+(speed-C.puckCruiseSpeed)*Math.exp(-C.shotDecayRate*dt))/speed;
+          vx*=k;vy*=k;
+        }
+        samples.push({x,y,vx,vy});
+      }
+      let best;
+      for(let a=-16;a<=16;a++){
+        const angle=base+a*.022,dx=v*Math.cos(angle),dy=v*Math.sin(angle);
+        let x=b.x,y=b.y;
+        for(let j=0;j<samples.length;j++){
+          const q=samples[j];
+          x=clamp(x+dx*dt,c.left+R,c.right-R);y=clamp(y+dy*dt,c.top+R,c.height/2-R);
+          const sx=q.x-x,sy=q.y-y,d2=sx*sx+sy*sy;
+          if(d2>touch*touch)continue;
+          const relative=(q.vx-dx)*sx+(q.vy-dy)*sy;
+          if(relative>=0)break;
+          const lag=(touch*touch-d2)/(-2*relative);
+          const nx=(sx-(q.vx-dx)*lag)/touch,ny=(sy-(q.vy-dy)*lag)/touch;
+          const blend=Math.exp(-(dt*(j+1)-lag)/.04);
+          const stroke=Math.max(0,((1-blend)*dx+b.strokeX*blend)*nx+((1-blend)*dy+b.strokeY*blend)*ny);
+          const power=Math.max(0,stroke-1150);
+          const impulse=1.35*stroke/(1+stroke/1500)+1.95*power*power/(power+360)-
+            (1+C.malletRestitution)*(q.vx*nx+q.vy*ny);
+          const outY=q.vy+impulse*ny;
+          if(outY<400)break;
+          const slope=(q.vx+impulse*nx)/outY;
+          const line=q.x+slope*(c.bottom-q.y);
+          if(line<lo-(hi-lo)||line>hi+(hi-lo))break;
+          const edge=Math.abs(reflect(line,lo,hi)-mid);
+          const space=Math.abs(reflect(q.x+slope*(blocker.y-q.y),lo,hi)-blocker.x)/Math.hypot(1,slope);
+          const score=Math.min(190,space)*.65-Math.max(0,edge-93)*4+
+            Math.min(C.puckMaxSpeed,outY)*.04-Math.abs(a)*.5-edge*.09;
+          if(!best||score>best.score)best={score,x:b.x+dx*dt*(j+3),y:b.y+dy*dt*(j+3),ticks:j+3};
+          break;
+        }
+      }
+      return best;
+    }
+    function plan(m) {
+      const c=m.board,b=m.red,p=m.puck,mid=c.width/2,limit=c.height/2-R;
+      const lo=c.left+r,hi=c.right-r,back=c.top+R,guard=back+54;
+      const choose=(x,y,v)=>{
+        speed=v;
+        target={x:clamp(x,c.left+R,c.right-R),y:clamp(y,back,limit)};
+      };
+      const recover=()=>choose(mid+clamp((p.x-mid)*.27,-88,88),guard+Math.max(0,mid-Math.abs(mid-p.x))*.09,1830);
+      next=m.tick+9;
+      if(m.phase!=='playing'||m.serveNeeded||p.y>limit+touch&&p.vy>=0)return recover();
+      // Forecast rail bounces, accounting for the board's retention and glide.
+      let {x,y,vx,vy}=p;
+      const dt=2*C.fixedDt,retention=c.wallRestitution??C.wallRestitution;
+      const decay=Math.exp(-C.shotDecayRate*dt);
+      const foe=m.blue;
+      const blocker={x:clamp(foe.x+clamp(foe.strokeX*.07,-110,110),c.left+R,c.right-R),y:foe.y,r:R};
+      const ready=distance(b,p);
+      for(let i=0;i<=48;i++) {
+        const t=i*dt;
+        if(y<c.top+r)break;
+        if(y<=limit+touch && y>=back+touch*.72 && distance(b,{x,y})<=touch+t*2250+10) {
+          const {aim}=shot({x,y},c,[blocker],r,1);
+          // To redirect a moving puck the contact normal must compensate
+          // for the tangential component of its incoming velocity.
+          const ax=aim.x-x+7*Math.sin(seed+m.goalSequence*1.95),ay=aim.y-y;
+          const scale=2400/Math.hypot(ax,ay);
+          const dx=ax*scale-vx,dy=ay*scale-vy,len=Math.hypot(dx,dy)||1;
+          const nx=dx/len,ny=dy/len;
+          const cx=x-touch*nx,cy=y-touch*ny;
+          if(cy>limit+6||cy<back-12||cx<c.left+R-30||cx>c.right-R+30)continue;
+          const approach=(x-b.x)*nx+(y-b.y)*ny;
+          if(approach<touch*.70)continue;
+          const run=distance(b,{x:cx,y:cy});
+          if(run>t*2250+16)continue;
+          const offset=(b.x-cx)*ny-(b.y-cy)*nx;
+          if(Math.abs(offset)>28 && t>.08) {
+            // Line up behind the intercept before accelerating through it.
+            return choose(cx-95*nx,cy-95*ny,2050);
+          }
+          if(t>.17)return choose(cx-125*nx,cy-125*ny,1800);
+          if(t>.08&&run<215)return choose(cx-100*nx,cy-100*ny,1600);
+          if(m.tick-lastContact<9&&vy>0)return recover();
+          lastContact=m.tick;
+          const swing=strike(m,blocker,cx,cy);
+          if(swing){
+            next=m.tick+Math.max(9,swing.ticks);
+            return choose(swing.x,swing.y,2530);
+          }
+          next=m.tick+clamp(Math.round(t*C.tickRate)+3,9,21);
+          return choose(cx+nx*70,cy+ny*70,2530);
+        }
+        x+=vx*dt;y+=vy*dt;
+        if(x<lo||x>hi){x=2*(x<lo?lo:hi)-x;vx*=-retention;vy*=retention;}
+        const v=Math.hypot(vx,vy);
+        if(v>C.puckCruiseSpeed){
+          const k=(C.puckCruiseSpeed+(v-C.puckCruiseSpeed)*decay)/v;
+          vx*=k;vy*=k;
+        }
+      }
+      // Cover the shooting lane when there isn't time for a counterattack.
+      if(p.vy<0&&p.y>guard+20) {
+        const cross=reflect(p.x+(guard-p.y)*p.vx/p.vy,lo,hi);
+        const line=reflect(p.x+(c.top-p.y)*p.vx/p.vy,lo,hi);
+        if(line>c.goalLeft-r&&line<c.goalRight+r)
+          return choose(cross,guard,2250);
+      }
+      if(p.y>limit+touch || p.vy>350&&p.y>limit-100)return recover();
+      // Circle around loose pucks rather than dragging them into our net.
+      const side=p.x<mid?1:-1;
+      if(p.y<back+touch && b.y>back+14 && Math.abs(b.x-p.x)<touch+10 && b.y>=p.y){
+        const lane=p.x<c.left+2*R?1:p.x>c.right-2*R?-1:Math.sign(b.x-p.x)||side;
+        return choose(p.x+lane*(touch+38),b.y,2100);
+      }
+      if(p.y<back+touch && Math.abs(b.x-p.x)>65 && b.y<=back+14)return choose(p.x,back,2060);
+      if(b.y>p.y-36&&ready<touch*2.7){
+        const lane=p.x<c.left+2*R?1:p.x>c.right-2*R?-1:Math.sign(b.x-p.x)||side;
+        return choose(p.x+lane*(touch+44),p.y-touch-15,1820);
+      }
+      if(p.x<c.left+R+45||p.x>c.right-R-45||b.y<=p.y-touch+1&&Math.abs(b.x-p.x)<25)return choose(p.x,p.y+45,2180);
+      return choose(p.x,p.y-touch-54,1920);
+    }
+    return function move(m) {
+      if(goal!==m.goalSequence||phase!==m.phase){
+        goal=m.goalSequence;phase=m.phase;next=0;lastContact=-Infinity;
+      }
+      if(m.tick>=next||!target)plan(m);
+      const b=m.red,k=Math.min(1,speed*C.fixedDt/(distance(target,b)||1));
+      physics.input(m,'red',{seq:b.seq+1,x:b.x+(target.x-b.x)*k,y:b.y+(target.y-b.y)*k});
+    };
+  }
+  return {professional,club:Object.freeze({reactionTicks:15,speed:1080,error:33,skill:.78}),shot, controller};
 });
