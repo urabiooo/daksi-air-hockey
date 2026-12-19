@@ -1,0 +1,160 @@
+@layer tour {
+#home{--atlas42:url('assets/studio/vault42.webp')!important;--lime42:#d1ff20!important;--dark42:#10101e!important;--line42:#38354f!important}
+#home .arena-content:has(:is(#arenaOnline,#arenaCollection):not([hidden])){background:radial-gradient(ellipse at 74% 14%,#21163566,transparent 58%),linear-gradient(100deg,#080913,#0c0a19)!important;color:#fff!important}
+#home :is(#arenaCollection,#arenaOnline)>.page-heading{min-height:44px!important;margin:0 0 12px!important;align-items:center!important}
+#home :is(#arenaCollection,#arenaOnline)>.page-heading h1{font:950 italic clamp(30px,8.7vw,48px)/1.1 var(--headline)!important;text-transform:none!important;color:white!important;letter-spacing:-1px!important}
+#home #arenaOnline :is(.sell-link,#try42),#home #arenaCollection #actions42 .cta42,#home #sale42 .cta42{background:linear-gradient(110deg,#ddff48,#b7f706)!important;font:800 italic clamp(14px,4vw,19px) var(--headline)!important;color:#13151a!important;border:none!important;min-height:40px!important;padding:0 14px!important;border-radius:10px!important;box-shadow:0 2px 16px #c5ff001a!important}
+#home #arenaOnline:not([data-supply=market]) .sell-link,#home #arenaOnline[data-supply=market] .supply-tabs,#home #arenaOnline[data-supply=items]:not(:has(.filtered42)) .supply-tabs,#home #supplyItems:not(.filtered42) #filters42{display:none!important}
+#home #arenaOnline .supply-tabs{margin-bottom:10px!important}
+#home #arenaOnline #supplyItems .hero42{position:relative!important;display:grid!important;align-content:center!important;overflow:hidden!important;isolation:isolate!important;border-radius:16px!important;background:radial-gradient(ellipse at 66% 40%,#793596,#28103b 54%,#100c20 88%)!important;min-height:clamp(165px,49vw,305px)!important;border:1px solid #663886!important}
+#home .hero42:before{content:''!important;position:absolute!important;inset:0 0 0 auto!important;width:auto!important;height:100%!important;aspect-ratio:1.04!important;background:var(--atlas42) 17.65% 11.6% / 525% 364%!important;mask-image:linear-gradient(90deg,transparent 0%,#000 26%)!important;z-index:-1!important}
+#home .hero42:after{content:''!important;position:absolute!important;inset:0!important;background:linear-gradient(98deg,#0b0913c2,transparent 56%),repeating-linear-gradient(148deg,#cd64ff15 0 2px,transparent 3px 75px)!important;z-index:-1!important}
+#home .hero42>div{display:grid!important;justify-items:start!important;padding-left:5%!important;gap:2px!important}
+#home .hero42 small,#home .hero42 strong,#home .shelf42 h2{color:white!important;font:900 italic clamp(24px,6.6vw,42px)/1.05 var(--headline)!important;letter-spacing:-.7px!important;margin:0!important;text-shadow:0 2px 12px #100719!important}
+#home .hero42 small{font-size:clamp(16px,4.6vw,24px)!important}
+#home #arenaOnline #try42{margin-top:13px!important;font-size:clamp(13px,3.8vw,20px)!important}
+#home .shelf42,#home .tabs42{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:13px 0 9px!important}
+#home #filter42{background:#1b192c!important;border:1px solid #514f69!important;display:grid!important;place-items:center!important;width:42px!important;height:40px!important;border-radius:9px!important;color:white!important}
+#home #filter42[aria-expanded=true]{background:var(--lime42)!important;color:black!important}
+#home #supplyItems{display:flex!important;flex-direction:column!important}
+#home #supplyItems[hidden]{display:none!important}
+#home #supplyItems .gear-pages{order:10!important;margin:10px 0 0!important}
+#home #arenaOnline #onlineShopGrid{gap:9px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#home #arenaOnline #onlineShopGrid .shop-card{background:radial-gradient(ellipse at 58% 40%,color-mix(in srgb,var(--r41) 22%,#161529),#100f1e 74%)!important;border-radius:12px!important;padding:0!important;gap:0!important;min-height:0!important;align-content:start!important;position:relative!important;border:1px solid #38334f!important}
+#home #arenaOnline #onlineShopGrid .catalog-image{height:clamp(96px,32vw,180px)!important;overflow:hidden!important;margin:0!important;padding:0!important;display:grid!important;place-items:center!important;position:relative!important;background:none!important}
+#home .relic42{display:block!important;width:min(99%,calc(100% * var(--w) / var(--h)))!important;height:auto!important;max-height:100%!important;aspect-ratio:var(--w)/var(--h)!important;background-image:var(--atlas42)!important;background-repeat:no-repeat!important;mask-image:radial-gradient(ellipse 52% 54%,black 79%,transparent 99%)!important;mix-blend-mode:screen!important;pointer-events:none!important}
+#home #arenaOnline #onlineShopGrid .relic42{width:93%!important;max-width:245px!important}
+#home #arenaOnline #onlineShopGrid .item-meta{position:absolute!important;inset:11px auto auto 12px!important;width:23px!important;height:6px!important;min-height:0!important;padding:0!important;display:block!important;transform:skew(-22deg)!important;background:var(--r41)!important;pointer-events:none!important;z-index:2!important}
+#home #arenaOnline #onlineShopGrid :is(.item-meta>*,.item-description,.shop-card:after,.shop-card:before){display:none!important}
+#home #arenaOnline #onlineShopGrid .inspect-target{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;background:none!important;border:none!important;opacity:0!important}
+#home #arenaOnline #onlineShopGrid .item-name{padding:3px 9px 0!important;margin:0!important;font:800 italic clamp(13px,3.7vw,18px)/1.2 var(--headline)!important;min-height:0!important}
+#home #arenaOnline #onlineShopGrid .item-bottom{padding:5px 8px 8px!important;display:flex!important;gap:4px!important;justify-content:space-between!important;align-items:center!important;margin:auto 0 0!important;border:none!important;min-height:0!important;flex-wrap:wrap!important}
+#home #arenaOnline #onlineShopGrid .item-price{font:650 11px var(--headline)!important;margin:0!important;min-height:0!important;color:#d9d4e4!important}
+#home #arenaOnline #onlineShopGrid .item-buy{width:auto!important;padding:0 8px!important;border-radius:7px!important;min-height:35px!important;font:780 italic 12px var(--headline)!important;flex:1!important}
+#home #arenaOnline #onlineShopGrid .item-buy:enabled{color:var(--lime42)!important;border:1px solid #a2b75377!important;background:#a9d22716!important}
+#home #supplyMarket:not([hidden]){display:block!important}
+#home #supplyMarket:not([data-panel=lots]) :is(.market-toolbar,#lots42),#home #supplyMarket:not([data-panel=mine]) #myLots,#home #supplyMarket:not([data-panel=sell]) #marketListingForm,#home #supplyMarket .market-section>.section-heading{display:none!important}
+#home .tabs42{border-bottom:1px solid #514868!important;margin-top:3px!important}
+#home .tabs42 button{flex:1!important;min-height:42px!important;border:0!important;background:none!important;color:#b9b4cf!important;font:750 italic 16px var(--headline)!important}
+#home .tabs42 [aria-pressed=true]{color:white!important;box-shadow:inset 0 -3px var(--lime42)!important}
+#home #marketCount{font-size:12px!important;color:#ada9c8!important}
+#home #supplyMarket .market-toolbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr)) 41px!important;gap:6px!important;margin:12px 0 2px!important;padding:0!important;background:none!important;border:0!important}
+#home #supplyMarket .market-toolbar label{font-size:0!important;gap:0!important;min-width:0!important;grid-column:auto!important}
+#home #supplyMarket .market-toolbar .market-search{grid-column:1/4!important;grid-row:1!important}
+#home #supplyMarket .market-toolbar :is(select,input,button){border:1px solid #403d57!important;background:#141325!important;color:#edeef7!important;border-radius:9px!important;height:40px!important;min-height:40px!important;font:600 11px var(--headline)!important;padding-inline:6px!important;width:100%!important;min-width:0!important}
+#home #supplyMarket .market-toolbar input{font-size:14px!important;padding-left:12px!important}
+#home #supplyMarket .market-toolbar .market-refresh{grid-column:4!important;grid-row:1!important;font-size:0!important}
+#home #supplyMarket .market-toolbar .market-refresh:before{content:'↻'!important;font-size:22px!important}
+#home #supplyMarket .market-toolbar label:has(#marketSort){grid-column:3/5!important}
+#home #supplyMarket .market-section,#home #supplyMarket .market-grid{display:block!important;background:none!important;padding:0!important;margin:0!important;border:0!important}
+#home #supplyMarket .market-card{display:grid!important;grid-template-columns:29% 1fr!important;gap:8px!important;align-items:center!important;padding:9px 0!important;min-height:112px!important;background:none!important;border:none!important;border-bottom:1px solid #383044!important;border-radius:0!important;box-shadow:none!important}
+#home #supplyMarket .market-card-art,#home #sale42 .art42{display:grid!important;place-items:center!important;width:100%!important;height:clamp(84px,24vw,123px)!important;min-height:0!important;padding:0!important;background:none!important;border:none!important;overflow:hidden!important}
+#home #supplyMarket .market-card-info{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:8px!important;padding:0 44% 0 0!important;min-height:92px!important;min-width:0!important}
+#home #supplyMarket .market-card h3{color:white!important;font:820 italic clamp(14px,4vw,21px)/1.13 var(--headline)!important;overflow-wrap:anywhere!important;margin:0!important;min-height:0!important}
+#home #supplyMarket .market-card p{color:#d5cfe5!important;font:500 13px var(--headline)!important;display:block!important;text-overflow:ellipsis!important;overflow:hidden!important;white-space:nowrap!important;max-width:100%!important;margin:0!important}
+#home #supplyMarket .market-card p i{display:inline-grid!important;width:23px!important;height:23px!important;margin-right:5px!important;border-radius:50%!important;background:linear-gradient(120deg,#5b33a8,#352050)!important;place-items:center!important;font-size:12px!important;color:white!important;border:1px solid #be8ff7!important}
+#home #supplyMarket .market-card-bottom{position:absolute!important;right:0!important;top:50%!important;transform:translateY(-50%)!important;display:grid!important;justify-items:end!important;text-align:right!important;width:43%!important;gap:5px!important;padding:0!important;margin:0!important;border:0!important}
+#home #supplyMarket .market-price-stack strong{font:820 italic clamp(15px,4.3vw,23px) var(--headline)!important;color:white!important;display:flex!important;align-items:center!important;gap:5px!important;justify-content:flex-end!important}
+#home #supplyMarket .market-price-stack small{font:500 10px/1.1 var(--headline)!important;color:#b4adcb!important;display:block!important;white-space:normal!important}
+#home .coin42{width:17px!important;height:17px!important;display:inline-block!important;background:linear-gradient(125deg,#fff1ad,#e8930c 46%,#fff5b3 52%,#cf7a04 75%)!important;box-shadow:inset 0 0 0 1px #704110!important;border:1px solid #ffd561!important;border-radius:50%!important}
+#home #supplyMarket .market-card-bottom :is(button,.market-status){background:#b4db2419!important;border:1px solid #bbf12d87!important;color:var(--lime42)!important;font:760 italic clamp(12px,3.6vw,18px) var(--headline)!important;border-radius:8px!important;padding:0 9px!important;max-width:100%!important;min-height:36px!important}
+#home #supplyMarket .market-card-bottom .market-status{border:none!important;background:none!important;min-height:0!important;font-size:12px!important;padding:0!important}
+#home #marketListingForm{margin-top:12px!important;background:#151529!important;border-radius:15px!important;border:1px solid #453654!important;padding:13px!important}
+#home #marketListingForm .market-form-fields{display:grid!important;grid-template-columns:1fr!important;gap:11px!important}
+#home #marketListingForm .market-form-fields :is(input,select){max-width:100%!important;min-width:0!important;width:100%!important;height:45px!important;padding:0 9px!important;color:white!important;background:#242439!important;border:1px solid #4d4862!important;border-radius:10px!important}
+#home #marketListingForm .market-submit{background:var(--lime42)!important;color:#11121c!important;border-radius:11px!important;min-height:48px!important}
+#home #sale42{display:flex!important;gap:12px!important;align-items:center!important}
+#home #sale42 .art42{width:105px!important;flex-shrink:0!important}
+#home :is(#actions42,#sale42)>div small{display:block!important;font:560 12px/1.25 var(--headline)!important;color:#c6bcdb!important;margin-top:3px!important}
+#home :is(#actions42,#sale42)>div strong{color:white!important;font:800 italic 16px/1.2 var(--headline)!important;overflow-wrap:anywhere!important}
+#home #arenaCollection #rack41{background:radial-gradient(ellipse at 49% 28%,#4a1f7e75,transparent 61%),radial-gradient(ellipse at 6% 60%,#bb74fa5e,transparent 43%),radial-gradient(ellipse at 95% 73%,#b476ff52,transparent 55%),#100c21!important;border:0!important;border-radius:18px!important}
+#home #arenaCollection #rack41:before{inset:41% 3% 19%!important;border-radius:50%!important;background:radial-gradient(ellipse,#572487,#281241 63%,#ae81ff)!important;border:1px solid #e6b5ff!important;box-shadow:0 9px 0 #200e32,0 13px 30px #a057ed63!important}
+#home #arenaCollection #rack41 .locker41 span{margin-top:4px!important;background:#1a192f!important;border-radius:10px!important;border-color:#494967!important;font-style:italic!important;min-height:38px!important;min-width:88%!important}
+#home #arenaCollection #rack41 .locker41 canvas{filter:drop-shadow(0 10px 8px #03010cbf)!important}
+#home #arenaCollection #rack41 [data-live-puck]{transform:scale(.7) translateY(14%)!important}
+#home #arenaCollection #cozyWardrobe{margin-top:5px!important;gap:8px!important}
+#home #arenaCollection .kit-links{order:4!important;margin:0!important}
+#home #arenaCollection .gear-filter{background:none!important;border:0!important;padding:0!important;gap:5px!important}
+#home #arenaCollection .gear-filter button{background:#1a1b30!important;color:#f6f5ff!important;border:1px solid #393953!important;border-radius:8px!important;font-style:italic!important}
+#home #arenaCollection .gear-filter button[aria-pressed=true]{background:var(--lime42)!important;color:#11101c!important}
+#home #arenaCollection #onlineCollectionGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+#home #arenaCollection #onlineCollectionGrid .shop-card{height:auto!important;aspect-ratio:1.03!important;min-height:0!important;position:relative!important;padding:0!important;border-radius:10px!important;overflow:hidden!important}
+#home #arenaCollection #onlineCollectionGrid .shop-card>:not(.slot42){display:none!important}
+#home #arenaCollection #onlineCollectionGrid .slot42{position:absolute!important;inset:0!important;border:0!important;display:grid!important;place-items:center!important;width:100%!important;height:100%!important;padding:4px!important;background:radial-gradient(ellipse at 58% 41%,#604f7f4a,transparent 83%)!important;border-radius:10px!important}
+#home #arenaCollection #onlineCollectionGrid .slot42[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffc642!important;background:#ffb55821!important}
+#home #arenaCollection #onlineCollectionGrid .shop-card:has([aria-pressed=true]){border-color:#ffcd52!important;box-shadow:0 0 10px #ffae4729!important}
+#home #arenaCollection #onlineCollectionGrid .slot42 .item-art,#home #supplyMarket .item-art{width:100%!important;height:100%!important;min-height:0!important;max-height:100%!important;padding:0!important}
+#home #arenaCollection .slot42 :is(.tag42,.worn42){position:absolute!important;right:6px!important;top:5px!important;font:700 14px var(--headline)!important;color:white!important;text-shadow:0 1px 5px #090719!important}
+#home #arenaCollection .slot42 .worn42{display:grid!important;place-items:center!important;width:20px!important;height:20px!important;background:var(--lime42)!important;border-radius:50%!important;color:#0d0e17!important;text-shadow:none!important}
+#home #arenaCollection #actions42:not([hidden]){position:sticky!important;bottom:2px!important;z-index:6!important;display:flex!important;gap:6px!important;align-items:center!important;padding:9px!important;border:1px solid #403853!important;border-radius:13px!important;background:#191829!important;box-shadow:0 5px 20px #0006!important;margin:11px 0!important}
+#home #arenaCollection #actions42>div{flex:1!important;min-width:0!important}
+#home #arenaCollection #actions42 .equip42{background:#27283c!important;color:white!important;border-radius:9px!important;border:1px solid #46485b!important;min-height:40px!important;font:700 italic 14px var(--headline)!important;padding:0 9px!important}
+#home #arenaCollection #actions42 button:disabled,#home #marketListingForm button:disabled{opacity:.42!important}
+@media(min-width:700px){
+ #home #arenaOnline #onlineShopGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ #home #arenaCollection #onlineCollectionGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #home #supplyMarket .market-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px 35px!important}
+ #home .hero42:before{right:10%!important}
+ #home .hero42>div{padding-left:12%!important}
+ #home #supplyMarket .market-toolbar{grid-template-columns:repeat(3,1fr) 48px!important}
+}
+@media(max-width:365px){
+ #home #arenaCollection #actions42 :is(.cta42,.equip42){padding:0 6px!important;font-size:12px!important}
+ #home #arenaCollection #actions42>div strong{font-size:13px!important}
+ #home #arenaOnline #onlineShopGrid .item-bottom{padding-inline:5px!important}
+ #home #arenaOnline #onlineShopGrid .item-price{font-size:10px!important}
+}
+}
+@layer tour {
+ #home #supplyItems .hero42:before{clip-path:polygon(35% 0,100% 0,100% 100%,0 100%,0 17%,34% 17%)!important;mask-image:radial-gradient(ellipse 66% 78% at 65% 58%,black 56%,transparent 99%)!important}
+ #home #arenaOnline #onlineShopGrid .catalog-image .relic42{width:auto!important;height:98%!important;max-width:96%!important;justify-self:center!important}
+ #home #arenaOnline #onlineShopGrid .shop-card .item-price{width:auto!important;flex:0 1 auto!important;text-align:left!important}
+ #home #arenaOnline #onlineShopGrid .shop-card .item-buy{flex:1 1 44%!important;padding-inline:4px!important;min-width:0!important;margin:0!important}
+ #home #arenaOnline #onlineShopGrid .shop-card .item-name{white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+ #home #arenaCollection #onlineCollectionGrid .slot42{margin:0!important;box-sizing:border-box!important}
+ #home #arenaCollection #onlineCollectionGrid .slot42 .item-art{margin:0!important}
+ #home #arenaCollection #options42{border:1px solid #474466!important;background:#1a192e!important;color:white!important;font:650 13px var(--headline)!important;border-radius:11px!important;padding:0 11px!important;min-height:40px!important}
+ #home #arenaCollection #options42[aria-expanded=true]{color:var(--lime42)!important}
+ #home #arenaCollection:not(.more42) :is(.scope41,.kit-links){display:none!important}
+ #home #arenaCollection .kit-links #owned41{grid-column:1/-1!important;color:#c5c6e4!important;text-align:left!important}
+ #home #arenaCollection #rack41 #openAtelier>.relic42{height:clamp(90px,29vw,170px)!important;width:auto!important}
+ #home #arenaCollection #rack41 #openAtelier:has(.relic42)>canvas{display:none!important}
+ #home #arenaCollection #actions42 .view42{font:800 italic clamp(13px,3.8vw,18px)/1.2 var(--headline)!important;text-align:left!important;background:none!important;border:none!important;padding:0!important;margin:0!important;color:white!important;overflow-wrap:anywhere!important;display:block!important}
+ #home #arenaCollection #actions42 button{margin:0!important}
+ #home #arenaCollection #actions42>div small{font-size:11px!important}
+ #home #arenaCollection #cozyWardrobe .gear-filter button{min-height:37px!important;font-size:clamp(10px,2.95vw,14px)!important}
+ #home #supplyMarket .market-card-bottom .market-buy,#home #supplyMarket .market-card-bottom .market-cancel{text-transform:none!important}
+ #home #supplyMarket .market-card-art .relic42{height:auto!important;max-width:100%!important;margin:0!important}
+ #home #supplyMarket #marketListingForm .market-form-fields>*{min-width:0!important}
+ #home #supplyMarket #marketListingForm .market-form-fields label{color:#d8d6e8!important}
+ #home #supplyMarket #marketListingForm .market-form-note{color:#cbc8e1!important}
+ #home #arenaCollection .gear-groups .account-gear{overflow:visible!important}
+}
+@layer tour {
+ #home #arenaOnline #onlineShopGrid .shop-card .item-bottom{flex-flow:row wrap!important}
+ #home #arenaOnline #onlineShopGrid .shop-card .item-buy{flex:auto!important}
+ #home #arenaCollection #actions42 .view42{min-height:0!important;width:auto!important;line-height:1.16!important}
+ #home #arenaCollection #actions42 .view42:after{content:' ↗'!important;color:#b4adcb!important;font:500 12px var(--headline)!important}
+ #home #arenaCollection #actions42>div{display:block!important}
+ #home #arenaCollection #actions42>div small{margin-top:4px!important}
+ #home #supplyMarket .market-grid>.empty-state{grid-column:1/-1!important}
+ #home #arenaOnline #supplyMarket .market-toolbar select{padding-inline:3px!important}
+ #home #supplyMarket .market-price-stack strong{font-variant-numeric:tabular-nums!important}
+ #home #arenaCollection .scope41{background:#171527!important}
+ #home #arenaCollection .scope41 button:not([aria-pressed=true]){color:#dcdbee!important}
+ #home #arenaCollection .kit-links button{background:#24213a!important;color:white!important}
+ @media(max-width:365px){
+  #home #arenaCollection #cozyWardrobe .gear-filter{display:flex!important;flex-flow:row nowrap!important;overflow-x:auto!important;gap:3px!important}
+  #home #arenaCollection #cozyWardrobe .gear-filter button{font-size:10px!important;padding:0 6px!important}
+  #home #arenaOnline #supplyMarket .market-toolbar select{font-size:10px!important}
+  #home #arenaOnline #onlineShopGrid .shop-card .item-name{font-size:12px!important;padding-inline:5px!important}
+  #home #arenaOnline #onlineShopGrid .shop-card .item-price{font-size:10px!important}
+  #home #arenaOnline #onlineShopGrid .shop-card .item-buy{font-size:11px!important}
+ }
+ @media(max-height:680px){
+  #home #arenaCollection #rack41 #openAtelier canvas,#home #arenaCollection #rack41 .locker41 [data-live-puck],#home #arenaCollection #rack41 #openAtelier>.relic42{height:74px!important;width:74px!important}
+  #home #arenaCollection #rack41 .locker41{padding:1px 5px 7px!important;gap:1px!important}
+  #home #arenaCollection #actions42:not([hidden]){padding:6px!important;bottom:0!important}
+  #home #arenaOnline #supplyItems .hero42{min-height:135px!important}
+ }
+}

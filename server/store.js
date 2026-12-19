@@ -44,6 +44,17 @@ for(const [id,name,model,includes] of [
   rewards:entries.map(i=>({item_id:i.id,probability:weight(i)/total}))});
 }
 BOXES.push(...require('../public/js/regalia').boxes);
+// Trade eligibility belongs to the underlying collectible, not the current promo price.
+const rewardIds=new Set(BOXES.flatMap(b=>b.rewards.map(r=>r.item_id)));
+const starters=new Set(Object.values(DEFAULTS));
+function transferable(item){
+ return !!item && !starters.has(item.id) && item.type!=='surround' &&
+   (rewardIds.has(item.id)||(!item.seasonExclusive&&item.price>0));
+}
+function marketOffer(base,season){
+ const offer=Season.itemOffer(base,season);
+ return {...offer,marketable:transferable(base)&&!season.hiddenItems.includes(base.id)&&season.shop};
+}
 // Temporary free event. Old receipts and paid invoice products remain immutable.
 for(const box of BOXES)Object.assign(box,{regular_price:box.price,price:0,free:true,description:'Временно бесплатно. Предмет сохраняется в коллекции. Повторный предмет не даёт лэйров; заработанные кейсы сохраняются.'});
 const PACKS=[{id:'layrs_250',stars:1,chips:250},{id:'layrs_1250',stars:5,chips:1250},{id:'layrs_2500',stars:10,chips:2500}];
@@ -172,16 +183,17 @@ function createStore(filename='data/leura.sqlite'){
  }
  function marketBrowse(dev,{type='all',sort='newest'}={}){
   const order=({newest:'l.created_at DESC',price_low:'l.price ASC,l.created_at DESC',price_high:'l.price DESC,l.created_at DESC'})[sort]||'l.created_at DESC';
-  const allowed=['all','puck','paddle','trail','arena'];if(!allowed.includes(type))type='all';
+  const allowed=['all','puck','paddle','trail','arena','crest'];if(!allowed.includes(type))type='all';
   const rows=db.prepare(`SELECT l.* FROM market_listings l JOIN users s ON s.id=l.seller_id WHERE l.status='active' AND s.dev=? AND s.banned=0 ORDER BY ${order} LIMIT 100`).all(Number(dev));
   return rows.map(marketView).filter(x=>x&&x.item&&(type==='all'||x.item.type===type));
  }
  function marketMine(id){return db.prepare('SELECT * FROM market_listings WHERE seller_id=? ORDER BY created_at DESC LIMIT 50').all(id).map(marketView);}
  function marketCreate(id,itemId,price,key){return idempotent(id,key,{action:'market_create',itemId,price},()=>{
   if(!Number.isSafeInteger(price)||price<1||price>1000000)fail(400,'Цена должна быть целым числом от 1 до 1 000 000 лэйров.');
-  const seller=user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&Season.itemOffer(base,Season.parse(Season.read(db)));
-  if(!item||item.type==='surround'||item.price<=0||!item.for_sale)fail(409,'Этот предмет нельзя выставить на рынок.');
-  if(!seller.owned.includes(itemId))fail(409,'Предмет должен находиться в твоей коллекции.');
+  const seller=user(id),base=CATALOG.find(i=>i.id===itemId),item=base&&marketOffer(base,Season.parse(Season.read(db)));
+  if(!item?.marketable)fail(409,'Этот предмет нельзя выставить на рынок.');
+  if(db.prepare("SELECT id FROM market_listings WHERE seller_id=? AND item_id=? AND status='active'").get(id,itemId))fail(409,'Этот предмет уже выставлен на рынок.');
+    if(!seller.owned.includes(itemId))fail(409,'Предмет должен находиться в твоей коллекции.');
   if(db.prepare("SELECT COUNT(*) AS n FROM market_listings WHERE seller_id=? AND status='active'").get(id).n>=10)fail(409,'Можно одновременно выставить не более 10 предметов.');
   const now=Date.now(),listing={id:randomUUID(),seller_id:id,item_id:itemId,price,status:'active',buyer_id:null,created_at:now,updated_at:now};
   seller.owned=seller.owned.filter(x=>x!==itemId);if(seller.equipped[item.type]===itemId)seller.equipped[item.type]=DEFAULTS[item.type];
@@ -205,7 +217,7 @@ function createStore(filename='data/leura.sqlite'){
   const buyer=user(id),seller=user(listing.seller_id),item=CATALOG.find(x=>x.id===listing.item_id);
   if(!seller||seller.banned)fail(409,'Продавец временно недоступен.');
   if(buyer.dev!==seller.dev)fail(403,'Тестовые и реальные аккаунты имеют отдельный рынок.');
-  if(!item||item.type==='surround'||item.price<=0)fail(409,'Предмет больше нельзя передать.');
+  if(!transferable(item))fail(409,'Предмет больше нельзя передать.');
   if(buyer.owned.includes(item.id))fail(409,'Этот предмет уже есть в твоей коллекции.');
   if(buyer.balance<listing.price)fail(409,'Недостаточно лэйров.','insufficient_funds');
   buyer.owned.push(item.id);
@@ -414,4 +426,4 @@ function createStore(filename='data/leura.sqlite'){
  });}
  return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
-module.exports={equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};
+module.exports={marketOffer,transferable,equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};
