@@ -26,7 +26,7 @@ const {createApp}=require('../server'),path=require('node:path');
   await a.reload();await lobby();await a.waitForFunction(()=>window.LeuraCustomBackground.hasPhoto());
   await tap('.kit-links [data-custom-background-open]');await tap('#customBackgroundReset');await tap('#customBackgroundApply');
   console.log('photo saved, reloaded and removed');
-  await tap('#openAtelier');await tap('#atelier [data-act=try]');await shot('preview40');
+  await tap('#openAtelier');await tap('[data-page-to=sets]');await tap('#atelier [data-act=try]');await shot('preview40');
   assert(await a.isDisabled('#atelier [data-act=apply]'));
   await tap('#atelier [data-act=case]');await a.waitForSelector('[data-open-box=set-lilac]');await shot('drop40');
   await tap('[data-open-box=set-lilac]');await shot('confirm40');await tap('#onlinePurchaseConfirm');
@@ -35,7 +35,7 @@ const {createApp}=require('../server'),path=require('node:path');
   console.log('reel OK');
   const ids=require('../public/js/regalia').items.map(i=>i.id);
   app.store.db.prepare('UPDATE users SET owned=? WHERE id=?').run(JSON.stringify([...new Set([...app.store.user(id).owned,...ids])]),id);
-  await a.reload();await lobby();await tap('#openAtelier');
+  await a.reload();await lobby();await tap('#openAtelier');await tap('[data-page-to=sets]');
   for(const suite of ['lilac','onyx','boreal']){
    await tap('[data-choose='+suite+']');await tap('#atelier [data-act=try]');await shot(suite);
   }

@@ -10,6 +10,11 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "FILE_MANIFEST.json"
 PACKAGE_PATH = ROOT / "package.json"
 NEW_TRACKED_FILES = (
+    "public/js/personal.js",
+    "public/style-personal.css",
+    "public/assets/studio/duel-041.webp",
+    "tests/design.test.js",
+    "tests/browser-personal.cjs",
     "public/js/regalia.js",
     "public/js/atelier.js",
     "public/style-atelier.css",

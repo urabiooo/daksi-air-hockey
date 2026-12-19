@@ -564,7 +564,7 @@ function drawPremiumTable(c,s,theme,colors){
 }
 function customArena(s){return Boolean(s.style?.arenaId&&s.style.arenaId!=='arena-graphite'||root.LeuraCustomBackground?.key(s));}
 function customPuck(s){return Boolean(s.puckId&&s.puckId!==root.LeuraPucks?.starter&&root.LeuraPucks?.find(s.puckId));}
-function customPaddle(s,p){const id=s.players?.[p?.slot]?.paddle||(p?.own?s.style?.paddleId:null);return Boolean(id&&id!=='paddle-ion'||s.players?.[p?.slot]?.crest||s.players?.[p?.slot]?.edge||p?.own&&(s.style?.crest||s.style?.edge));}
+function customPaddle(s,p){const id=s.players?.[p?.slot]?.paddle||(p?.own?s.style?.paddleId:null);return Boolean(id&&id!=='paddle-ion'||s.players?.[p?.slot]?.design||s.players?.[p?.slot]?.crest||s.players?.[p?.slot]?.edge||p?.own&&(s.style?.design||s.style?.crest||s.style?.edge));}
 function metalRails(c,s){
  if(!c.fillText||s.highContrast||s.court==='neon'||s.style?.arenaId&&s.style.arenaId!=='arena-graphite')return;
  const f=s.field,w=s.W,h=s.H;
@@ -736,8 +736,9 @@ function drawMallet(c,position,spriteImage,tint,teamColor){
 function ornament(c,s,p,id,tint,team,now){
  const card=s.players?.[p.slot], style=p.own?s.style:null;
  const crest=card?.crest||style?.crest,edge=card?.edge||style?.edge;
- if(!crest&&!edge&&!root.LeuraRegalia?.byId.has(id))return;
- root.LeuraRegalia?.draw(c,{paddle:id,crest,edge,color:tint},p.x,p.y,root.LeuraPhysics.constants.malletRadius,s.reduced||s.paused?0:now,team);
+ const design=card?.design||style?.design;
+ if(!design&&!crest&&!edge&&!root.LeuraRegalia?.byId.has(id))return;
+ root.LeuraRegalia?.draw(c,{paddle:id,crest,edge,design,color:tint},p.x,p.y,root.LeuraPhysics.constants.malletRadius,s.reduced||s.paused?0:now,team);
 }
 function drawTeamLabel(c,paddle,s){
  c.save();
@@ -748,6 +749,7 @@ function drawTeamLabel(c,paddle,s){
   c.strokeStyle='#ddfbff';c.lineWidth=5;
   for(const angle of [-Math.PI*.5,Math.PI*.5]){c.beginPath();c.arc(0,0,66,angle-.34,angle+.34);c.stroke();}
  }
+ if(s.players?.[paddle.slot]?.design||s.players?.[paddle.slot]?.crest||paddle.own&&(s.style?.design||s.style?.crest))c.translate(0,51);
  const radius=paddle.own?29:34;
  rounded(c,-radius,-14,radius*2,28,9);
  c.fillStyle='#0b1e2e';c.fill();
@@ -758,7 +760,7 @@ function drawTeamLabel(c,paddle,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.40.0',
+ version:'0.41.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

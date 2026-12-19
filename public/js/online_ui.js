@@ -152,7 +152,7 @@
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
     cachedStyle.arenaId = cachedEquipment?.arena;
-    cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
+    cachedStyle.design=cachedEquipment?.design;cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
     cachedStyle.paddleId = cachedEquipment?.paddle;
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
@@ -316,17 +316,18 @@
     if(activeSupply==='items'&&!$('#arenaOnline').hidden){
       const featured=new Set(['puck-panther','puck-pop','puck-apex','puck-axolotl']);
       const priority=i=>featured.has(i.id)?2:i.collection==='Полярная ночь'?1:0;
-      const visibleItems=filteredItems().sort((a,b)=>priority(b)-priority(a));if($('#catalogCount'))$('#catalogCount').textContent=String(visibleItems.length);
+      const visibleItems=filteredItems().sort((a,b)=>priority(b)-priority(a));
+      window.LeuraPersonal?.sort?.(visibleItems);if($('#catalogCount'))$('#catalogCount').textContent=String(visibleItems.length);
       window.LeuraStudio.renderShowcase($('#accountShowcase'),visibleItems,{online:true,owned,equipped:me?.equipped});
       window.LeuraStudio.syncCategory($('#catalogType')?.value||'all');
       $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
         return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item)}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
-      window.LeuraHub.paginate($('#onlineShopGrid'),['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value));
+      window.LeuraHub.paginate($('#onlineShopGrid'),[...['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value),window.LeuraPersonal?.colorKey?.()]);
     }
     if (!$('#arenaCollection').hidden) {
-      const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
+      const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).sort((a,b)=>Number(me?.equipped?.[b.type]===b.id)-Number(me?.equipped?.[a.type]===a.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
       $('#onlineCollectionGrid').replaceChildren(...cards.map(card=>card.cloneNode(true)));
       if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
     }
@@ -684,7 +685,7 @@
   }
   window.LeuraOnline={
     get token(){return token;},
-    request,refresh,
+    request,refresh,renderShop,
     async dress(gear){
       const r=await request('/api/shop/dress',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{gear}});
       setAccount(r.user);window.dispatchEvent(new Event('leura:equipped-account'));renderShop();

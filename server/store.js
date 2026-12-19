@@ -306,6 +306,7 @@ function createStore(filename='data/leura.sqlite'){
    gear[type]=itemId;
   }
   if(u.equipped.crest)gear.crest=u.equipped.crest;
+    if(u.equipped.design)gear.design=u.equipped.design;
     if(u.equipped.edge)gear.edge=u.equipped.edge;
     const slots=Array.isArray(u.stats.loadouts)?u.stats.loadouts.slice(0,3):[null,null,null];
   while(slots.length<3)slots.push(null);
