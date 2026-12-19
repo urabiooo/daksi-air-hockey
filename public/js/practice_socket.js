@@ -13,7 +13,7 @@
    */
   function createPracticeEngine(physics, options = {}) {
     if (!physics?.createMatch || !physics?.step) throw new Error('Физика LEURA не загружена.');
-    let match = null, generation = 0, result = null, moveBot;
+    let match = null, generation = 0, result = null, moveBot, pro=false;
     let drill=null,shotAt=0,banked=false,previousVX=0;
     let shotImpact=0,shotTick=null;
     function setPowerShot(){
@@ -34,6 +34,39 @@
       }else if(match.tick-shotTick>=C.tickRate*.75||match.puck.y<=match.board.height/2||match.phase==='countdown'){
         setPowerShot();
       }
+    }
+    // A ten-shot solo round. Use simulation ticks, so pausing or a different
+    // display refresh rate cannot consume shots. No match or economy receipt.
+    let roundTick=0, touched=false;
+    function nextTarget(){
+      roundTick=match.tick;touched=false;
+      const x=match.board.width/2;
+      for(const [key,px,py] of [['blue',x,match.board.height-260],['red',C.left+C.malletRadius,180]]){
+        Object.assign(match[key],{x:px,y:py,targetX:px,targetY:py,vx:0,vy:0,strokeX:0,strokeY:0});
+      }
+      match.phase='playing';match.serveNeeded=false;match.slowTicks=match.horizontalTicks=0;
+      match.score.blue=match.score.red=0;
+      match.puck={x,y:match.board.height-495,vx:0,vy:0};
+      shotImpact=match.impactSeq;
+      drill.target={x:500+240*Math.sin(drill.attempts*2.35),y:420};
+      drill.seconds=5;
+    }
+    function checkTarget(){
+      if(drill.done)return;
+      const elapsed=(match.tick-roundTick)/C.tickRate;
+      drill.seconds=Math.max(0,Math.ceil(5-elapsed));
+      drill.target.x=500+240*Math.sin(drill.attempts*2.35+elapsed*(.8+drill.attempts*.13));
+      const p=match.puck;
+      if(!touched&&match.impactSeq>shotImpact&&p.y>match.board.height/2)touched=true;
+      const hit=touched&&match.phase==='playing'&&Math.hypot(p.x-drill.target.x,p.y-drill.target.y)<=64+C.puckRadius;
+      if(!hit&&elapsed<5&&match.phase==='playing')return;
+      drill.rounds+=hit?'1':'0';
+      drill.attempts++;drill.hits+=Number(hit);
+      drill.streak=hit?drill.streak+1:0;drill.best=Math.max(drill.best,drill.streak);
+      if(drill.attempts===10){
+        drill.done=true;match.phase='ended';
+        result={type:'target-result',hits:drill.hits,rounds:drill.rounds,best:drill.best};
+      }else nextTarget();
     }
     let serveScore=0,receiveTick=0;
     function setReceiveShot(){
@@ -64,7 +97,7 @@
       if (!match) return null;
       const s = physics.snapshot(match, 'blue');
       if (!Number.isFinite(s.remaining)) s.remaining = null;
-      s.kind = 'practice';if(drill)s.drill={...drill}; s.opponent = 'DAKSI AI';
+      s.kind = 'practice';if(drill)s.drill={...drill,...(drill.target?{target:{...drill.target}}:{})}; s.opponent = pro?'DAKSI PRO':'DAKSI AI';
       return s;
     }
     function frame() {
@@ -81,18 +114,34 @@
         : level === 'club' ? tactics.club
         : level === 'hard' ? {reactionTicks:7, speed:1370, error:12, skill:1}
         : {reactionTicks:22, speed:825, error:56, skill:.6};
-      moveBot = tactics.controller(physics, 'red', ai, Number(seed) >>> 0);
+      pro = level==='pro';
+      moveBot = pro ? tactics.professional(physics,Number(seed)>>>0) : tactics.controller(physics, 'red', ai, Number(seed) >>> 0);
       const id = options.idFactory?.(seed, generation) ||
         ('practice-' + (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + generation));
       match = physics.createMatch({ id, seed, goalLimit: 5, countdown: 2, unlimited: true,noGoalLimit:!!drill });
-      if(!drill&&physics.board)highlights?.attach(match,physics.board(match),physics.keys(match));
+      if(!drill&&level!=='drill-sniper'&&physics.board)highlights?.attach(match,physics.board(match),physics.keys(match));
       if(drill?.kind==='power'){drill.lastPower=0;drill.bestPower=0;}
-      if(drill)resetShot();
+      if(level==='drill-sniper'){
+        drill={kind:'sniper',attempts:0,hits:0,streak:0,best:0,rounds:'',label:'Снайпер'};
+        match.goalLimit=Infinity;
+        nextTarget();
+      }else if(drill)resetShot();
       return frame();
     }
     function advanceFrame(dt) {
       if (!match) throw new Error('Тренировка не запущена.');
       if (!result) {
+        if(drill?.kind==='sniper'){
+          // Test contact at 120 Hz, even when several ticks share one frame.
+          let remaining=Number.isFinite(dt)?Math.min(.1,dt):0;
+          while(remaining>1e-10&&!result){
+            const slice=Math.min(remaining,C.fixedDt),tick=match.tick;
+            physics.step(match,slice);
+            if(match.tick!==tick)checkTarget();
+            remaining-=slice;
+          }
+          return frame();
+        }
         for (const event of physics.step(match, dt, think)) if (event.type === 'result') result = {...event,metrics:match.observer?.report(),replay:match.observer?.replay()};
         if(drill&&drill.kind!=='power'&&drill.kind!=='receive')drillFrame();
       }

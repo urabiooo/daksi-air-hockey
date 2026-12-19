@@ -97,7 +97,12 @@ function saveResume(id){try{if(id)sessionStorage.setItem('leura.activeMatch',JSO
 async function start(mode,resumeID=null,invitation=null,exercise=null){
  mode=window.LeuraModes.canonical(mode);if(!modes[mode])return;
  if(phase!=='idle'&&phase!=='ended')return;
- roomCode=invitation;drill=exercise;rematchCode=null;B.practiceLevel=exercise||window.LeuraPreferences?.get().aiLevel||'normal';
+ roomCode=invitation;drill=exercise;
+ gameScreen.dataset.exercise=exercise||'';
+ $('#resultCases').hidden=true;
+ $('#arenaReward').textContent='';
+ window.LeuraPulse?.begin();
+ rematchCode=null;B.practiceLevel=exercise||window.LeuraPreferences?.get().aiLevel||'normal';
  setMatchMenu(false);selected=modes[mode];geometry(selected.map);rawSnapshot=null;unacknowledged=[];renderPaddles=[];clear();disconnect();B.setPlaying(false);$('#resultModal').classList.remove('show');
  phase='loading';const ownEpoch=epoch;
  window.DaksiArena?.unlockAudio();
@@ -107,7 +112,7 @@ async function start(mode,resumeID=null,invitation=null,exercise=null){
  practiceReceipt=crypto.randomUUID?.()||String(Date.now())+Math.random();matchID=resumeID||'';side='blue';lastView=null;lastTick=-1;inputSeq=0;resultSeen=false;connectAttempt=0;practiceElapsed=0;trail=[];frames.length=0;inputFrames.length=0;renderTimes.length=0;workTimes.length=0;packetGaps.length=0;rtt=null;window.DaksiArenaRenderer?.reset?.(ctx);
  renderPuck={x:W/2,y:H/2,vx:0,vy:0};renderLocal={x:W/2,y:H-330};renderRemote={x:W/2,y:330};
  set('scoreBlue','0');set('scoreRed','0');set('rinkHome','0');set('rinkAway','0');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('matchTimer',selected.ranked?'03:00':'00:00');$('#matchTimer')?.classList.remove('closing-clock');
- set('hudLocalName',window.LeuraOnline?.getProfile()?.name||'ТЫ');set('matchFormat',drill?'УПРАЖНЕНИЕ':'ДО 5 ГОЛОВ');set('hudLocalDr',practice()?'ТРЕНИРОВКА':window.LeuraOnline.getProfile().rankLabel+' · '+(window.LeuraOnline.getProfile().rating??0)+' RP');set('opponentName',drill?'ТРЕНАЖЁР':practice()?'DAKSI AI':'Соперник');
+ set('hudLocalName',window.LeuraOnline?.getProfile()?.name||'ТЫ');set('matchFormat',drill?'УПРАЖНЕНИЕ':'ДО 5 ГОЛОВ');set('hudLocalDr',practice()?'ТРЕНИРОВКА':window.LeuraOnline.getProfile().rankLabel+' · '+(window.LeuraOnline.getProfile().rating??0)+' RP');set('opponentName',drill?'ТРЕНАЖЁР':practice()?(B.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI'):'Соперник');
  $('#pauseBtn').hidden=!practice();$('#matchSettingsBtn').hidden=false;$('#rematchBtn').hidden=true;$('#countdown').classList.remove('show');$('#goalCallout').classList.remove('show');
  phase='searching';window.LeuraSeason?.equipScene(practice());show('game');searching(practice()?'ПОДГОТОВКА АРЕНЫ':'ПОИСК СОПЕРНИКА',practice()?'До 5 голов · без рейтинга':'Подбираем соперника по рейтингу');
  connection(practice()?'Локальная игра':'Подключение…');manualClose=false;connect();
@@ -144,7 +149,7 @@ function receive(m){
  if(m.type==='searching'){phase='searching';searching(selected.friendly?'ЖДЁМ ДРУЗЕЙ':selected.size===4?'СОБИРАЕМ КОМАНДЫ':'ПОИСК СОПЕРНИКА',selected.friendly?'Комната '+roomCode+' · '+(m.found||1)+' / '+(m.needed||selected.size)+' игроков':`Игроков ${m.found||1} / ${m.needed||selected.size} · ±${m.range||100} RP`);connection('В очереди');return;}
  if(m.type==='matched'){
   if(m.mode&&modes[m.mode]&&!practice()){selected=modes[m.mode];geometry(selected.map);}matchID=m.match_id;side=m.side;if(!practice())saveResume(matchID);if(requestedLeave&&socket?.readyState===1)socket.send(JSON.stringify({type:'leave'}));phase='countdown';inputSeq=0;lastTick=-1;lastInputSent=-Infinity;unacknowledged=[];networkClock.reset();motion.reset();resultSeen=false;
-  set('hudOpponentKind',drill?'УПРАЖНЕНИЕ':practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'СОПЕРНИК');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent|| (practice()?'DAKSI AI':'Соперник'));
+  set('hudOpponentKind',drill?'УПРАЖНЕНИЕ':practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'СОПЕРНИК');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent|| (practice()?(B.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI'):'Соперник'));
   $('#rinkClock').classList.remove('closing-clock');$('#rinkClock').hidden=!!drill;
   window.LeuraShow?.begin(m,practice(),style()||{},drill);
   if(!m.reconnect&&!drill){window.LeuraCompetitive?.intro(m.players,side,practice(),selected.friendly||!selected.ranked,m.slot);window.LeuraShow?.introduce();
@@ -169,7 +174,7 @@ function receive(m){
   rawSnapshot=m;
   if (unacknowledged.length) unacknowledged = unacknowledged.filter(input => input.seq > m.input_ack);
   const previousPhase=phase,prev=lastView;lastView=C.toViewSnapshot(m,W,H);phase=lastView.phase;
-  set('rinkHome',lastView.localScore);set('rinkAway',lastView.remoteScore);set('scoreBlue',lastView.localScore);set('scoreRed',lastView.remoteScore);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent||(practice()?'DAKSI AI':'Соперник'));
+  set('rinkHome',lastView.localScore);set('rinkAway',lastView.remoteScore);set('scoreBlue',lastView.localScore);set('scoreRed',lastView.remoteScore);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent||(practice()?(B.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI'):'Соперник'));
   if(practice()&&Number.isFinite(m.elapsed))practiceElapsed=m.elapsed;
   if(!practice()){
    const limited=selected.ranked&&Number.isFinite(m.remaining);
@@ -178,16 +183,27 @@ function receive(m){
    $('#rinkClock').classList.toggle('closing-clock',limited&&m.remaining<=20);
   }
   set('rinkClock',practice()?time(practiceElapsed):$('#matchTimer').textContent);
-  if(m.drill){set('drillReadout',m.drill.kind==='power'?(m.drill.attempts?'Бросок '+m.drill.lastPower+'% · Лучший '+m.drill.bestPower+'%':m.drill.label):m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else if (!document.getElementById('drillReadout').hidden) document.getElementById('drillReadout').hidden=true;
+  if(m.drill?.kind==='sniper'){
+   if(prev?.drill&&prev.drill.attempts!==m.drill.attempts){
+    stopInput();window.DaksiArena?.onGoal(m.drill.rounds.endsWith('1'));
+   }
+   window.LeuraPulse.targetHud(m.drill);
+  }else if(m.drill){set('drillReadout',m.drill.kind==='power'?(m.drill.attempts?'Бросок '+m.drill.lastPower+'% · Лучший '+m.drill.bestPower+'%':m.drill.label):m.drill.label+' · '+m.drill.hits+' / '+m.drill.attempts);$('#drillReadout').hidden=false;}else if (!document.getElementById('drillReadout').hidden) document.getElementById('drillReadout').hidden=true;
   if(!practice()&&m.opponent_rank)set('hudOpponentKind',m.opponent_rank+' · '+(m.opponent_rating??0)+' RP');
   showActivity(m);
   if(phase==='playing'){if(previousPhase!=='playing'){window.LeuraCompetitive?.hideIntro();endSearch();$('#countdown').classList.remove('show');}connection(practice()?'Локальная игра':rtt===null?'В сети':rtt+' мс RTT');}
   else if(phase==='countdown'){endSearch();$('#countdown').classList.toggle('show',gameScreen.dataset.layout!=='arcade'||lastView.localScore+lastView.remoteScore===0);const count=m.countdown_remaining??m.countdown;set('countdown',Number.isFinite(count)?(count>3?'':String(Math.max(1,Math.ceil(count)))):'ГОТОВ?');}
   else if(phase==='paused'&&!practice())showReconnecting(m.pause);
   if(lastView.impactSeq>(prev?.impactSeq||0)&&phase==='playing'&&!B.paused)window.DaksiArena?.onImpact?.(lastView.impactIntensity);
-  if(prev&&prev.matchID===lastView.matchID&&(prev.localScore!==lastView.localScore||prev.remoteScore!==lastView.remoteScore)){
-   const local=lastView.localScore>prev.localScore;window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',window.LeuraShow?.score(m,local,style()||{})||(local?'ГОЛ!':'ГОЛ СОПЕРНИКА'));$('#goalCallout').classList.add('show');if(local&&!window.DaksiArena?.reducedMotion())window.LeuraRegalia?.gleam($('#goalCallout'),style()?.crest);after(650,()=>$('#goalCallout').classList.remove('show'));
+  if(!drill&&prev&&prev.matchID===lastView.matchID&&(prev.localScore!==lastView.localScore||prev.remoteScore!==lastView.remoteScore)){
+   const local=lastView.localScore>prev.localScore;window.LeuraPulse?.goal(lastView.localScore,lastView.remoteScore,local);window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',window.LeuraShow?.score(m,local,style()||{})||(local?'ГОЛ!':'ГОЛ СОПЕРНИКА'));$('#goalCallout').classList.add('show');if(local&&!window.DaksiArena?.reducedMotion())window.LeuraRegalia?.gleam($('#goalCallout'),style()?.crest);after(650,()=>$('#goalCallout').classList.remove('show'));
   }return;
+ }
+ if(m.type==='target-result'&&practice()&&drill==='drill-sniper'&&!resultSeen){
+  phase='ended';resultSeen=true;B.setPlaying(false);stopInput();
+  window.LeuraTelegramBridge?.setPlaying(false);
+  window.LeuraPulse.targetResult(m,()=>start('practice',null,null,'drill-sniper'),()=>leave(false));
+  return;
  }
  if(m.type==='result'){
   if(resultSeen)return;
@@ -209,7 +225,7 @@ function receive(m){
   const rankResult=$('#resultRank');rankResult.hidden=practice()||m.friendly||m.void||!m.record;
   if(!rankResult.hidden){const r=m.record;rankResult.replaceChildren();const strong=document.createElement('strong');strong.textContent=r.rankAfter;const line=document.createElement('span');line.textContent=`${r.ratingBefore} → ${r.ratingAfter} RP`;const detail=document.createElement('small');detail.textContent=(r.rankBefore!==r.rankAfter?'Новая стадия · ':'')+`+${r.reward} лэйров`;rankResult.append(strong,line,detail);}
   if(!practice()){const r=m.record;$('#arenaReward').textContent=r&&!m.void&&!m.friendly?`+${r.reward} лэйров`+(r.drop?' · КЕЙС «'+({club:'ИМПУЛЬС',neon:'НЕОН',elite:'ЭЛИТА'}[r.drop.box_id]||r.drop.box_id)+'» В КОЛЛЕКЦИИ':` · До гарантированного кейса: ${5-(r.dropProgress||0)} полных наградных матчей`):'';$('#resultCases').hidden=!r?.drop;}
-  if(practice())window.DaksiArena?.onResult(result);else{window.LeuraOnline?.refresh().catch(()=>{});document.dispatchEvent(new CustomEvent('leura:match-end',{detail:result}));}
+  if(practice())window.DaksiArena?.onResult(result);else{document.dispatchEvent(new CustomEvent('leura:match-end',{detail:result}));}
   // Presentation-only event: all rewards, drops and ratings came from the verified result packet.
   document.dispatchEvent(new CustomEvent('leura:match-result',{detail:{
    matchId:result.id,win:result.win,draw:result.draw,scoreFor:score,scoreAgainst:against,
@@ -218,6 +234,7 @@ function receive(m){
     ratingBefore:m.record.ratingBefore,ratingAfter:m.record.ratingAfter}:null,
    localReward:practice()?result.reward?.reward||0:0
   }}));
+  window.LeuraPulse?.review(result,m,side,selected,practice());
   let filmDelay=220;
   try{filmDelay=window.LeuraShow?.finish(m)||220;}catch(e){console.warn('Повтор недоступен',e.message);}
   after(filmDelay,()=>{$('#resultModal').classList.add('show');$('#playAgainBtn').focus({preventScroll:true});$('#resultModal .result-card').scrollTop=0;});connection('Матч завершён');
@@ -249,6 +266,7 @@ function requestLeave(){
  }
  leave();
 }
+document.addEventListener('leura:practice-paused',stopInput);
 const stickPad=$('#stickPad'),stickKnob=stickPad.firstElementChild;
 // Pointer gestures belong to the game, not browser page scrolling/zooming.
 canvas.style.touchAction='none';stickPad.style.touchAction='none';
@@ -291,15 +309,16 @@ function pointer(e, flush=false){
   const point=Camera.screenPoint({x:sample.clientX,y:sample.clientY},r,W,H,rotation(),lift);
   if(!pointerAnchor){
    const start=direct?point:renderLocal;
-   pointerAnchor={point,start:{...start},target:C.clampLocalTarget(start,W,H,radius)};
+   pointerAnchor={point,target:C.clampLocalTarget(start,W,H,radius)};
    controlTarget=pendingInput=pointerAnchor.target;
    continue;
   }
   const dx=(point.x-pointerAnchor.point.x)*prefs.sensitivity,dy=(point.y-pointerAnchor.point.y)*prefs.sensitivity;
   if(!dx&&!dy)continue;
   if(direct){
-   pointerAnchor.start={x:pointerAnchor.start.x+dx,y:pointerAnchor.start.y+dy};
-   pointerAnchor.target=C.clampLocalTarget(pointerAnchor.start,W,H,radius);
+   // Discard overshoot at the rail for immediate reversal at custom sensitivity.
+   const dest=prefs.sensitivity===1?point:{x:pointerAnchor.target.x+dx,y:pointerAnchor.target.y+dy};
+   pointerAnchor.target=C.clampLocalTarget(dest,W,H,radius);
   }else{
    pointerAnchor.target=C.dragTarget(pointerAnchor.target,renderLocal,dx,dy,W,H,radius);
   }
@@ -387,7 +406,7 @@ function loop(now){
   const court=gameScreen.dataset.court;
   const nextKey=B.paused?[canvas.width,canvas.height,preferences.boardRotation,lastView?.tick,phase,court,preferences.highContrast,preferences.tableLight,document.documentElement.dataset.theme].join(':'):'';
   const cosmetics=style();
-  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,court,goals:(lastView?.localScore||0)+(lastView?.remoteScore||0),arcade:gameScreen.dataset.layout==='arcade',highContrast:preferences.highContrast,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,puckId:practice()?cosmetics?.puckId:rawSnapshot?.puck_skin,stickers:practice()?cosmetics?.stickers:rawSnapshot?.players?.[rawSnapshot.puck_owner]?.stickers,finish:practice()?cosmetics?.finish:rawSnapshot?.players?.[rawSnapshot.puck_owner]?.finish,ultra:preferences.quality==='quality',contact:rawSnapshot?.contact,players:rawSnapshot?.players,style:cosmetics,stillScene:window.DaksiArena?.reducedMotion()||preferences.quietCourt,reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:matchID||lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
+  if(!B.paused||nextKey!==drawKey)window.DaksiArenaRenderer.draw(ctx,{W,H,field,court,practiceGuide:practice()&&$('#guide43').checked,goals:(lastView?.localScore||0)+(lastView?.remoteScore||0),arcade:gameScreen.dataset.layout==='arcade',highContrast:preferences.highContrast,rotation:rotation(),tableLight:preferences.tableLight==='theme'?(document.documentElement.dataset.theme==='black'?'night':'day'):preferences.tableLight,paddles:renderPaddles,local:renderLocal,remote:renderRemote,puck:renderPuck,puckId:practice()?cosmetics?.puckId:rawSnapshot?.puck_skin,stickers:practice()?cosmetics?.stickers:rawSnapshot?.players?.[rawSnapshot.puck_owner]?.stickers,finish:practice()?cosmetics?.finish:rawSnapshot?.players?.[rawSnapshot.puck_owner]?.finish,ultra:preferences.quality==='quality',contact:rawSnapshot?.contact,players:rawSnapshot?.players,style:cosmetics,stillScene:window.DaksiArena?.reducedMotion()||preferences.quietCourt,reduced:window.DaksiArena?.reducedMotion()||adaptiveLow||preferences.quality==='performance',drill:lastView?.drill,now,phase,paused:B.paused,matchID:matchID||lastView?.matchID||practiceReceipt,impact:lastView?.impact,impactSeq:lastView?.impactSeq,impactIntensity:lastView?.impactIntensity,target:controlTarget,pointerActive:activePointer!==null});
   drawKey=nextKey;
   if(phase==='playing'&&!B.paused){renderTimes.push(performance.now()-renderStart);if(renderTimes.length>600)renderTimes.shift();workTimes.push(performance.now()-workStart);if(workTimes.length>600)workTimes.shift();}
   if(pendingInputAt){inputFrames.push(Math.max(0,performance.now()-pendingInputAt));if(inputFrames.length>300)inputFrames.shift();pendingInputAt=0;}
@@ -439,7 +458,7 @@ try{
  if(saved)saved.onclick();
 }catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.42.1',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.43.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

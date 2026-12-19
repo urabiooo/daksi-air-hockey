@@ -759,8 +759,38 @@ function drawTeamLabel(c,paddle,s){
  c.fillText(paddle.own?'ТЫ':'02',0,1);
  c.restore();
 }
+// Short practice guide, ending at the first possible paddle contact. Only
+// classic solo boards use this overlay. Screen rotation is already applied.
+function practiceGuide(c,s){
+ const {x,y,vx,vy}=s.puck,speed=Math.hypot(vx,vy);
+ if(speed<95)return;
+ const {puckRadius:r,malletRadius:m}=root.LeuraPhysics.constants,f=s.field;
+ let px=x,py=y,dx=vx/speed,dy=vy/speed;
+ const length=Math.min(490,speed*.38),reach=(r+m)**2;
+ c.save();c.fillStyle='#beffff';
+ for(let i=r+14;i<length;i+=28){
+  const step=i===r+14?i:28;
+  px+=dx*step;py+=dy*step;
+  if(px<f.left+r){px=2*(f.left+r)-px;dx=-dx}
+  else if(px>f.right-r){px=2*(f.right-r)-px;dx=-dx}
+  if(py<=f.top+r||py>=f.bottom-r||[s.local,s.remote].some(p=>(px-p.x)**2+(py-p.y)**2<=reach))break;
+  c.globalAlpha=.88*(1-i/length)+.08;c.beginPath();c.arc(px,py,6,0,TAU);c.fill();
+ }
+ c.restore();
+}
+function shotTarget(c,s){
+ const {x,y}=s.drill.target;
+ c.save();c.translate(x,y);
+ c.fillStyle='#f95d5740';c.strokeStyle='#ff9479';c.lineWidth=6;
+ c.beginPath();c.arc(0,0,64,0,TAU);c.fill();c.stroke();
+ c.fillStyle='#ff704ddd';c.strokeStyle='#fff5cf';c.lineWidth=4;
+ c.beginPath();c.arc(0,0,38,0,TAU);c.fill();c.stroke();
+ c.fillStyle='white';c.beginPath();c.arc(0,0,14,0,TAU);c.fill();
+ for(let i=0;i<4;i++){c.rotate(TAU/4);c.fillRect(-3,50,6,34)}
+ c.restore();
+}
 root.DaksiArenaRenderer={
- version:'0.42.1',
+ version:'0.43.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -775,7 +805,9 @@ root.DaksiArenaRenderer={
   root.LeuraShow?.field(c,s,now);
   if(!s.reduced&&(s.court!=='neon'||(s.style?.trailId&&s.style.trailId!=='trail-clean'))){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
   c.restore();
-  if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,HOME,5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
+  if(s.practiceGuide&&s.phase==='playing')practiceGuide(c,s);
+  if(s.drill?.kind==='sniper')shotTarget(c,s);
+  else if(s.drill?.target){disk(c,s.drill.target.x,s.drill.target.y,64,null,HOME,5);disk(c,s.drill.target.x,s.drill.target.y,20,null,'#ffffff',3);}
   if(s.paddles?.length && (s.players||s.paddles.length>2||s.court==='neon')){
    state.mallets ||= new Map();
    const roster=root.LeuraOnline?.getCatalog()?.items;
