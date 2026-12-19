@@ -2362,8 +2362,8 @@
     },
     {
       "path": "server/cloud.js",
-      "bytes": 4288,
-      "sha256": "1057dbe73008d47f76a48137ae8a289ef43588abcd7ddbf5dbf6ab90a92bdcfc"
+      "bytes": 5804,
+      "sha256": "19f9081fe36f4b419aa5879aede963c7b1fb63ffa4ba63425581a7aec4e2f076"
     },
     {
       "path": "server/cup.js",
@@ -2802,8 +2802,8 @@
     },
     {
       "path": "tests/cloud.test.js",
-      "bytes": 2255,
-      "sha256": "844e0117d04db2bbcc1922b23afe1fe45380cbc7208f18b77e5db46d5e0d360c"
+      "bytes": 3838,
+      "sha256": "763ceafc52e2a7dfe46d6c92f37cf09c3dd0fd6fe13e23b630a60acd07ab73fc"
     },
     {
       "path": "tests/comfort-014.test.js",

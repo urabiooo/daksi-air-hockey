@@ -38,5 +38,29 @@ async function startCloud(input=process.env,deps={}){
   return app;
  }catch(e){if(server?.listening)await new Promise(r=>server.close(r));await store?.close();throw e;}
 }
-if(require.main===module){let app;const controller=new AbortController();startCloud(process.env,{signal:controller.signal}).then(a=>{app=a;console.log('LEURA: сервер готов, PostgreSQL подключён, платежи OFF.');void app.verifyBot();void app.verifyOrigin();}).catch(e=>{console.error('LEURA cloud:',String(e.message).replaceAll(process.env.DATABASE_URL||'__NONE__','[database]').replaceAll(process.env.BOT_TOKEN||'__NONE__','[token]'));process.exitCode=1;});for(const signal of ['SIGTERM','SIGINT'])process.on(signal,async()=>{controller.abort();await app?.close();process.exit();});}
-module.exports={startCloud};
+// Explicit, short-lived operator request. No public route and no automatic
+// reclaim on ordinary restarts. The request names both the bot and this host.
+async function restoreWebhook(env,call=require('./telegram').telegramCall,now=Date.now()){
+ const match=/^([A-Za-z0-9_]{5,32})@([a-z0-9.-]+)\|([0-9]{13})$/.exec(env.LEURA_RESTORE_WEBHOOK_FOR||'');
+ if(!match)return 'disabled';
+ const [,bot,host,until]=match;
+ if(+until<=now||+until>now+10*60*1000)return 'expired';
+ const origin='https://'+host;
+ if(!host.endsWith('.onrender.com')||env.RENDER_EXTERNAL_URL?.replace(/\/$/,'')!==origin||
+    (env.PUBLIC_URL&&env.PUBLIC_URL.replace(/\/$/,'')!==origin))return 'host_mismatch';
+ if(!env.BOT_TOKEN||!(env.TELEGRAM_WEBHOOK_SECRET?.length>=24))return 'missing_configuration';
+ const ask=(method,body={})=>call(env.BOT_TOKEN,method,body,{timeout:5000});
+ const me=await ask('getMe');
+ if(!me.is_bot||me.username?.toLowerCase()!==bot.toLowerCase())return 'bot_mismatch';
+ const url=origin+'/api/telegram/webhook';
+ if((await ask('getWebhookInfo')).url===url)return 'already_connected';
+ await ask('setWebhook',{url,secret_token:env.TELEGRAM_WEBHOOK_SECRET,
+  allowed_updates:['message','pre_checkout_query'],drop_pending_updates:false});
+ return (await ask('getWebhookInfo')).url===url?'confirmed':'unconfirmed';
+}
+if(require.main===module){let app;const controller=new AbortController();startCloud(process.env,{signal:controller.signal}).then(a=>{app=a;console.log('LEURA: сервер готов, PostgreSQL подключён, платежи OFF.');void app.verifyOrigin();
+ restoreWebhook(process.env).then(state=>{
+  if(state!=='disabled')console.log('LEURA webhook restore:',state);
+ }).catch(()=>console.warn('LEURA webhook restore: unavailable')).finally(()=>app.verifyBot());
+}).catch(e=>{console.error('LEURA cloud:',String(e.message).replaceAll(process.env.DATABASE_URL||'__NONE__','[database]').replaceAll(process.env.BOT_TOKEN||'__NONE__','[token]'));process.exitCode=1;});for(const signal of ['SIGTERM','SIGINT'])process.on(signal,async()=>{controller.abort();await app?.close();process.exit();});}
+module.exports={startCloud,restoreWebhook};
