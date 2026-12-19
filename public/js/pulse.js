@@ -39,6 +39,7 @@
  function settings(){
   const prefs=LeuraPreferences.get();
   $('#quickAI').value=prefs.aiLevel;
+  $('#level44').style.setProperty('--level',$('#quickAI').selectedIndex+1);
   $('#botMatchBtn small').textContent='ИИ · '+$('#quickAI').selectedOptions[0].textContent;
   $('#pauseRange').value=prefs.sensitivity;
   $('#pauseValue').textContent=prefs.sensitivity.toFixed(2)+'×';

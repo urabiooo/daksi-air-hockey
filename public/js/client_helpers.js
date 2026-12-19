@@ -54,11 +54,11 @@
   // WebSocket delivers messages in order. A fresh connection always begins
   // with a complete snapshot, even when it resumes an existing match.
   const matchFields = ['board', 'players', 'size', 'map', 'mode', 'side', 'slot',
-    'kind', 'opponent', 'opponent_rating', 'opponent_rank', 'bot_count'];
+    'kind', 'opponent', 'opponent_rating', 'opponent_rank', 'bot_count', 'bot_profiles'];
 
   // Stream 3 sends absolute moving bodies. The first snapshot of each match
   // supplies the immutable roster. No frame depends on an earlier moving frame.
-  const compactFields = new Set([...matchFields,'type','match_id','tick','blue','red','puck','paddles','activity']);
+  const compactFields = new Set([...matchFields,'type','match_id','tick','blue','red','puck','paddles','activity','idle_ticks','last_goal']);
   function snapshotEncoder(version=2) {
     let matchId = null, slots, baseline;
     return snapshot => {
@@ -71,6 +71,8 @@
       if(version===3 && slots.length && snapshot.phase==='playing' && snapshot.activity){
         const extra={};
         for(const key of Object.keys(snapshot))if(!compactFields.has(key) && snapshot[key]!==baseline[key])extra[key]=snapshot[key];
+        if(snapshot.last_goal)extra.last_goal=snapshot.last_goal;
+        if(snapshot.idle_ticks)extra.idle_ticks=snapshot.idle_ticks;
         const bodies=slots.map(slot=>{
           const {x,y,vx,vy,targetX,targetY,seq}=snapshot.paddles[slot];
           const body=[x,y,vx,vy,targetX,targetY,seq];

@@ -1,11 +1,13 @@
 /* All visible bodies advance on the same clock through the same collision kernel.
  * Prediction never awards goals, ratings or inventory; authoritative packets do. */
-(function(root,factory){const P=typeof module==='object'&&module.exports?require('./physics'):root.LeuraPhysics;const api=factory(P);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraPresentation=api;})(typeof window!=='undefined'?window:globalThis,P=>{
+(function(root,factory){const P=typeof module==='object'&&module.exports?require('./physics'):root.LeuraPhysics;const api=factory(P,()=>typeof module==='object'&&module.exports?require('./tactics'):root.LeuraTactics);if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraPresentation=api;})(typeof window!=='undefined'?window:globalThis,(P,tactics)=>{
  // Display can bridge short stalls. The server still owns scores, restarts and the result.
  const rate = P.constants.tickRate;
  const maxLeadTicks = Math.round(.325 * rate);
  function hydrate(snapshot) {
    const m = P.createMatch({id:snapshot.match_id, mode:snapshot.mode, map:snapshot.map, countdown:0, unlimited:true, noGoalLimit:true});
+   m.goalSequence=snapshot.score.blue+snapshot.score.red;
+   [m.slowTicks,m.horizontalTicks]=snapshot.idle_ticks||[0,0];
    m.serveNeeded=false; m.presentation=true; m.tick=snapshot.tick || 0;
    m.puck={...snapshot.puck}; m.score={...snapshot.score}; m.elapsed=snapshot.elapsed || 0;
    for (const key of P.keys(m)) {
@@ -15,10 +17,10 @@
    return m;
  }
  function createPredictor() {
-   let base=null, model=null, applied=[];
+   let base=null, model=null, applied=[], bots=null;
    function sample(snapshot, age, inputs=[]) {
      if (!snapshot || snapshot.phase!=='playing') {base=null;model=null;applied=[];return snapshot;}
-     const target=(snapshot.tick||0)+Math.min(maxLeadTicks,Math.max(0,Math.floor((Number.isFinite(age)?age:0)*rate+1e-7)));
+     const target=(snapshot.tick||0)+Math.min(maxLeadTicks+(snapshot.bot_profiles?21:0),Math.max(0,Math.floor((Number.isFinite(age)?age:0)*rate+1e-7)));
      // Late local input can precede a previously drawn tick. Rebuild only when that history changed.
      let invalid=base!==snapshot || !model || target<model.tick;
      if (!invalid) {
@@ -28,20 +30,32 @@
        }
        if (inputs[applied.length]?.tick<model.tick) invalid=true;
      }
-     if (invalid) {base=snapshot; model=hydrate(snapshot); applied=[];}
+     if (invalid) {
+       base=snapshot;model=hydrate(snapshot);applied=[];
+       bots=snapshot.bot_profiles&&snapshot.bot_state
+         ?tactics().teamController(P,snapshot.bot_profiles,snapshot.bot_state):null;
+     }
      const slot=snapshot.slot || snapshot.side || 'blue';
      function replay(state) {
        while (applied.length<inputs.length && inputs[applied.length].tick<=state.tick) {
          const next=inputs[applied.length];P.input(state,slot,{x:next.x,y:next.y,seq:state[slot].seq+1});applied.push(next);
        }
      }
+     function predictTick(state){
+       replay(state);
+       if(state.phase==='playing')bots(state);
+     }
      // The physics kernel limits one host-time step to 100 ms. Advance bounded batches on the fixed clock.
      while (model.tick<target) {
        const count=Math.min(12,target-model.tick);
-       P.step(model,count/rate,inputs.length>applied.length ? replay : undefined);
+       P.step(model,count/rate,bots ? predictTick : inputs.length>applied.length ? replay : undefined);
      }
-     const view=P.snapshot(model,slot);
-     return {...snapshot,puck:view.puck,blue:view.blue,red:view.red,paddles:view.paddles};
+     // Detach only the bodies. Score, time, cosmetics and effects always
+     // come from the authoritative packet, never the projected model.
+     const paddles={};
+     for(const key of P.keys(model))paddles[key]={...model[key]};
+     const pose=({x,y,vx,vy})=>({x,y,vx,vy});
+     return {...snapshot,puck:{...model.puck},blue:pose(model.blue),red:pose(model.red),paddles};
    }
    return {sample};
  }
@@ -113,7 +127,7 @@
    for(const x of [f.goalLeft,f.goalRight])for(const y of [f.top,f.bottom])if(Math.hypot(puck.x-x,puck.y-y)<r+f.post-.01)return false;
    return (f.obstacles||[]).every(o=>Math.hypot(puck.x-o.x,puck.y-o.y)>=r+o.r-.01);
   }
-  function sample(live,now){
+  function sample(live,now,intent){
    if(live.phase!=='playing'||!packets.length)return live;
    const dt=stamp===null?0:(now-stamp)/1000;
    if(!previous||dt<=0||dt>.24){previous=live;stamp=now;replay=null;gapFloor=null;return live;}
@@ -159,7 +173,7 @@
     // Between packets a remote player's new input is unknown. Use two
     // authoritative samples away from the puck; retain joint hit prediction nearby.
     const a=packets.at(-2),b=latest;
-    if(!replay&&a&&a.paddles?.[key]&&b.paddles?.[key]&&b.tick>a.tick&&b.tick-a.tick<=8){
+    if(!replay&&!latest.bot_profiles?.[key]&&a&&a.paddles?.[key]&&b.paddles?.[key]&&b.tick>a.tick&&b.tick-a.tick<=8){
      const u=Math.min(1,Math.max(0,(now-lastArrival)*rate/1000/(b.tick-a.tick)));
      const recorded=mixBody(a.paddles[key],b.paddles[key],u);
      const distance=Math.min(Math.hypot(target.puck.x-pads[key].x,target.puck.y-pads[key].y),
@@ -168,6 +182,18 @@
      pads[key]=mixBody(pads[key],recorded,weight);
     }
     pads[key]=capMotion(previous.paddles?.[key],pads[key],P.constants.malletMaxSpeed*dt*1.85);
+   }
+   // A delayed acknowledgement must not pull the local handle back down
+   // the path of a swipe. In singles it moves independently until contact.
+   // Preserve the shared simulation around the puck and for 2v2 collisions.
+   const before=previous.paddles?.[slot];
+   if(before&&intent&&live.size===2&&pads[slot]){
+    const distance=Math.min(Math.hypot(before.x-previous.puck.x,before.y-previous.puck.y),
+       Math.hypot(own.x-target.puck.x,own.y-target.puck.y));
+    const weight=Math.max(0,Math.min(1,(distance-155)/100));
+    const step=P.constants.malletMaxSpeed*dt;
+    const goal=capMotion(before,{...own,x:intent.x,y:intent.y},step);
+    pads[slot]=mixBody(own,goal,weight);
    }
    const travel=dt*Math.max(P.constants.puckCruiseSpeed,Math.hypot(target.puck.vx,target.puck.vy),Math.hypot(previous.puck.vx,previous.puck.vy));
    // Recover promptly after a lost contact while bounding the extra displacement per frame.
@@ -191,11 +217,23 @@
  }
  // Relate the authoritative fixed tick to a continuous local clock. Network
  // delivery time can vary by several frames even on an ordered socket.
+ // At display time the last packet is already one network leg old.
+ // A new input needs the other leg to reach the simulation. Date it on
+ // that same future tick to avoid replaying a swing from scratch on each ack.
  function createClock() {
   const tickMs = 1000 / P.constants.tickRate;
 
   let offset = 0, samples = [], lastArrival = null, lastTick = null, shownTick = 0;
-  function reset() {
+  let rtts=[],offsetLead=0,desired=0,leadAt=null;
+  function observeRtt(ms){
+   if(!Number.isFinite(ms)||ms<0||ms>2000)return;
+   rtts.push(ms);if(rtts.length>6)rtts.shift();
+   // A congested pong must never send the puck racing ahead.
+   desired=Math.min(175,Math.min(...rtts));
+  }
+  function reset(connection=false) {
+   if(connection){rtts=[];desired=0;}
+   offsetLead=0;leadAt=null;
    samples = [];
    lastArrival = lastTick = null;
    shownTick = 0;
@@ -219,14 +257,18 @@
    lastArrival = arrival;
    lastTick = tick;
   }
-  function age(now) {
+  function age(now,onlyBots=false) {
    if (lastTick === null || !Number.isFinite(now)) return 0;
    // A single tick of input headroom keeps the local mallet responsive.
-   const clockTick = (now - offset) / tickMs + 1;
-   shownTick = Math.min(lastTick + maxLeadTicks, Math.max(lastTick, shownTick, clockTick));
+   const goal=Math.min(desired,onlyBots?175:82);
+   const shift=leadAt===null?goal:Math.max(0,now-leadAt)*.08;
+   offsetLead+=Math.max(-shift,Math.min(shift,goal-offsetLead));
+   leadAt=Math.max(now,leadAt??now);
+   const clockTick = (now + offsetLead - offset) / tickMs + 1;
+   shownTick = Math.min(lastTick + maxLeadTicks + (onlyBots?Math.floor(offsetLead/tickMs):0), Math.max(lastTick, shownTick, clockTick));
    return (shownTick - lastTick) / P.constants.tickRate;
   }
-  return {accept,age,reset};
+  return {accept,age,reset,observeRtt,lead:()=>offsetLead};
  }
  return {predict,createClock,createPredictor,createMatchPresentation,maxPredictionSeconds:maxLeadTicks/rate};
 });

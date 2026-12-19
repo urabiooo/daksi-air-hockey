@@ -693,7 +693,16 @@ function drawTrail(c,state,s,colors,now){
  const first=points[0],last=points.pop();
  const gradient=c.createLinearGradient(first.x,first.y,last.x+.01,last.y+.01);
  gradient.addColorStop(0,alpha(colors.trail,0));gradient.addColorStop(.55,alpha(colors.trail,.20));gradient.addColorStop(1,alpha(colors.trail,.42));
- c.fillStyle=gradient;c.fill();c.restore();
+ c.fillStyle=gradient;c.fill();
+ const power=clamp((Math.hypot(last.vx,last.vy)-1550)/850,0,1);
+ if(power>0&&points.length>=3){
+  c.beginPath();c.moveTo(last.x,last.y);
+  for(let i=points.length-1;i>=Math.max(0,points.length-7);i--)c.lineTo(points[i].x,points[i].y);
+  c.lineCap=c.lineJoin='round';
+  c.strokeStyle=alpha(colors.trail,.34*power);c.lineWidth=17;c.stroke();
+  c.strokeStyle='rgba(231,255,255,'+(.82*power)+')';c.lineWidth=4;c.stroke();
+ }
+ c.restore();
  if(root.LeuraRegalia?.byId.has(s.style?.trailId)){
   for(let i=0;i<points.length;i+=3){
    const p=points[i];root.LeuraRegalia.trail(c,s.style.trailId,p.x+Math.sin(i*3)*16,p.y+Math.cos(i*3)*16,5+i,now);
@@ -790,7 +799,7 @@ function shotTarget(c,s){
  c.restore();
 }
 root.DaksiArenaRenderer={
- version:'0.43.0',
+ version:'0.44.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

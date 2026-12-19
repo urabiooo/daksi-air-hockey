@@ -935,6 +935,13 @@ function createApp(options = {}) {
     const face=room.puckFaces[turn % room.puckFaces.length];
     const designs=room.designs.filter(d=>d.puck===face);
     const design=designs.length ? designs[Math.floor(turn/room.puckFaces.length)%designs.length] : null;
+    if(room.think?.checkpoint&&Object.keys(room.bots).length){
+      state.bot_profiles=room.think.profiles;
+      state.bot_state=room.think.checkpoint();
+    }
+    if(room.physics.slowTicks||room.physics.horizontalTicks){
+      state.idle_ticks=[room.physics.slowTicks,room.physics.horizontalTicks];
+    }
     return {...state,puck_skin:face,puck_owner:design?.slot||null,kind:'human',...room.opponentMeta[side],
       players:room.cards,phase:room.paused?'paused':state.phase,paused:room.paused,
       bot_count:Object.keys(room.bots).length,activity:activity||{limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)},
@@ -1139,9 +1146,16 @@ function createApp(options = {}) {
         const both=new Set(inactive.map(p=>p.side)).size>1;
         background(endRoom(room,both?'draw':inactive[0].side==='blue'?'red':'blue',both?'double_afk':'afk',room.afkIds[0]));continue;
       }
-      if (now - room.lastSnapshot >= 1000 / 30) {
+      // Send a contact or restart on this physics tick instead of waiting
+      // for the periodic deadline. Keep the ordinary 30 Hz cadence, avoid
+      // back-to-back packets when a contact lands just before the deadline.
+      const period=1000/30, since=now-room.lastSnapshot;
+      const change=room.lastImpact!==room.physics.impactSeq || room.lastPhase!==room.physics.phase;
+      if (since >= period || (change && since>=1000/90)) {
+        room.lastImpact=room.physics.impactSeq;
+        room.lastPhase=room.physics.phase;
         // Keep the 30 Hz deadline aligned even when the 8 ms timer wakes late. Send at most one current state.
-        room.lastSnapshot = now - (now - room.lastSnapshot) % (1000 / 30);
+        room.lastSnapshot = since < period ? now : now - since % period;
         const activity={limit_ms:room.activity.limitMs,players:Activity.status(room.activity,room.physics)};
         for (const id of room.ids) {
           const slot = slots.get(id);

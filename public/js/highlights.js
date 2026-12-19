@@ -8,7 +8,7 @@
  function attach(m,field,slots){
   const shots={};
   const row=()=>({shots:0,onTarget:0,saves:0,peak:0});
-  const teams={blue:row(),red:row()},goals={},clips={},turns={},recent=[],pending={};
+  const teams={blue:row(),red:row()},goals={},finishes=[],clips={},turns={},recent=[],pending={};
   let shot=null,lastTouch=null,banks=0,topSave=0,topShot=0,bestBank=0,lastTick=-100;
   const team=slot=>slot.startsWith('blue')?'blue':'red';
   const aimed=(p,side)=>{
@@ -55,13 +55,18 @@
    const speed=Math.hypot(p.vx,p.vy);
    if((side==='blue'?-p.vy:p.vy)<100){shot=null;return;}
    if(!repeat)t.shots++;
-   shot={side,start:m.tick};
+   shot={side,start:m.tick,speed};
    t.peak=Math.max(t.peak,Math.round(speed));
    if(speed>topShot){topShot=speed;sample(true);capture('power',true);}
   }
   function goal(side){
    sample(true);capture('goal',false);
-   if(shot?.side===side){
+   const ownShot=shot?.side===side;
+   // The line crossing is recorded before resetting the puck for the serve.
+   m.lastGoal={side,banks:ownShot?banks:0,speed:ownShot?Math.round(shot.speed):0,
+     corner:ownShot&&Math.abs(m.puck.x-field.width/2)>=field.goalWidth*.23};
+   if(finishes.length<9)finishes.push(m.lastGoal);
+   if(ownShot){
     if(shot.candidate&&lastTouch)shots[lastTouch]=shot.candidate;
     teams[side].onTarget++;
     if(banks>bestBank){bestBank=banks;capture('bank',false);}
@@ -72,7 +77,7 @@
    for(const k in pending)delete pending[k];
   }
   m.observer={shots,sample,contact,goal,rail(){if(shot)banks++;},
-   report(){return {teams,goals,length:field.height};},
+   report(){return {teams,goals,finishes,length:field.height};},
    replay(){return {slots,clips,turns,map:m.map};}};
   return m.observer;
  }

@@ -16,14 +16,17 @@ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
   }));
   // Compare the correction to the physics target on the SAME rendered frame.
   // The last received network packet may legitimately be several ticks older.
-  await a.route('**/js/presentation.js',async route=>{
+  const bundle=[...require('../server/ui-assets').uiAssets()].find(([path,file])=>
+    path.endsWith('.js')&&file.raw.includes('function createMatchPresentation('));
+  assert(bundle,'Production bundle with renderer projection');
+  await a.route('**'+bundle[0],async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:await response.text()+`
     const createPresentation=LeuraPresentation.createMatchPresentation;
     LeuraPresentation.createMatchPresentation=()=>{
       const presentation=createPresentation(),sample=presentation.sample;
-      presentation.sample=(live,now)=>{
-        const drawn=sample(live,now);
+      presentation.sample=(live,now,intent)=>{
+        const drawn=sample(live,now,intent);
         window.presentationResidual=Math.hypot(drawn.puck.x-live.puck.x,drawn.puck.y-live.puck.y);
         return drawn;
       };
