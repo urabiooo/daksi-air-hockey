@@ -3,7 +3,12 @@
 module.exports=function dress(user,gear,items,fail){
  if(!gear||typeof gear!=='object'||Array.isArray(gear))fail(400,'Выбери комплект.');
  const next={...user.equipped};
- delete next.crest;delete next.edge;
+ delete next.crest;delete next.edge;delete next.design;
+ if(gear.design!=null){
+  const design=require('../public/js/regalia').validate(gear.design);
+  if(!design)fail(400,'Проверь цвета, знак и материал биты.');
+  next.design=design;
+ }
  for(const type of ['puck','paddle','arena','trail','crest']){
   const id=gear[type];
   if(type==='crest'&&id==null)continue;

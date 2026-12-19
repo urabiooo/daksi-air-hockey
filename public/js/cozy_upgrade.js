@@ -212,7 +212,7 @@
     if(button.dataset.cozyPreview){
       const scope=button.dataset.cozyScope;
       if(scope!=='practice'&&scope!=='account')return;
-      preview={scope,id:button.dataset.cozyPreview};
+      preview={scope,id:button.dataset.cozyPreview};document.getElementById('cozyPreview').dataset.active='true';
       refresh();$('#cozyWardrobe')?.scrollIntoView({block:'start',behavior:'smooth'});
     } else if (button.dataset.cozyEquipPractice) {
       const selected=itemsFor('practice').find(x=>x.id===button.dataset.cozyEquipPractice);

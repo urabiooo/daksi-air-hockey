@@ -975,7 +975,7 @@ function createApp(options = {}) {
           group.sort((x,y)=>seats.indexOf(x.id)-seats.indexOf(y.id));
         }
         const playerKeys=Modes.slots(size),roster=Object.fromEntries(group.map((s,i)=>[playerKeys[i],s.id]));
-        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround,puck:u.equipped?.puck||MatchPucks.starter,finish:u.stats?.finishes?.[u.equipped?.puck],stickers:u.stats?.puckArt?.[u.equipped?.puck]||[],crest:u.equipped?.crest,edge:u.equipped?.edge,paddle:u.equipped?.paddle}];}));
+        const cards=Object.fromEntries(group.map((s,i)=>{const u=profiles.get(s.id);if(s.isBot)bots[playerKeys[i]]=u;return [playerKeys[i],{name:u.name,avatar_url:u.avatar_url,rating:u.rating,rankLabel:u.rankLabel,title:u.title,titleColor:u.title_color||u.titleColor,color:u.color,rankId:u.rankId,division:u.division,is_bot:!!s.isBot,bot_level:u.bot_level,surround:u.equipped?.surround,puck:u.equipped?.puck||MatchPucks.starter,finish:u.stats?.finishes?.[u.equipped?.puck],stickers:u.stats?.puckArt?.[u.equipped?.puck]||[],design:u.equipped?.design,crest:u.equipped?.crest,edge:u.equipped?.edge,paddle:u.equipped?.paddle}];}));
         const room = {
             id,
             ids: group.filter(s=>!s.isBot).map(s=>s.id),roster,mode:rule.id,bots,think:MatchBots.controller(bots),

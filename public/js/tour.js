@@ -8,9 +8,12 @@
  const setup=()=>{
    const preview=one('#cozyPreview'),cards=one('.gear-groups'),filters=one('.gear-filter');
    if (!preview||!cards||!filters||!one('#leuraCrafting'))return false;
-   preview.after(filters,cards);
+   preview.after(one('.scope41'),filters,one('#gearVoid41'),cards);
    const sets=one('#cozySlots').previousElementSibling;
-   sets.id='tourPresets';
+   const anchor=document.createElement('div');
+   anchor.id='tourPresets';sets.before(anchor);
+   const account=one('#accountLoadouts');
+   if(account)sets.before(account);
    const craft=one('#leuraCrafting');
    wardrobe.append(craft);
    return true;

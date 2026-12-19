@@ -18,7 +18,7 @@
   wardrobe.append(section);
  }
  function itemFor(id){return catalog().find(item=>item.id===id);}
- function sameGear(a,b){return !!a&&!!b&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
+ function sameGear(a,b){return !!a&&!!b&&JSON.stringify(a.design)===JSON.stringify(b.design)&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
  function gearMarkup(gear){
   if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
   return '<div class="account-loadout-art">'+(gear.crest?[...kinds,'crest']:kinds).map(kind=>{

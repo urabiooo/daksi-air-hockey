@@ -1,0 +1,151 @@
+/* Arena and wardrobe */
+:root[data-ice=cyber]:not([data-theme=light]){
+ --track:#090b14;--base:#0e1120;--panel:#171d30;--edge39:#2a3046;--hi:#d4fc49;--tint:#d4fc49;--onhi:#10170b;--action:#242b43;--brand:#d4fc49;--muted:#a9b5cf;
+}
+@layer tour {
+ #home #arenaCollection #rack41 #openAtelier canvas{width:clamp(90px,29vw,170px)!important;height:auto!important;max-width:none!important}
+ #home #arenaCollection #rack41{margin-bottom:9px!important}
+ #home .palette41{margin-bottom:8px!important}
+ #home :is(#supplyItems,#arenaShop) .gear-pages{padding-block:7px!important;height:auto!important}
+ #home #arenaCollection .scope41 button:disabled{opacity:.5!important}
+ #home #arenaCollection #tourPresets{height:0;outline:0}
+ #home #arenaCollection .scope41 button[aria-pressed=true]{background:var(--hi)!important;color:var(--onhi)!important}
+
+ #home .arena-content{background:radial-gradient(ellipse at 82% 0%,color-mix(in srgb,var(--brand) 6%,transparent),transparent 43%),var(--track)!important}
+ #home .arena-nav .nav-link[aria-current=page]{box-shadow:inset 0 2px var(--hi)!important;border-radius:13px!important;background:linear-gradient(180deg,color-mix(in srgb,var(--hi) 13%,transparent),transparent)!important}
+ #home .arena-nav .nav-link[aria-current=page] svg{color:var(--hi)!important;filter:drop-shadow(0 1px 5px color-mix(in srgb,var(--hi) 40%,transparent))}
+ #home .topbar-right :is(.wallet-button,.profile-button,.topbar-settings){border:0!important;background:var(--panel)!important;border-radius:18px!important}
+ #home .topbar-right .topbar-settings{background:none!important}
+ #home #arenaLobby .tour-field{background:linear-gradient(95deg,#0609218c,transparent 64%),url('assets/studio/duel-041.webp') 56% 50%/cover no-repeat!important;border:1px solid #5765cb70!important;border-radius:22px!important;overflow:hidden!important;padding-inline:5%!important}
+ #home #arenaLobby .tour-field .tour-format{color:#d5fa63!important;letter-spacing:1px!important;font-weight:840!important}
+ #home #arenaLobby .tour-field #clubModeTitle{text-transform:uppercase!important;letter-spacing:-.05em!important;line-height:1!important;max-width:85%!important;font-size:clamp(35px,11vw,70px)!important}
+ #home #arenaLobby .long-mode .tour-field #clubModeTitle{text-transform:none!important;max-width:73%!important;font-size:clamp(23px,6.6vw,48px)!important;overflow-wrap:normal!important}
+ #home #arenaLobby .tour-field .poster-rule{font-size:clamp(12px,3vw,16px)!important;color:#e0e6ff!important}
+ #home #arenaLobby #changeFormat{background:#121737bf!important;border:1px solid #abb8fc75!important;backdrop-filter:blur(8px);border-radius:24px!important;font-size:13px!important;padding:0 12px!important}
+ #home #arenaLobby .club-actions :is(.club-play,.club-telegram-play){background:linear-gradient(113deg,var(--hi) 8%,color-mix(in srgb,var(--hi) 77%,white))!important;box-shadow:0 6px 24px color-mix(in srgb,var(--hi) 12%,transparent)!important}
+ #home #arenaLobby .club-actions :is(.club-play,.club-telegram-play) b{text-transform:uppercase!important;letter-spacing:.1px!important;font-style:italic!important}
+ #home #arenaLobby .club-actions .club-practice{background:linear-gradient(125deg,var(--action),var(--panel))!important;border:0!important}
+ #home #arenaLobby .club-actions .club-practice svg{color:var(--tint)!important}
+ #home #arenaLobby .tour-kit{background:none!important;border:none!important;padding:0!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;min-height:0!important}
+ #home #arenaLobby .tour-kit .kit41,#home #arenaLobby .tour-kit #soloFace{
+  --glow:#3976ff;position:relative!important;display:flex!important;align-items:center!important;text-align:left!important;justify-content:flex-start!important;min-width:0!important;width:100%!important;height:100%!important;min-height:88px!important;padding:9px 5px 9px 8px!important;
+  border-radius:17px!important;color:white!important;border:1px solid color-mix(in srgb,var(--glow) 42%,#353951)!important;overflow:hidden!important;gap:8px!important;
+  background:radial-gradient(circle at 8% 85%,var(--glow) -22%,transparent 55%),linear-gradient(130deg,color-mix(in srgb,var(--glow) 38%,#0a0c1a),#141525 84%)!important;
+ }
+ #home #arenaLobby .tour-kit #soloFace{--glow:#be49be}
+ #home #arenaLobby .tour-kit .kit41>svg{width:15px!important;height:15px!important;position:absolute;right:9px;top:10px;color:#dce7ff!important}
+ #home #arenaLobby .tour-kit .kit41>span{display:grid!important;gap:1px!important;z-index:1}
+ #home #arenaLobby .tour-kit .kit41 b{font:800 clamp(16px,4.4vw,23px)/1.15 var(--headline)!important;color:white!important}
+ #home #arenaLobby .tour-kit .kit41 small{font:540 clamp(10px,2.9vw,13px)/1.2 var(--headline)!important;color:#e2e5ff!important}
+ #home #arenaLobby .tour-kit .kit41 canvas,#home #arenaLobby .tour-kit #soloFace #soloDisk{display:block!important;position:static!important;flex:none!important;width:41%!important;max-width:88px!important;height:auto!important;filter:drop-shadow(0 6px 6px #000b);transform:rotate(-12deg)!important}
+ #home #arenaLobby .tour-kit #soloFace #soloDisk{width:36%!important;margin-inline:2%!important}
+ #home #arenaLobby .tour-kit .kit41:after{content:none!important}
+ #home #arenaLobby .club-secondary .club-supply{background:linear-gradient(120deg,#102438,#1a455a)!important;border-color:#376179!important;color:white!important}
+ #home #arenaLobby .club-secondary .club-supply :is(small,b){color:#ecf8ff!important}
+ #home #arenaLobby .club-secondary .club-supply .vault-shortcut{display:block!important;opacity:.9!important;right:-12px!important;width:82px!important;bottom:-6px!important;position:absolute!important}
+ #home #arenaLobby .club-secondary .club-supply .shortcut-copy{z-index:1!important}
+ #home #arenaLobby .club-secondary .club-supply svg{display:none!important}
+ #home #arenaLobby .festival-showcase{border-radius:18px!important}
+ #home .page-heading h1{font-style:italic!important;font-size:clamp(25px,6.6vw,40px)!important;letter-spacing:-.7px!important;text-transform:uppercase!important}
+ #home #arenaCollection #owned41{color:var(--muted)!important;font-size:13px!important}
+ #home #arenaCollection #rack41{
+  position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid #43538b;border-radius:20px;overflow:hidden;
+  background:radial-gradient(ellipse at 25% 35%,#2078db9c,transparent 41%),radial-gradient(ellipse at 75% 38%,#a147d88c,transparent 41%),#101530;
+ }
+ #home #arenaCollection #rack41:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(110deg,transparent 0 14px,#c3c4ff0b 15px 16px);pointer-events:none}
+ #home #arenaCollection #rack41 .locker41{z-index:1;border:0!important;display:flex!important;align-items:center!important;flex-direction:column!important;gap:6px!important;background:none!important;width:100%!important;padding:6px 5px 12px!important;min-width:0!important;color:#fff!important}
+ #home #arenaCollection #rack41 .locker41+button{border-left:1px solid #abb8ff25!important}
+ #home #arenaCollection #rack41 canvas{width:clamp(90px,29vw,170px)!important;height:auto!important;filter:drop-shadow(0 10px 8px #000b)!important}
+ #home #arenaCollection #rack41 [data-live-puck]{transform:scale(.88)}
+ #home #arenaCollection #rack41 .locker41 span{display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:34px!important;min-width:77%!important;border-radius:22px;background:#ffffff16;border:1px solid #cfe0ff4d;color:white!important;font:700 15px/1.1 var(--headline)!important}
+ #home #arenaCollection #rack41 svg{width:15px!important;height:15px!important}
+ #home #arenaCollection .kit-links button{color:var(--paper)!important;border:1px solid var(--edge39)!important;border-radius:12px!important;min-height:40px!important}
+ #home #arenaCollection #cozyPreview:not([data-active]),#home #arenaCollection[data-room=practice] .account-gear,#home #arenaCollection[data-room=account] .practice-gear,#home #arenaCollection .gear-group .section-heading{display:none!important}
+ #home #arenaCollection .scope41{display:grid;grid-template-columns:1fr 1fr;background:var(--base);padding:4px;border-radius:14px}
+ #home #arenaCollection .scope41 button{min-height:38px!important;border:0!important;border-radius:11px!important;background:transparent!important;color:var(--muted)!important;font:680 13px var(--headline)!important}
+ #home #arenaCollection .scope41 [aria-pressed=true]{background:var(--action)!important;color:var(--paper)!important}
+ #home #arenaCollection .gear-filter{display:flex!important;flex-wrap:wrap!important;gap:4px!important}
+ #home #arenaCollection .gear-filter button{padding:6px 4px!important;min-height:34px!important;flex:1 0 auto!important;font-size:clamp(10px,2.86vw,14px)!important;white-space:nowrap!important;color:var(--muted)!important}
+ #home #arenaCollection .gear-filter button[aria-pressed=true]{background:var(--hi)!important;box-shadow:none!important;color:var(--onhi)!important}
+ #home #arenaCollection #gearVoid41{color:var(--muted);font-size:14px;text-align:center;padding:22px}
+ #gearVoid41 button{background:none;color:var(--tint);border:none;padding:10px;font-weight:700}
+ #home #arenaOnline .online-shop-intro,#home #arenaOnline #accountShowcase,#home #arenaShop #practiceShowcase,#home #arenaOnline .catalog-heading{display:none!important}
+ #home #arenaOnline .supply-tabs{background:none!important;border-bottom:1px solid var(--edge39)!important;padding:0!important;border-radius:0!important}
+ #home #arenaOnline .supply-tabs [data-supply]{background:none!important;min-height:40px!important;color:var(--muted)!important;border-radius:0!important}
+ #home #arenaOnline .supply-tabs [data-supply][aria-pressed=true]{box-shadow:inset 0 -3px var(--hi)!important;color:var(--tint)!important}
+ #home .palette41{background:linear-gradient(106deg,#18254b,#2c2551 80%);padding:9px;display:flex;align-items:center;gap:5px;border-radius:16px;border:1px solid #38457a}
+ #home .palette41 button{display:flex!important;gap:6px!important;align-items:center!important;justify-content:center!important;min-height:38px!important;padding:0 8px!important;border:0!important;background:#ffffff14!important;border-radius:10px!important;font:650 clamp(11px,3vw,14px) var(--headline)!important;color:white!important}
+ #home .palette41 button:last-child{margin-left:auto!important;background:none!important;color:#dae4ff!important}
+ #home .palette41 button[aria-pressed=true]{background:white!important;color:#1b2041!important}
+ #home .palette41 i{width:17px;height:17px;border-radius:50%;border:1px solid #ffffff99;background:var(--sw);box-shadow:0 0 11px var(--sw)}
+ #home #arenaOnline #supplyItems .catalog-toolbar{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:6px!important}
+ #home #arenaOnline #supplyItems .catalog-toolbar label{font-size:0!important;margin:0!important;gap:0!important;grid-column:auto!important;min-width:0!important}
+ #home #arenaOnline #supplyItems .catalog-toolbar :is(input,select){border-radius:11px!important;min-width:0!important;width:100%!important;padding-inline:8px!important;font-size:12px!important;height:42px!important;min-height:42px!important;background-color:var(--panel)!important}
+ #home :is(#supplyItems,#arenaShop) .gear-pages{margin:0!important;min-height:32px!important}
+ #home :is(#supplyItems,#arenaShop) .gear-pages button{min-height:34px!important;height:34px!important;min-width:50px!important}
+ #home :is(#arenaOnline,#arenaShop,#arenaCollection) .shop-grid{gap:10px!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .shop-card{--r41:#8593aa;border-radius:17px!important;background:linear-gradient(160deg,color-mix(in srgb,var(--r41) 19%,#101222),#11131f 65%)!important;border:1px solid color-mix(in srgb,var(--r41) 36%,#151824)!important;box-shadow:none!important;overflow:hidden!important}
+ #home .shop-card[data-rarity="Редкая"]{--r41:#54a9ff!important}
+ #home .shop-card[data-rarity="Эпическая"]{--r41:#c084ff!important}
+ #home .shop-card[data-rarity="Легендарная"]{--r41:#ffba51!important}
+ #home .shop-card[data-rarity="Мифическая"]{--r41:#ff6ac3!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .shop-card .item-art{background:radial-gradient(ellipse at 50% 65%,color-mix(in srgb,var(--item-color) 28%,transparent),transparent 68%)!important;border:none!important;box-shadow:none!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .item-name{color:white!important;font-weight:760!important;font-size:15px!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) :is(.gear-rarity,.item-rarity){color:var(--r41)!important;font-size:11px!important;font-weight:630!important;background:none!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .item-type{color:#c6d1ee!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .shop-card :is(.item-buy,.outline-button,.cozy-inspect){border-radius:10px!important;min-height:38px!important;background:#ffffff17!important;border:0!important;color:white!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .shop-card :is(.item-buy,.outline-button):enabled{background:var(--hi)!important;color:var(--onhi)!important}
+ #home :is(#onlineShopGrid,#shopGrid,#collectionGrid,#onlineCollectionGrid) .shop-card .item-price{color:#e2e7fb!important}
+ @media(max-width:370px){
+  #home #arenaLobby .tour-kit .kit41>svg{display:none!important}
+  #home #arenaLobby .tour-kit .kit41,#home #arenaLobby .tour-kit #soloFace{min-height:71px!important;gap:6px!important}
+  #home .palette41{padding:6px!important;gap:3px!important}
+  #home .palette41 button{padding:0 5px!important;font-size:10.5px!important}
+  #home #arenaCollection .gear-filter{display:grid!important;grid-template-columns:repeat(3,1fr)!important}
+ }
+}
+#atelier{height:min(858px,calc(100dvh - 16px - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px)));color:#f7f9ff;background:#0e1120}
+#atelier header b{font-size:clamp(16px,4.6vw,22px)}
+#atelier .paint-tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:7px 12px 0;gap:6px}
+#atelier .paint-tabs [aria-pressed=true]{color:#111421;background:var(--jewel);border:0}
+#atelier:not([data-page=sets]) :is(nav,.a-stage>div,.a-line,#aParts,[data-act=case]),#atelier[data-page=sets] :is(.a-stage aside,.footerUndo),#atelier:not([data-page=owned]) #myDetails,#atelier:not([data-page=design]) #freePaint{display:none!important}
+#atelier:not([data-page=sets]) .a-stage{margin-top:0;position:sticky;top:0;z-index:4;box-shadow:0 6px 12px #08081085;background:#111322}
+#atelier .a-stage aside{display:grid;gap:6px;position:absolute;top:0;bottom:0;align-content:center;left:5%;width:43%}
+#atelier .a-stage aside b{font-weight:850;font-size:clamp(18px,5.5vw,25px);line-height:1.04}
+#atelier .a-stage aside span{font-size:12px;color:#c7cdef}
+#atelier .paint-row,#atelier .mix-row,#atelier .paint-mats,#atelier .paint-signs,#atelier .swatches,#atelier .paint-slider{display:grid;grid-template-columns:1fr 1.21fr 40px;gap:6px;margin-top:8px;align-items:center}
+#atelier .paint-row [data-channel]{display:flex;align-items:center;justify-content:center;gap:6px}
+#atelier .paint-row [data-channel]::before,#atelier .swatches button{content:'';border-radius:100%;width:17px;height:17px;background:var(--sw);border:1px solid #ffffff50}
+#atelier .swatches{grid-template-columns:repeat(12,1fr);gap:4px;padding-block:4px}
+#atelier .swatches button{width:100%;min-height:0;aspect-ratio:1;height:auto;padding:0}
+#atelier .mix-row{grid-template-columns:repeat(3,1fr)}
+#atelier .picker,#atelier #paintHex,#atelier #paintSource,#atelier select{min-width:0;width:100%;height:37px;box-sizing:border-box;font:600 13px var(--headline);background:#212637;border-radius:10px;border:1px solid #3b4157;text-align:center;color:#fff}
+#atelier .picker{position:relative;display:grid;align-content:center;overflow:hidden;border:0;background:linear-gradient(95deg,#4f3159,#1b345c,#165048)}
+#atelier .picker input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;inset:0}
+#atelier #paintHex{font-family:monospace;letter-spacing:1px}
+#atelier #dropSample:not([hidden]){display:grid;grid-template-columns:43% 1fr;align-items:center;gap:10px;padding-top:10px}
+#atelier #pipette{touch-action:manipulation;cursor:crosshair}
+#atelier #dropSample>div{display:grid;gap:10px;min-width:0;font:500 13px/1.35 var(--headline)}
+#atelier h3{margin:12px 0 0;font:730 13px var(--headline)}
+#atelier .paint-mats{grid-template-columns:repeat(4,1fr)}
+#atelier .paint-mats button{padding-inline:1px;font-size:12px}
+#atelier .paint-signs{grid-template-columns:repeat(8,1fr);gap:4px}
+#atelier .paint-signs button{padding:1px;overflow:hidden;aspect-ratio:1;min-height:0}
+#atelier .paint-signs canvas{width:100%;height:auto}
+#atelier .paint-slider{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:14px 6px}
+#atelier .paint-slider label{font-size:12px}
+#atelier output{float:right;color:var(--jewel)}
+#atelier input[type=range]{width:100%;accent-color:var(--jewel);margin:0;padding:0;height:32px}
+#atelier [data-act=native]{width:100%;font-size:12px;background:none;border-color:#404755}
+#atelier #myDetails{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+#atelier #myDetails>*{min-width:0;font-size:13px}
+#atelier #myDetails select{display:block;margin-top:6px}
+#atelier #myDetails small{grid-column:1/-1;color:#afb9d0}
+#atelier #myDetails .regalia-art{height:74px}
+#atelier #myDetails img{max-height:74px}
+@media(max-height:680px){
+ #atelier:not([data-page=sets]) .a-stage{position:relative;max-height:145px}
+ #atelier:not([data-page=sets]) .a-stage canvas{max-height:145px;object-fit:contain}
+ #atelier .paint-tabs button,#atelier header button{font-size:12px;padding:4px}
+ #atelier header,#atelier footer{padding-block:6px}
+}
