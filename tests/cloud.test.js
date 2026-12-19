@@ -15,3 +15,30 @@ test('bot commands work with payments disabled; webhook secret and CORS remain e
  assert.equal(new URL(deepLink).searchParams.get('challenge'),challenge);
  assert.equal((await fetch(base+'/api/ready')).status,200);
 });
+test('webhook repair is opt-in, time limited, checks bot and host and preserves pending updates',async()=>{
+ const {restoreWebhook}=require('../server/cloud');
+ const now=Date.now(),origin='https://example.onrender.com';
+ const env={BOT_TOKEN:'123:fixture',TELEGRAM_WEBHOOK_SECRET:'k'.repeat(32),RENDER_EXTERNAL_URL:origin,
+  LEURA_RESTORE_WEBHOOK_FOR:'example_bot@example.onrender.com|'+(now+300000)};
+ let current='',writes=0,reads=0;
+ const call=async(token,method,body)=>{
+  assert.equal(token,env.BOT_TOKEN);
+  if(method==='getMe'){reads++;return {username:'Example_Bot',is_bot:true}}
+  if(method==='getWebhookInfo')return {url:current};
+  assert.equal(method,'setWebhook');writes++;
+  assert.equal(body.drop_pending_updates,false);
+  assert.equal(body.secret_token,env.TELEGRAM_WEBHOOK_SECRET);
+  assert.equal(body.url,origin+'/api/telegram/webhook');
+  assert.deepEqual(body.allowed_updates,['message','pre_checkout_query']);
+  current=body.url;return true;
+ };
+ assert.equal(await restoreWebhook({},call,now),'disabled');
+ assert.equal(await restoreWebhook(env,call,now+400000),'expired');
+ assert.equal(await restoreWebhook({...env,PUBLIC_URL:'https://elsewhere.example'},call,now),'host_mismatch');
+ assert.equal(reads,0);
+ assert.equal(await restoreWebhook({...env,LEURA_RESTORE_WEBHOOK_FOR:env.LEURA_RESTORE_WEBHOOK_FOR.replace('example_bot','other_bot')},call,now),'bot_mismatch');
+ assert.equal(writes,0);
+ assert.equal(await restoreWebhook(env,call,now),'confirmed');
+ assert.equal(await restoreWebhook(env,call,now),'already_connected');
+ assert.equal(writes,1);
+});
