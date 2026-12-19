@@ -14,7 +14,7 @@
 const C = Object.freeze({
   ...Modes.geometry(),
   puckRadius: 43, malletRadius: 83, postRadius: 18,
-  tickRate: 120, substeps: 4, puckCruiseSpeed: 950, shotDecayRate: 1.65, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
+  tickRate: 120, substeps: 4, puckCruiseSpeed: 950, shotDecayRate: 1.48, puckMaxSpeed: 2800, malletMaxSpeed: 2800,
   serveSpeedY: 465, serveSpeedX: 170, serveSpreadX: 90,
   wallRestitution: 0.84, malletRestitution: 0.44, fixedDt: 1 / 120
 });
@@ -120,6 +120,12 @@ function movePlayers(m,dt){
   for(const key of keys(m)){const p=m[key];p.vx=(p.x-before[key].x)/dt;p.vy=(p.y-before[key].y)/dt;}
 }
 
+// Only sustained hard swings get the extra impulse. No change to a tap,
+// a stationary block or the speed limit. Shared with the pro shot planner.
+function launchSpeed(stroke) {
+  const hard = Math.max(0, stroke - 1150);
+  return 1.35 * stroke / (1 + stroke / 1500) + 2.20 * hard * hard / (hard + 360);
+}
 function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
   const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
@@ -142,9 +148,7 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
     const stroke = clamp(signedStroke, 0, approach);
     // Only sustained motion into the puck adds power. The extra impulse
     // starts with zero slope so passes and glancing hits remain controllable.
-    const hardStroke = Math.max(0, stroke - 1150);
-    const launch = 1.35 * stroke / (1 + stroke / 1500)
-      + 1.95 * hardStroke * hardStroke / (hardStroke + 360);
+    const launch = launchSpeed(stroke);
     const incoming = puck.vx*nx + puck.vy*ny;
     // Touch packets arrive less often than physics substeps. Honour a recent
     // retreat even on a substep where the mallet has already reached its target.
@@ -371,9 +375,10 @@ function snapshot(m, side = 'blue') {
     input_ack: m[keys(m).includes(side)?side:'blue'].seq,
     impact_seq: m.impactSeq, impact_x: m.impactX, impact_y: m.impactY,
     impact_intensity: m.impactIntensity,
+    ...(m.lastGoal&&m.phase!=='playing'?{last_goal:m.lastGoal}:{}),
     ...(m.observer?{scorer:m.phase==='playing'?null:m.scorer||null,contact:m.lastSave===m.impactSeq?'save':m.lastHardImpact===m.impactSeq?'post':null}:{})
   };
 }
 
-return { createMatch, step, input, snapshot, constants: C, board, keys };
+return { createMatch, step, input, snapshot, constants: C, board, keys, launchSpeed };
 });

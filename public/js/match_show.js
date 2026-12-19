@@ -46,10 +46,28 @@ function begin(m,train,style,drill){
  if(!reconnect)roster=m.players||{};
  const me=window.LeuraOnline.getProfile();
  if(train)roster={blue:{name:me?.name||'Игрок',avatar_url:me?.avatar_url,rankLabel:'Тренировка',title:'Тренировка',puck:style.puckId,paddle:style.paddleId,stickers:style.stickers,finish:style.finish},red:{name:window.DaksiBrowser?.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI',rankLabel:'ИИ',puck:'puck-turbine',title:'Тренер'}};
- const line=team=>Object.entries(roster).filter(([k])=>k.startsWith(team)).map(([,p])=>p.name+(p.rankLabel?' · '+p.rankLabel:'')).join('  /  ');
- $('tagHome').textContent=line(own);$('tagAway').textContent=line(own==='blue'?'red':'blue');
+ const duo=!!roster.blue2;
+ $('game').classList.toggle('teams44',duo);
+ for(const [side,label] of [[own,'Home'],[own==='blue'?'red':'blue','Away']]){
+  const panel=$('pair'+label),tag=$('tag'+label);
+  panel.replaceChildren();tag.replaceChildren();
+  for(const [slot,player] of Object.entries(roster)){
+   if(!slot.startsWith(side))continue;
+   const line=document.createElement('span');
+   line.textContent=player.name+(!duo&&player.rankLabel?' · '+player.rankLabel:'');
+   tag.append(line);
+   if(!duo)continue;
+   const cell=document.createElement('div'),id=document.createElement('i');
+   const name=document.createElement('b'),rank=document.createElement('small');
+   const local=slot===m.slot;
+   id.textContent=local?'ТЫ':slot.endsWith('2')?'02':'01';
+   name.textContent=player.name;
+   rank.textContent=(player.is_bot?'ИИ · ':'')+(player.rankLabel||'Игрок');
+   cell.append(id,name,rank);panel.append(cell);
+  }
+ }
  $('boardWrap').classList.remove('match-point');
- $('matchDetails').hidden=true;$('playClips').hidden=true;
+ $('best44').hidden=true;$('matchDetails').hidden=true;$('playClips').hidden=true;
  if($('clipDialog').open)closeReplay();
 }
 function introduce(){
@@ -70,11 +88,21 @@ function introduce(){
   row.dataset.rare=window.LeuraPucks.find(p.puck)?.rarity||'';
  });
 }
+function finishType(detail){
+ if(!detail?.speed)return '';
+ if(detail.banks>=2)return 'Двойной рикошет';
+ if(detail.banks===1)return 'От борта';
+ if(detail.corner)return 'В самый угол';
+ if(detail.speed>=1850)return 'Силовой бросок';
+ return 'Точный бросок';
+}
 function score(m,isLocal,style){
  const tied=m.score.blue===4&&m.score.red===4;
  $('boardWrap').classList.toggle('match-point',tied);
  const k=practice?(isLocal?style.finish?.[3]:4):roster[m.scorer]?.finish?.[3];
  pulse={local:isLocal,k:k||0,start:performance.now()};lastWinner=isLocal;
+ const extra=finishType(m.last_goal);
+ $('goalCallout').dataset.shot=extra;
  return tied?'РЕШАЮЩИЙ ГОЛ':isLocal?'ГОЛ!':'ГОЛ СОПЕРНИКА';
 }
 function field(c,s,now){
@@ -102,6 +130,13 @@ function finish(m){
  if(!competition)return 220;
  if(metrics?.teams){
   const a=metrics.teams[own],b=metrics.teams[own==='blue'?'red':'blue'];
+  const best=metrics.finishes?.filter(g=>g.side===own&&g.speed).sort((a,b)=>b.speed-a.speed)[0];
+  const badge=$('best44');
+  badge.hidden=!best;
+  if(best){
+   badge.querySelector('b').textContent=finishType(best);
+   badge.querySelector('strong').textContent=Math.round(100*best.speed/window.LeuraPhysics.constants.puckMaxSpeed)+'%';
+  }
   const pct=t=>t.shots?Math.round(t.onTarget*100/t.shots)+'%':'—';
   const power=t=>(t.peak/metrics.length).toFixed(2).replace('.',',');
   const team=m.replay?.slots?.length===4||m.mode?.includes('duo');

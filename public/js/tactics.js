@@ -45,11 +45,19 @@
     return lo + Math.min(f,2*span-f);
   }
 
-  function controller(physics, slot, ai, seed) {
+  function controller(physics, slot, ai, seed, state) {
     const C = physics.constants, blue = slot.startsWith('blue');
     const team = blue ? 'blue' : 'red', other = blue ? 'red' : 'blue';
     let target, next = 0, goalSequence = -1, strokeSpeed=ai.speed;
-    return function move(m) {
+    if (state) {
+      const [x,y,tick,turn,speed]=state;
+      target={x,y};next=tick;goalSequence=turn;strokeSpeed=speed;
+    }
+    // A bot can be mid-swing when a frame leaves the server. Pass its current
+    // decision, not a series of future positions or a second score simulation.
+    move.checkpoint=()=>target?[target.x,target.y,next,goalSequence,strokeSpeed]:null;
+    return move;
+    function move(m) {
       const b = m[slot], c = m.board;
       const flipX = x => blue ? c.width-x : x, flipY = y => blue ? c.height-y : y;
       if (!target || m.tick >= next || goalSequence !== m.goalSequence) {
@@ -121,6 +129,16 @@
       physics.input(m,slot,{seq:b.seq+1,x:b.x+dx*k,y:b.y+dy*k});
     };
   }
+  function teamController(physics,profiles,states) {
+    const moves=Object.entries(profiles).map(([slot,profile])=>
+      controller(physics,slot,profile.ai,profile.seed,states?.[slot]));
+    const slots=Object.keys(profiles);
+    const step=m=>{for(const move of moves)move(m)};
+    step.profiles=profiles;
+    step.checkpoint=()=>Object.fromEntries(moves.map((move,i)=>[slots[i],move.checkpoint()]));
+    return step;
+  }
+
   // Singles practice. Only observed positions and puck velocity are used.
   // Submit ordinary input targets. The shared physics kernel limits every stroke.
   function professional(physics,seed) {
@@ -159,8 +177,7 @@
           const nx=(sx-(q.vx-dx)*lag)/touch,ny=(sy-(q.vy-dy)*lag)/touch;
           const blend=Math.exp(-(dt*(j+1)-lag)/.04);
           const stroke=Math.max(0,((1-blend)*dx+b.strokeX*blend)*nx+((1-blend)*dy+b.strokeY*blend)*ny);
-          const power=Math.max(0,stroke-1150);
-          const impulse=1.35*stroke/(1+stroke/1500)+1.95*power*power/(power+360)-
+          const impulse=physics.launchSpeed(stroke)-
             (1+C.malletRestitution)*(q.vx*nx+q.vy*ny);
           const outY=q.vy+impulse*ny;
           if(outY<400)break;
@@ -267,5 +284,5 @@
       physics.input(m,'red',{seq:b.seq+1,x:b.x+(target.x-b.x)*k,y:b.y+(target.y-b.y)*k});
     };
   }
-  return {professional,club:Object.freeze({reactionTicks:15,speed:1080,error:33,skill:.78}),shot, controller};
+  return {teamController,professional,club:Object.freeze({reactionTicks:15,speed:1080,error:33,skill:.78}),shot, controller};
 });

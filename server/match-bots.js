@@ -21,8 +21,8 @@ function profile(matchId, slot, rating, competitive=true) {
     }};
 }
 function controller(bots) {
-  const players = Object.entries(bots).map(([slot, bot]) =>
-    Tactics.controller(Physics, slot, bot.ai, bot.bot_level + (slot.endsWith('2') ? 2 : 0)));
-  return match => { for (const move of players) move(match); };
+  const profiles=Object.fromEntries(Object.entries(bots).map(([slot,bot])=>
+    [slot,{ai:bot.ai,seed:bot.bot_level+(slot.endsWith('2')?2:0)}]));
+  return Tactics.teamController(Physics,profiles);
 }
 module.exports={profile,controller};
