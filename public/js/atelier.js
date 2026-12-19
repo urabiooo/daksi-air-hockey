@@ -1,5 +1,7 @@
-(()=>{
+(async()=>{
  'use strict';
+ // The WebApp SDK can still be downloading when the last JS bundle executes.
+ await window.LeuraArenaReady;
  const R=window.LeuraRegalia, online=window.LeuraOnline, entry=document.querySelector('#openAtelier');
  const modal=document.createElement('dialog');
  modal.id='atelier';modal.setAttribute('aria-labelledby','atelierTitle');
