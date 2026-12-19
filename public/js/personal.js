@@ -1,5 +1,7 @@
-(()=>{
+(async()=>{
  'use strict';
+ // The WebApp SDK can still be downloading when the last JS bundle executes.
+ await window.LeuraArenaReady;
  const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
  const api=window.LeuraPersonal,online=window.LeuraOnline;
  const collection=$('#arenaCollection'),practice=$('#arenaShop'),shop=$('#arenaOnline');
@@ -40,13 +42,23 @@
   paletteState();if(!shop.hidden)online.renderShop();else window.DaksiArena.renderGear();
  };
  function adjust(){
-  const account=!!online.getProfile(),room=account?(scope||'account'):'practice';
+  const account=!!online.getProfile();
+  const telegram=window.LeuraTelegramLoader?.status().expected||window.Telegram?.WebApp?.initData;
+  const room=account||telegram?(scope||'account'):'practice';
   collection.dataset.room=room;
   const group=room==='practice'?'#collectionGrid':'#onlineCollectionGrid';
   const count=all(group+' .shop-card').length,filter=collection.dataset.filter||'all';
   const active=all(group+' .shop-card').filter(c=>filter==='all'||c.dataset.gearType===filter);
   $('#owned41').textContent=count+' '+(count%10===1&&count%100!==11?'предмет':count%10>=2&&count%10<=4&&!(count%100>=12&&count%100<=14)?'предмета':'предметов');
-  $('#gearVoid41').hidden=!!active.length;
+  const pending=room==='account'&&collection.dataset.inventory!=='ready';
+  $('#lockerCount').textContent=pending&&!count?'':filter==='all'?String(count):active.length+' / '+count;
+  const empty=$('#gearVoid41');
+  empty.hidden=pending||!!active.length;
+  if(!empty.hidden){
+   $('#showAllGear').hidden=!count;
+   empty.querySelector('span').textContent=count?'В этой категории пока пусто.':'Здесь появятся твои вещи.';
+   $('#browseGear').textContent=filter==='crest'?'К кейсам':'В магазин';
+  }
   for(const b of all('[data-scope41]')){
    b.setAttribute('aria-pressed',String(b.dataset.scope41===room));
    b.disabled=!account&&b.dataset.scope41==='account';
@@ -57,18 +69,18 @@
   scope=b.dataset.scope41;delete $('#cozyPreview').dataset.active;adjust();
  };
  const obs=new MutationObserver(adjust);
- obs.observe(collection,{attributes:true,attributeFilter:['hidden','data-filter']});
+ obs.observe(collection,{attributes:true,attributeFilter:['hidden','data-filter','data-inventory']});
  for(const node of all('#collectionGrid,#onlineCollectionGrid'))obs.observe(node,{childList:true});
  window.addEventListener('leura:account',adjust);window.addEventListener('leura:catalog',adjust);
  document.addEventListener('leura:practice-update',paletteState);
- $('#gearVoid41 button').addEventListener('click',e=>{
-  if(collection.dataset.filter==='crest'){
-   e.stopPropagation();online.openSection('cases');
-  }
- });
+ $('#showAllGear').onclick=()=>$('[data-gear-filter=all]').click();
+ $('#browseGear').onclick=()=>{
+  if(collection.dataset.filter==='crest')return online.openSection('cases');
+  if(collection.dataset.room==='practice')window.DaksiArena.navigate('shop');
+  else online.openSection('shop');
+ };
  for(const b of all('[data-gear-filter]'))b.addEventListener('click',()=>{
   delete $('#cozyPreview').dataset.active;
-  $('#gearVoid41 button').textContent=b.dataset.gearFilter==='crest'?'К кейсам':'В магазин';
  });
  adjust();api.badge();
 })();

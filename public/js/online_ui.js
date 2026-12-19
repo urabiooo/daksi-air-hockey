@@ -309,6 +309,106 @@
     if(modal.hidden)openModal('rewardModal');
   }
 
+  const collection=$('#arenaCollection'),statusBox=$('#collectionStatus');
+  let inventoryRequest=0, renderedGear=null, renderedCatalog=null;
+  function inventoryState(state,message=''){
+    collection.dataset.inventory=state;
+    statusBox.hidden=!message;
+    statusBox.querySelector('span').textContent=message;
+    $('#collectionRetry').hidden=state!=='error';
+    $('#onlineCollectionGrid').setAttribute('aria-busy',String(state==='loading'));
+  }
+  function renderCollection(){
+    if(collection.hidden)return;
+    const owned=me?.owned||me?.inventory;
+    if(!Array.isArray(owned)||!catalog?.items?.length){
+      renderedGear=null;
+      $('#onlineCollectionGrid').replaceChildren();
+      $('#actions42').hidden=true;
+      return;
+    }
+    const signature=JSON.stringify([me.id,owned,me.equipped,!!window.Vault42]);
+    if(renderedGear!==signature||renderedCatalog!==catalog){
+      const ids=new Set(owned);
+      const worn=i=>me.equipped?.[i.type]===i.id;
+      const cards=catalog.items.filter(i=>i.type!=='surround'&&ids.has(i.id))
+        .sort((a,b)=>Number(worn(b))-Number(worn(a)))
+        .map(item=>{
+          const card=document.createElement('article');
+          card.className='shop-card server-card';
+          card.dataset.gearType=item.type;
+          card.dataset.rarity=item.rarity;
+          card.style.setProperty('--item-color',safeColor(item.color));
+          card.style.setProperty('--rarity-color',rarityColor(item));
+          // Retain a working item button if the enhanced locker bundle is unavailable.
+          card.innerHTML=art(item)+'<h3 class="item-name">'+escape(item.name)+'</h3>'+
+            '<p class="gear-rarity">'+escape(item.rarity)+'</p>'+
+            '<button class="outline-button" data-server-item="'+escape(item.id)+'" '+
+            (worn(item)?'disabled>Надето ✓':'>Надеть')+'</button>';
+          return card;
+        });
+      $('#onlineCollectionGrid').replaceChildren(...cards);
+      window.Vault42?.locker();
+      renderedGear=signature;
+      renderedCatalog=catalog;
+    }
+    inventoryState('ready');
+  }
+  // Draw from this session first. Never substitute practice items for account gear.
+  async function loadCollection(){
+    const seq=++inventoryRequest;
+    const current=()=>seq===inventoryRequest&&!collection.hidden;
+    if(!me&&!window.Telegram?.WebApp?.initData&&!window.LeuraTelegramLoader?.status().expected&&!booting)return;
+    try{
+      renderCollection();
+      if(!me||!catalog?.items?.length)inventoryState('loading','Загружаем вещи…');
+      if(booting||!token){
+        await (booting||bootstrap(true));
+      }else{
+        if(!catalog?.items?.length){
+          const data=await request('/api/shop');
+          if(!current())return;
+          if(!data.items?.length)throw Error('catalog');
+          catalog=data;
+          window.dispatchEvent(new Event('leura:catalog'));
+          renderCollection();
+        }
+        // A slow read must not undo an equip or sale confirmed in the meantime.
+        const before=me;
+        const user=await request('/api/me');
+        if(!current())return;
+        if(!Array.isArray(user.owned||user.inventory))throw Error('profile');
+        if(before===me)setAccount(user);
+      }
+      if(!current())return;
+      if(!me||!catalog?.items?.length)throw Error('account');
+      renderCollection();
+    }catch(error){
+      if(!current())return;
+      if(error.status===401||error.status===403){
+        me=null;token='';connected=false;
+        renderAccount();
+        window.dispatchEvent(new CustomEvent('leura:account',{detail:null}));
+        renderCollection();
+      }
+      const cached=!!$('#onlineCollectionGrid .shop-card');
+      inventoryState('error',cached?'Показаны вещи с последнего обновления.':!me?'Не удалось подключить аккаунт Telegram.':'Не удалось загрузить вещи.');
+    }
+  }
+  $('#collectionRetry').onclick=()=>{ $('#collectionRetry').hidden=true;void loadCollection(); };
+  new MutationObserver(()=>{
+    if(collection.hidden)++inventoryRequest;
+    else {
+      // Re-enter on the complete inventory, even after an empty category.
+      if(collection.dataset.filter&&collection.dataset.filter!=='all'){
+        collection.dataset.filter='all';
+        for(const b of $$('[data-gear-filter]'))b.setAttribute('aria-pressed',String(b.dataset.gearFilter==='all'));
+        delete $('#cozyPreview').dataset.active;
+      }
+      void loadCollection();
+    }
+  }).observe(collection,{attributes:true,attributeFilter:['hidden']});
+
   function renderShop() {
     if (!catalog) return;
     window.LeuraSeason?.apply(catalog.club);
@@ -326,12 +426,7 @@
       }).join('') || '<div class="empty-state">Нет предметов с такими параметрами.</div>';
       window.LeuraHub.paginate($('#onlineShopGrid'),[...['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value),window.LeuraPersonal?.colorKey?.()]);
     }
-    if (!$('#arenaCollection').hidden) {
-      const cards=catalog.items.filter(i=>i.type!=='surround'&&owned.includes(i.id)).sort((a,b)=>Number(me?.equipped?.[b.type]===b.id)-Number(me?.equipped?.[a.type]===a.id)).map(item=>{const box=document.createElement('div');box.innerHTML=`<article class="shop-card server-card" data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}">${art(item)}<h3 class="item-name">${escape(item.name)}</h3><p class="gear-rarity" style="--rarity-color:${rarityColor(item)}">${escape(item.rarity)}</p><button class="outline-button" data-server-item="${escape(item.id)}" ${me?.equipped?.[item.type]===item.id?'disabled':''}>${me?.equipped?.[item.type]===item.id?'Надето ✓':'Надеть'}</button></article>`;return box.firstElementChild;});
-      $('#onlineCollectionGrid').replaceChildren(...cards.map(card=>card.cloneNode(true)));
-      window.Vault42?.locker();
-      if(!cards.length)$('#onlineCollectionGrid').innerHTML='<div class="empty-state">Подключи серверный аккаунт, чтобы увидеть свою сетевую коллекцию.</div>';
-    }
+    renderCollection();
     if(activeSupply==='cases'&&!$('#arenaOnline').hidden)renderCases();
     
     const packHost=$('#paymentPacks');
@@ -721,7 +816,7 @@
     const next=window.DaksiArena?.resolveView?.(button.dataset.view,button)||button.dataset.view;
     if(next){
       if(!$('#networkModal').hidden)closeModal('networkModal');
-      if(next==='rating')loadRating();if(next==='online'){setSupply('items');loadShop();}if(next==='admin')loadAdmin();if(next==='profile'){renderAchievements();void loadProfileCup();}if(next==='collection')loadShop();
+      if(next==='rating')loadRating();if(next==='online'){setSupply('items');loadShop();}if(next==='admin')loadAdmin();if(next==='profile'){renderAchievements();void loadProfileCup();}
     }
     if(button.dataset.openSection)void openSection(button.dataset.openSection);
     if(button.dataset.supply)setSupply(button.dataset.supply);
@@ -784,9 +879,9 @@
     }
   },true);
   window.addEventListener('offline',()=>{connected=false;lastError='Интернет-соединение потеряно.';renderAccount();});
-  window.addEventListener('online',()=>{refresh().catch(()=>{});});
+  window.addEventListener('online',()=>{if(!collection.hidden)void loadCollection();else refresh().catch(()=>{});});
   document.addEventListener('leura:match-end',()=>{refresh().then(()=>{if(!$('#arenaRating').hidden)loadRating();}).catch(()=>{});renderAchievements();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token)refresh().catch(()=>{});});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(!collection.hidden)void loadCollection();else if(token)refresh().catch(()=>{});}});
   window.addEventListener('leura:telegram-ready',()=>{if(!token&&!booting)window.LeuraOnline.ready=bootstrap();});
   window.LeuraOnline.ready=bootstrap();
 })();

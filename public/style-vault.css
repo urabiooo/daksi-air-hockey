@@ -79,7 +79,7 @@
 #home #arenaCollection .gear-filter button[aria-pressed=true]{background:var(--lime42)!important;color:#11101c!important}
 #home #arenaCollection #onlineCollectionGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
 #home #arenaCollection #onlineCollectionGrid .shop-card{height:auto!important;aspect-ratio:1.03!important;min-height:0!important;position:relative!important;padding:0!important;border-radius:10px!important;overflow:hidden!important}
-#home #arenaCollection #onlineCollectionGrid .shop-card>:not(.slot42){display:none!important}
+#home #arenaCollection #onlineCollectionGrid .shop-card.interactiveSlot>:not(.slot42){display:none!important}
 #home #arenaCollection #onlineCollectionGrid .slot42{position:absolute!important;inset:0!important;border:0!important;display:grid!important;place-items:center!important;width:100%!important;height:100%!important;padding:4px!important;background:radial-gradient(ellipse at 58% 41%,#604f7f4a,transparent 83%)!important;border-radius:10px!important}
 #home #arenaCollection #onlineCollectionGrid .slot42[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffc642!important;background:#ffb55821!important}
 #home #arenaCollection #onlineCollectionGrid .shop-card:has([aria-pressed=true]){border-color:#ffcd52!important;box-shadow:0 0 10px #ffae4729!important}
@@ -156,5 +156,26 @@
   #home #arenaCollection #rack41 .locker41{padding:1px 5px 7px!important;gap:1px!important}
   #home #arenaCollection #actions42:not([hidden]){padding:6px!important;bottom:0!important}
   #home #arenaOnline #supplyItems .hero42{min-height:135px!important}
+ }
+}
+
+@layer tour {
+ #home #arenaCollection>.page-heading{gap:9px!important;justify-content:flex-start!important}
+ #home #arenaCollection #options42{margin-left:auto!important;flex-shrink:0}
+ #home #lockerCount:not(:empty){border-radius:8px;padding:4px 8px;font:800 13px var(--headline);background:#262239;color:#d4cbeb;white-space:nowrap}
+ #home #arenaCollection #collectionStatus:not([hidden]){display:flex!important;align-items:center;justify-content:space-between;gap:8px;background:#1a192d;color:#e3defc;border:1px solid #494566;border-radius:12px;padding:10px 12px;font:550 13px/1.35 var(--headline);margin:0 0 9px}
+ #home #arenaCollection #collectionRetry,#home #arenaCollection #showAllGear{background:var(--lime42)!important;color:#171426!important;border:0!important;border-radius:9px!important;min-height:40px!important;padding:0 11px!important;font:800 14px var(--headline)!important}
+ #home #arenaCollection #gearVoid41:not([hidden]){display:flex!important;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:15px 4px!important}
+ #home #arenaCollection #gearVoid41 span{width:100%;margin-bottom:4px}
+ #home #arenaCollection #browseGear{border:1px solid #494566!important;background:#222038!important;color:#fff!important;padding:0 13px!important;border-radius:9px!important;min-height:40px!important}
+ #home #arenaCollection #onlineCollectionGrid .interactiveSlot{aspect-ratio:.92!important}
+ #home #arenaCollection #onlineCollectionGrid button.slot42{padding:3px 4px 24px!important;grid-template:100% / 100%!important}
+ #home #arenaCollection #onlineCollectionGrid .slot42 .slotName{position:absolute;inset:auto 5px 5px;font:750 italic clamp(11px,3vw,15px)/1.4 var(--headline);color:white;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 5px #000}
+ #home #arenaCollection #onlineCollectionGrid .slot42:after{content:"";position:absolute;inset:auto 12% 0;height:2px;background:linear-gradient(90deg,transparent,var(--rarity-color),transparent)}
+ #home #arenaCollection #onlineCollectionGrid .shop-card:not(.interactiveSlot){aspect-ratio:auto!important;min-height:120px!important}
+ #home #arenaCollection .shop-grid:after{content:none!important}
+ @media(max-width:365px){
+  #home #arenaCollection>.page-heading h1{font-size:clamp(23px,7.6vw,28px)!important}
+  #home #lockerCount:not(:empty){padding:4px;font-size:11px}
  }
 }

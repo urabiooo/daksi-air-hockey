@@ -1,6 +1,6 @@
 
 /* LEURA interface. Cosmetic credits are local practice data, never paid Stars. */
-(async()=>{
+window.LeuraArenaReady=(async()=>{
 'use strict';
 await window.LeuraTelegramReady;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];

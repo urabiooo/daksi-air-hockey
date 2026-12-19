@@ -33,7 +33,7 @@
  let chosen=null;
  function select(id){
   const i=item(id),box=$('#actions42'),u=online.getProfile();
-  if(!i||!u?.owned.includes(id)){box.hidden=true;return}
+  if(!i||!(u?.owned||u?.inventory)?.includes(id)){box.hidden=true;return}
   chosen=id;box.hidden=false;
   for(const b of document.querySelectorAll('[data-pick42]'))b.setAttribute('aria-pressed',String(b.dataset.pick42===id));
   const title=make('div','');
@@ -69,11 +69,13 @@
    const worn=u?.equipped?.[i.type]===id;
    const tag=make('span',worn?'worn42':'tag42',worn?'✓':i.marketable?'⇄':'');
    if(!worn&&!i.marketable)tag.innerHTML='<svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="8" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
-   b.append(tag);b.onclick=()=>select(id);card.append(b);
+   const name=make('span','slotName',i.name.split(' / ')[0]);
+   b.append(tag,name);b.onclick=()=>select(id);card.append(b);
+   card.classList.add('interactiveSlot');
   }
   const e=u?.equipped;
   const display=$('#openAtelier');display.querySelector('.relic42')?.remove();
-  if(e&&!e.design&&!e.crest&&!e.edge&&images[e.paddle])display.insertAdjacentHTML('afterbegin',art(item(e.paddle)));
+  if(e&&!e.design&&!e.crest&&!e.edge&&images[e.paddle]&&item(e.paddle))display.insertAdjacentHTML('afterbegin',art(item(e.paddle)));
   firstVisible();
  }
  const collection=$('#arenaCollection');
