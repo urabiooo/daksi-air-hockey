@@ -20,23 +20,71 @@ function render(me){
  if($('#lobbyStage'))$('#lobbyStage').textContent=me?`СТАДИЯ ${current.stageOrdinal} / ${R.TOTAL_STAGES}`:'ТВОЙ ПУТЬ НАЧИНАЕТСЯ С 0 RP';
  if($('#lobbyStageProgress'))$('#lobbyStageProgress').style.width=current.progress*100+'%';
  if($('#profileTitle')){$('#profileTitle').textContent=me?.title||'На старте';$('#profileTitle').style.color=color(me?.title_color);}
- if($('#profileCompetitiveStats'))$('#profileCompetitiveStats').innerHTML=[['Победы',me?.stats?.wins||0],['Матчи',me?.stats?.matches||0],['Лучший рейтинг',me?.stats?.peakRating||0],['Титулы',(me?.titles||[]).filter(t=>t.unlocked).length]].map(([label,value])=>`<div class="online-stat"><span>${label}</span><strong>${n(value)}</strong></div>`).join('');
+ const stats=me?.stats||{};
+ const rate=stats.matches?Math.round((stats.wins||0)/stats.matches*100)+'%':'—';
+ $('#profileCompetitiveStats').innerHTML=[['Матчи',n(stats.matches)],['Победы',n(stats.wins)],['Побед, %',rate],['Голы',n(stats.goalsFor)]]
+   .map(([label,value])=>'<div class="online-stat"><span>'+label+'</span><strong>'+value+'</strong></div>').join('');
+ $('#peak45').textContent=me?'Рекорд · '+n(Math.max(stats.peakRating||0,me.rating||0))+' RP':'';
+ const title=(me?.titles||[]).filter(t=>t.need&&!t.unlocked).sort((a,b)=>b.current/b.need-a.current/a.need)[0];
+ const nextTitle=$('#nextTitle45');
+ nextTitle.hidden=!title;
+ if(title){
+   nextTitle.style.setProperty('--tone',color(title.color));
+   nextTitle.style.setProperty('--earned',100*title.current/title.need+'%');
+   nextTitle.innerHTML='<span>Следующий титул</span><strong>'+esc(title.name)+'</strong><b>'+n(title.current)+' / '+n(title.need)+' ›</b><i></i>';
+   nextTitle.title=title.description;
+ }
  if($('#findMyStage'))$('#findMyStage').hidden=!me;
  if($('#passportLeague'))$('#passportLeague').textContent=me?current.rankLabel:'Без рейтинга';
  if($('#passportRating'))$('#passportRating').textContent=me?n(me.rating)+' RP':'Тренировка';
  const avatar=$('#passportAvatar');if(avatar && !avatar.querySelector('img'))avatar.textContent=Array.from(me?.name||'Л')[0].toLocaleUpperCase();
- const road=$('#rankRoad');
- if(road){
-  // Keep the user's expanded tier while account refreshes in the background.
-  const opened=new Set([...road.querySelectorAll('details[open]')].map(e=>e.dataset.tier));
-  road.innerHTML=R.TIERS.map(t=>{
-   const active=current.rankId===t.id,passed=current.tierIndex>t.index;
-   return `<details class="rank-stop ${active?'current':passed?'passed':'locked'}" data-tier="${t.id}" style="--rank-color:${t.color}" ${opened.has(t.id)?'open':''}><summary>${emblem({rankId:t.id,division:active?current.division:1})}<div class="rank-stop-copy"><span>${active?'ТВОЙ РАНГ':passed?'ПРОЙДЕН':'РАНГ '+String(t.index+1).padStart(2,'0')}</span><h3>${t.name}</h3><small>${t.stages} стадий · от ${n(t.base)} RP</small></div><b class="tier-state">${active?current.division+' / '+t.stages:passed?'✓':'+'}</b></summary><div class="stage-grid">${Array.from({length:t.stages},(_,i)=>{const threshold=t.base+i*t.step,reached=(me?.rating||0)>=threshold;return `<div class="stage-step ${reached?'reached':''} ${active&&i+1===current.division?'at-stage':''}"><b>${i+1}</b><small>${n(threshold)} RP</small></div>`;}).join('')}</div></details>`;
-  }).join('');
- }
+ renderRoad(current,me?.rating||0,!!me);
  const titles=$('#achievementGrid');if(titles){
   titles.innerHTML=me?(me.titles||[]).map(t=>`<article class="title-card ${t.unlocked?'unlocked':'locked'} ${me.title_id===t.id?'selected':''}" style="--title-color:${color(t.color)}"><span class="title-sign" aria-hidden="true">${t.unlocked?'✦':'◇'}</span><span class="eyebrow">${me.title_id===t.id?'ТВОЙ ТИТУЛ':t.unlocked?'ЗАСЛУЖЕН':'ЕЩЁ ВПЕРЕДИ'}</span><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p><small>${t.need?n(t.current)+' / '+n(t.need):'Доступен каждому'}</small><button class="outline-button" data-equip-title="${esc(t.id)}" ${!t.unlocked||me.title_id===t.id?'disabled':''}>${me.title_id===t.id?'Выбран ✓':t.unlocked?'Выбрать титул':'Закрыт'}</button></article>`).join(''):'<div class="empty-state">Титулы открываются за сетевые победы, голы и ранги. Подключи аккаунт, чтобы начать путь.</div>';
  }
+}
+function renderRoad(current,rating,connected){
+ const road=$('#rankRoad'),tier=R.TIERS[current.tierIndex],next=R.TIERS[current.tierIndex+1];
+ const nextLabel=current.maxRank?'Высшая стадия':R.rank(current.nextRating).rankLabel;
+ const remaining=current.maxRank?'Высшая стадия':n(current.nextRating-rating)+' RP до '+nextLabel;
+ const nextTier=next?'До «'+next.name+'» · '+n(next.base-rating)+' RP':remaining;
+ const strip=$('#toRoad45');
+ strip.querySelector('span').textContent=connected?remaining:R.TIERS.length+' лиг';
+ strip.style.setProperty('--done',current.progress*100+'%');
+ $('#nextLeague45 span').textContent='Дорога лиг';
+ $('#nextLeague45 b').textContent=(connected?nextTier:R.TOTAL_STAGES+' стадий')+'  ›';
+ $('#stepNews45').textContent=connected?remaining:'Рейтинг · '+R.TIERS.length+' лиг';
+ $('#medalNews45').innerHTML=emblem({rankId:next?.id||tier.id});
+ const total=next?tier.end:tier.end-tier.step;
+ const percent=Math.min(100,(rating-tier.base)/(total-tier.base)*100);
+ $('#goal45').innerHTML='<div><b>'+esc(connected?nextTier:'Начни с первого матча')+'</b><small>Стадия '+current.stageOrdinal+' из '+R.TOTAL_STAGES+'</small></div>'+
+   '<i style="--pct:'+percent+'%"></i><div><span>'+n(tier.base)+' RP</span><span>'+n(total)+' RP</span></div>';
+ const route=$('#route45');
+ if(!route.children.length)route.innerHTML=R.TIERS.map(t=>'<button type="button" aria-label="'+esc(t.name)+'" data-rank45="'+t.id+'">'+emblem({rankId:t.id})+'</button>').join('');
+ for(const b of route.children){
+   const t=R.TIERS.find(x=>x.id===b.dataset.rank45);
+   b.setAttribute('aria-current',t.id===current.rankId?'step':'false');
+   b.classList.toggle('achieved',t.index<=tier.index);
+ }
+ // Keep the user's expanded tier across account refreshes. Initial render
+ // expands the active tier even if the Telegram session arrived after boot.
+ const opened=new Set([...road.querySelectorAll('details[open]')].map(e=>e.dataset.tier));
+ if(road.dataset.current!==tier.id||road.dataset.connected!==String(connected))opened.add(tier.id);
+ road.dataset.current=tier.id;road.dataset.connected=String(connected);
+ const plural=k=>k%10===1&&k%100!==11?'стадия':k%10>=2&&k%10<=4&&!(k%100>=12&&k%100<=14)?'стадии':'стадий';
+ road.innerHTML=R.TIERS.map(t=>{
+   const active=current.rankId===t.id,passed=current.tierIndex>t.index;
+   const tag=active?'ТВОЯ ЛИГА':passed?'ПРОЙДЕНО':next===t?'СЛЕДУЮЩАЯ ЛИГА':'ЛИГА '+String(t.index+1).padStart(2,'0');
+   const label=active?current.division+' / '+t.stages:passed?'✓':'＋';
+   const stages=Array.from({length:t.stages},(_,i)=>{
+     const threshold=t.base+i*t.step,reached=rating>=threshold,here=active&&i+1===current.division;
+     return '<div class="stage-step '+(reached?'reached ':'')+(here?'at-stage':'')+'"'+(here?' aria-current="step"':'')+'><b>'+(here?'◆ ':'')+(i+1)+'</b><small>'+n(threshold)+' RP</small></div>';
+   }).join('');
+   const prize=R.TITLES.find(title=>title.id==='rank_'+t.id);
+   return '<details class="rank-stop '+(active?'current':passed?'passed':'locked')+'" data-tier="'+t.id+'" style="--rank-color:'+t.color+'" '+(opened.has(t.id)?'open':'')+'>'+
+     '<summary>'+emblem({rankId:t.id})+'<div class="rank-stop-copy"><span>'+tag+'</span><h3>'+esc(t.name)+'</h3><small>'+t.stages+' '+plural(t.stages)+' · от '+n(t.base)+' RP</small></div><b class="tier-state">'+label+'</b></summary>'+
+     '<div class="stage-grid">'+stages+'</div>'+(prize?'<p class="prize45">Титул «'+esc(prize.name)+'» за '+n(t.base)+' RP</p>':'')+'</details>';
+ }).join('');
 }
 function card(player,local){
  const rank=R.rank(player.rating||0),scene=window.LeuraSeason?.scene(player.surround);

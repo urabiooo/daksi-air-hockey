@@ -39,7 +39,10 @@
       const item=items.find(i=>i.id===equipped[type]);
       if(!item)continue;
       const button=document.createElement('button');button.type='button';button.dataset.view='collection';
-      button.innerHTML=window.LeuraStudio.itemArt(item);
+      button.innerHTML=window.LeuraStudio.itemArt(item,'worn');
+      if(type==='puck'){delete button.dataset.view;button.dataset.editPuck='auto'}
+      if(type==='paddle'){delete button.dataset.view;button.dataset.paintOpen=''}
+      if(type==='arena'){delete button.dataset.view;button.dataset.customBackgroundOpen=''}
       const label=document.createElement('small'),title=document.createElement('strong');label.textContent=name;title.textContent=item.name;
       button.append(label,title);shelf.append(button);
     }
@@ -53,7 +56,9 @@
     const tab=ev.target.closest('[data-club-tab]');
     if(tab)show(tab.dataset.clubTab,tab.dataset.tabKey);
     if(ev.target.closest('#findMyStage')){
-      const tier=$('#rankRoad details.current');if(tier){tier.open=true;tier.querySelector('summary').focus({preventScroll:true});tier.scrollIntoView({block:'start'});}
+      const tier=$('#rankRoad details.current');if(tier){tier.open=true;tier.querySelector('summary').focus({preventScroll:true});const step=tier.querySelector('.at-stage');
+        if(step&&step.getBoundingClientRect().top-tier.getBoundingClientRect().top>window.innerHeight*.45)step.scrollIntoView({block:'center'});
+        else tier.scrollIntoView({block:'start'});}
     }
     const mode=ev.target.closest('[data-arena-mode]');
     if(mode){const picker=$('#clubModePicker');picker.open=false;$('#changeFormat').focus({preventScroll:true});$('#changeFormat').scrollIntoView({block:'nearest'});}
@@ -67,5 +72,6 @@
   new MutationObserver(()=>{markNav();gear();}).observe($('#arenaProfile'),{attributes:true,attributeFilter:['hidden']});
   window.addEventListener('leura:account',gear);
   window.addEventListener('leura:catalog',gear);
+  window.addEventListener('leura:custom-background',gear);
   window.LeuraClubhouse={show,markNav};markNav();
 })();

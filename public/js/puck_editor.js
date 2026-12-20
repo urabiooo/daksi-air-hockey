@@ -4,8 +4,7 @@
   const byId = id => document.getElementById(id);
   const dialog = byId('puckEditor'), canvas = byId('puckDesign');
   const catalogue = window.LeuraPucks;
-  const atlas = new Image();
-  atlas.src = byId('courtArt').content.querySelector('[data-puck-sheet]').src;
+  const renderer=window.DaksiArenaRenderer;
   const labels = ['Молния','Звезда','Корона','Кот','Огонь','Сердце','Снежинка','Призрак','Планета','Вишни','Кристалл','Когти'];
   const shapes = [
     ['#ffcc2e','M2 -44 L-31 6 -6 6 -17 44 32 -10 8 -10 22 -44Z'],
@@ -87,18 +86,16 @@
     }
     c.restore();
   }
+  // The face is 72 game units across. Decals use the 67-unit printable area.
+  const printable=67/72;
   function face(target,puck,items,finish) {
-    const c=target.getContext('2d'),w=target.width,mid=w/2;
-    const item=catalogue.find(puck)||catalogue.find(catalogue.starter);
-    c.clearRect(0,0,w,w);c.save();c.beginPath();c.arc(mid,mid,mid,0,Math.PI*2);c.clip();
-    c.fillStyle='#103658';c.fillRect(0,0,w,w);
-    if(atlas.naturalWidth){
-      const size=atlas.naturalWidth/4;
-      c.drawImage(atlas,(item.face%4)*size,Math.floor(item.face/4)*size,size,size,-w*.026,-w*.026,w*1.052,w*1.052);
-    } else if(!atlas.complete) {
-      atlas.addEventListener('load',()=>{if(target.isConnected)face(target,puck,items,finish);},{once:true});
+    const gear={puck:catalogue.find(puck)?.id||catalogue.starter,stickers:items,finish};
+    if(!renderer.preview(target,'puck',gear,true)){
+      renderer.onFaceReady(()=>{
+        if(target===canvas){if(dialog.open)redraw()}
+        else renderer.preview(target,'puck',gear,true);
+      });
     }
-    coat(c,finish,mid,mid,w);paint(c,items,mid,mid,w);c.restore();
   }
   let finish=[0,0,0,0],future=[],tab=0,kitKey,previewFrame,puck, account, draft=[], selected=-1, history=[], drag, pending=false, opener;
   const status=msg=>{byId('editorStatus').textContent=msg;};
@@ -114,9 +111,9 @@
     face(canvas,puck,draft,finish);
     const item=draft[selected];
     if(item){
-      const c=canvas.getContext('2d'),unit=canvas.width/100;
+      const c=canvas.getContext('2d'),unit=canvas.width*printable/100;
       c.save();c.strokeStyle='#fff';c.lineWidth=3;c.setLineDash([9,6]);
-      c.beginPath();c.arc((50+item.x)*unit,(50+item.y)*unit,item.size*.51*unit,0,Math.PI*2);c.stroke();c.restore();
+      c.beginPath();c.arc(canvas.width/2+item.x*unit,canvas.height/2+item.y*unit,item.size*.51*unit,0,Math.PI*2);c.stroke();c.restore();
     }
   }
   function refresh(){
@@ -135,20 +132,39 @@
     byId('artLayers').replaceChildren(...cells);
     for(const b of byId('stickerTray').children)b.disabled=draft.length>=3;
     if(tab>0){choices();return;}
-    status(draft.length?'Перетащи наклейку по шайбе или выбери её номер.':'Выбери наклейку ниже.');
+    status(draft.length?'Перетащи наклейку по шайбе или выбери её номер.':'Выбери наклейку. Её можно двигать двумя пальцами.');
+  }
+  // Drafts, undo and redo belong to a single face. Switching the selected
+  // model must never transfer or erase the other puck's saved artwork.
+  const drafts=new Map();
+  function original(id){
+    const u=account?window.LeuraOnline.getProfile():null;
+    const decals=account?u?.stats?.puckArt?.[id]||[]:local(id);
+    const coat=account?u?.stats?.finishes?.[id]||[0,0,0,0]:localFinish(id);
+    return {puck:id,draft:copy(decals),finish:[...coat],history:[],future:[]};
+  }
+  function choosePuck(id){
+    if(!owned().includes(id)||!catalogue.find(id))return;
+    if(puck)drafts.set(puck,{...state(),history,future});
+    stopPreview();pointers.clear();drag=null;
+    const next=drafts.get(id)||original(id);
+    history=next.history;future=next.future;
+    restore(next);
+  }
+  function worn(){
+    return account?window.LeuraOnline.getProfile()?.equipped?.puck:window.DaksiArena.getPracticeEquipment().puck;
   }
   function open(button){
     if(dialog.open)return;
     const user=window.LeuraOnline?.getProfile();
-    account=user?.id||null;
+    account=button.dataset.editPuck==='practice'?null:user?.id||null;
     if(button.dataset.editPuck==='account'&&!account)return;
-    puck=(account?user.equipped?.puck:window.DaksiArena.getPracticeEquipment().puck)||catalogue.starter;
-    draft=copy(account?user.stats?.puckArt?.[puck]||[]:local(puck));
-    finish=[...(account?user.stats?.finishes?.[puck]||[0,0,0,0]:localFinish(puck))];
-    selected=draft.length-1;history=[];future=[];opener=button;kitKey='leura.design.37.'+(account||'local');
-    selectTab(0);kits();byId('artKits').open=false;byId('puckEditor').querySelector('.fineArt').open=false;
-    byId('editorScope').textContent=(account?'Аккаунт':'Тренировка')+' · '+catalogue.find(puck).name;
-    dialog.showModal();refresh();window.DaksiArena.setBack(close);
+    const id=button.dataset.puckId||worn()||catalogue.starter;
+    if(!catalogue.find(id)||!owned().includes(id))return window.LeuraOnline?.notify('Шайбы уже нет в коллекции.');
+    drafts.clear();puck=null;tab=0;
+    opener=button;kitKey='leura.design.37.'+(account||'local');
+    choosePuck(id);selectTab(0);kits();byId('artKits').open=false;dialog.querySelector('.fineArt').open=false;
+    dialog.showModal();dialog.scrollTop=0;window.DaksiArena.setBack(close);
   }
   function close(){
     if(pending||!dialog.open)return;
@@ -171,11 +187,16 @@
   byId('deleteArt').onclick=()=>{if(selected<0)return;remember();draft.splice(selected,1);selected=draft.length-1;refresh();};
   function state(){return {puck,finish:[...finish],draft:copy(draft)};}
   function restore(v){puck=v.puck;draft=copy(v.draft);finish=[...v.finish];selected=draft.length-1;scope();refresh();}
-  function scope(){byId('editorScope').textContent=(account?'Аккаунт':'Тренировка')+' · '+catalogue.find(puck).name;}
+  function scope(){
+    byId('editorScope').textContent=(account?'Аккаунт':'Тренировка')+' · '+catalogue.find(puck).name;
+    const equipped=worn()===puck;
+    byId('saveOnly45').hidden=equipped;
+    byId('saveArt').textContent=equipped?'Сохранить':'Сохранить и надеть';
+  }
   byId('undoArt').onclick=()=>{if(!history.length)return;future.push(state());restore(history.pop());};
   byId('redoArt').onclick=()=>{if(!future.length)return;history.push(state());restore(future.pop());};
   function button(text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b;}
-  function owned(){return account?window.LeuraOnline.getProfile()?.owned||[]:window.DaksiArena.getPracticeState().inventory;}
+  function owned(){const u=window.LeuraOnline.getProfile();return account?u?.owned||u?.inventory||[]:window.DaksiArena.getPracticeState().inventory;}
   function selectTab(i){
     tab=i;stopPreview();
     byId('stickersPanel').hidden=!!i;byId('styleChoices').hidden=!i;
@@ -189,13 +210,15 @@
       catalogue.items.filter(item=>ids.includes(item.id)).forEach(item=>{
         const b=button(item.name,()=>{
           if(puck===item.id)return;
-          remember();puck=item.id;scope();refresh();
+          choosePuck(item.id);selectTab(0);
         });
         const c=document.createElement('canvas');c.width=c.height=124;
-        b.prepend(c);b.setAttribute('aria-pressed',String(puck===item.id));el.append(b);face(c,item.id,[],null);
+        const look=puck===item.id?{draft,finish}:drafts.get(item.id)||original(item.id);
+        b.dataset.face45=item.id;
+        b.prepend(c);b.setAttribute('aria-pressed',String(puck===item.id));el.append(b);face(c,item.id,look.draft,look.finish);
+        if(worn()===item.id)b.append(' ✓');
       });
-      const goals=window.LeuraOnline.getProfile()?.stats?.puckGoals?.[puck]||0;
-      status(catalogue.find(puck).rarity+' · '+(account?goals+' гол. · ':'')+'Сохранение наденет выбранную шайбу.');
+      status('У каждой шайбы свой дизайн. Сохраняется только выбранная.');
     }else{
       Object.values(surfaces)[n].forEach((label,i)=>{
         const b=button(label,()=>{remember();finish[n]=i;refresh();if(n>=2)startPreview();});
@@ -214,7 +237,7 @@
       const row=document.createElement('div');row.className='party-tools';
       const load=button(item?.name||'Слот '+(i+1),()=>{
         if(!owned().includes(item?.puck)||!catalogue.validFinish(item.finish)||!Array.isArray(item.draft)||item.draft.length>3)return status('Облик недоступен.');
-        remember();restore(item);status('Загружен дизайн «'+item.name+'».');
+        if(puck!==item.puck)choosePuck(item.puck);remember();restore(item);status('Загружен дизайн «'+item.name+'».');
       });
       load.disabled=!item;row.append(load,button(item?'Заменить':'Запомнить',()=>{
         const name=prompt('Название дизайна на этом устройстве',item?.name||catalogue.find(puck).name)?.trim().slice(0,20);
@@ -245,7 +268,7 @@
   byId('previewArt').onclick=()=>byId('testSpin').hidden?startPreview():stopPreview();
   const pointers=new Map();
   function point(e){
-    const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width-50,(e.clientY-r.top)*100/r.height-50];
+    const r=canvas.getBoundingClientRect();return [((e.clientX-r.left)*100/r.width-50)/printable,((e.clientY-r.top)*100/r.height-50)/printable];
   }
   canvas.onpointerdown=e=>{
     if(drag&&pointers.size===1&&selected>=0){
@@ -282,27 +305,31 @@
       const item=draft[selected];item[key]=Number(input.value);limit(item);redraw();};
     input.onchange=()=>{delete input.dataset.moving;refresh();};
   }
-  byId('saveArt').onclick=async()=>{
+  byId('saveOnly45').onclick=()=>save(false);
+  byId('saveArt').onclick=()=>save(true);
+  async function save(equip){
     if(pending)return;
     pending=true;dialog.inert=true;status('Сохраняем…');
     try{
       if(account){
-        if(account!==window.LeuraOnline.getProfile()?.id)throw Error('Аккаунт изменился. Открой редактор снова.');
+        if(!owned().includes(puck)||account!==window.LeuraOnline.getProfile()?.id)throw Error('Аккаунт изменился. Открой редактор снова.');
         await window.LeuraOnline.request('/api/collection/puck-art',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{puck,stickers:draft,finish}});
-        if(window.LeuraOnline.getProfile()?.equipped?.puck!==puck){
+        if(equip&&worn()!==puck){
           await window.LeuraOnline.request('/api/shop/equip',{method:'POST',headers:{'Idempotency-Key':crypto.randomUUID()},body:{item_id:puck}});
-          window.dispatchEvent(new Event('leura:equipped-account'));
         }
+        if(equip)window.dispatchEvent(new Event('leura:equipped-account'));
         await window.LeuraOnline.refresh();
+        window.LeuraOnline.renderShop();
       }else{
         const data={...saved,[puck]:copy(draft),['coat_'+puck]:[...finish]};
-        if(window.DaksiArena.getPracticeEquipment().puck!==puck){
-          const equipped=window.DaksiArena.equipPracticeSet({puck});if(!equipped.ok)throw Error(equipped.error);
-        }
         localStorage.setItem(localKey,JSON.stringify(data));saved=data;
-        window.DaksiArena.getStyle().stickers=local(puck);window.DaksiArena.getStyle().finish=localFinish(puck);
+        if(equip){
+          const equipped=window.DaksiArena.equipPracticeSet({puck});if(!equipped.ok)throw Error(equipped.error);
+        }else window.DaksiArena.renderGear();
       }
       pending=false;close();window.refreshKit?.();window.LeuraSocial?.refresh();
+      window.LeuraPersonal?.badge();
+      window.LeuraOnline.notify(catalogue.find(puck).name+(equip?' · на льду':' · дизайн сохранён'));
     }catch(error){status(error.message||'Ошибка сохранения. Повтори попытку.');}
     finally{pending=false;dialog.inert=false;}
   };

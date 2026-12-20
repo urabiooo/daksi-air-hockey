@@ -134,3 +134,107 @@
  settings();refresh();
  if(!$('#arenaOnline').hidden)api.renderShop();
 })();
+
+/* Player-facing previews and shortcuts. No local settings are sent to the server. */
+(()=>{
+ 'use strict';
+ const $=s=>document.querySelector(s),online=window.LeuraOnline;
+ const renderer=window.DaksiArenaRenderer,studio=window.LeuraStudio;
+ const lobby=$('#arenaLobby'),field=$('#fieldThumb45');
+ const profile=$('#arenaProfile .passport'),covers=profile.querySelectorAll('[data-cover-option]');
+ const key=()=>'leura.cover.'+(online.getProfile()?.id||'local');
+ function cover(value){
+   profile.dataset.cover45=[...covers].some(b=>b.dataset.coverOption===value)?value:'ice';
+   for(const b of covers)b.setAttribute('aria-pressed',String(b.dataset.coverOption===profile.dataset.cover45));
+ }
+ function loadCover(){
+   let value;try{value=localStorage.getItem(key())}catch{}
+   cover(value);
+ }
+ for(const b of covers)b.onclick=()=>{
+   cover(b.dataset.coverOption);
+   try{localStorage.setItem(key(),b.dataset.coverOption)}catch{online.notify('Обложка сохранена до закрытия игры.')}
+ };
+ let frame,thumbKey='';
+ function refresh(){
+   if(frame||lobby.hidden||!window.DaksiArena||$('#game').classList.contains('active'))return;
+   frame=requestAnimationFrame(()=>{
+     frame=null;
+     const gear=studio.look(null,'worn');
+     gear.backdrop=LeuraCustomBackground.paint;
+     const prefs=LeuraPreferences.get();
+     gear.highContrast=prefs.highContrast;
+     gear.hideTrail=window.DaksiArena.reducedMotion()||prefs.quality==='performance';
+     const sig=JSON.stringify([gear,LeuraCustomBackground.key({field:true}),prefs.tableLight,document.documentElement.dataset.theme]);
+     if(sig===thumbKey)return;
+     const disk=LeuraPucks.find(gear.puck);
+     if(disk)$('#diskNews45').innerHTML=studio.itemArt(disk,'worn');
+     if(renderer.preview(field,'court',gear))thumbKey=sig;
+     else renderer.onFaceReady(refresh);
+   });
+ }
+ window.addEventListener('leura:account',()=>{loadCover();refresh()});
+ for(const name of ['leura:custom-background','leura:settings','leura:catalog'])window.addEventListener(name,refresh);
+ document.addEventListener('leura:practice-update',refresh);
+ new MutationObserver(refresh).observe(lobby,{attributes:true,attributeFilter:['hidden']});
+ loadCover();window.LeuraArenaReady.then(refresh);
+ const road=$('#rankRoad');
+ function jump(id){
+   const dest=[...road.children].find(el=>el.dataset.tier===id);
+   if(!dest)return;
+   dest.open=true;
+   dest.querySelector('summary').focus({preventScroll:true});
+   const scroller=$('.arena-content');
+   scroller.scrollTop+=dest.getBoundingClientRect().top-scroller.getBoundingClientRect().top-12;
+ }
+ function showRoad(){
+   LeuraClubhouse.show('rating','road');
+   const current=road.querySelector('.current');
+   if(current)current.open=true;
+   $('.rank-journey').scrollIntoView({block:'start'});
+ }
+ document.addEventListener('click',event=>{
+   const b=event.target.closest('button');
+   if(!b)return;
+   if(b.hasAttribute('data-road45'))queueMicrotask(showRoad);
+   if(b.dataset.rank45)jump(b.dataset.rank45);
+   if(b.dataset.tabKey==='road'){
+     const route=$('#route45'),current=route.querySelector('[aria-current=step]');
+     if(current)route.scrollLeft=current.offsetLeft-route.offsetLeft-route.clientWidth/2+current.offsetWidth/2;
+   }
+ });
+ $('#nextTitle45').onclick=()=>{
+   LeuraClubhouse.show('profile','titles');
+   const titles=online.getProfile()?.titles||[];
+   const target=titles.filter(t=>t.need&&!t.unlocked).sort((a,b)=>b.current/b.need-a.current/a.need)[0];
+   const card=[...$('#achievementGrid').children].find(c=>c.querySelector('button')?.dataset.equipTitle===target?.id);
+   card?.scrollIntoView({block:'center'});
+ };
+ // Public cards use the already-loaded leaderboard, including its avatar privacy decision.
+ const modal=document.createElement('dialog');
+ modal.id='player45';modal.setAttribute('aria-labelledby','name45');
+ modal.innerHTML='<header><b></b><button aria-label="Закрыть">×</button></header><div class="medal45"></div><h2 id="name45"></h2><p></p><strong></strong><div class="publicStats45"></div><small></small>';
+ document.body.append(modal);
+ const close=()=>{modal.close();DaksiArena.restoreBack()};
+ modal.querySelector('button').onclick=close;
+ modal.oncancel=e=>{e.preventDefault();close()};
+ function player(person){
+   if(!person||modal.open)return;
+   const r=LeuraRanks.rank(person.rating),s=person.stats||{};
+   modal.style.setProperty('--tone',r.color);
+   modal.querySelector('header b').textContent='Место № '+person.rank;
+   modal.querySelector('.medal45').innerHTML=LeuraCompetitive.emblem(r);
+   $('#name45').textContent=person.name;
+   modal.querySelector('p').textContent=person.title;
+   modal.querySelector('strong').textContent=r.rankLabel+' · '+person.rating+' RP';
+   const stats=modal.querySelector('.publicStats45');
+   stats.replaceChildren();
+   for(const [name,value] of [['Матчи',s.matches],['Победы',s.wins],['Голы',s.goalsFor]]){
+     const cell=document.createElement('div'),count=document.createElement('b');
+     count.textContent=value||0;cell.append(count,name);stats.append(cell);
+   }
+   modal.querySelector('small').textContent='Лучший рейтинг · '+(s.peakRating||person.rating)+' RP';
+   modal.showModal();window.DaksiArena.setBack(close);
+ }
+ window.LeuraShowroom={player};
+})();

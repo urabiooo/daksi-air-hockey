@@ -10,6 +10,7 @@ const {
   randomBytes,
   randomInt
 } = require('node:crypto');
+const Leaders=require('./leaderboard');
 const {displayName,safePhoto,parseProfile}=require('./identity');
 const Modes=require('../public/js/modes');
 const {settlePlayer}=require('./match-rewards');
@@ -417,30 +418,8 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
     return (await db.prepare('SELECT data FROM boxes WHERE user_id=? ORDER BY created_at DESC LIMIT 100').all(id)).map(r => JSON.parse(r.data));
   }
   async function leaderboard(dev) {
-    return await Promise.all((await db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev))).map(async (r, i) => {
-      const u = await user(r.id);
-      return {
-        rank: i + 1,
-        id: u.id,
-        name: displayName(u),
-        display_name: displayName(u),
-        avatar_url:u.avatar_url,
-        rating: u.rating,
-        dr: u.rating,
-        league: u.league,
-        division: u.division,
-        stats: u.stats,
-        matches: u.matches,
-        wins: u.wins,
-        title: u.title,
-        rankLabel: u.rankLabel,
-        color: u.color,
-        stageOrdinal: u.stageOrdinal
-      };
-    }));
+    return (await db.prepare(Leaders.query).all(Number(dev))).map(Leaders.player);
   }
-
-
   async function savePuckArt(id,puck,entries,key,finish) {
     const art = require('./puck-art');
     const stickers = art.validate(puck,entries);

@@ -192,7 +192,11 @@
       const [ranking, history, cup] = await Promise.all([request('/api/leaderboard'),request('/api/history'),request('/api/cup')]);
       if (epoch !== ratingRequest) return;
       const players = ranking.players || [];
-      $('#leaderboard').innerHTML = players.length ? '<div class="leader-row header"><span>№</span><span>ИГРОК / ЛИГА</span><span>РЕЙТИНГ</span><span>МАТЧИ</span></div>' + players.map((p,i) => `<div class="leader-row ${p.id===me.id?'self':''}"><b>${p.rank || i+1}</b><div class="leader-name">${window.LeuraAvatars?.html(p)||''}${escape(p.name || p.display_name)}${p.id===me.id?' · ты':''}<small>${escape(leagueNames[p.league] || p.league)} ${escape(p.division || '')}</small></div><strong>${num(p.rating ?? p.dr)}</strong><span>${num(p.matches ?? p.stats?.matches)}</span></div>`).join('') : '<div class="empty-state">В лиге ещё нет игроков. Первые матчи появятся здесь.</div>';
+      $('#leaderboard').innerHTML = players.length ? '<div class="leader-row header"><span>№</span><span>ИГРОК / ЛИГА</span><span>РЕЙТИНГ</span><span>МАТЧИ</span></div>' + players.map((p,i) => `<div role="button" tabindex="0" data-public45="${i}" class="leader-row ${p.id===me.id?'self':''}"><b>${p.rank || i+1}</b><div class="leader-name">${window.LeuraAvatars?.html(p)||''}${escape(p.name || p.display_name)}${p.id===me.id?' · ты':''}<small>${escape(leagueNames[p.league] || p.league)} ${escape(p.division || '')}</small></div><strong>${num(p.rating ?? p.dr)}</strong><span>${num(p.matches ?? p.stats?.matches)}</span></div>`).join('') : '<div class="empty-state">В лиге ещё нет игроков. Первые матчи появятся здесь.</div>';
+      for(const row of $$('#leaderboard [data-public45]')){
+        row.onclick=()=>window.LeuraShowroom.player(players[Number(row.dataset.public45)]);
+        row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()}};
+      }
       $('#onlineHistory').innerHTML = (history.matches || []).length ? history.matches.map(m => `<div class="rating-history-row"><b class="${m.void?'outcome-draw':m.won?'outcome-win':m.draw?'outcome-draw':'outcome-loss'}">${m.void?'ОТМЕНЁН':m.won?'ПОБЕДА':m.draw?'НИЧЬЯ':'ПОРАЖЕНИЕ'}</b><span class="history-opponent">${escape(m.opponent)}${m.opponentRank?'<small>'+escape(m.opponentRank)+' · '+num(m.opponentRating)+' RP</small>':''}</span><strong>${num(m.scoreFor)}:${num(m.scoreAgainst)}</strong><span class="rating-change ${m.delta>=0?'outcome-win':'outcome-loss'}">${m.delta>0?'+':''}${num(m.delta)}</span><small>${stamp(m.at)} · ${escape(m.mode==='open_ice'?'Открытый лёд · архив':window.LeuraModes?.get(m.mode||'ranked').tag||'')} · ${m.opponent_bots?'С БОТАМИ · ':''}${['afk','double_afk'].includes(m.reason)?escape(reasonLabel(m.reason))+' · ':''} ${escape(m.ratingRule==='friendly'?'С другом · без RP':m.ratingRule==='casual'?'Без рейтинга':window.LeuraRanks?.RULE_LABELS[m.ratingRule]||reasonLabel(m.reason))} · +${num(m.reward)} ◈${m.ratingSystem!==2?' · старая шкала':''}</small></div>`).join('') : '<div class="empty-history"><span class="eyebrow">ТВОЯ ЛИГА НАЧИНАЕТСЯ ЗДЕСЬ</span><h3>История ещё впереди.</h3><p>Заверши сетевой матч — здесь появятся счёт, соперник и изменение рейтинга.</p><button class="outline-button" data-view="lobby">На арену <svg><use href="#i-arrow"/></svg></button></div>';
       renderCup(cup);
     } catch (error) {
@@ -330,7 +334,7 @@
       $('#actions42').hidden=true;
       return;
     }
-    const signature=JSON.stringify([me.id,owned,me.equipped,!!window.Vault42]);
+    const signature=JSON.stringify([me.id,owned,me.equipped,me.stats?.puckArt,me.stats?.finishes,!!window.Vault42]);
     if(renderedGear!==signature||renderedCatalog!==catalog){
       const ids=new Set(owned);
       const worn=i=>me.equipped?.[i.type]===i.id;
@@ -425,7 +429,7 @@
       window.LeuraStudio.syncCategory($('#catalogType')?.value||'all');
       $('#onlineShopGrid').innerHTML = visibleItems.map(item => {
         const has = owned.includes(item.id), equipped = me?.equipped?.[item.type] === item.id;
-        return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${window.Vault42?.art(item)||art(item)}${window.LeuraPulse?.star(item)||""}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" data-server-item="${escape(item.id)}" ${!me||equipped?'disabled':''}>${equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
+        return `<article data-gear-type="${escape(item.type)}" data-rarity="${escape(item.rarity)}" class="shop-card server-card ${equipped?'is-equipped':''}" style="--item-color:${safeColor(item.color)};--rarity-color:${rarityColor(item)}"><div class="catalog-image">${art(item,has&&item.type==='puck'?'account':'base')}${window.LeuraPulse?.star(item)||""}<button type="button" class="inspect-target" data-inspect-item="${escape(item.id)}" aria-label="Рассмотреть ${escape(item.name)}"><span aria-hidden="true">⤢</span></button></div><div class="item-meta"><span class="item-type">${types[item.type] || escape(item.type)}</span><span class="item-rarity">${escape(item.rarity)}</span></div><h3 class="item-name">${escape(item.name)}</h3><p class="item-description">${escape(item.description)}</p><div class="item-bottom"><span class="item-price">${has?'В коллекции':item.price===0?'Бесплатно':'◈ '+num(item.price)}</span><button class="item-buy" ${has&&item.type==='puck'?'data-edit-puck="account" data-puck-id="'+escape(item.id)+'"':'data-server-item="'+escape(item.id)+'"'+(!me||equipped?' disabled':'')}>${has&&item.type==='puck'?'Украсить':equipped?'Надето ✓':has?'Надеть':item.price===0?'Забрать':me&&item.price>me.balance?'Подробнее':'Купить'}</button></div></article>`;
       }).join('') || '<div class="empty-state">По этим фильтрам вещей нет. <button class="clear43" data-clear43="shop">Показать все</button></div>';
       window.LeuraHub.paginate($('#onlineShopGrid'),[...['catalogType','catalogRarity','catalogSearch'].map(id=>$('#'+id)?.value),window.LeuraPersonal?.colorKey?.(),window.LeuraPulse?.shopScope()]);
     }
@@ -591,7 +595,40 @@
     if (purchaseBusy) return;
     pendingPurchase=path?{signature,path,body,onSuccess,requireReason}:null;
     const photo=$('#inspectProduct');photo.hidden=!(product||box);
-    photo.innerHTML=product?art(product):box?vaultArt(box):'';
+    const ownPuck=product?.type==='puck'&&(me?.owned||me?.inventory||[]).includes(product.id)&&(!path||path==='/api/shop/equip');
+    const original=product?art(product,ownPuck?'account':'base'):box?vaultArt(box):'';
+    photo.innerHTML=original;
+    const previews=$('#inspectViews45'),stage=$('#inspectCourt45'),edit=$('#inspectEdit45');
+    previews.hidden=!product;stage.hidden=true;edit.hidden=!ownPuck;
+    if(product){
+      edit.dataset.puckId=product.id;
+      edit.onclick=e=>{if(purchaseBusy){e.stopPropagation();return}pendingPurchase=null;closeModal('onlinePurchaseModal')};
+      const controls=previews.querySelectorAll('button'),note=$('#inspectNote45');
+      function change(ice){
+        controls[0].setAttribute('aria-pressed',String(!ice));
+        controls[1].setAttribute('aria-pressed',String(ice));
+        photo.hidden=ice;stage.hidden=!ice;
+        note.textContent='';
+        if(!ice)return;
+        const gear=window.LeuraStudio.look(product,'account');
+        const renderer=window.DaksiArenaRenderer;
+        const prefs=window.LeuraPreferences.get();
+        gear.highContrast=prefs.highContrast;
+        gear.backdrop=window.LeuraCustomBackground.paint;
+        gear.hideTrail=window.DaksiArena.reducedMotion()||prefs.quality==='performance';
+        if(!renderer.preview(stage,'court',gear))renderer.onFaceReady(()=>{
+          if(!stage.hidden&&controls[1].onclick===showCourt)renderer.preview(stage,'court',gear);
+        });
+        note.textContent=product.type==='paddle'&&(gear.design||gear.crest||gear.edge)?'С твоей отделкой. Снять её можно в редакторе биты.':
+          product.type==='arena'&&prefs.highContrast?'Высокая контрастность скрывает часть оформления.':
+          product.type==='arena'&&window.LeuraCustomBackground.hasPhoto()?'Твоё фото закрывает поле. Отключи его в разделе «Фон».':
+          product.type==='trail'&&gear.hideTrail?'Следы скрыты настройками эффектов.':
+          product.type==='trail'&&gear.finish?.[2]?'Свой след шайбы заменяет этот. Выбери «След → Экипировка» в редакторе.':
+          product.type==='puck'?'В сетевом матче шайбы игроков чередуются после голов.':'С твоей экипировкой на поле 1 × 1';
+      }
+      function showCourt(){change(true)}
+      controls[0].onclick=()=>change(false);controls[1].onclick=showCourt;change(false);
+    }else $('#inspectNote45').textContent='';
     $('#inspectCaption').textContent=product?(types[product.type]||'Предмет')+' · '+product.rarity:box?(box.rarity||'Клубный')+' кейс':'Аккаунт LEURA';
     $('#onlinePurchaseConfirm').hidden=!path;
     $('#onlinePurchaseModal [data-network="cancel-purchase"]').textContent=path?'Отмена':'Готово';
@@ -672,7 +709,7 @@
     if(available<item.price){
       return showPurchase({product:item,title:item.name,copy:[item.description,'Цена '+num(item.price)+' ◈. На балансе '+num(available)+' ◈. До покупки осталось '+num(item.price-available)+' ◈.'].filter(Boolean).join(' ')});
     }
-    showPurchase({product:item,title:item.name,copy:`${item.description || item.rarity} · ${num(item.price)} лэйров. Баланс: ${num(me.balance ?? me.chips)}. Предмет сохранится в коллекции аккаунта и не изменит игровые характеристики.`,signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:item.price===0?'Забрать бесплатно':'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
+    showPurchase({product:item,title:item.name,copy:[item.description||item.rarity,item.price===0?'Бесплатно':num(item.price)+' лэйров · Баланс '+num(available),'Предмет останется в коллекции и не изменит игровые характеристики.'].join(' · '),signature:'purchase:'+id,path:'/api/shop/purchase',body:{item_id:id},button:item.price===0?'Забрать бесплатно':'Купить за '+num(item.price)+' ◈',onSuccess:()=>notify('Предмет добавлен в серверную коллекцию. Теперь его можно надеть.')});
   }
   function openBox(id,forceEarned=false,batch=null) {
     if(!me||rewardBusy||purchaseBusy||rewardRequestPending)return;

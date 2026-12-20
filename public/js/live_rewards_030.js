@@ -63,7 +63,10 @@ function renderMissions(){
  if(!state){host.innerHTML='<div class="leura-empty">'+(missionError?escape(missionError):'Загружаем достижения сегодняшнего дня…')+'</div>';return;}
  host.innerHTML=state.tasks.map(missionMarkup).join('');
  const done=state.tasks.filter(t=>t.claimed).length,heading=$('#leuraToday summary');
- if(heading)heading.textContent='Задания · '+done+'/'+state.tasks.length;
+ const ready=state.tasks.filter(t=>t.completed&&!t.claimed).length;
+ if(heading)heading.textContent=ready?'Забрать награды · '+ready:'Задания · '+done+'/'+state.tasks.length;
+ const news=$('#taskNews45');
+ if(news)news.textContent=ready?'Наград доступно · '+ready:'Получено · '+done+' / '+state.tasks.length;
  const shortcut=$('#arenaLobby .club-supply .shortcut-copy small');
  const left=5-Math.min(4,Math.max(0,Number(getUser()?.stats?.dropPity)||0));
  if(shortcut)shortcut.textContent='До кейса: '+left+' матч.';
