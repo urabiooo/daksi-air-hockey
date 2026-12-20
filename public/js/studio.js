@@ -4,34 +4,65 @@
   const models = new Set(['club', 'titan', 'neon', 'elite', 'arena', 'aurora', 'winter']);
   function model(id) { return models.has(id) ? id : 'club'; }
 
-  function itemArt(item) {
-    if(item?.suite&&root.LeuraRegalia)return root.LeuraRegalia.art(item);
-    const glass=root.LeuraGlass?.find(item.id);
-    if(glass||item.type==='arena'){
-      const src=root.LeuraGlassMotion.poster(item.id);
-      return '<div aria-hidden="true" class="item-art glass-card"><img src="'+src+'" alt=""></div>';
+  const items = new Map(), renderer=root.DaksiArenaRenderer;
+  const catalog=id=>items.get(id)||root.LeuraOnline?.getCatalog()?.items?.find(i=>i.id===id)||
+    root.LeuraRegalia.byId.get(id)||root.DaksiArena?.getPracticeCatalog()?.find(i=>i.id===id);
+  function look(item,scope='base'){
+    const profile=scope==='practice'?null:root.LeuraOnline?.getProfile();
+    const kit=profile?.equipped||root.DaksiArena?.getPracticeEquipment()||{};
+    const custom=scope!=='base';
+    const gear={puck:root.LeuraPucks.starter,paddle:'paddle-ion',arena:'arena-graphite',trail:'trail-clean'};
+    if(custom)Object.assign(gear,kit);
+    if(item)gear[item.type]=item.id;
+    if(custom){
+      if(!profile)Object.assign(gear,root.LeuraPersonal?.practice({}));
+      gear.stickers=profile?profile.stats?.puckArt?.[gear.puck]:root.LeuraPuckArt?.local(gear.puck);
+      gear.finish=profile?profile.stats?.finishes?.[gear.puck]:root.LeuraPuckArt?.localFinish(gear.puck);
     }
-    if(item.type==='puck') {
-      const face=window.LeuraPucks.find(item.id)?.face ?? 1;
-      return '<div class="item-art puck-preview" aria-hidden="true"><i class="puck-face" style="--fx:'+((face%4)*100/3)+'%;--fy:'+(Math.floor(face/4)*100/3)+'%"></i></div>';
+    gear.color=catalog(gear.paddle)?.color||'#58c9ff';
+    gear.arenaColor=catalog(gear.arena)?.color||'#182b3b';
+    gear.trailColor=catalog(gear.trail)?.color||'#90a1b5';
+    if(custom&&gear.finish?.[2])gear.trailColor=root.LeuraShow?.tails[gear.finish[2]]||gear.trailColor;
+    return gear;
+  }
+  // Paginated grids can contain a hundred items. Rasterize only visible cells,
+  // and stop tracking them as soon as the image has been painted.
+  function paint(node){
+    const item=catalog(node.dataset.art);
+    if(!item||!node.isConnected)return;
+    const cv=document.createElement('canvas'),type=item.type;
+    const scope=node.dataset.look;
+    cv.width=type==='arena'?200:256;cv.height=type==='arena'?388:256;
+    if(type==='puck')cv.className='puck-face';
+    const gear=look(item,scope);
+    if(type==='arena'&&scope==='worn'){
+      gear.backdrop=root.LeuraCustomBackground.paint;
+      gear.highContrast=root.LeuraPreferences?.get()?.highContrast;
     }
-    if(item.type==='surround'){const key=['surround-pines','surround-auroralake','surround-gala'].includes(item.id)?item.id:'surround-club';return '<div class="item-art scene-preview" data-scene="'+key+'" aria-hidden="true"></div>';}
-    const type = ['paddle', 'trail', 'arena'].includes(item.type) ? item.type : 'paddle';
-    const color = /^#[0-9a-f]{6}$/i.test(item.color) ? item.color : '#81b6ed';
-    const rgb = [1,3,5].map(i => parseInt(color.slice(i, i + 2), 16) / 255);
-    const hi = Math.max(...rgb), lo = Math.min(...rgb), range = hi - lo;
-    let hue = 0;
-    if (range > 0) {
-      const [r,g,b] = rgb;
-      hue = 60 * (hi === r ? (g-b)/range : hi === g ? 2+(b-r)/range : 4+(r-g)/range);
+    const done=renderer.preview(cv,type,gear);
+    if(!done){
+      renderer.onFaceReady(()=>{if(node.isConnected)paint(node)});
+      return;
     }
-    const saturation = Math.min(1.45, range * 2.2);
-    const light = (hi + lo) / 2;
-    const finish = 'hue-rotate(' + Math.round(hue - 216) + 'deg) saturate(' +
-      saturation.toFixed(2) + ') brightness(' + (.70 + 1.45 * light).toFixed(2) + ')';
-    return '<div aria-hidden="true" class="item-art studio-art ' + type +
-      '-preview" style="--item-color:' + color + ';--finish:' + finish +
-      '"><div class="model-' + type + '"><i></i><b></b></div></div>';
+    node.replaceChildren(cv);
+  }
+  const visible=root.IntersectionObserver&&new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      visible.unobserve(entry.target);paint(entry.target);
+    }
+  },{rootMargin:'160px'});
+  if(root.customElements)root.customElements.define('leura-art',class extends HTMLElement{
+    connectedCallback(){if(visible)visible.observe(this);else paint(this)}
+    disconnectedCallback(){visible?.unobserve(this)}
+  });
+  function itemArt(item,scope='base'){
+    if(!item||!/^[a-z0-9_-]+$/i.test(item.id))return '';
+    if(item.type==='surround')return '<div class="item-art scene-preview" data-scene="'+item.id+'" aria-hidden="true"></div>';
+    items.set(item.id,item);
+    const kind=item.type==='puck'?' puck-preview':'';
+    const swatch=safeColor(item.color);
+    return '<leura-art class="item-art true45'+kind+'" data-art="'+item.id+'" data-look="'+
+      (['worn','practice','account'].includes(scope)?scope:'base')+'" aria-hidden="true" style="--metal:'+swatch+'"></leura-art>';
   }
   // Cosmetic showcase is presentation only; it never issues purchases or alters inventory.
   const htmlEscape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -76,5 +107,5 @@
     renderShowcase(host,state.items,state.options);
     host.querySelector('[data-cosmetic-step="'+direction+'"]')?.focus({preventScroll:true});
   });
-  root.LeuraStudio = {model, itemArt, renderShowcase, syncCategory};
+  root.LeuraStudio = {model, itemArt, look, renderShowcase, syncCategory};
 })(window);

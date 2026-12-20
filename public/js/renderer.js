@@ -519,7 +519,7 @@ function drawPremiumTable(c,s,theme,colors){
  const surface=c.createLinearGradient(x,y,x+w,y+h);
  surface.addColorStop(0,surfaceTop);surface.addColorStop(.52,mix(surfaceTop,surfaceBottom,.45));surface.addColorStop(1,surfaceBottom);
  c.fillStyle=surface;c.fillRect(x,y,w,h);
- const custom=!!root.LeuraCustomBackground?.paint(c,s)||
+ const custom=(s.backdrop ? s.backdrop(c,s) : !!root.LeuraCustomBackground?.paint(c,s))||
    (!s.highContrast&&!!root.LeuraRegalia?.field(c,x,y,w,h,s.style?.arenaId));
  const mark=custom?'#dceeff':p.line;
  const edge=c.createLinearGradient(x,0,x+w,0);
@@ -798,8 +798,60 @@ function shotTarget(c,s){
  for(let i=0;i<4;i++){c.rotate(TAU/4);c.fillRect(-3,50,6,34)}
  c.restore();
 }
+// Catalogue, dressing room and court use the very same material, face, trail and
+// field painters. These static previews never enter a match's frame/state cache.
+function previewMallet(c,gear,x,y,r,time=0){
+ const tint=color(gear.color,HOME);
+ c.save();c.translate(x,y);c.scale(r/74,r/74);c.translate(-96,-90);
+ drawMalletMaterial(c,tint,HOME);c.restore();
+ root.LeuraRegalia?.draw(c,{...gear,color:tint},x,y,r,time,HOME);
+}
+function previewPuck(c,id,x,y,r,gear,night){
+ const atlas=atlasForPucks(),face=root.LeuraPucks.find(id)||root.LeuraPucks.find(root.LeuraPucks.starter);
+ if(!atlas)return false;
+ c.save();c.translate(x,y);c.scale(r/36,r/36);c.translate(-64,-60);
+ paintPuck(c,night,atlas,face,gear.stickers,gear.finish);
+ c.restore();return true;
+}
+function previewTrail(c,gear,x,y,width){
+ c.save();c.translate(x,y);c.scale(width/235,width/235);
+ const points=Array.from({length:11},(_,i)=>({x:(i-11)*21,y:(11-i)*13+26*Math.sin(i*.27),t:i*10}));
+ const puck={x:0,y:0,vx:1990,vy:-1250};
+ drawTrail(c,{points},{puck,style:{trailId:gear.trail}},{trail:color(gear.trailColor,'#90a1b5')},110);
+ c.restore();
+}
+function preview(canvas,type,gear,fullFace=false){
+ const c=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const prefs=root.LeuraPreferences?.get?.()||{};
+ const night=prefs.tableLight==='night'||prefs.tableLight==='theme'&&root.document.documentElement.dataset.theme==='black';
+ c.clearRect(0,0,w,h);c.save();
+ let ready=true;
+ if(type==='puck'){
+   if(fullFace){c.beginPath();c.arc(w/2,h/2,w/2,0,TAU);c.clip()}
+   ready=previewPuck(c,gear.puck,w/2,h/2,w*(fullFace ? .5 : .426),gear,night);
+ }else if(type==='trail'){
+   previewTrail(c,gear,w*.8,w*.29,w*.65);
+   ready=previewPuck(c,root.LeuraPucks.starter,w*.8,w*.29,w*.116,{},night);
+ }else if(type==='arena'||type==='court'){
+   const f=root.LeuraModes.geometry();
+   // An arena's product photo always shows the field without a personal photo.
+   const s={W:f.width,H:f.height,field:f,tableLight:night?'night':'day',style:{arenaId:gear.arena},
+     highContrast:!!gear.highContrast,backdrop:gear.backdrop||(()=>false)};
+   c.scale(w/f.width,h/f.height);
+   tableSurface(c,s,{arena:gear.arenaColor});
+   if(type==='court'){
+     previewMallet(c,gear,418,1390,root.LeuraPhysics.constants.malletRadius);
+     if(!gear.hideTrail)previewTrail(c,gear,644,1090,226);
+     ready=previewPuck(c,gear.puck,644,1090,root.LeuraPhysics.constants.puckRadius,gear,night);
+   }
+ }else previewMallet(c,gear,w/2,h/2,w*(gear.crest?.endsWith('-3')?.39:.43));
+ c.restore();
+ return ready;
+}
 root.DaksiArenaRenderer={
- version:'0.44.0',
+ preview,previewMallet,
+ onFaceReady(fn){if(atlasForPucks())fn();else faceAtlas?.addEventListener('load',fn,{once:true})},
+ version:'0.45.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

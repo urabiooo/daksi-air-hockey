@@ -3,19 +3,7 @@
  const $=s=>document.querySelector(s),online=window.LeuraOnline;
  const item=id=>online.getCatalog()?.items?.find(i=>i.id===id);
  const make=(tag,cls,label)=>{const e=document.createElement(tag);e.className=cls;if(label)e.textContent=label;return e};
- // Atlas rectangles in the 1536 × 1024 source. Only product art is displayed.
- const images={
-  'paddle-lilac':[529,284,148,145],'paddle-cryo':[268,452,202,172],
-  'paddle-boreal':[268,452,202,172],'puck-panther':[29,461,212,162],
-  'paddle-eclipse':[527,747,156,147],'paddle-onyx':[527,747,156,147],
-  'trail-plasma':[34,702,206,149],'trail-lilac':[34,702,206,149],
-  'puck-dragon':[275,694,211,157]
- };
- function art(i){
-  if(!images[i.id])return window.LeuraStudio.itemArt(i);
-  const [x,y,w,h]=images[i.id];
-  return '<span class="relic42" aria-hidden="true" style="--w:'+w+';--h:'+h+';background-size:'+(153600/w)+'% '+(102400/h)+'%;background-position:'+(100*x/(1536-w))+'% '+(100*y/(1024-h))+'%"></span>';
- }
+ const art=window.LeuraStudio.itemArt;
  function panel(name){
   $('#supplyMarket').dataset.panel=name;
   document.querySelectorAll('[data-trade]').forEach(b=>b.setAttribute('aria-pressed',String(name===b.dataset.trade)));
@@ -54,6 +42,11 @@
    }finally{sell.disabled=false}
   };
   box.replaceChildren(title,equip,sell);
+  if(i.type==='puck'){
+    const edit=make('button','customize45','Украсить шайбу');
+    edit.dataset.editPuck='account';edit.dataset.puckId=id;
+    box.append(edit);
+  }
  }
  function firstVisible(){
   const filter=$('#arenaCollection').dataset.filter||'all';
@@ -65,7 +58,7 @@
   for(const card of document.querySelectorAll('#onlineCollectionGrid .shop-card')){
    const id=card.querySelector('[data-server-item]')?.dataset.serverItem,i=item(id);if(!i)continue;
    const b=make('button','slot42');b.dataset.pick42=id;b.setAttribute('aria-label',i.name+' · '+i.rarity+(i.marketable?'':' · нельзя продать'));
-   b.innerHTML=art(i);
+   b.innerHTML=art(i,i.type==='puck'||(i.type==='paddle'&&u?.equipped?.paddle===id)?'account':'base');
    const worn=u?.equipped?.[i.type]===id;
    const tag=make('span',worn?'worn42':'tag42',worn?'✓':i.marketable?'⇄':'');
    if(!worn&&!i.marketable)tag.innerHTML='<svg width="15" height="15" viewBox="0 0 20 20" fill="currentColor"><rect x="3" y="8" width="14" height="11" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -73,9 +66,6 @@
    b.append(tag,name);b.onclick=()=>select(id);card.append(b);
    card.classList.add('interactiveSlot');
   }
-  const e=u?.equipped;
-  const display=$('#openAtelier');display.querySelector('.relic42')?.remove();
-  if(e&&!e.design&&!e.crest&&!e.edge&&images[e.paddle]&&item(e.paddle))display.insertAdjacentHTML('afterbegin',art(item(e.paddle)));
   firstVisible();
  }
  const collection=$('#arenaCollection');

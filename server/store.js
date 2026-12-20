@@ -7,6 +7,7 @@ const {DatabaseSync}=require('node:sqlite');
 const {randomUUID,createHash,randomBytes,randomInt}=require('node:crypto');
 const fs=require('node:fs');
 const path=require('node:path');
+const Leaders=require('./leaderboard');
 const {displayName,safePhoto,parseProfile}=require('./identity');
 const Modes=require('../public/js/modes');
 const Physics=require('../public/js/physics');
@@ -395,7 +396,9 @@ function createStore(filename='data/leura.sqlite'){
   return {ok:true,item,cost,user:user(id)};
  });}
 
- function leaderboard(dev){return db.prepare('SELECT id FROM users WHERE dev=? AND banned=0 ORDER BY rating DESC,created_at ASC LIMIT 100').all(Number(dev)).map((r,i)=>{const u=user(r.id);return {rank:i+1,id:u.id,name:u.name,display_name:u.name,avatar_url:u.avatar_url,rating:u.rating,dr:u.rating,league:u.league,division:u.division,stats:u.stats,matches:u.matches,wins:u.wins,title:u.title,rankLabel:u.rankLabel,color:u.color,stageOrdinal:u.stageOrdinal};});}
+ function leaderboard(dev){
+  return db.prepare(Leaders.query).all(Number(dev)).map(Leaders.player);
+ }
  function users(q=''){return db.prepare('SELECT id FROM users WHERE name LIKE ? OR id LIKE ? ORDER BY created_at DESC LIMIT 100').all('%'+q+'%','%'+q+'%').map(r=>user(r.id));}
  function ban(actor,id,banned,reason,key){return idempotent(actor,key,{action:'ban',id,banned,reason},()=>{if(!row(id))fail(404,'Игрок не найден.');if(actor===id)fail(400,'Нельзя заблокировать свой аккаунт.');db.prepare('UPDATE users SET banned=? WHERE id=?').run(Number(banned),id);audit(actor,banned?'ban':'unban',id,{reason});return {ok:true,user:user(id)};});}
  function audits(){return db.prepare('SELECT * FROM audit ORDER BY id DESC LIMIT 150').all().map(r=>({...r,data:JSON.parse(r.data)}));}
