@@ -1,16 +1,31 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LeuraRanks=api;})(typeof window!=='undefined'?window:globalThis,function(){
 'use strict';
 // One definition for server settlement, player cards and the progression road.
-const VERSION=2;
+const VERSION=3;
 let base=0,ordinal=0;
 const TIERS=Object.freeze([
  ['nov','Нов',3,24,'#a8b7cc'],['venti','Вэнти',4,32,'#59d9bc'],
- ['lirou','Лироу',5,48,'#5ebdff'],['venus','Венус',6,64,'#ac8dff'],
- ['astron','Астрон',7,80,'#f08ada'],['neroy','Нерой',8,104,'#ff9870'],
- ['nano','Нано',10,144,'#f3d16b'],['hyper_nano','Гипер Нано',15,200,'#adf16b'],
- ['champion','Чемпион',30,280,'#78e6ff'],['hyper_champion','Гипер Чемпион',50,400,'#ffe9a8']
+ ['lirou','Лироу',5,48,'#5ebdff'],['venus','Венус',6,48,'#ac8dff'],
+ ['astron','Астрон',7,56,'#f08ada'],['neroy','Нерой',8,56,'#ff9870'],
+ ['nano','Нано',10,64,'#f3d16b'],['hyper_nano','Гипер Нано',15,64,'#adf16b'],
+ ['champion','Чемпион',30,72,'#78e6ff'],['hyper_champion','Гипер Чемпион',50,72,'#ffe9a8']
 ].map(([id,name,stages,step,color],index)=>{const tier=Object.freeze({id,name,stages,step,color,index,base,end:base+stages*step,firstOrdinal:ordinal+1});base=tier.end;ordinal+=stages;return tier;}));
 const TOTAL_STAGES=ordinal;
+// The stage number identifies a permanent reward, even if RP thresholds move.
+const ROAD=Object.freeze(TIERS.flatMap(t=>Array.from({length:t.stages},(_,i)=>{
+ const stage=t.firstOrdinal+i,division=i+1,threshold=t.base+i*t.step;
+ const entry=t.index?1:2,mid=t.index?Math.ceil((t.stages+1)/2):3;
+ let reward;
+ if(stage===1)reward={kind:'starter'};
+ else if(stage===TOTAL_STAGES)reward={kind:'item',item_id:'puck-league-11'};
+ else if(division===entry||division===mid)reward={kind:'item',item_id:(division===entry?'puck':'trail')+'-league-'+(t.index+1)};
+ else if(division===t.stages||division%5===0){
+   const premium=t.index>=2&&(division===t.stages||division%10===0);
+   reward={kind:'case',box_id:premium?((t.index+Math.floor(division/10))%2?'aurora':'elite'):['club','neon','faces','pitlane','set-lilac','set-onyx','set-boreal'][stage%7]};
+ }else if(division%2===0)reward={kind:'fragments',amount:8+2*t.index};
+ else reward={kind:'layrs',amount:50+10*t.index};
+ return Object.freeze({stage,division,threshold,tier:t.id,label:t.name+' '+division,...reward});
+})));
 function ratingValue(value){return Number.isSafeInteger(value)&&value>=0?value:0;}
 function rank(rating){
  rating=ratingValue(rating);
@@ -47,5 +62,5 @@ const TITLES=Object.freeze([
 ]);
 function titles(stats={}){return TITLES.map(t=>({...t,unlocked:(stats[t.stat]||0)>=t.need,current:Math.min(t.need,stats[t.stat]||0)}));}
 const RULE_LABELS={teammate_afk:'Союзник бездействовал · твой рейтинг сохранён',win:'Победа',loss:'Поражение',draw:'Ничья · рейтинг сохранён',void:'Матч отменён',short_match_win:'Раннее завершение · награда ограничена',early_exit_10:'Ранний выход до 10 секунд',early_exit_60:'Ранний выход до минуты',repeated_pair:'Лимит 3 рейтинговых матчей с этим соперником за сутки'};
-return Object.freeze({VERSION,TIERS,TOTAL_STAGES,rank,change,range,TITLES,titles,RULE_LABELS});
+return Object.freeze({VERSION,TIERS,TOTAL_STAGES,ROAD,rank,change,range,TITLES,titles,RULE_LABELS});
 });

@@ -276,6 +276,7 @@ function receive(m){
   set('resultTitle',m.void?'МАТЧ АННУЛИРОВАН':draw?'НИЧЬЯ':result.win?'ПОБЕДА':'ПОРАЖЕНИЕ');set('finalBlue',score);set('finalRed',against);
   const rule=(window.LeuraRanks?.RULE_LABELS[m.record?.ratingRule]||'');
   set('drDelta',m.friendly?'Дружеский матч · без рейтинга и наград':m.void?'Рейтинг и баланс не изменились':practice()?'Тренировка без рейтинга':`${result.delta>=0?'+':''}${result.delta} RP · ${selected.ranked?(rule||'Рейтинговый матч'):'Без рейтинга'}`);
+  window.LeuraClub?.result(practice()||m.void||m.friendly?null:m.record?.league);
   const rankResult=$('#resultRank');rankResult.hidden=practice()||m.friendly||m.void||!m.record;
   if(!rankResult.hidden){const r=m.record;rankResult.replaceChildren();const strong=document.createElement('strong');strong.textContent=r.rankAfter;const line=document.createElement('span');line.textContent=`${r.ratingBefore} → ${r.ratingAfter} RP`;const detail=document.createElement('small');detail.textContent=(r.rankBefore!==r.rankAfter?'Новая стадия · ':'')+`+${r.reward} лэйров`;rankResult.append(strong,line,detail);}
   if(!practice()){const r=m.record;$('#arenaReward').textContent=r&&!m.void&&!m.friendly?`+${r.reward} лэйров`+(r.drop?' · КЕЙС «'+({club:'ИМПУЛЬС',neon:'НЕОН',elite:'ЭЛИТА'}[r.drop.box_id]||r.drop.box_id)+'» В КОЛЛЕКЦИИ':` · До гарантированного кейса: ${5-(r.dropProgress||0)} полных наградных матчей`):'';$('#resultCases').hidden=!r?.drop;}
@@ -521,7 +522,7 @@ try{
  if(saved)saved.onclick();
 }catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.45.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.46.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

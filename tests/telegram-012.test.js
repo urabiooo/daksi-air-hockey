@@ -14,7 +14,8 @@ test('Telegram handle is server verified; rename preserves account, purchases an
  assert.equal(first.user.name,'Дакси Игрок');assert.equal(first.user.telegram_name,'Дакси Игрок');assert.equal(first.user.balance,600);assert.equal(first.user.rating,0);
  app.store.purchase(first.user.id,'paddle-volt','purchase-name-test');app.store.equip(first.user.id,'paddle-volt','equip-name-test');
  app.store.db.prepare('UPDATE users SET rating=228 WHERE id=?').run(first.user.id);
- const before=app.store.user(first.user.id);
+ const before=app.store.grantLeague(first.user.id);
+ assert.equal(before.stats.leagueStage,8);
  const renamed=await auth({id:12001,first_name:'Дакси',username:'NewHandle'});
  assert.equal(renamed.user.id,first.user.id);assert.equal(renamed.user.name,'Дакси');
  for(const field of ['balance','rating','owned','equipped','stats','title_id'])assert.deepEqual(renamed.user[field],before[field]);

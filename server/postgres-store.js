@@ -1,4 +1,6 @@
 'use strict';
+const Club=require('./club-economy');
+
 const Cup = require('./cup');
 const Season = require('./season-control');
 const Missions = require('./missions');
@@ -140,7 +142,7 @@ async function createPostgresStore(options = {}) {
       return result;
     });
   }
-  async function purchase(id, itemId, key) {
+  async function purchase(id, itemId, key,expected) {
     return await idempotent(id, key, {
       action: 'purchase',
       itemId
@@ -153,7 +155,7 @@ async function createPostgresStore(options = {}) {
         already_owned: true,
         user: u
       };
-      if (!item.for_sale) fail(409,'Продажа этого предмета закрыта.');
+      if (!item.for_sale) fail(409,'Продажа этого предмета закрыта.');Club.checkPrice(item,expected,fail);
       if (u.balance < item.price) fail(409, 'Недостаточно лэйров.', 'insufficient_funds');
       u.owned.push(itemId);
       await db.prepare('UPDATE users SET balance=balance-?,owned=? WHERE id=?').run(item.price, JSON.stringify(u.owned), id);
@@ -223,7 +225,7 @@ async function createPostgresStore(options = {}) {
     const reward = box.rewards.find(r => (total += r.probability) > roll) || box.rewards.at(-1),
       item = CATALOG.find(i => i.id === reward.item_id);
     const duplicate = u.owned.includes(item.id),
-      refund = duplicate && currency !== 'promo' ? Math.floor(item.price * .25) : 0;
+      refund = duplicate?Club.refund(item,currency):0;
     const fragments=duplicate?Missions.rewardDuplicate(item,currency):0;
     if(fragments)u.stats.fragments=Math.min(1000000000,Math.max(0,Number(u.stats.fragments)||0)+fragments);
     if (!duplicate) u.owned.push(item.id);
@@ -256,9 +258,9 @@ async function createPostgresStore(options = {}) {
   }
  async function openBox(id,boxId,key,useInventory=false,promoOnly=false){return await idempotent(id,key,{action:'box',boxId,...(promoOnly?{promoOnly:true}:{}),...(useInventory?{useInventory:true}:{})},async ()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(await Season.read(db)));if(!box)fail(404,'Ящик не найден.');
-  if(promoOnly&&(useInventory||!box.free))fail(409,'Бесплатное открытие завершилось. Обнови кейсы.','promo_ended');
-  if(useInventory){const u=await user(id);if(!(u.stats.cases?.[boxId]>0))fail(409,'Этот кейс уже открыт. Обнови коллекцию.','case_not_owned');u.stats.cases={...u.stats.cases,[boxId]:u.stats.cases[boxId]-1};await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);}
-  return {...await awardBox(id,box,useInventory?{currency:'reward',spent:0}:box.free?{currency:'promo',spent:0}:undefined),user:await user(id)};
+  const u=await user(id),currency=Club.openSource(u.stats,box,useInventory,promoOnly,fail);
+  if(currency!=='promo')await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+  return {...await awardBox(id,box,{currency,spent:0}),user:await user(id)};
  });}
   async function gift(id, recipientId, itemId, key) {
     return await idempotent(id, key, {
@@ -272,7 +274,7 @@ async function createPostgresStore(options = {}) {
         item = CATALOG.find(i => i.id === itemId);
       if (!to || to.banned) fail(404, 'Получатель не найден.');
       if (from.dev !== to.dev) fail(403, 'Тестовые и реальные аккаунты имеют отдельную экономику.');
-      if (!item || item.price === 0 || !from.owned.includes(itemId)) fail(409, 'Можно подарить принадлежащий тебе платный косметический предмет.');
+      if (!transferable(item) || !from.owned.includes(itemId)) fail(409, 'Выбери предмет из своих вещей, который можно передать.');
       if (to.owned.includes(itemId)) fail(409, 'У получателя уже есть этот предмет.');
       from.owned = from.owned.filter(x => x !== itemId);
       if (from.equipped[item.type] === itemId) from.equipped[item.type] = DEFAULTS[item.type];
@@ -384,7 +386,16 @@ async function createPostgresStore(options = {}) {
     await audit(playerId,'challenge_result',id,{saves});
     return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
   });}
-async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
+async function grantLeague(id){return tx(async ()=>{
+   const u=await user(id);
+   if(!u||u.banned)fail(403,'Профиль недоступен.');
+   const grant=Club.advance(u);
+   if(!grant)return u;
+   await db.prepare('UPDATE users SET balance=balance+?,owned=?,stats=? WHERE id=?').run(grant.coins,JSON.stringify(u.owned),JSON.stringify(u.stats),id);
+   await audit(id,'league_catchup',String(grant.end),grant);
+   return user(id);
+ });}
+ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
   const roster=context.roster||{blue,red};
   if(![2,4].includes(Object.keys(roster).length)||new Set(Object.values(roster)).size!==Object.keys(roster).length)fail(400,'Состав матча некорректен.');
   await db.prepare("INSERT INTO matches VALUES(?,?,?,'active',NULL,?)").run(id,blue,red,Date.now());
@@ -402,9 +413,13 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
    const opponents=Object.entries(users).filter(([key])=>Modes.team(key)!==Modes.team(slot)).map(([,v])=>v);
    const previous=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
+   if(planned.record.delta>0){
+     const grants=Club.advance({stats:planned.stats,rating:planned.rating,owned:u.owned});
+     if(grants)planned.record.league=grants;
+   }
    const cupRow=Cup.entry(u,planned,Object.keys(metadata.bots||{}).length>0);
    if(cupRow)await db.prepare(Cup.saveSQL).run(...cupRow);
-   await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=? WHERE id=?').run(planned.rating,planned.reward,JSON.stringify(planned.stats),u.id);
+   await db.prepare('UPDATE users SET rating=?,balance=balance+?,stats=?,owned=? WHERE id=?').run(planned.rating,planned.reward+(planned.record.league?.coins||0),JSON.stringify(planned.stats),JSON.stringify(u.owned),u.id);
    await db.prepare('INSERT INTO history VALUES(?,?,?,?)').run(id,u.id,JSON.stringify(planned.record),at);
    data.players[slot]=planned.record;
   }
@@ -639,7 +654,7 @@ async function beginMatch(id,blue,red,context={}){return await tx(async ()=>{
     awardBox,
     gift,
     marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,
-    beginMatch,
+    grantLeague,beginMatch,
     cup:(u,at)=>Cup.forUser(db,u,at),
     finishMatch,
     history,

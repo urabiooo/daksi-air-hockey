@@ -15,7 +15,15 @@
   if(!i){const b=make('button','cta42','Открыть кейсы');b.type='button';b.dataset.openSection='cases';target.append(b);return}
   const image=make('div','art42');image.innerHTML=art(i);
   const title=make('div','');
-  title.append(make('strong','',i.name),make('small','',i.rarity+(i.for_sale&&i.price===0?' · бесплатно в магазине':!i.for_sale?' · из кейса':'')));
+  const ref=i.for_sale?i.price:i.regular_price;
+  const price=$('#marketPrice');
+  const suggested=ref?Math.max(1,Math.round(ref*.8)):0;
+  if(price.dataset.autoId!==i.id||!price.value){
+    price.value=suggested||'';
+    price.dataset.autoId=i.id;
+  }
+  title.append(make('strong','',i.name),make('small','',i.rarity+(i.for_sale?' · магазин '+ref+' ◈':' · из кейса')),
+    make('small','basis46',suggested?'Ориентир · '+suggested+' ◈':'Цену выбираешь ты'));
   target.append(image,title);
  }
  let chosen=null;

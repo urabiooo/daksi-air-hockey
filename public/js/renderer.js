@@ -608,9 +608,76 @@ function atlasForPucks(){
  faceAtlas=new root.Image();faceAtlas.decoding='async';faceAtlas.src=src;
  return null;
 }
+// Mint each trophy on the existing cached puck surface. Its outer radius
+// and the layer used by the player's finish and stickers stay unchanged.
+const insignia=[
+ 'M0 -23 L6 -6 22 0 6 6 0 22 -6 6 -22 0 -6 -6Z M0 -10 L-8 0 0 10 8 0Z',
+ 'M-22 -13L-5 -9 16 -17 10 -7 22 -11 8 3 12 4 -8 19 -3 7 -14 10 -6 1 -15 -3Z',
+ 'M-21 -7 L-11 -18 11 -18 21 -7 0 19Z M-13 -6L0 11 13 -6 6 -12 -6 -12Z',
+ 'M-21 -12L-9 -4 0 -19 9 -4 21 -12 15 10 -15 10Z M-14 14H14V18H-14Z M0 -7L-4 0 0 5 4 0Z',
+ 'M0 22L-7 9 -18 3 -22 -12 -11 -4 0 3 -7 -12 0 -20 11 -12 6 -11 4 1 16 -9 22 -13 17 2 7 9Z',
+ 'M9 -19A20 20 0 1 0 19 6A17 17 0 0 1 9 -19Z M10 -14L13 -7 20 -4 13 -1 10 6 7 -1 0 -4 7 -7Z',
+ 'M0 -22L19 -11 19 11 0 22 -19 11 -19 -11Z M0 -14L-12 -7 -12 7 0 14 12 7 12 -7Z M0 -9L8 4 0 9 -8 4Z',
+ 'M-22 -17L-4 -5 0 -19 4 -5 22 -17 14 0 10 4 13 10 0 21 -13 10 -10 4 -14 0Z M-13 -6L-5 5 -2 1Z M13 -6L2 1 5 5Z',
+ 'M-20 -17L-8 -13 0 -20 8 -13 20 -17 15 -7 21 -3 17 10 11 7 0 22 -11 7 -17 10 -21 -3 -15 -7Z M-13 -6L-6 4 -2 0Z M13 -6L2 0 6 4Z M-5 6L0 11 5 6Z',
+ 'M-23 -17L-6 -9 0 -22 6 -9 23 -17 18 -6 8 0 19 -3 15 4 6 8 0 22 -6 8 -15 4 -19 -3 -8 0 -18 -6Z M0 -9L-3 -1 0 10 3 -1Z',
+ 'M0 0C-31 -43 -31 43 0 0S31 43 0 0'
+];
+function mint(c,face){
+ const hue=face.color,n=face.series,rich=n>6,metal=rich?'#ffd67d':'#fff4ea';
+ c.save();c.translate(64,60);
+ const frame=c.createLinearGradient(-18,-31,17,31);
+ ['#fff',hue,'#17142c',metal,'#fff',hue,metal].forEach((col,i)=>frame.addColorStop(i/6,col));
+ const enamel=c.createRadialGradient(-5,-16,0,0,0,31);
+ enamel.addColorStop(0,mix(hue,'#ffffff',.25));enamel.addColorStop(.28,mix('#121325',hue,.49));enamel.addColorStop(.71,'#0e0b21');enamel.addColorStop(1,mix('#100e21',hue,.66));
+ disk(c,0,0,33,frame);disk(c,0,0,30.5,'#0a0c1a');disk(c,0,0,28.5,enamel,frame,1.3);
+ for(let i=0;i<24;i++){
+  c.rotate(TAU/24);c.beginPath();c.moveTo(0,-28);c.lineTo(3.6,-27.5);c.lineTo(0,-19-n%3);c.lineTo(-3.6,-27.5);c.closePath();
+  c.fillStyle=n===11?'hsla('+i*15+',96%,66%,.77)':alpha(i%2?metal:hue,i%2?.13:.3);c.fill();
+  if(i%3===0)disk(c,0,-29,rich?1.4:1,metal);
+ }
+ disk(c,0,0,24,null,alpha(metal,.47),.55);
+ c.shadowBlur=6;c.shadowColor=hue;c.lineJoin=c.lineCap='round';
+ const crest=new Path2D(insignia[n-1]);
+ const foil=c.createLinearGradient(0,-20,4,19);
+ [metal,'#fff',mix(hue,metal,.6),hue,metal].forEach((col,i)=>foil.addColorStop(i/4,col));
+ if(n===11){
+  c.lineWidth=7;c.strokeStyle='#170624';c.stroke(crest);
+  c.lineWidth=5;c.strokeStyle=foil;c.stroke(crest);
+ }else{
+  c.lineWidth=2.3;c.strokeStyle='#100c24';c.stroke(crest);c.fillStyle=foil;c.fill(crest,'evenodd');
+  c.shadowBlur=0;c.lineWidth=.6;c.strokeStyle=metal;c.stroke(crest);
+ }
+ if(rich){
+  for(const [x,y] of [[-18,-16],[18,16],[13,-23]]){
+   c.fillStyle='#fff';c.beginPath();c.moveTo(x,y-4);c.lineTo(x+.7,y-.6);c.lineTo(x+4,y);c.lineTo(x+.7,y+.6);c.lineTo(x,y+4);c.lineTo(x-.7,y+.6);c.lineTo(x-4,y);c.lineTo(x-.7,y-.6);c.fill();
+  }
+ }
+ c.restore();
+}
+function ribbon(c,points,last,trail){
+ c.save();c.lineJoin='round';c.lineCap='round';
+ const gold=trail.series>6?'#ffe9a8':'#fff';
+ for(const side of [-1,0,1]){
+  c.beginPath();points.forEach((p,i)=>{
+    const pct=(i+1)/points.length;
+    const spread=side*(8+9*Math.sin(pct*(2+trail.series%4)))*pct;
+    c.lineTo(p.x+spread,p.y+spread);
+  });
+  c.lineTo(last.x,last.y);c.lineWidth=side?3:6;c.strokeStyle=alpha(side<0?gold:trail.color,.8);c.stroke();
+ }
+ for(let i=1;i<points.length;i+=3){
+   const p=points[i],r=3+i*.55;
+   c.save();c.translate(p.x+Math.sin(i*3)*23,p.y+Math.cos(i*3)*23);c.rotate(i);
+   c.beginPath();for(let j=0;j<8;j++){const a=j*Math.PI/4,b=j%2?r*.28:r;c.lineTo(Math.cos(a)*b,Math.sin(a)*b)}c.closePath();
+   c.fillStyle=gold;c.fill();c.restore();
+ }
+ c.restore();
+}
 function paintPuck(c,night,atlas,face,stickers,finish){
  drawPuckMaterial(c,night);
- if(atlas&&face){
+ if(face?.leagueOnly)mint(c,face);
+ else if(atlas&&face){
   const cell=atlas.naturalWidth/4;
   c.save();c.beginPath();c.arc(64,60,35.5,0,TAU);c.clip();
   c.drawImage(atlas,(face.face%4)*cell,Math.floor(face.face/4)*cell,cell,cell,26,22,76,76);c.restore();
@@ -703,6 +770,10 @@ function drawTrail(c,state,s,colors,now){
   c.strokeStyle='rgba(231,255,255,'+(.82*power)+')';c.lineWidth=4;c.stroke();
  }
  c.restore();
+ if(s.style?.trailId?.startsWith('trail-league-')){
+  const trail=root.LeuraPucks.trails.find(t=>t.id===s.style.trailId);
+  if(trail)ribbon(c,points,last,trail);
+ }
  if(root.LeuraRegalia?.byId.has(s.style?.trailId)){
   for(let i=0;i<points.length;i+=3){
    const p=points[i];root.LeuraRegalia.trail(c,s.style.trailId,p.x+Math.sin(i*3)*16,p.y+Math.cos(i*3)*16,5+i,now);
@@ -831,7 +902,8 @@ function preview(canvas,type,gear,fullFace=false){
    ready=previewPuck(c,gear.puck,w/2,h/2,w*(fullFace ? .5 : .426),gear,night);
  }else if(type==='trail'){
    previewTrail(c,gear,w*.8,w*.29,w*.65);
-   ready=previewPuck(c,root.LeuraPucks.starter,w*.8,w*.29,w*.116,{},night);
+   const mate=gear.trail?.startsWith('trail-league-')?gear.trail.replace('trail-','puck-'):root.LeuraPucks.starter;
+   ready=previewPuck(c,mate,w*.8,w*.29,w*.116,{},night);
  }else if(type==='arena'||type==='court'){
    const f=root.LeuraModes.geometry();
    // An arena's product photo always shows the field without a personal photo.
@@ -851,7 +923,7 @@ function preview(canvas,type,gear,fullFace=false){
 root.DaksiArenaRenderer={
  preview,previewMallet,
  onFaceReady(fn){if(atlasForPucks())fn();else faceAtlas?.addEventListener('load',fn,{once:true})},
- version:'0.45.0',
+ version:'0.46.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

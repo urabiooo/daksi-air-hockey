@@ -83,7 +83,7 @@ test('Compact stream restores complete snapshots on mixed clients and reconnect'
 });
 
 test('Free series refuses inventory and deduplicates each opening',async t=>{
- const {api,dev}=await launch(t);const a=await dev('Series');
+ const {app,api,dev}=await launch(t);await require('./helpers/free-event.cjs')(app.store);const a=await dev('Series');
  const open=(k,extra={})=>api('/api/boxes/open',a.token,{box_id:'club',promo_only:true,...extra},{'Idempotency-Key':k});
  const k=randomUUID();
  const one=await open(k),again=await open(k);

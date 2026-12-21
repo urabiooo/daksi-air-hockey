@@ -25,7 +25,28 @@
   ];
   const items = rows.map(([key,name,description,rarity,price,color],face) =>
     Object.freeze({id:'puck-'+key,type:'puck',name,description,rarity,price,color,face,collection:'Лица льда'}));
-  const byId = new Map(items.map(item => [item.id,item]));
+  const series=[
+    ['Полярная звезда','Бронзовый луч','#ff965c','Редкая'],
+    ['Мистраль','Мятная волна','#36e3ce','Редкая'],
+    ['Синий лёд','Ионный поток','#4dafff','Эпическая'],
+    ['Венец тумана','Аметистовая пыль','#c784ff','Эпическая'],
+    ['Жар-птица','Огненные перья','#ff6248','Эпическая'],
+    ['Затмение','Пепельная роза','#fa8dad','Легендарная'],
+    ['Сердце реактора','Бирюзовый разряд','#59f3ff','Легендарная'],
+    ['Страж рассвета','Полёт кометы','#8987ff','Легендарная'],
+    ['Солнечный лев','Золотой шторм','#ffbd33','Мифическая'],
+    ['Валькирия','Звёздный шлейф','#f0f8ff','Мифическая'],
+    ['Абсолют',null,'#ff71ff','Мифическая']
+  ];
+  const trophy=(type,i,name,color,rarity)=>Object.freeze({
+    id:type+'-league-'+(i+1),type,name,color,rarity,series:i+1,
+    description:'Личный трофей за лучший рейтинг. Остаётся в твоей коллекции.',
+    collection:'Трофеи лиг',price:0,leagueOnly:true,seasonExclusive:true
+  });
+  const prizes=series.map(([name,,color,rare],i)=>trophy('puck',i,name,color,rare));
+  const trails=series.slice(0,10).map(([,name,color,rare],i)=>trophy('trail',i,name,color,rare));
+  const all=[...items,...prizes],trophies=[...prizes,...trails];
+  const byId = new Map(all.map(item => [item.id,item]));
   const starter = 'puck-apex';
   const find = id => byId.get(id);
   function matchFaces(cards) {
@@ -37,5 +58,5 @@
   function validFinish(f){
     return Array.isArray(f)&&f.length===4&&Object.values(trim).every((a,i)=>Number.isInteger(f[i])&&f[i]>=0&&f[i]<a.length);
   }
-  return {items,starter,find,matchFaces,stickers,trim,validFinish};
+  return {items,all,trophies,trails,starter,find,matchFaces,stickers,trim,validFinish};
 });

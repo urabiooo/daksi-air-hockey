@@ -207,7 +207,7 @@
     const el=byId('styleChoices');el.replaceChildren();const n=tab-2;
     if(tab===1){
       const ids=owned();
-      catalogue.items.filter(item=>ids.includes(item.id)).forEach(item=>{
+      catalogue.all.filter(item=>ids.includes(item.id)).forEach(item=>{
         const b=button(item.name,()=>{
           if(puck===item.id)return;
           choosePuck(item.id);selectTab(0);

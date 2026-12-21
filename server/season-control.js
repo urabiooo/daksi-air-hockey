@@ -1,8 +1,10 @@
 'use strict';
+const Club=require('./club-economy');
+
 const KEY='season.config.1';
 const backgrounds=['winter','aurora','gala','club'];
 const routes=['cases','shop','collection','rating','friend','training','settings'];
-const fresh=()=>({revision:0,title:'Полярная ночь',background:'winter',freeCosmetics:true,shop:true,cases:true,friends:true,hiddenItems:[],hiddenBoxes:[],prices:{},weights:{},buttons:[],customBoxes:[]});
+const fresh=()=>({revision:0,title:'Полярная ночь',background:'winter',freeCosmetics:false,shop:true,cases:true,friends:true,hiddenItems:[],hiddenBoxes:[],prices:{},weights:{},buttons:[],customBoxes:[]});
 function reject(message,status=400){throw Object.assign(new Error(message),{status,code:'season_config'});}
 function parse(row){return row?{...fresh(),...JSON.parse(row.value)}:fresh();}
 function read(db){return db.prepare('SELECT value FROM meta WHERE key=?').get(KEY);}
@@ -10,13 +12,13 @@ function clean(d,items,boxes){
  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
  if(!obj(d)||!Number.isSafeInteger(d.revision)||d.revision<0)reject('Обнови версию настроек.');
  const text=(v,n)=>{if(typeof v!=='string'||!v.trim()||Array.from(v.trim()).length>n||/[\u0000-\u001f]/.test(v))reject('Проверь длину и содержание названия.');return v.trim();};
- const ids=items.map(i=>i.id),baseIds=boxes.map(b=>b.id),bids=[...baseIds];
+ const ids=items.filter(i=>!i.leagueOnly).map(i=>i.id),baseIds=boxes.map(b=>b.id),bids=[...baseIds];
  const list=(v,allowed)=>{if(!Array.isArray(v)||v.length>allowed.length||v.some(x=>!allowed.includes(x)))reject('Неизвестная позиция каталога.');return [...new Set(v)];};
  const n={...fresh(),revision:d.revision,title:text(d.title,36)};
  if(!backgrounds.includes(d.background))reject('Выбери фон из сезонной коллекции.');n.background=d.background;
  for(const k of ['shop','cases','friends']){if(typeof d[k]!=='boolean')reject('Проверь переключатели разделов.');n[k]=d[k];}
  if(d.freeCosmetics!==undefined&&typeof d.freeCosmetics!=='boolean')reject('Проверь режим бесплатной косметики.');
- n.freeCosmetics=d.freeCosmetics??true;
+ n.freeCosmetics=d.freeCosmetics??false;
  const customs=d.customBoxes??[];if(!Array.isArray(customs)||customs.length>8)reject('Допускается до восьми авторских кейсов.');
  n.customBoxes=customs.map(b=>{if(!obj(b)||typeof b.id!=='string'||!/^custom-[a-z0-9]{8,16}$/.test(b.id)||bids.includes(b.id)||!baseIds.includes(b.model))reject('Проверь код и оформление авторского кейса.');
   bids.push(b.id);return {id:b.id,name:text(b.name,30),model:b.model};});
@@ -33,10 +35,16 @@ function clean(d,items,boxes){
  return n;
 }
 // Retire environment cosmetics from new offers without deleting historic ownership or receipts.
-const retiredItem = item => item?.type==='surround' || /^surround-/.test(String(item?.id||item||''));
-function itemOffer(item,c){return {...item,regular_price:c.prices[item.id]??item.price,price:c.freeCosmetics?0:(c.prices[item.id]??item.price),for_sale:!retiredItem(item)&&!item.seasonExclusive&&c.shop&&!c.hiddenItems.includes(item.id)};}
+const retiredItem = item => /^(puck|trail)-league-/.test(String(item?.id||item||'')) || item?.type==='surround' || /^surround-/.test(String(item?.id||item||''));
+function itemOffer(item,c){
+ const regular=c.prices[item.id]??Club.value(item);
+ const for_sale=!retiredItem(item)&&!item.seasonExclusive&&c.shop&&!c.hiddenItems.includes(item.id);
+ return {...item,regular_price:regular,price:!for_sale||c.freeCosmetics?0:regular,for_sale};
+}
 function boxOffer(box,c){
  if(!c.cases||c.hiddenBoxes.includes(box.id))return null;
+ const earnedOnly=!c.freeCosmetics&&['elite','aurora'].includes(box.modelSource||box.id);
+ box={...box,earnedOnly,daily:!c.freeCosmetics&&!earnedOnly};
  const weights=c.weights[box.id];
  const base=weights?{...box,rewards:weights.map(r=>({item_id:r.item_id,probability:r.weight}))}:box;
  // A legacy owner-edited case may contain only retired skins. Revert its

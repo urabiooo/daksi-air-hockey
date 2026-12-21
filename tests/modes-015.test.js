@@ -64,10 +64,13 @@ for(const kind of ['SQLite','PostgreSQL'])test(kind+': team settlement, casual c
   for(const id of ['a','b','c','d'])await s.createUser({id,name:id,dev:true});
   const roster={blue:'a',red:'b',blue2:'c',red2:'d'};
   const original=await s.user('a');original.stats.dropPity=4;await s.db.prepare('UPDATE users SET stats=?,rating=? WHERE id=?').run(JSON.stringify(original.stats),220,'a');
+  const credited=await s.grantLeague('a');
+  assert.equal(credited.stats.leagueStage,8);assert.equal(credited.stats.cases['club'],1);
   await s.beginMatch('team','a','b',{roster,mode:'duo'});const result={winner:'blue',reason:'goals',elapsed:100,score:{blue:5,red:3}};
   const replies=await Promise.all(Array.from({length:5},()=>s.finishMatch('team',result)));assert.equal(replies.filter(r=>!r.duplicate).length,1);assert.equal(Object.keys(replies[0].players).length,4);
-  const a=await s.user('a');assert(a.rating>220);assert.equal(a.balance,680);assert.equal(Object.values(a.stats.cases).reduce((n,x)=>n+x,0),1);assert.deepEqual(a.owned,original.owned);assert.deepEqual(a.equipped,original.equipped);
-  const box=replies[0].players.blue.drop.box_id,key=randomUUID(),opened=await s.openBox('a',box,key,true),balance=(await s.user('a')).balance;assert.equal(opened.currency,'reward');assert.equal(opened.spent,0);assert.equal((await s.openBox('a',box,key,true)).id,opened.id);assert.equal((await s.user('a')).balance,balance);assert.equal((await s.user('a')).stats.cases[box],0);
+  const a=await s.user('a');assert(a.rating>220);assert.equal(a.balance,680);assert.equal(Object.values(a.stats.cases).reduce((n,x)=>n+x,0),2);assert.deepEqual(a.owned,credited.owned);assert.deepEqual(a.equipped,original.equipped);
+  const box=replies[0].players.blue.drop.box_id,key=randomUUID(),opened=await s.openBox('a',box,key,true),balance=(await s.user('a')).balance;assert.equal(opened.currency,'reward');assert.equal(opened.spent,0);assert.equal((await s.openBox('a',box,key,true)).id,opened.id);assert.equal((await s.user('a')).balance,balance);assert.equal((await s.user('a')).stats.cases[box],credited.stats.cases[box]||0);
+  if(credited.stats.cases[box])await s.openBox('a',box,randomUUID(),true);
   await assert.rejects(Promise.resolve().then(()=>s.openBox('a',box,randomUUID(),true)),e=>e.code==='case_not_owned');
   await s.beginMatch('casual','a','b',{mode:'casual'});const before=await s.user('a');const casual=await s.finishMatch('casual',result);assert.equal(casual.players.blue.delta,0);assert.equal(casual.players.blue.reward,40);assert.equal((await s.user('a')).rating,before.rating);
   for(const u of ['a','b','c','d'])assert.equal((await s.history(u)).filter(h=>h.id==='team').length,1);

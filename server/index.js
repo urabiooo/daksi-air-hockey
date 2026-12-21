@@ -1,4 +1,6 @@
 'use strict';
+const Club=require('./club-economy');
+
 const MatchPucks = require('../public/js/pucks');
 
 const http = require('node:http');
@@ -312,7 +314,7 @@ function createApp(options = {}) {
       }
       if (route === '/api/health' && req.method === 'GET') return json(res, 200, health());
       if (route === '/api/shop' && req.method === 'GET') { const live=await loadSeason();return json(res, 200, {
-        club:live,enabled: live.shop,
+        club:live,enabled: live.shop,serverNow:Date.now(),
         payments_enabled: paymentsEnabled,
         modes:Modes.publicModes,maps:Modes.publicMaps,
         matchmaking:{bot_after_seconds:botWaitMs/1000,bot_rating:true,afk_seconds:Activity.LIMIT_MS/1000},
@@ -323,7 +325,7 @@ function createApp(options = {}) {
         packs,
         ranks: Ranks.TIERS,
         rating_rules: {
-          version: 2,
+          version: Ranks.VERSION,
           initial: 0,
           win_max: 8,
           loss_max: 5,
@@ -341,7 +343,7 @@ function createApp(options = {}) {
           win: 80,
           loss: 30,
           draw: 45,
-          daily_rewarded_matches: 20,
+          daily_rewarded_matches: 20, daily_choice:live.freeCosmetics?null:1, prices:Club.prices, rarities:Club.rarities,
           paid_currency_import: false,
           currency: 'лэйры',
           short_match_rewards: false
@@ -359,7 +361,7 @@ function createApp(options = {}) {
         });
         return json(res, 200, {
           token: await store.session(user.id),
-          user: publicUser(user)
+          user: publicUser(Club.pending(user)?await store.grantLeague(user.id):user)
         });
       }
       if (route === '/api/auth' && req.method === 'POST') {
@@ -383,7 +385,7 @@ function createApp(options = {}) {
         if (user.banned) fail(403, 'Аккаунт заблокирован.', 'banned');
         return json(res, 200, {
           token: await store.session(user.id),
-          user: publicUser(user)
+          user: publicUser(Club.pending(user)?await store.grantLeague(user.id):user)
         });
       }
       if (route === '/api/telegram/webhook' && req.method === 'POST') return await webhook(req, res);
@@ -467,7 +469,7 @@ function createApp(options = {}) {
               expires_in: 30
             });
           }
-          if (route === '/api/shop/purchase') return json(res, 200, await store.purchase(u.id, b.item_id, key));
+          if (route === '/api/shop/purchase') return json(res, 200, await store.purchase(u.id, b.item_id, key, b.expected_price??(u.dev?undefined:0)));
           if (route === '/api/profile/title') return json(res, 200, await store.equipTitle(u.id, b.title_id, key));
           if (route === '/api/shop/dress') return json(res,200,await store.dress(u.id,b.gear,key));
           if (route === '/api/shop/equip') return json(res, 200, await store.equip(u.id, b.item_id, key));

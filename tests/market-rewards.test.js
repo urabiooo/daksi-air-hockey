@@ -6,7 +6,7 @@ const {createPostgresStore}=require('../server/postgres-store');
 const {PGlite}=require('@electric-sql/pglite');
 const {poolFor}=require('./helpers/pglite');
 const {marketOffer,DEFAULTS}=require('../server/store');
-const season=require('../server/season-control').fresh();
+const season={...require('../server/season-control').fresh(),freeCosmetics:true};
 test('Defaults stay bound and every current case reward is tradeable during free cosmetics',()=>{
  const ids=new Set(BOXES.flatMap(b=>b.rewards.map(x=>x.item_id)));
  for(const i of CATALOG){
@@ -20,6 +20,7 @@ test('Defaults stay bound and every current case reward is tradeable during free
 });
 for(const pg of [false,true])test((pg?'PostgreSQL':'SQLite')+' free event reward, escrow, cancel, settlement and resale',async()=>{
  const s=pg?await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false}):createStore(':memory:');
+  await require('./helpers/free-event.cjs')(s);
  try{
   const a='seller42',b='buyer42';
   for(const id of [a,b])await s.createUser({id,dev:true});
