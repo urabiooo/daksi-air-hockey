@@ -49,6 +49,7 @@ test('Bots scale with rank, obey the same half and speed, and run deterministica
 });
 for(const kind of ['SQLite','PostgreSQL'])test(kind+': free cases preserve wallets and earned cases; bots settle once without account rows',async()=>{
  const s=kind==='SQLite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+  await require('./helpers/free-event.cjs')(s);
  try{
   await s.createUser({id:'human',name:'Игрок'});await s.db.prepare('UPDATE users SET balance=?,owned=?,stats=? WHERE id=?').run(321,JSON.stringify(CATALOG.map(i=>i.id)),JSON.stringify({...((await s.user('human')).stats),cases:{club:3}}),'human');
   for(const box of BOXES){const key=randomUUID();const many=await Promise.all(Array.from({length:5},()=>s.openBox('human',box.id,key)));assert.equal(new Set(many.map(r=>r.id)).size,1);assert.equal(many[0].currency,'promo');assert.equal(many[0].refund,0);assert.equal(many[0].spent,0);assert.equal(many[0].duplicate,true);}

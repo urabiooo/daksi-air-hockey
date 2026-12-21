@@ -14,6 +14,7 @@ test('42 distinct glass arenas are both purchasable and obtainable from three fr
 });
 for(const engine of ['SQLite','Postgres'])test(engine+' glass loadout preserves legacy progress and retries a free box exactly once',async()=>{
   const db=engine==='SQLite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+  await require('./helpers/free-event.cjs')(db);
   try{
     const id='glass-test',skin='arena-glass-37';await db.createUser({id,name:'Север'});
     await db.db.prepare('UPDATE users SET rating=?,balance=? WHERE id=?').run(1374,327,id);

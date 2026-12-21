@@ -26,6 +26,7 @@ test('Avatar sources reject non-image hosts, credentials, HTTP and scripts',()=>
 });
 for(const kind of ['SQLite','PostgreSQL'])test(kind+': names/privacy/cases preserve existing progress; friend matches do not consume ranked limits',async()=>{
  const s=kind==='SQLite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+  await require('./helpers/free-event.cjs')(s);
  try{
   const photo='https://t.me/i/userpic/320/test.jpg';
   await s.createUser({id:'a',telegramId:'101',name:'Старое имя',username:'private_handle',photo});

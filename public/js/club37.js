@@ -12,7 +12,7 @@ theme.onchange=apply;apply();
 function favorites(user,equipped){
  const root=$('favoriteDisks');
  const owns=user?.owned||window.DaksiArena?.getPracticeState()?.inventory||[];
- const all=window.LeuraPucks.items.filter(p=>owns.includes(p.id)||p.id===equipped);
+ const all=window.LeuraPucks.all.filter(p=>owns.includes(p.id)||p.id===equipped);
  const key='leura.display37.'+(user?user.id:'practice');
  let ids;
  try{ids=JSON.parse(localStorage.getItem(key));}catch{}

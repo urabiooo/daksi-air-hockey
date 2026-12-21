@@ -77,8 +77,8 @@ function renderRoad(current,rating,connected){
    const tag=active?'ТВОЯ ЛИГА':passed?'ПРОЙДЕНО':next===t?'СЛЕДУЮЩАЯ ЛИГА':'ЛИГА '+String(t.index+1).padStart(2,'0');
    const label=active?current.division+' / '+t.stages:passed?'✓':'＋';
    const stages=Array.from({length:t.stages},(_,i)=>{
-     const threshold=t.base+i*t.step,reached=rating>=threshold,here=active&&i+1===current.division;
-     return '<div class="stage-step '+(reached?'reached ':'')+(here?'at-stage':'')+'"'+(here?' aria-current="step"':'')+'><b>'+(here?'◆ ':'')+(i+1)+'</b><small>'+n(threshold)+' RP</small></div>';
+     const g=R.ROAD[t.firstOrdinal-1+i],here=active&&i+1===current.division;
+     return window.LeuraClub?.step(g,here)||'<div class="stage-step">'+(i+1)+' · '+n(g.threshold)+' RP</div>';
    }).join('');
    const prize=R.TITLES.find(title=>title.id==='rank_'+t.id);
    return '<details class="rank-stop '+(active?'current':passed?'passed':'locked')+'" data-tier="'+t.id+'" style="--rank-color:'+t.color+'" '+(opened.has(t.id)?'open':'')+'>'+

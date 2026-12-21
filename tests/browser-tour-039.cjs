@@ -31,6 +31,7 @@ function shell(data) {
  const app=createApp({port:0,host:'127.0.0.1',env:{BOT_TOKEN:token,ALLOW_DEV_AUTH:'false'},dbPath:':memory:',logger:false});
  let browser;
  try {
+  await require('./helpers/free-event.cjs')(app.store);
   await app.listen();
   browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--disable-gpu']});
   const base='http://127.0.0.1:'+app.address().port,errors=[];

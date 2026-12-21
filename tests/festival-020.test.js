@@ -21,10 +21,11 @@ test('Sixteen different puck faces, exact case odds and a stable alternating mat
   assert.equal(offered.size,15);assert(!offered.has(Pucks.starter));
   assert.deepEqual(Pucks.matchFaces({blue:{puck:'puck-pop'},red:{puck:'puck-fox'},blue2:{puck:'puck-pop'},red2:{is_bot:true,puck:'puck-globe'}}),['puck-pop','puck-fox']);
   assert.deepEqual(Pucks.matchFaces({blue:{puck:'invalid'}}),[Pucks.starter]);
-  assert.equal(CATALOG.filter(i=>i.type==='puck').length,16);
+  assert.equal(CATALOG.filter(i=>i.type==='puck'&&!i.leagueOnly).length,16);
 });
 for(const engine of ['sqlite','postgres'])test(engine+' old account preserves balance, RP, cosmetics and once-only puck receipts',async()=>{
   const store=engine==='sqlite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+  await require('./helpers/free-event.cjs')(store);
   try{
     const id='original';
     await store.createUser({id,name:'Север',telegramId:'123'});

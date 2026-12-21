@@ -122,7 +122,7 @@
  <div class="paint-slider"><label>Поворот <output id="angleRead"></output><input type="range" min="0" max="359" id="paintAngle"></label><label>Размер <output id="scaleRead"></output><input type="range" min="50" max="112" id="paintScale"></label></div>
  <button data-act="native">Вернуть заводской вид</button>`;
  for(const b of ed.querySelectorAll('[data-mark]'))R.draw(b.firstChild.getContext('2d'),{design:{body:'#242c44',accent:'#fafafa',material:'matte',turn:0,size:109,mark:b.dataset.mark}},52,52,84);
- for(const i of window.LeuraPucks.items)$('#paintSource').add(new Option(i.name,i.id));
+ for(const i of window.LeuraPucks.all)$('#paintSource').add(new Option(i.name,i.id));
  $('#paintSource').onchange=e=>{source=e.target.value;sampleFace()};
  $('#pipette').onclick=e=>{
   const c=e.currentTarget,rect=c.getBoundingClientRect();

@@ -102,7 +102,7 @@
   }
 ]);
   const glass = typeof module === 'object' && module.exports ? require('./glass_catalog') : window.LeuraGlass;
-  CATALOG.push(...Pucks.items,...glass.items);
+  CATALOG.push(...Pucks.items,...Pucks.trophies,...glass.items);
 
   // LEURA polar path: award-only items, never available for purchase or crafting.
   CATALOG.push(

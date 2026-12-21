@@ -145,6 +145,7 @@
  const key=()=>'leura.cover.'+(online.getProfile()?.id||'local');
  function cover(value){
    profile.dataset.cover45=[...covers].some(b=>b.dataset.coverOption===value)?value:'ice';
+   $('#arenaLobby').dataset.cover46=profile.dataset.cover45;
    for(const b of covers)b.setAttribute('aria-pressed',String(b.dataset.coverOption===profile.dataset.cover45));
  }
  function loadCover(){
