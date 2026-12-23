@@ -43,7 +43,7 @@
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
 </style>
 <link rel="stylesheet" href="style-play-038.css">
-<link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css"><link rel="stylesheet" href="style-personal.css"><link rel="stylesheet" href="style-vault.css"><link rel="stylesheet" href="style-pulse.css"><link rel="stylesheet" href="style-speed.css"><link rel="stylesheet" href="style-showroom.css"><link rel="stylesheet" href="style-journey.css">
+<link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css"><link rel="stylesheet" href="style-personal.css"><link rel="stylesheet" href="style-vault.css"><link rel="stylesheet" href="style-pulse.css"><link rel="stylesheet" href="style-speed.css"><link rel="stylesheet" href="style-showroom.css"><link rel="stylesheet" href="style-journey.css"><link rel="stylesheet" href="style-ice-050.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -77,7 +77,7 @@
         <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Вещи</span></button>
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.46.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.50.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -137,11 +137,15 @@
 </section>
 <section class="festival-match" aria-label="Подготовка к матчу">
               <button type="button" id="rankStrip" data-view="rating" hidden><span id="rankMedal"></span><span class="rank-copy"><b></b><small></small></span><span class="rank-meter"><strong></strong><i></i></span><svg><use href="#i-arrow"/></svg></button>
-              <div class="tour-field">
+              <div class="tour-field" data-mode="ranked">
                 <div class="tour-format"><svg aria-hidden="true"><use href="#i-rank"/></svg><span id="chosenModeName">Рейтинг · 1 × 1</span></div>
                 <h1 id="clubModeTitle">Дуэль</h1>
                 <div class="poster-rule">До 5 голов · 3 минуты</div>
                 <button type="button" id="changeFormat" aria-expanded="false" aria-haspopup="dialog" aria-controls="chooseArena"><svg aria-hidden="true"><use href="#i-adjust"/></svg>Сменить режим</button>
+                <button type="button" id="icePuck" data-edit-puck="auto" aria-label="Украсить шайбу">
+                  <span class="iceShadow"></span><span class="iceBody"><canvas id="iceFace" width="420" height="420" aria-hidden="true"></canvas></span>
+                  <span class="iceCaption"><svg aria-hidden="true"><use href="#i-pen"/></svg><b id="iceName"></b></span>
+                </button>
                 <span id="chosenMap" class="sr-only">Центральный корт</span>
               </div>
           <details class="club-mode-picker" id="clubModePicker">

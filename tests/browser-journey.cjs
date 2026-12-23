@@ -59,6 +59,48 @@ function shell(data) {
   const goRoad=async()=>{await tap('#homePrize46');await p.waitForSelector('#nextPrize46')};
   await p.waitForSelector('#homePrize46');
   await shot(p,'home');
+  // Hear real generated PCM through Web Audio and record the Telegram bridge calls.
+  await p.evaluate(()=>{
+   window.hits50=[];window.haptics50=[];
+   Telegram.WebApp.HapticFeedback={impactOccurred:x=>haptics50.push(x)};
+   const start=AudioBufferSourceNode.prototype.start;
+   AudioBufferSourceNode.prototype.start=function(...args){
+    const data=this.buffer.getChannelData(0);
+    let peak=0;for(const sample of data)peak=Math.max(peak,Math.abs(sample));
+    hits50.push({length:data.length,peak});return start.apply(this,args);
+   };
+  });
+  const image=()=>p.evaluate(()=>document.getElementById('iceFace').toDataURL());
+  const before=await image();
+  await tap('#icePuck');await p.waitForSelector('#puckEditor[open]');
+  await tap('#stickerTray button:first-child');await tap('#saveArt');
+  await p.waitForSelector('#puckEditor',{state:'hidden'});
+  assert.notEqual(await image(),before);
+  await shot(p,'custom');
+  const feedback=await p.evaluate(async()=>{
+    const wait=ms=>new Promise(r=>setTimeout(r,ms));
+    hits50.length=0;haptics50.length=0;
+    for(const kind of ['post','wall','bumper','save','paddle']){
+     DaksiArena.onImpact(.89,kind,false);await wait(80);
+    }
+    const foreign=haptics50.length;
+    DaksiArena.onImpact(.92,'paddle',true);await wait(85);
+    DaksiArena.onImpact(.9,'save',true);
+    const volume=document.getElementById('volumeLevel');
+    const set=v=>{volume.value=v;volume.dispatchEvent(new Event('input'))};
+    set(0);await wait(85);DaksiArena.onImpact(.9,'post',false);DaksiArena.onGoal(true);set(.7);
+    const toggle=id=>document.getElementById(id).click();
+    toggle('soundToggle');toggle('hapticToggle');
+    await wait(450);DaksiArena.onImpact(.9,'save',true);
+    toggle('soundToggle');toggle('hapticToggle');
+    return {hits50,haptics50,foreign};
+  });
+  assert.equal(feedback.foreign,0);
+  assert.deepEqual(feedback.haptics50,['light']);
+  assert.equal(feedback.hits50.length,7);
+  assert.equal(new Set(feedback.hits50.map(x=>x.length)).size,5);
+  assert(feedback.hits50.every(x=>x.peak>0&&x.peak<=1));
+
   assert.match(await p.innerText('#homePrize46'),/24 RP/);
   await goRoad();await shot(p,'road');
   await open('#nextPrize46');assert.equal(await p.isVisible('#onlinePurchaseConfirm'),false);await shot(p,'star');await close();
@@ -108,6 +150,7 @@ function shell(data) {
   await p.waitForSelector('#puckEditor');await shot(p,'editstar');
   await tap('#saveArt');await p.waitForSelector('#puckEditor',{state:'hidden'});
   assert.equal(read().equipped.puck,'puck-league-1');
+  assert.match(await p.innerText('#iceName'),/Полярная звезда/);
   const stats={...read().stats,peakRating:200};
   app.store.db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(stats),id);
   await p.reload();await ready();await shot(p,'retro');

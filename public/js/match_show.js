@@ -102,8 +102,10 @@ function score(m,isLocal,style){
  const k=practice?(isLocal?style.finish?.[3]:4):roster[m.scorer]?.finish?.[3];
  pulse={local:isLocal,k:k||0,start:performance.now()};lastWinner=isLocal;
  const extra=finishType(m.last_goal);
- $('goalCallout').dataset.shot=extra;
- return tied?'РЕШАЮЩИЙ ГОЛ':isLocal?'ГОЛ!':'ГОЛ СОПЕРНИКА';
+ const label=$('goalCallout'),home=m.side==='red'?'red':'blue',away=home==='red'?'blue':'red';
+ label.dataset.shot=tied?'Следующий гол решает':extra;
+ label.dataset.score=m.score[home]+' : '+m.score[away];
+ return isLocal?'ГОЛ!':'ГОЛ СОПЕРНИКА';
 }
 function field(c,s,now){
  const {field:f,W,H}=s;

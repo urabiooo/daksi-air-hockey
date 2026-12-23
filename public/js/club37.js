@@ -68,6 +68,7 @@ function favorites(user,equipped){
   const a=document.createElement('a');a.href=canvas.toDataURL();a.download='LEURA-club.png';a.click();
  };
 }
+let iceKey;
 function refresh(){
  const account=window.LeuraOnline?.getProfile(),practice=window.DaksiArena?.getPracticeEquipment();
  const id=(account?.equipped||practice)?.puck||window.LeuraPucks.starter;
@@ -78,6 +79,13 @@ function refresh(){
  $('soloName').textContent=item.name;
  $('soloGrade').textContent=item.rarity+' · Голы: '+(account?.stats?.puckGoals?.[id]||0);
  window.LeuraPuckArt.face($('soloDisk'),id,art,finish);
+ const key=JSON.stringify([id,art,finish,window.LeuraPreferences?.get()?.tableLight,document.documentElement.dataset.theme]);
+ if(key!==iceKey){
+  $('iceName').textContent=item.name;
+  $('icePuck').setAttribute('aria-label','Украсить шайбу «'+item.name+'»');
+  window.LeuraPuckArt.face($('iceFace'),id,art,finish);
+  iceKey=key;
+ }
 }
 window.refreshKit=refresh;
 window.addEventListener('leura:account',refresh);
