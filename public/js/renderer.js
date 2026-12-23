@@ -732,7 +732,7 @@ function updateEffects(state,s,now){
   if(state.lastImpact===null)state.lastImpact=seq;
   if(seq>state.lastImpact&&s.impact&&Number.isFinite(s.impact.x)&&Number.isFinite(s.impact.y)){
    const intensity=clamp(Number(s.impactIntensity)||0,0,1),dx=p.x-s.impact.x,dy=p.y-s.impact.y;
-   if(intensity>.07)state.impacts.push({x:s.impact.x,y:s.impact.y,born:now,intensity,kind:s.contact,wall:Math.abs(s.impact.x-s.field.left)<2||Math.abs(s.impact.x-s.field.right)<2?1:Math.abs(s.impact.y-s.field.top)<2||Math.abs(s.impact.y-s.field.bottom)<2?2:0,angle:Math.atan2(dy,dx),seed:seq});
+   if(intensity>.07)state.impacts.push({x:s.impact.x,y:s.impact.y,born:now,intensity,kind:s.contact,wall:Math.abs(s.impact.x-s.field.left)<2||Math.abs(s.impact.x-s.field.right)<2?1:Math.abs(s.impact.y-s.field.top)<2||Math.abs(s.impact.y-s.field.bottom)<2?2:0,angle:Math.atan2(dy,dx),direction:Math.atan2(p.vy??dy,p.vx??dx),seed:seq});
   }
   state.lastImpact=seq;
  }
@@ -785,14 +785,28 @@ function drawImpacts(c,state,colors,now){
  c.save();c.lineCap='round';
  for(const event of state.impacts){
   const t=clamp((now-event.born)/220,0,1),fade=(1-t)*(1-t),strength=.5+event.intensity*.5;
-  const tint=event.kind==='post'?'#ffcd72':event.kind==='save'?'#48ffbf':mix(colors.trail,'#b3f8ff',.53);
+  const tint=event.kind==='post'?'#ffcd72':event.kind==='save'?'#48ffbf':event.kind==='bumper'?'#e4a6ff':mix(colors.trail,'#b3f8ff',.53);
   if(event.wall){
    const d=(35+event.intensity*210)*t,x=event.wall===2?d:0,y=event.wall===1?d:0;
    line(c,event.x-x,event.y-y,event.x+x,event.y+y,alpha(tint,fade),10);
   }else if(event.kind==='save'){
    disk(c,event.x,event.y,38+115*t,null,alpha(tint,fade),6);
+   disk(c,event.x,event.y,42+72*t,null,alpha('#ffffff',fade*.6),2);
+  }else if(event.kind==='post'||event.kind==='bumper'){
+   disk(c,event.x,event.y,22+75*t,null,alpha(tint,fade),4);
+  }else if(event.kind==='paddle'&&event.intensity>=.55){
+   // Pair of short tapered streaks along the outgoing shot. The middle stays clear.
+   c.save();c.translate(event.x,event.y);c.rotate(event.direction);
+   const length=(70+event.intensity*125)*(1-t),start=40+135*t;
+   for(const side of [-1,1]){
+    c.beginPath();c.moveTo(start,side*46);
+    c.lineTo(start+length,side*(49+15*t));c.lineTo(start+21,side*56);
+    c.closePath();c.fillStyle=alpha(tint,.88*fade);c.fill();
+    line(c,start+14,side*66,start+length*.73,side*73,alpha('#ffffff',fade*.8),2.6);
+   }
+   c.restore();
   }
-  // One small contact arc and three short flecks. No camera shake or flashing.
+  // Keep the contact point legible without camera shake.
   c.beginPath();c.arc(event.x,event.y,4+27*t,event.angle-Math.PI*.62,event.angle+Math.PI*.62);
   c.strokeStyle=alpha(tint,fade*.28*strength);c.lineWidth=1.8*(1-t)+.4;c.stroke();
   if(event.intensity<.22)continue;
@@ -923,7 +937,7 @@ function preview(canvas,type,gear,fullFace=false){
 root.DaksiArenaRenderer={
  preview,previewMallet,
  onFaceReady(fn){if(atlasForPucks())fn();else faceAtlas?.addEventListener('load',fn,{once:true})},
- version:'0.46.0',
+ version:'0.50.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};
@@ -936,7 +950,8 @@ root.DaksiArenaRenderer={
   if(state.surface)c.drawImage(state.surface,0,0,s.W,s.H);else {tableSurface(c,s,colors);}
   c.save();c.beginPath();c.rect(s.field.left,s.field.top,s.field.right-s.field.left,s.field.bottom-s.field.top);c.clip();
   root.LeuraShow?.field(c,s,now);
-  if(!s.reduced&&(s.court!=='neon'||(s.style?.trailId&&s.style.trailId!=='trail-clean'))){drawTrail(c,state,s,colors,now);drawImpacts(c,state,colors,now);}
+  if(!s.reduced&&(s.court!=='neon'||(s.style?.trailId&&s.style.trailId!=='trail-clean')))drawTrail(c,state,s,colors,now);
+  if(!s.reduced&&!s.stillScene)drawImpacts(c,state,colors,now);
   c.restore();
   if(s.practiceGuide&&s.phase==='playing')practiceGuide(c,s);
   if(s.drill?.kind==='sniper')shotTarget(c,s);

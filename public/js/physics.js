@@ -90,7 +90,9 @@ function limitSpeed(p) {
   }
 }
 
-function impact(m, x, y, speed) {
+function impact(m, x, y, speed, kind='wall', slot=null) {
+  m.contactKind=kind;
+  m.contactSlot=slot;
   m.impactSeq++; m.impactX = x; m.impactY = y;
   m.impactIntensity = clamp(Math.abs(speed) / C.puckMaxSpeed, 0, 1);
 }
@@ -126,7 +128,7 @@ function launchSpeed(stroke) {
   const hard = Math.max(0, stroke - 1150);
   return 1.35 * stroke / (1 + stroke / 1500) + 2.20 * hard * hard / (hard + 360);
 }
-function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null) {
+function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null, slot = null) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
   const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
   if(squared>minimum*minimum)return; // A closing puck touching the mallet exactly at the boundary still collides.
@@ -156,11 +158,9 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
       ? Math.max(incoming*restitution/(1+restitution), Math.min(faceSpeed,signedStroke)) : Math.min(0,faceSpeed);
     const impulse = Math.min(0,(1+restitution)*(incoming-retreat)-launch);
     puck.vx -= impulse * nx; puck.vy -= impulse * ny;
-    limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity);
-    if(m.observer){
-      if(mallet)m.observer.contact(mallet,beforeX,beforeY);
-      else m.lastHardImpact=m.impactSeq;
-    }
+    limitSpeed(puck); impact(m, puck.x - nx * C.puckRadius, puck.y - ny * C.puckRadius, normalVelocity,
+      mallet?'paddle':r===C.postRadius?'post':'bumper', slot);
+    if(mallet)m.observer?.contact(mallet,beforeX,beforeY);
   }
 }
 
@@ -305,7 +305,7 @@ function simulateTick(m, events) {
     const p = m.puck;
     const previous = { x: p.x, y: p.y };
     p.x += p.vx * subDt; p.y += p.vy * subDt;
-    for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution,p);}
+    for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution,p,key);}
     walls(m);
     resolvePin(m, previous);
     // A whole puck crossing the line is a goal. The phase transition above
@@ -376,7 +376,9 @@ function snapshot(m, side = 'blue') {
     impact_seq: m.impactSeq, impact_x: m.impactX, impact_y: m.impactY,
     impact_intensity: m.impactIntensity,
     ...(m.lastGoal&&m.phase!=='playing'?{last_goal:m.lastGoal}:{}),
-    ...(m.observer?{scorer:m.phase==='playing'?null:m.scorer||null,contact:m.lastSave===m.impactSeq?'save':m.lastHardImpact===m.impactSeq?'post':null}:{})
+    contact:m.lastSave===m.impactSeq?'save':m.contactKind||null,
+    impact_slot:m.contactSlot||null,
+    ...(m.observer?{scorer:m.phase==='playing'?null:m.scorer||null}:{})
   };
 }
 

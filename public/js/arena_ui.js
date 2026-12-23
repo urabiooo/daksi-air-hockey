@@ -21,13 +21,98 @@ window.addEventListener('leura:account',renderWallet);
 const catalog=economy.getCatalog().filter(item=>item.type!=='surround'),types={puck:'ШАЙБА',paddle:'БИТА',trail:'СЛЕД',arena:'АРЕНА'};
 const number=n=>new Intl.NumberFormat('ru-RU').format(n);
 function toast(text){const e=$('#toast');e.textContent=text;e.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>e.classList.remove('show'),2600)}
-function tone(f=520,length=.07){if(!settings.sound||!audio)return;try{const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(Math.max(.001,.06*(window.LeuraPreferences?.get().volume??.7)),audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+length);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+length)}catch{}}
-let lastImpactSound=0,lastImpactHaptic=-Infinity;
-function impactSound(intensity){const now=performance.now();if(now-lastImpactSound<75||intensity<.12)return;lastImpactSound=now;tone(180+Math.min(1,intensity)*160,.025);
- // Rare tactile feedback for strong contact; throttle to avoid vibrating constantly on rails.
- if(settings.haptic&&intensity>=.62&&now-lastImpactHaptic>=550){lastImpactHaptic=now;bridge.haptic('light');}
+function volume(){
+ return settings.sound&&audio&&!document.hidden ? (window.LeuraPreferences?.get()?.volume??.7) : 0;
 }
-function unlockAudio(){if(!settings.sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
+function tone(f=520,length=.07){
+ const level=volume();
+ if(!level)return;
+ try{
+  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+  osc.frequency.value=f;
+  gain.gain.setValueAtTime(.06*level,now);
+  gain.gain.exponentialRampToValueAtTime(.0001,now+length);
+  osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(now+length);
+ }catch{}
+}
+// Each surface has a low body resonance, a brighter overtone and a short
+// band of contact noise. Build once per context, never synthesize per frame.
+const strikes={
+ wall:[315,1130,.016,.011,.22],
+ bumper:[540,1490,.033,.021,.19],
+ post:[1160,3060,.053,.085,.23],
+ paddle:[235,930,.023,.013,.32],
+ slam:[138,720,.039,.018,.48],
+ save:[190,1540,.032,.046,.33]
+};
+const samples=new Map();
+function makeSample(kind){
+ const [body,edge,lowDecay,highDecay,click]=strikes[kind],rate=audio.sampleRate;
+ const buffer=audio.createBuffer(1,Math.ceil(rate*5*Math.max(lowDecay,highDecay)),rate);
+ const a=buffer.getChannelData(0);
+ let seed=81237,previous=0;
+ for(let i=0;i<a.length;i++){
+  const t=i/rate,phase=t*2*Math.PI;
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const noise=seed/2147483648-1;
+  const attack=(noise-previous)*click*Math.exp(-t/.0035);
+  previous=noise;
+  const bodyWave=.46*Math.sin(body*phase+.86*(1-Math.exp(-t/.003)))*Math.exp(-t/lowDecay);
+  const ring=.26*Math.sin(edge*phase)*Math.exp(-t/highDecay);
+  a[i]=Math.min(1,t*2600,(a.length-i)/120)*(.58*attack+bodyWave+ring);
+ }
+ return buffer;
+}
+function playStrike(kind,power,level){
+ const src=audio.createBufferSource(),gain=audio.createGain();
+ if(!samples.has(kind))samples.set(kind,makeSample(kind));
+ src.buffer=samples.get(kind);
+ src.playbackRate.value=.93+.14*power;
+ gain.gain.value=(.18+.54*power)*level;
+ src.connect(gain);gain.connect(audio.destination);src.start();
+}
+let lastImpactSound=-Infinity,lastImpactHaptic=-Infinity;
+function impactSound(intensity,contact,own){
+ if(document.hidden||!Number.isFinite(intensity)||intensity<.075)return;
+ const now=performance.now(),power=Math.min(1,intensity),save=contact==='save';
+ const hard=contact==='paddle'&&power>=.55;
+ if(settings.haptic&&own&&(save||hard)&&now-lastImpactHaptic>=420){
+  lastImpactHaptic=now;bridge.haptic(save?'medium':'light');
+ }
+ const level=volume();
+ if(!level||now-lastImpactSound<(save||hard?24:60))return;
+ lastImpactSound=now;
+ const kind=hard?'slam':Object.hasOwn(strikes,contact)?contact:'wall';
+ try{playStrike(kind,power,level);}catch{tone(220+power*120,.04);}
+}
+function goalSound(local){
+ const level=volume();
+ if(!level)return;
+ try{
+  playStrike(local?'slam':'wall',.72,level);
+  const notes=local?[392,587.33,783.99]:[293.66,220];
+  notes.forEach((f,i)=>{
+   const osc=audio.createOscillator(),gain=audio.createGain(),start=audio.currentTime+.042+i*.056;
+   osc.type='triangle';osc.frequency.value=f;
+   gain.gain.setValueAtTime(0,start);
+   gain.gain.linearRampToValueAtTime(.13*level,start+.009);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+.31);
+   osc.connect(gain);gain.connect(audio.destination);osc.start(start);osc.stop(start+.32);
+  });
+ }catch{tone(local?880:220,.17);}
+}
+function unlockAudio(){
+ if(!settings.sound)return;
+ try{
+  if(!audio||audio.state==='closed'){
+   audio=new (window.AudioContext||window.webkitAudioContext)();
+   samples.clear();
+   const warm=()=>{try{for(const kind of Object.keys(strikes))if(!samples.has(kind))samples.set(kind,makeSample(kind));}catch{}};
+   if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:800});else setTimeout(warm,40);
+  }
+  if(audio.state!=='running')audio.resume().catch(()=>{});
+ }catch{}
+}
 function feedback(){tone();if(settings.haptic)bridge.haptic('light')}
 const itemArt = window.LeuraStudio.itemArt;
 for(const el of [$('#practiceFind'),$('#practiceGrade')])el.oninput=()=>render();
@@ -71,7 +156,7 @@ function equipPracticeSet(gear){
  paidStyle=null;setPracticeSource('local');render();feedback();
  return {ok:true};
 }
-window.DaksiArena={renderGear:render,getPracticeStyle,getPracticeState:()=>economy.getState(),getPracticeCatalog:()=>economy.getCatalog(),equipPracticeSet,getPracticeEquipment:()=>economy.getState().equipped,navigate,resolveView,setBack:callback=>bridge.setBack(callback),restoreBack:()=>restoreBack(),getStyle,touchLift:()=>settings.touchLift,reducedMotion:()=>!settings.motion,unlockAudio,onImpact:impactSound,onReward(){tone(740,.12);if(settings.haptic)bridge.haptic('success')},onGoal(local){tone(local?880:220,.17);if(settings.haptic)bridge.haptic(local?'success':'warning')},onScreen(which){bridge.setPlaying?.(which==='game');if(which==='game')bridge.setBack(()=>{if(window.LeuraGame?.phase==='ended'||window.LeuraGame?.mode!=='practice'){window.LeuraGame.requestLeave();}else{window.DaksiBrowser?.setPaused(true);toast('Матч на паузе. «В меню» завершит тренировку.')}});else{navigate('lobby');render()}},recordResult(result){return economy.recordMatch({id:result.id,won:result.win,scoreFor:result.blue,scoreAgainst:result.red})},onResult(result){const r=result.reward;if(r?.ok){$('#drDelta').textContent='+'+(r.reward||0)+' ◈ · ТРЕНИРОВКА';render()}tone(result.win?980:250,.22)}};
+window.DaksiArena={renderGear:render,getPracticeStyle,getPracticeState:()=>economy.getState(),getPracticeCatalog:()=>economy.getCatalog(),equipPracticeSet,getPracticeEquipment:()=>economy.getState().equipped,navigate,resolveView,setBack:callback=>bridge.setBack(callback),restoreBack:()=>restoreBack(),getStyle,touchLift:()=>settings.touchLift,reducedMotion:()=>!settings.motion,unlockAudio,onImpact:impactSound,onReward(){tone(740,.12);if(settings.haptic)bridge.haptic('success')},onGoal(local){goalSound(local);if(settings.haptic)bridge.haptic(local?'success':'warning')},onScreen(which){bridge.setPlaying?.(which==='game');if(which==='game')bridge.setBack(()=>{if(window.LeuraGame?.phase==='ended'||window.LeuraGame?.mode!=='practice'){window.LeuraGame.requestLeave();}else{window.DaksiBrowser?.setPaused(true);toast('Матч на паузе. «В меню» завершит тренировку.')}});else{navigate('lobby');render()}},recordResult(result){return economy.recordMatch({id:result.id,won:result.win,scoreFor:result.blue,scoreAgainst:result.red})},onResult(result){const r=result.reward;if(r?.ok){$('#drDelta').textContent='+'+(r.reward||0)+' ◈ · ТРЕНИРОВКА';render()}tone(result.win?980:250,.22)}};
 const settingsCard=$('#settingsModal .settings-card');
 if(settingsCard){
  const controls=document.createElement('div');controls.className='progress-controls';

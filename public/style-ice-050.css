@@ -1,0 +1,85 @@
+@layer tour {
+ #home #arenaLobby .festival-match .tour-field{
+  --beam:var(--home,#65cbff);container-type:inline-size;
+  background:linear-gradient(96deg,#060921 0%,#080d2cef 22%,#080e30a6 46%,#0d174814 76%),
+   linear-gradient(0deg,#02071fe6,transparent 34%,#0001 75%,#0007),
+   url('assets/studio/concept-rink-029.webp') 56% 61%/cover no-repeat!important;
+  border-color:color-mix(in srgb,var(--beam) 38%,#121936)!important;
+  box-shadow:inset 0 0 30px #030e26a6,0 6px 16px #03042333!important
+ }
+ #home #arenaLobby .tour-field[data-mode*=duo]{--beam:#e4a5ff}
+ #home #arenaLobby .tour-field[data-mode^=ricochet]{--beam:#ffad6e}
+ #home #arenaLobby .tour-field[data-mode=casual]{--beam:#6ffade}
+ #home #arenaLobby .tour-field #icePuck{
+  display:block!important;position:absolute!important;inset:0 0 0 auto!important;width:47%!important;height:100%!important;
+  padding:0!important;margin:0!important;border:none!important;border-radius:0!important;overflow:visible!important;
+  background:radial-gradient(ellipse at 50% 46%,color-mix(in srgb,var(--beam) 60%,transparent),transparent 69%)!important;
+  color:#fff!important;box-shadow:none!important;container-type:size;touch-action:manipulation;cursor:pointer
+ }
+ #home #arenaLobby .festival-match .tour-field::after{
+  content:"";display:block!important;position:absolute;inset:auto -12% 0 auto;width:74%;height:88%;z-index:-1;
+  background:linear-gradient(130deg,transparent 23%,var(--beam) 57%,transparent 86%);
+  clip-path:polygon(0 95%,100% 1%,100% 2%,0 95%,100% 6%,100% 12%,0 95%,100% 23%,100% 25%,0 95%,100% 31%,100% 33%);
+  opacity:.88;pointer-events:none
+ }
+ #home #icePuck:focus-visible{outline:2px solid white;outline-offset:-6px}
+ #home #icePuck .iceBody,#home #icePuck .iceShadow{
+  display:block;position:absolute;width:82%;aspect-ratio:1;left:48%;top:44%;border-radius:100%;
+  transform:translate(-50%,-50%) rotate(-18deg) scaleY(.8);
+  background:linear-gradient(100deg,#030816 3%,#93cbe6 9%,#161d36 17%,#070917 28%,#424965 57%,#c2eaff 70%,#1d3347 80%,#040919 93%);
+  box-shadow:0 1px 2px #09284a,0 2px 2px var(--beam),0 6px 17px #040723ad
+ }
+ #home #icePuck .iceBody{width:min(84cqw,70cqh);height:auto}
+ #home #icePuck .iceBody::before,#home #icePuck .iceBody::after,#home #icePuck #iceFace{
+  content:"";display:block!important;position:absolute;inset:-10% 0 auto 0;width:100%!important;height:100%!important;
+  border-radius:100%;background:#0b0e1e;box-shadow:0 2px 0 #1115249c,0 4px 0 #edfaff57,0 6px 1px #0e162a8a
+ }
+ #home #icePuck .iceBody::after{background:none;box-shadow:inset 0 2px 2px white,inset 0 -2px 3px #010519c2,inset 3px -3px 4px #75ebff60;pointer-events:none}
+ #home #icePuck .iceShadow{transform:translate(-50%,-50%) scaleY(.12);top:74%;background:#04051fbb;filter:blur(7px);box-shadow:0 1px 18px 8px var(--beam)}
+ #home #icePuck .iceCaption{
+  position:absolute;bottom:7%;left:47%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:93%;
+  padding:5px 10px;background:#060d23d9;border:1px solid #e8faff3b;border-radius:16px
+ }
+ #home #icePuck .iceCaption b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white;font:650 clamp(11px,7cqw,14px)/1.2 var(--headline)}
+ #home #icePuck .iceCaption svg{width:13px!important;height:13px!important;flex:none;color:var(--beam)!important}
+ #home #arenaLobby .festival-match .tour-field #clubModeTitle{max-width:54%!important;font-size:clamp(30px,13cqw,72px)!important}
+ #home #arenaLobby .festival-match .tour-field:not([data-mode=ranked]) #clubModeTitle{font-size:clamp(19px,7.3cqw,45px)!important;max-width:55%!important;text-transform:none!important}
+ #home #arenaLobby .festival-match .tour-format{font-size:clamp(9px,3.4cqw,14px)!important}
+ #home #arenaLobby .festival-match #changeFormat{font-size:clamp(11px,3.75cqw,15px)!important;padding:0 clamp(8px,3cqw,17px)!important}
+ #home #arenaLobby .festival-match .poster-rule{font-size:clamp(11px,3.6cqw,16px)!important}
+ #home #arenaLobby .tour-kit.soloKit :is(.kit41,#soloFace,#field45),#home #arenaLobby .fast43 :is(#sniperStart,label){
+  background:radial-gradient(ellipse at 20% 5%,#31538854,transparent 78%),#131a30!important;
+  border:1px solid #314064!important;box-shadow:inset 0 1px 0 #ffffff08!important
+ }
+ #home #arenaLobby .fast43 #sniperStart svg{stroke:#ffcc87!important;filter:none!important}
+ #home #arenaLobby .fast43 #quickAI{background:#161f38!important}
+ #home #arenaLobby .tour-kit.soloKit button:is(.kit41,#soloFace,#field45){height:84px!important;min-height:0!important}
+ #home #arenaLobby .tour-kit.soloKit button.kit41 canvas,#home #arenaLobby .tour-kit.soloKit button#soloFace #soloDisk{height:48px!important;width:48px!important;margin:0!important}
+ #home #arenaLobby .tour-kit.soloKit button#field45 canvas{width:26px!important;height:45px!important}
+ #home #arenaLobby .tour-kit.soloKit button.kit41 b{font:700 clamp(13px,3.6vw,16px)/1.1 var(--headline)!important}
+ @media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) #icePuck .iceBody{transition:transform .28s ease-out}
+  html:not(.reduce-motion) #home #icePuck:is(:hover,:focus-visible) .iceBody{transform:translate(-50%,-53%) rotate(-7deg) scaleY(.91)}
+ }
+}
+@layer tour {
+ #game #boardWrap #goalCallout.show{
+  left:15%!important;right:15%!important;top:50%!important;transform:translateY(-50%)!important;
+  background:linear-gradient(105deg,#07152af2,#0d1934f5 70%,#102139ef)!important;
+  border:1px solid color-mix(in srgb,var(--finish44) 48%,transparent)!important;
+  border-radius:16px!important;box-shadow:0 12px 24px #02061b55!important;
+  font:900 italic clamp(15px,4.7vmin,22px)/1 var(--headline)!important;
+  padding:clamp(7px,2.4vmin,15px) 2px!important;gap:4px!important;
+  pointer-events:none!important
+ }
+ #game #boardWrap #goalCallout.show::before{
+  content:attr(data-score);display:block;grid-row:2;color:#fff;font:900 italic clamp(27px,9.5vmin,54px)/1 var(--headline);
+  font-variant-numeric:tabular-nums;letter-spacing:.02em
+ }
+ #game #boardWrap #goalCallout.show::after{grid-row:3;color:#dfebff;font-size:clamp(11px,3.55vmin,16px)}
+ #game #boardWrap:has(#goalCallout.show) #countdown{visibility:hidden!important}
+ @media (prefers-reduced-motion:no-preference){
+  html:not(.reduce-motion) #game #boardWrap #goalCallout.show::before{animation:icePoint .26s ease-out both}
+ }
+ @keyframes icePoint{from{opacity:.6;transform:scale(.88)}to{opacity:1;transform:none}}
+}
