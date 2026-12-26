@@ -43,7 +43,7 @@
 [data-gear-type="surround"],[data-type="surround"]{display:none!important}
 </style>
 <link rel="stylesheet" href="style-play-038.css">
-<link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css"><link rel="stylesheet" href="style-personal.css"><link rel="stylesheet" href="style-vault.css"><link rel="stylesheet" href="style-pulse.css"><link rel="stylesheet" href="style-speed.css"><link rel="stylesheet" href="style-showroom.css"><link rel="stylesheet" href="style-journey.css"><link rel="stylesheet" href="style-ice-050.css">
+<link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css"><link rel="stylesheet" href="style-personal.css"><link rel="stylesheet" href="style-vault.css"><link rel="stylesheet" href="style-pulse.css"><link rel="stylesheet" href="style-speed.css"><link rel="stylesheet" href="style-showroom.css"><link rel="stylesheet" href="style-journey.css"><link rel="stylesheet" href="style-ice-050.css"><link rel="stylesheet" href="style-table.css">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -77,7 +77,7 @@
         <button class="nav-link" data-view="collection"><svg><use href="#i-collection"/></svg><span>Вещи</span></button>
         <button class="nav-link" data-open-section="cases"><svg><use href="#i-case"/></svg><span>Кейсы</span></button>
       </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.50.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.51.0</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -161,6 +161,10 @@
               <a class="club-telegram-play" href="https://t.me/test_daksi_bot" target="_blank" rel="noopener noreferrer"><span><b>Играть в Telegram</b></span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
               <button class="club-practice" id="botMatchBtn" disabled><svg aria-hidden="true"><use href="#i-aim"/></svg><span><b>Тренировка</b><small>Против ИИ</small></span></button>
               <button type="button" id="friendOpen" class="club-practice menu-friend"><svg aria-hidden="true"><use href="#i-crew"/></svg><span><b>С друзьями</b><small>По коду комнаты</small></span></button>
+              <button type="button" id="tableOpen" aria-haspopup="dialog" aria-controls="table51">
+                <svg class="pairIcon" viewBox="0 0 52 42" aria-hidden="true"><path d="M7 35L45 7" stroke="#a9cbea" stroke-dasharray="3 4"/><circle cx="13" cy="29" r="10" stroke="#83e9ff" fill="#144865"/><circle cx="39" cy="13" r="10" stroke="#ff9e9a" fill="#782d45"/><circle cx="13" cy="29" r="5" fill="#83e9ff" stroke="none"/><circle cx="39" cy="13" r="5" fill="#ff9e9a" stroke="none"/></svg>
+                <span>Вдвоём на телефоне</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>
+              </button>
             </div>
             <div class="myClub46" id="myClub46" hidden>
                 <button type="button" id="homePrize46" data-view="rating" data-road45></button>
@@ -298,9 +302,42 @@
 <button id="createFriend" class="solid-button">Создать комнату</button><div class="room-divider">или войди по коду</div>
 <form id="friendJoinForm"><label class="sr-only" for="friendCode">Код комнаты</label><input id="friendCode" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="Код комнаты"><button id="joinFriend" class="outline-button">Войти</button></form></div>
 <p id="entryStatus" role="status"></p></div></div>
+<dialog id="table51" aria-label="Вдвоём на телефоне">
+ <div id="tableSafe">
+  <section id="tableSetup">
+   <div class="seat51" data-seat="red"></div>
+   <div class="middle51">
+    <div class="tableTitle"><b>Вдвоём на телефоне</b><button type="button" id="tableExit" aria-label="Закрыть">×</button></div>
+    <div class="tableLimit" role="group" aria-label="До скольких голов"><span>До скольких голов?</span>
+     <button data-limit="3" aria-pressed="false">3</button><button data-limit="5" aria-pressed="true">5</button><button data-limit="7" aria-pressed="false">7</button>
+    </div>
+    <button id="tableStart" class="go51">Начать матч <svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    <p>Веди биту пальцем на своей половине.<br>После гола шайбы чередуются. Без рейтинга.</p>
+   </div>
+   <div class="seat51" data-seat="blue"></div>
+  </section>
+  <div id="tableBoard" hidden>
+   <canvas id="tableIce" aria-label="Игровое поле для двух игроков. У каждого своя половина."></canvas>
+   <div id="tableNumbers"><b id="tableRed">0</b><button id="tablePause" aria-label="Пауза"><i></i><i></i></button><b id="tableBlue">0</b></div>
+   <div id="tableCue" hidden><span></span><span></span></div>
+  </div>
+  <section id="tableMenu" hidden>
+   <div class="middle51">
+    <h2 id="tableTitle"></h2>
+    <div id="tableScore"><b></b><small></small><b></b></div>
+    <div id="tableStats"></div>
+    <button id="tableResume" class="go51">Продолжить</button>
+    <button id="tableAgain" class="go51">Реванш</button>
+    <button id="tableReplay">Смотреть повтор</button>
+    <button id="tableChange">Поменять шайбы</button>
+    <button id="tableLeave">Выйти на арену</button>
+   </div>
+  </section>
+ </div>
+</dialog>
 <dialog id="clipDialog" class="ice-panel" aria-label="Повтор матча">
 <div class="ice-head"><select aria-label="Момент" id="clipSelect"></select><button id="clipDone" aria-label="Закрыть повтор">×</button></div>
-<canvas id="clipFilm" width="540"></canvas><progress id="clipMeter" max="1" value="0"></progress>
+<canvas id="clipFilm" width="540"></canvas><div id="clipControls"><button id="clipPause" aria-label="Пауза">Ⅱ</button><input id="clipMeter" type="range" aria-label="Перемотка повтора" min="0" max="1" step="0.001" value="0"><output id="clipTime"></output></div>
 <div class="party-tools"><button id="watchAgain">Ещё раз</button><label><input id="halfSpeed" type="checkbox" checked> ½ скорости</label></div>
 <div class="party-tools"><button id="makeClip">Записать видео</button><a id="saveVideo" hidden>Скачать</a><button id="sendVideo" hidden>Поделиться</button></div><small id="clipInfo" role="status"></small></dialog>
 <dialog id="news45" aria-labelledby="newsTitle45"><header><h2 id="newsTitle45">Новости клуба</h2><button id="closeNews45" aria-label="Закрыть">×</button></header><div id="newsList45"></div></dialog>
