@@ -149,10 +149,7 @@ function finish(m){
   box.hidden=false;
  }
  record=m.replay;
- const options=$('clipSelect');options.replaceChildren();
- for(const [key,name] of Object.entries({goal:'Последний гол',power:'Самый сильный удар',save:'Лучший сейв',bank:'Гол от борта'}))
-  if(record?.clips?.[key]?.length>=2)options.add(new Option(name,key));
- $('playClips').hidden=options.length===0;
+ $('playClips').hidden=!clipOptions();
  if(!['90','270'].includes($('game').dataset.boardRotation)&&m.reason==='goals'&&record?.clips.goal?.length>2&&!quiet()&&lastWinner!==null){
    const canvas=$('finishFilm'),frames=record.clips.goal;
    canvas.hidden=false;const id=duelId,start=performance.now(),end=frames.at(-1)[0];
@@ -177,46 +174,89 @@ function renderFrame(canvas,frames,tick,winning=false){
  const label=winning?'goal':$('clipSelect').value;
  const turn=record.turns?.[label]||0;
  const faces=window.LeuraPucks.matchFaces(roster);
- const puckId=practice?roster.blue?.puck:faces[turn%faces.length];
+ const first=record.first;
+ const player=first&&roster[turn%2?(first==='blue'?'red':'blue'):first];
+ const puckId=player?player.puck:practice?roster.blue?.puck:faces[turn%faces.length];
  const designs=Object.values(roster).filter(p=>p.puck===puckId&&(p.stickers?.length||p.finish?.some(Boolean)));
- const design=practice?roster.blue:designs[Math.floor(turn/faces.length)%designs.length];
- window.DaksiArenaRenderer.draw(ctx,{W:w,H:h,field:f,court:'leura',paddles,puck,puckId,stickers:design?.stickers,finish:design?.finish,local:paddles.find(p=>p.ally),remote:paddles.find(p=>!p.ally),players:roster,style:{},phase:'playing',matchID:'clip',now:performance.now(),reduced:true,tableLight:'night'});
- ctx.fillStyle='#e2fbff';ctx.font='italic 900 29px sans-serif';ctx.fillText('LEURA   /   '+(winning?'ФИНИШ':'ПОВТОР'),48,h/2-34);
+ const design=player||(practice?roster.blue:designs[Math.floor(turn/faces.length)%designs.length]);
+ window.DaksiArenaRenderer.draw(ctx,{W:w,H:h,field:f,court:'leura',tablePlayers:player?roster:null,paddles,puck,puckId,stickers:design?.stickers,finish:design?.finish,local:paddles.find(p=>p.ally),remote:paddles.find(p=>!p.ally),players:roster,style:{},phase:'playing',matchID:'clip',now:performance.now(),reduced:true,tableLight:'night'});
+ ctx.fillStyle='#e2fbff';ctx.font='italic 900 29px sans-serif';ctx.fillText('LEURA   /   '+(winning?'ФИНИШ':'ПОВТОР'),48,80);
  if(winning&&tick>=frames.at(-1)[0]-9)paintGoal(ctx,w/2,lastWinner?f.top:f.bottom,f.goalRight-f.goalLeft,lastWinner?1:-1,pulse?.k||0,.48);
 }
-function play(exporting=false){
+function clipOptions(){
+ const options=$('clipSelect');options.replaceChildren();
+ const titles={star:'Гол матча',goal:'Последний гол',power:'Самый сильный удар',save:'Лучший сейв',bank:'Гол от борта'};
+ for(const [key,name] of Object.entries(titles)){
+  if(record?.clips?.[key]?.length>=2)options.add(new Option(name,key));
+ }
+ return options.length;
+}
+let returnToTable=null;
+function tableReplay(replay,players,onReturn){
+ record=replay;roster=players;own='blue';practice=false;
+ if(!clipOptions())return;
+ returnToTable=onReturn;openReplay();
+}
+function pauseFilm(){
+ cancelAnimationFrame(raf);raf=0;
+ $('clipPause').textContent='▶';$('clipPause').setAttribute('aria-label','Продолжить повтор');
+}
+function seek(fraction){
+ const frames=record.clips[$('clipSelect').value],first=frames[0][0],ticks=frames.at(-1)[0]-first;
+ const f=Math.max(0,Math.min(1,fraction));
+ renderFrame($('clipFilm'),frames,first+ticks*f);
+ $('clipMeter').value=f;
+ const seconds=t=>(t/window.LeuraPhysics.constants.tickRate).toFixed(1).replace('.',',');
+ $('clipTime').textContent=seconds(ticks*f)+' / '+seconds(ticks)+' с';
+}
+function play(exporting=false,from=0){
  cancelAnimationFrame(raf);
- const frames=record.clips[$('clipSelect').value],canvas=$('clipFilm'),start=performance.now(),first=frames[0][0],last=frames.at(-1)[0];
+ const frames=record.clips[$('clipSelect').value],start=performance.now();
+ const ticks=frames.at(-1)[0]-frames[0][0];
  const rate=$('halfSpeed').checked?.5:1;
+ $('clipPause').textContent='Ⅱ';$('clipPause').setAttribute('aria-label','Пауза');
  const run=t=>{
-  const tick=first+(t-start)*.12*rate;
-  renderFrame(canvas,frames,Math.min(last,tick));
-  $('clipMeter').value=Math.min(1,(tick-first)/(last-first||1));
-  if(tick<last)raf=requestAnimationFrame(run);
-  else if(exporting&&recording?.state==='recording')recording.stop();
+  const f=from+Math.max(0,t-start)*.001*window.LeuraPhysics.constants.tickRate*rate/Math.max(1,ticks);
+  seek(f);
+  if(f<1)raf=requestAnimationFrame(run);
+  else{
+   pauseFilm();
+   if(exporting&&recording?.state==='recording')recording.stop();
+  }
  };
  run(start);
 }
+$('clipPause').onclick=()=>{
+ if(raf)return pauseFilm();
+ const f=Number($('clipMeter').value);
+ play(false,f>=1?0:f);
+};
+$('clipMeter').oninput=()=>{pauseFilm();seek(Number($('clipMeter').value));};
 function lock(on){
- for(const id of ['makeClip','clipSelect','watchAgain','halfSpeed'])$(id).disabled=on;
+ for(const id of ['makeClip','clipSelect','watchAgain','halfSpeed','clipPause','clipMeter'])$(id).disabled=on;
 }
 function closeReplay(){
  cancelAnimationFrame(raf);if(recording?.state==='recording')recording.stop();recording=null;
  if(video)URL.revokeObjectURL(video);video=null;
- stream?.getTracks().forEach(t=>t.stop());$('clipDialog').close();window.DaksiArena.restoreBack();
+ stream?.getTracks().forEach(t=>t.stop());$('clipDialog').close();
+ if(returnToTable){const cb=returnToTable;returnToTable=null;record=null;roster={};cb();}
+ else window.DaksiArena.restoreBack();
 }
 $('clipDone').onclick=closeReplay;
 $('clipDialog').oncancel=e=>{e.preventDefault();closeReplay();};
-$('playClips').onclick=()=>{
+function openReplay(){
  $('clipDialog').showModal();window.DaksiArena.setBack(closeReplay);
  $('clipInfo').textContent='';$('saveVideo').hidden=$('sendVideo').hidden=true;lock(false);
  $('makeClip').hidden=!window.MediaRecorder||!$('clipFilm').captureStream;
  play();
-};
+}
+$('playClips').onclick=openReplay;
 $('watchAgain').onclick=()=>play();
-$('halfSpeed').onchange=()=>play();
 $('clipSelect').onchange=()=>{$('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';play();};
-$('halfSpeed').onchange=()=>{$('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';play();};
+$('halfSpeed').onchange=()=>{
+ $('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';
+ if(raf)play(false,Number($('clipMeter').value));
+};
 $('makeClip').onclick=()=>{
  const parts=[],canvas=$('clipFilm');if(video)URL.revokeObjectURL(video);
  $('saveVideo').hidden=$('sendVideo').hidden=true;
@@ -239,5 +279,5 @@ $('makeClip').onclick=()=>{
   rec.start();play(true);
  }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);$('clipInfo').textContent='Запись не поддерживается. Повтор доступен в игре.';}
 };
-window.LeuraShow={field,begin,introduce,score,finish,tails,names,paintGoal};
+window.LeuraShow={tableReplay,field,begin,introduce,score,finish,tails,names,paintGoal};
 })();
