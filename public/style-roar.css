@@ -38,6 +38,9 @@
  .emoteBubble[data-place=blue]{rotate:180deg}
  #game[data-board-rotation="180"] .emoteBubble{top:auto;bottom:8%}
  #game[data-board-rotation="180"] .emoteBubble:is([data-place=self],[data-place=mate]){top:8%;bottom:auto}
+ /* Keep the second opponent clear of the clock and latency display. */
+ #game[data-layout=arcade]:not([data-board-rotation="180"]) .emoteBubble[data-place=away2]{top:max(8%,calc(3% + 56px))}
+ #game[data-layout=arcade][data-board-rotation="180"] .emoteBubble[data-place=away2]{bottom:max(8%,calc(3% + 56px))}
  @media (prefers-reduced-motion:no-preference){
   html:not(.reduce-motion,[data-fx=performance]) .emoteBubble{animation:react52 1.72s both}
   html:not(.reduce-motion,[data-fx=performance]) .emotePicker{animation:open52 .13s ease-out}
