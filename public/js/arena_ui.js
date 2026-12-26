@@ -9,8 +9,8 @@ let shopRequest=0,localStyle={},paidStyle=null,filter='all',view='lobby',audio=n
 let practiceSource='account';try{if(storage?.getItem('leura.practice-equipment-source')==='local')practiceSource='local';}catch{}
 function setPracticeSource(value){practiceSource=value;try{storage?.setItem('leura.practice-equipment-source',value)}catch{}}
 window.addEventListener('leura:equipped-account',()=>setPracticeSource('account'));
-let settings={sound:true,haptic:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,touchLift:42};
-try{const old=JSON.parse(storage?.getItem('leura.settings')||'null');for(const k of ['sound','haptic','motion'])if(typeof old?.[k]==='boolean')settings[k]=old[k];if([0,24,42,60].includes(old?.touchLift))settings.touchLift=old.touchLift}catch{}
+let settings={sound:true,crowd:true,reactions:true,haptic:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,touchLift:42};
+try{const old=JSON.parse(storage?.getItem('leura.settings')||'null');for(const k of ['sound','haptic','motion','crowd','reactions'])if(typeof old?.[k]==='boolean')settings[k]=old[k];if([0,24,42,60].includes(old?.touchLift))settings.touchLift=old.touchLift}catch{}
 window.LeuraTelegramBridge=bridge;
 bridge.onVisibility?.(active=>window.LeuraGame?.setVisibility(!active));
 function restoreBack(){if(window.LeuraPuckArt?.isOpen())return bridge.setBack(window.LeuraPuckArt.close);if(view==="lobby"&&window.LeuraSocial?.expanded())return bridge.setBack(window.LeuraSocial.minimize);if($('#game').classList.contains('active'))bridge.setBack(()=>{if(window.LeuraGame?.phase==='ended')window.LeuraGame.requestLeave();else if(window.LeuraGame?.mode!=='practice')window.LeuraGame.requestLeave();else{window.DaksiBrowser?.setPaused(true);toast('Матч на паузе. «В меню» завершит тренировку.')}});else bridge.setBack(window.LeuraOnline?.caseBackAction?.()||(view==='lobby'?null:()=>navigate('lobby')));}
@@ -85,6 +85,53 @@ function impactSound(intensity,contact,own){
  const kind=hard?'slam':Object.hasOwn(strikes,contact)?contact:'wall';
  try{playStrike(kind,power,level);}catch{tone(220+power*120,.04);}
 }
+// A short stadium response, made from filtered noise and scattered handclaps.
+// No downloads or loops. Reuse the same mono sample for near misses and goals.
+let stands=null,cheer=null;
+function bakeCrowd(){
+ const rate=24000,b=audio.createBuffer(1,rate*2,rate),out=b.getChannelData(0);
+ let seed=76210,slow=0,mid=0;
+ const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,x=rand()*2-1;
+  slow+=.044*(x-slow);mid+=.26*(x-mid);
+  const wave=.68+.12*Math.sin(10*t)+.06*Math.sin(31*t);
+  out[i]=(mid-slow)*wave*Math.min(1,t*5)*Math.max(0,1-t*.5);
+ }
+ for(let n=0;n<124;n++){
+  const at=Math.floor(rate*(.12+rand()*1.7)),gain=(.14+rand()*.32)*(1-at/out.length);
+  let sample=0;
+  for(let j=0;j<600;j++){
+   sample=.55*sample+(rand()-.5);
+   out[at+j]+=sample*gain*(1-j/600)**4;
+  }
+ }
+ return b;
+}
+function hush(){
+ if(cheer){try{cheer.stop()}catch{}cheer=null;}
+}
+function crowd(event){
+ const level=volume();
+ if(!level||!settings.crowd)return;
+ try{
+  if(event==='save'&&cheer)return;
+  hush();
+  const src=audio.createBufferSource(),gain=audio.createGain(),now=audio.currentTime;
+  const length=event==='save'?.61:event==='win'?1.96:1.28;
+  src.buffer=stands||(stands=bakeCrowd());
+  src.playbackRate.value=event==='save'?1.22:event==='win'?1:.94;
+  const strength=level*(event==='save'?.16:event==='win'?.34:.27);
+  gain.gain.setValueAtTime(strength,now);
+  gain.gain.setValueAtTime(strength,now+length*.43);
+  gain.gain.linearRampToValueAtTime(0,now+length);
+  src.connect(gain);gain.connect(audio.destination);
+  cheer=src;src.onended=()=>{if(cheer===src)cheer=null};
+  src.start();src.stop(now+length);
+ }catch{hush();}
+}
+bridge.onVisibility?.(active=>{if(!active)hush()});
+document.addEventListener('leura:settings',()=>{if(!volume()||!settings.crowd)hush()});
 function goalSound(local){
  const level=volume();
  if(!level)return;
@@ -106,8 +153,8 @@ function unlockAudio(){
  try{
   if(!audio||audio.state==='closed'){
    audio=new (window.AudioContext||window.webkitAudioContext)();
-   samples.clear();
-   const warm=()=>{try{for(const kind of Object.keys(strikes))if(!samples.has(kind))samples.set(kind,makeSample(kind));}catch{}};
+   samples.clear();stands=null;
+   const warm=()=>{try{for(const kind of Object.keys(strikes))if(!samples.has(kind))samples.set(kind,makeSample(kind));if(settings.crowd&&volume()&&!stands)stands=bakeCrowd();}catch{}};
    if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:800});else setTimeout(warm,40);
   }
   if(audio.state!=='running')audio.resume().catch(()=>{});
@@ -139,10 +186,10 @@ function closeDialog(){dialog.hidden=true;pendingItem=null;restoreFocus?.focus()
 $('#purchaseCancel').onclick=closeDialog;dialog.addEventListener('click',e=>{if(e.target===dialog)closeDialog()});
 $('#purchaseConfirm').onclick=()=>{if(!pendingItem)return;const r=economy.purchase(pendingItem.id);closeDialog();if(r.ok){render();feedback();toast('Предмет в коллекции. Нажми «Надеть», чтобы выбрать его.')}else toast(r.error)};
 function selectItem(id){const item=catalog.find(i=>i.id===id);if(!item)return;const s=economy.getState();if(s.inventory.includes(id)){const r=economy.equip(id);if(r.ok){paidStyle=null;setPracticeSource('local');render();feedback();toast(item.name+' — надето для тренировок')}else toast(r.error);return}restoreFocus=document.activeElement;pendingItem=item;$('#purchaseTitle').textContent=item.name;$('#purchaseArt').innerHTML=itemArt(item);$('#purchaseCopy').textContent=`${number(item.price)} тренировочных лэйров. Баланс: ${number(s.balance)}. Покупка добавляет оформление в твою коллекцию на этом устройстве. Характеристики биты не меняются.`;$('#purchaseConfirm').disabled=s.balance<item.price;$('#purchaseConfirm').textContent=s.balance<item.price?'Недостаточно лэйров':item.price===0?'Забрать бесплатно':'Купить за '+number(item.price)+' ◈';dialog.hidden=false;$('#purchaseCancel').focus();bridge.setBack(closeDialog)}
-function applySettings(){document.documentElement.classList.toggle('reduce-motion',!settings.motion);for(const [id,key] of [['soundToggle','sound'],['motionToggle','motion'],['hapticToggle','haptic']]){const el=$('#'+id);if(el){el.checked=settings[key];el.setAttribute('aria-checked',String(settings[key]))}}if($('#touchLift'))$('#touchLift').value=String(settings.touchLift);try{storage?.setItem('leura.settings',JSON.stringify(settings))}catch{}}
+function applySettings(){if(!settings.sound||!settings.crowd)hush();document.documentElement.classList.toggle('reduce-motion',!settings.motion);for(const [id,key] of [['soundToggle','sound'],['motionToggle','motion'],['hapticToggle','haptic'],['crowdToggle','crowd'],['reactionToggle','reactions']]){const el=$('#'+id);if(el){el.checked=settings[key];el.setAttribute('aria-checked',String(settings[key]))}}if($('#touchLift'))$('#touchLift').value=String(settings.touchLift);try{storage?.setItem('leura.settings',JSON.stringify(settings))}catch{}}
 function closeSettings(){const el=$('#settingsModal');if(el)el.hidden=true;restoreFocus?.focus();restoreFocus=null;restoreBack()}
 document.addEventListener('click',e=>{const el=e.target.closest('button,[data-view]');if(!el)return;if(el.tagName==='A')e.preventDefault();unlockAudio();if(el.dataset.view){feedback();navigate(resolveView(el.dataset.view,el))}if(el.dataset.shopFilter){filter=el.dataset.shopFilter;$$('[data-shop-filter]').forEach(b=>{b.classList.toggle('selected',b===el);b.classList.toggle('active',b===el);b.setAttribute('aria-pressed',String(b===el))});render()}if(el.dataset.item)selectItem(el.dataset.item);if(el.dataset.action==='settings'){if(window.DaksiBrowser?.active)window.DaksiBrowser.setPaused(true);restoreFocus=el;$('#settingsModal').hidden=false;$('#settingsModal .settings-card').scrollTop=0;$('#settingsTitle')?.focus({preventScroll:true});bridge.setBack(closeSettings)}if(el.dataset.action==='close-settings')closeSettings();if(el.dataset.action==='shop-info')toast('600 лэйров на старте. +80 за победу, +30 за поражение. Первые 20 матчей в день.');});
-for(const [id,key] of [['soundToggle','sound'],['motionToggle','motion'],['hapticToggle','haptic']])$('#'+id)?.addEventListener('change',e=>{settings[key]=e.target.checked;applySettings();unlockAudio()});
+for(const [id,key] of [['soundToggle','sound'],['motionToggle','motion'],['hapticToggle','haptic'],['crowdToggle','crowd'],['reactionToggle','reactions']])$('#'+id)?.addEventListener('change',e=>{settings[key]=e.target.checked;applySettings();unlockAudio()});
 $('#touchLift')?.addEventListener('change',e=>{const value=Number(e.target.value);if([0,24,42,60].includes(value)){settings.touchLift=value;applySettings();}});
 document.addEventListener('keydown',e=>{const modal=!dialog.hidden?dialog:$('#settingsModal')&&!$('#settingsModal').hidden?$('#settingsModal'):null;if(!modal)return;if(e.key==='Escape'){if(modal===dialog)closeDialog();else closeSettings();e.stopImmediatePropagation()}if(e.key==='Tab'){const list=[...modal.querySelectorAll('summary, button:not(:disabled), input:not(:disabled):not([hidden]), select:not(:disabled), [tabindex="0"]')].filter(node=>node.getClientRects().length);if(!list.length)return;const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}}},true);
 function getStyle(){return paidStyle?{...localStyle,...paidStyle}:localStyle}
@@ -156,7 +203,7 @@ function equipPracticeSet(gear){
  paidStyle=null;setPracticeSource('local');render();feedback();
  return {ok:true};
 }
-window.DaksiArena={renderGear:render,getPracticeStyle,getPracticeState:()=>economy.getState(),getPracticeCatalog:()=>economy.getCatalog(),equipPracticeSet,getPracticeEquipment:()=>economy.getState().equipped,navigate,resolveView,setBack:callback=>bridge.setBack(callback),restoreBack:()=>restoreBack(),getStyle,touchLift:()=>settings.touchLift,reducedMotion:()=>!settings.motion,unlockAudio,onImpact:impactSound,onReward(){tone(740,.12);if(settings.haptic)bridge.haptic('success')},onGoal(local){goalSound(local);if(settings.haptic)bridge.haptic(local?'success':'warning')},onScreen(which){bridge.setPlaying?.(which==='game');if(which==='game')bridge.setBack(()=>{if(window.LeuraGame?.phase==='ended'||window.LeuraGame?.mode!=='practice'){window.LeuraGame.requestLeave();}else{window.DaksiBrowser?.setPaused(true);toast('Матч на паузе. «В меню» завершит тренировку.')}});else{navigate('lobby');render()}},recordResult(result){return economy.recordMatch({id:result.id,won:result.win,scoreFor:result.blue,scoreAgainst:result.red})},onResult(result){const r=result.reward;if(r?.ok){$('#drDelta').textContent='+'+(r.reward||0)+' ◈ · ТРЕНИРОВКА';render()}tone(result.win?980:250,.22)}};
+window.DaksiArena={renderGear:render,getPracticeStyle,getPracticeState:()=>economy.getState(),getPracticeCatalog:()=>economy.getCatalog(),equipPracticeSet,getPracticeEquipment:()=>economy.getState().equipped,navigate,resolveView,setBack:callback=>bridge.setBack(callback),restoreBack:()=>restoreBack(),getStyle,touchLift:()=>settings.touchLift,reducedMotion:()=>!settings.motion,unlockAudio,crowd,hush,onImpact:impactSound,onReward(){tone(740,.12);if(settings.haptic)bridge.haptic('success')},onGoal(local,match=true){goalSound(local);if(match)crowd("goal");if(settings.haptic)bridge.haptic(local?'success':'warning')},onScreen(which){bridge.setPlaying?.(which==='game');if(which==='game')bridge.setBack(()=>{if(window.LeuraGame?.phase==='ended'||window.LeuraGame?.mode!=='practice'){window.LeuraGame.requestLeave();}else{window.DaksiBrowser?.setPaused(true);toast('Матч на паузе. «В меню» завершит тренировку.')}});else{navigate('lobby');render()}},recordResult(result){return economy.recordMatch({id:result.id,won:result.win,scoreFor:result.blue,scoreAgainst:result.red})},onResult(result){const r=result.reward;if(r?.ok){$('#drDelta').textContent='+'+(r.reward||0)+' ◈ · ТРЕНИРОВКА';render()}tone(result.win?980:250,.22)}};
 const settingsCard=$('#settingsModal .settings-card');
 if(settingsCard){
  const controls=document.createElement('div');controls.className='progress-controls';

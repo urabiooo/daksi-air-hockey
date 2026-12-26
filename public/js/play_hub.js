@@ -57,7 +57,7 @@
  const setup=$('tableSetup'),menu=$('tableMenu'),cue=$('tableCue');
  const sides=['blue','red'],labels={blue:'Синий',red:'Красный'};
  const hands=new Map(),choice={blue:0,red:1},seats={};
- let mode='closed',limit=5,faces=[],gear,first='blue',match,frame=0,last=0,rotated=false;
+ let inputBox,mode='closed',limit=5,faces=[],gear,first='blue',match,frame=0,last=0,rotated=false;
  let preferences,unsubscribe,wins,lastGoal,best,round=0;
  const arena=()=>window.DaksiArena;
  const bridge=()=>window.LeuraTelegramBridge;
@@ -96,6 +96,7 @@
   for(const id of hands.keys())release(id);
  }
  function halt(){
+  arena()?.hush?.();window.LeuraEmotes?.table(false);
   cancelAnimationFrame(frame);frame=0;clearTouches();
  }
  function back(){
@@ -133,7 +134,7 @@
   if(!w||!h)return;
   const sideways=w>h;
   if(sideways!==rotated)clearTouches();
-  rotated=sideways;
+  inputBox=null;rotated=sideways;
   const cw=rotated?h:w,ch=rotated?w:h;
   // Keep the puck round when a short screen has extra width.
   const width=Math.min(cw,ch*match.board.width/match.board.height);
@@ -152,7 +153,8 @@
   const start=e.type==='pointerdown';
   if(!start&&!hands.has(e.pointerId))return;
   e.preventDefault();
-  const box=canvas.getBoundingClientRect();
+  if(start||!inputBox)inputBox=canvas.getBoundingClientRect();
+  const box=inputBox;
   const u=(e.clientX-box.left)/box.width,v=(e.clientY-box.top)/box.height;
   const x=(rotated?v:u)*match.board.width,y=(rotated?1-u:v)*match.board.height;
   if(start){
@@ -177,6 +179,7 @@
   mode='play';size();scoreboard();resume();
  }
  function resume(){
+  window.LeuraEmotes?.table(true);
   mode='play';menu.hidden=true;bridge()?.setPlaying(true);bridge()?.setBack(back);
   arena().unlockAudio();last=performance.now();
   cancelAnimationFrame(frame);frame=requestAnimationFrame(loop);
@@ -257,11 +260,12 @@
   for(const event of events){
    if(event.type==='goal')goal(event,now);
    if(event.type==='result'){
-    halt();mode='ended';wins[match.winner]++;bridge()?.setPlaying(false);
+    halt();arena().crowd('win');mode='ended';wins[match.winner]++;bridge()?.setPlaying(false);
     draw(now);showMenu(true);return;
    }
   }
   if(seq!==match.impactSeq&&match.phase==='playing'){
+   if(match.lastSave===match.impactSeq)arena().crowd('save');
    arena().onImpact(match.impactIntensity,match.lastSave===match.impactSeq?'save':match.contactKind,!!match.contactSlot);
   }
   draw(now);frame=requestAnimationFrame(loop);

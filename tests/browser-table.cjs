@@ -34,7 +34,7 @@ const {chromium}=require('playwright'),{createApp}=require('../server');
    assert(await p.evaluate(()=>{const e=document.getElementById('tableSetup');return e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.clientHeight+1}));
   }
   for(const side of ['red','blue']){
-   const selector='[data-seat='+side+']';
+   const selector='#tableSetup [data-seat='+side+']';
    const before=await p.innerText(selector+' b');
    await click(selector+' button:last-child');assert.notEqual(before,await p.innerText(selector+' b'));
   }
@@ -49,6 +49,13 @@ const {chromium}=require('playwright'),{createApp}=require('../server');
   await p.waitForFunction(()=>testMatch.red.targetY===887&&testMatch.blue.targetY===1053);
   await touch('touchCancel');
   await p.waitForFunction(()=>testMatch.phase==='playing');
+  for(const [side,key] of [['blue','star'],['red','wow']]){
+   const host='#tableBoard [data-controller='+side+']';
+   await click(host+' .emoteOpen');
+   await click(host+' [data-emote='+key+']');
+   await p.waitForSelector('#tableBoard [data-place='+side+']');
+  }
+  assert.equal(await p.locator('#tableBoard .emoteOpen:disabled').count(),2);
   const face=await p.evaluate(()=>testPuck);
   await shot('match');
   await p.evaluate(()=>window.dispatchEvent(new Event('blur')));await p.waitForSelector('#tableMenu');

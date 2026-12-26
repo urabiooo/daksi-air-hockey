@@ -15,6 +15,15 @@ function paintGoal(c,x,y,width,dir,k,t){
  const path=(pts,w)=>{c.beginPath();c.moveTo(...pts[0]);for(const p of pts.slice(1))c.lineTo(...p);c.lineWidth=w;c.stroke();};
  const ease=1-(1-t)**3;
  c.globalAlpha*=.85;ring(195*ease,10*(1-t)+1);
+ // Two short waves run out along the goal line. The ice stays readable.
+ for(const d of [-1,1]){
+  const lead=190+230*ease;
+  path([[d*190,2],[d*lead,2],[d*(lead+15),18]],10*(1-t)+1);
+  for(let i=0;i<5;i++){
+   const x=d*(76+i*64),y=18+(42+(i*53)%120)*ease;
+   path([[x,y],[x+d*(12+i),y+18*(1-t)]],5*(1-t)+1);
+  }
+ }
  if(k===1){
   c.translate(0,66);c.fillStyle='#050215';c.beginPath();c.arc(0,0,59,0,TAU);c.fill();ring(60,4);
   c.rotate(t*4);for(let i=0;i<5;i++){c.rotate(TAU/5);c.beginPath();c.moveTo(54,0);c.bezierCurveTo(85,-15,102,96,164,45);c.stroke();}
@@ -77,9 +86,10 @@ function introduce(){
   const p=list[i]?.[1];if(!p)return;
   const row=document.createElement('div');row.className='ice-kit';
   const face=document.createElement('canvas');face.width=face.height=196;row.append(face);
-  const mallet=document.createElement('span');row.append(mallet);
-  const shade=window.LeuraOnline?.getCatalog()?.items?.find(x=>x.id===p.paddle)?.color;
-  if(/^#[0-9a-f]{6}$/i.test(shade))mallet.style.setProperty('--mallet',shade);
+  const mallet=document.createElement('canvas');mallet.width=mallet.height=160;mallet.className='paddle52';
+  const skin=p.paddle&&p.paddle!=='paddle-ion'?window.LeuraOnline?.getCatalog()?.items?.find(i=>i.id===p.paddle):null;
+  window.DaksiArenaRenderer.preview(mallet,'paddle',{paddle:p.paddle||'paddle-ion',color:skin?.color||(card.classList.contains('rival')?'#ff8574':'#63ecff')});
+  row.append(mallet);
   card.prepend(row);
   window.LeuraPuckArt.face(face,p.puck,p.stickers||[],p.finish);
   if(!window.LeuraPreferences.get().showAvatars)card.querySelector('img')?.remove();
@@ -126,6 +136,32 @@ function field(c,s,now){
    c.fillStyle=g;c.fillRect(f.left,f.top,W-2*f.left,H-2*f.top);
  }
  c.restore();
+}
+function podium(result,m,training){
+ const modal=$('resultModal'),rank=$('resultRank'),r=m.record;
+ modal.dataset.outcome=m.void?'void':result.draw?'draw':result.win?'win':'loss';
+ modal.dataset.promotion='';
+ const line=modal.querySelector('.eyebrow');
+ line.textContent=m.void?'Матч завершён':training?'Тренировка':m.friendly?'С друзьями':window.LeuraModes.get(m.mode).ranked?'Рейтинговый матч':'Без рейтинга';
+ if(result.win&&!m.void&&competition&&m.reason==='goals'){
+  if(result.red===0)line.textContent+=' · ВСУХУЮ';
+  else if(result.red===4)line.textContent+=' · РЕШАЮЩИЙ ГОЛ';
+  window.DaksiArena?.crowd?.('win');
+ }
+ if(!r||rank.hidden||!window.LeuraModes.get(m.mode).ranked||!Number.isFinite(r.ratingAfter))return;
+ const prev=window.LeuraRanks.rank(r.ratingBefore),next=window.LeuraRanks.rank(r.ratingAfter);
+ const league=next.tierIndex>prev.tierIndex,promoted=next.stageOrdinal>prev.stageOrdinal;
+ modal.dataset.promotion=league?'league':promoted?'stage':'';
+ rank.style.setProperty('--progress52',100*next.progress+'%');
+ rank.style.setProperty('--rank52',next.color);
+ const mark=document.createElement('span');
+ mark.className='level52';mark.innerHTML=window.LeuraCompetitive.emblem(next);
+ const label=document.createElement('b'),meter=document.createElement('div'),target=document.createElement('span');
+ label.textContent=league?'Новая лига!':promoted?'Новая ступень':next.stageOrdinal<prev.stageOrdinal?'Смена ступени':'Моя лига';
+ target.textContent=next.maxRank?'Высшая ступень':'До следующей ступени '+(next.nextRating-r.ratingAfter)+' RP';
+ target.className='target52';meter.className='meter52';meter.append(document.createElement('i'));
+ rank.querySelector('small').textContent='+'+r.reward+' лэйров';
+ rank.prepend(mark,label);rank.append(meter,target);rank.classList.add('progress52');
 }
 function finish(m){
  const metrics=m.metrics,box=$('matchDetails');box.hidden=true;
@@ -279,5 +315,101 @@ $('makeClip').onclick=()=>{
   rec.start();play(true);
  }catch{stream?.getTracks().forEach(t=>t.stop());lock(false);$('clipInfo').textContent='Запись не поддерживается. Повтор доступен в игре.';}
 };
-window.LeuraShow={tableReplay,field,begin,introduce,score,finish,tails,names,paintGoal};
+window.LeuraShow={podium,tableReplay,field,begin,introduce,score,finish,tails,names,paintGoal};
+})();
+
+// A small, fixed, language-independent set. Only the key traverses the wire.
+// The puck and its controls never live inside a popover or focus trap.
+(()=>{
+ 'use strict';
+ const {reactions,reactionDelay}=window.LeuraModes;
+ const labels={fire:'Огонь',heart:'Сердце',laugh:'Смех',wow:'Вот это да!',star:'Круто!',gg:'GG · Хорошая игра'};
+ const art={
+  fire:'<path fill="#ff642d" d="M25 2Q43 10 39 27L48 19Q63 43 46 55Q30 66 13 54Q1 42 17 20L19 30Q29 19 25 2Z"/><path stroke="none" fill="#ffdc54" d="M31 24Q45 40 35 45L45 39Q49 57 32 57Q15 57 18 42L24 45Z"/>',
+  heart:'<path fill="#ff477b" d="M32 56Q2 36 4 21C6 6 25 4 32 18C41 3 59 8 60 22Q60 37 32 56Z"/><path fill="none" stroke="#ffe2f2" stroke-width="5" d="M12 23Q12 16 19 16"/>',
+  laugh:'<circle cx="32" cy="31" r="26" fill="#ffda59"/><path fill="none" d="M14 24L22 20L26 25M38 25L43 20L51 24"/><path fill="#391b3b" d="M15 31Q31 36 49 31Q45 51 32 51Q19 50 15 31"/><path stroke="none" fill="#ff6393" d="M23 45Q32 37 41 45Q32 55 23 45"/><path fill="#56dcff" d="M8 26Q-1 35 7 39Q17 40 8 26M56 26Q46 40 57 39Q65 37 56 26"/>',
+  wow:'<circle cx="32" cy="32" r="26" fill="#ffd056"/><g fill="#fff"><ellipse cx="22" cy="25" rx="8" ry="10"/><ellipse cx="42" cy="25" rx="8" ry="10"/></g><path d="M23 25v3m18-3v3" stroke-width="6"/><ellipse cx="32" cy="45" rx="6" ry="8" fill="#492853"/>',
+  star:'<path fill="#bdff46" d="M31 3L41 20L61 24L47 39L49 59L31 50L13 59L16 38L3 24L23 20Z"/><path fill="none" d="M23 29v4m17-4v4M25 39Q32 46 39 39"/>',
+  gg:'<path fill="#8f74ff" d="M3 16L56 8L61 46L40 49L28 60L25 51L7 53Z"/><path d="M26 25Q14 19 15 33T28 39L28 32H23M48 22Q35 16 37 31T50 36L49 29H45" stroke="#fff" stroke-width="5" fill="none"/>',
+  menu:'<circle cx="32" cy="32" r="25" fill="none"/><path d="M22 24v4m20-4v4m-21 9q11 14 22 0" fill="none" stroke-width="5"/>'
+ };
+ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 64 64" stroke="'+(k==='menu'?'currentColor':'#11162d')+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+art[k]+'</svg>';
+ function attach(host,seat,send){
+  const node=document.createElement('div');
+  node.className='emote52';node.dataset.controller=seat;node.hidden=true;
+  const title=seat==='red'?'Эмоции красного':seat==='blue'?'Эмоции синего':'Эмоции';
+  node.innerHTML='<button class="emoteOpen" aria-expanded="false" aria-label="'+title+'">'+icon('menu')+'</button>'+
+   '<div class="emotePicker" role="group" aria-label="Выбери эмоцию" hidden>'+
+   reactions.map(k=>'<button aria-label="'+labels[k]+'" title="'+labels[k]+'" data-emote="'+k+'">'+icon(k)+'</button>').join('')+'</div>';
+  host.append(node);
+  const trigger=node.firstChild,picker=node.lastChild;
+  let timeout,cool;
+  function close(){
+   clearTimeout(timeout);picker.hidden=true;trigger.setAttribute('aria-expanded','false');
+  }
+  trigger.onclick=()=>{
+   if(!picker.hidden)return close();
+   picker.hidden=false;trigger.setAttribute('aria-expanded','true');
+   timeout=setTimeout(close,4200);
+  };
+  picker.onclick=e=>{
+   const key=e.target.closest('button')?.dataset.emote;
+   if(!reactions.includes(key)||trigger.disabled)return;
+   close();
+   if(!send(key))return;
+   trigger.disabled=true;cool=setTimeout(()=>trigger.disabled=false,reactionDelay);
+  };
+  // Mobile WebViews need not synthesize a click for a second touch.
+  // Handle that finger directly, without stealing the rink's pointer capture.
+  node.addEventListener('pointerdown',e=>{
+   const button=e.target.closest('button');
+   if(button&&e.pointerType==='touch'&&!e.isPrimary){
+    e.preventDefault();button.click();
+   }
+  });
+  node.onkeydown=e=>{if(e.key==='Escape'){close();trigger.focus();e.preventDefault();e.stopPropagation()}};
+  host.addEventListener('pointerdown',e=>{if(!node.contains(e.target)&&!picker.hidden)close()});
+  return on=>{
+   close();clearTimeout(cool);trigger.disabled=false;node.hidden=!on;
+  };
+ }
+ function bubble(host,key,place,who){
+  if(!reactions.includes(key))return;
+  host.querySelector('.emoteBubble[data-place="'+place+'"]')?.remove();
+  const el=document.createElement('div');
+  el.className='emoteBubble';el.dataset.place=place;el.role='status';
+  el.innerHTML=icon(key)+'<b></b>';
+  el.lastChild.textContent=who;el.setAttribute('aria-label',who+' · '+labels[key]);
+  host.append(el);setTimeout(()=>el.remove(),1750);
+ }
+ function clear(host){host.querySelectorAll('.emoteBubble').forEach(el=>el.remove())}
+ const table=document.getElementById('tableBoard'),field=document.getElementById('boardWrap');
+ const seats=['red','blue'].map(side=>attach(table,side,key=>{
+  bubble(table,key,side,side==='red'?'Красный':'Синий');return true;
+ }));
+ const toggle=document.getElementById('reactionToggle');
+ toggle.addEventListener('change',()=>{if(!toggle.checked)clear(field)});
+ let send=null,players={},mySlot='',reply,botAllowed=0;
+ const show=attach(field,'self',key=>send?.(key));
+ function receive(slot,key){
+  if(!send||!toggle.checked||!players[slot]||slot===mySlot||document.hidden)return;
+  const ally=window.LeuraModes.team(slot)===window.LeuraModes.team(mySlot);
+  bubble(field,key,ally?'mate':slot.endsWith('2')?'away2':'away',players[slot].is_bot?'ИИ':players[slot].name);
+ }
+ function begin(m,transmit,train){
+  stop();
+  players=m.players||{};mySlot=m.slot||m.side||'blue';
+  send=key=>{
+   if(!transmit(key))return false;
+   bubble(field,key,'self','Ты');
+   if(train&&toggle.checked&&performance.now()>=botAllowed){
+    botAllowed=performance.now()+12000;
+    reply=setTimeout(()=>{if(send&&toggle.checked&&!document.hidden)bubble(field,key==='gg'?'gg':'star','away','ИИ')},860);
+   }
+   return true;
+  };
+  show(true);
+ }
+ function stop(){send=null;players={};show(false);clear(field);clearTimeout(reply);botAllowed=0}
+ window.LeuraEmotes={begin,receive,stop,table(on){clear(table);seats.forEach(f=>f(on))}};
 })();
