@@ -11,6 +11,8 @@ async function run(){
   const shot=(p,n)=>p.screenshot({path:path.join(out,'LEURA-'+n+'.jpg'),quality:94});
   async function client(id,name,width=390,height=844){
    const u=app.store.createUser({id:'test_'+id,name,dev:true});
+   // Both players are one point below Вэнти in this isolated test.
+   app.store.db.prepare('UPDATE users SET rating=71 WHERE id=?').run(u.id);
    if(id>1){
     const skin=['','','puck-axolotl','puck-panther','puck-koi'][id];
     app.store.db.prepare('UPDATE users SET balance=2000 WHERE id=?').run(u.id);
@@ -39,6 +41,34 @@ async function run(){
   await a.waitForSelector('#matchIntro');await a.waitForTimeout(530);await shot(a,'versus');
   await a.waitForFunction(()=>LeuraGame.phase==='playing');
   const diag=await a.evaluate(()=>LeuraGame.getDiagnostics()),room=app.rooms.get(diag.matchID),m=room.physics;
+  // The receiving client sees exactly the selected sticker. No focus or play pause.
+  const finger=await a.context().newCDPSession(a),ice=await a.locator('#gameCanvas').boundingBox();
+  const hold={id:1,x:ice.x+.45*ice.width,y:ice.y+.85*ice.height};
+  const touch=(type,...touchPoints)=>finger.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const second=async selector=>{
+    const box=await a.locator(selector).boundingBox();
+    const tap={id:2,x:box.x+box.width/2,y:box.y+box.height/2};
+    await touch('touchStart',hold,tap);
+    await touch('touchEnd',tap);
+  };
+  await touch('touchStart',hold);
+  await second('#boardWrap .emoteOpen');
+  await a.waitForSelector('#boardWrap .emotePicker:visible');
+  await a.waitForTimeout(160);await shot(a,'reactions');
+  await second('#boardWrap [data-emote=fire]');
+  const actor=m[diag.side],seq=actor.seq;
+  await touch('touchMove',{...hold,x:hold.x+50});
+  for(let i=0;i<30&&actor.seq===seq;i++)await a.waitForTimeout(30);
+  assert(actor.seq>seq,'Dragging must survive a second finger reaction');
+  await touch('touchEnd');
+  await b.waitForSelector('.emoteBubble[data-place=away]');
+  assert.equal(await b.locator('.emoteBubble b').innerText(),'Дакси');
+  assert(await a.locator('#boardWrap .emoteOpen').isDisabled());
+  await b.waitForTimeout(200);await shot(b,'received');
+  await a.evaluate(()=>document.getElementById('reactionToggle').click());
+  await b.tap('#boardWrap .emoteOpen');await b.tap('#boardWrap [data-emote=heart]');await a.waitForTimeout(140);
+  assert(!await a.isVisible('.emoteBubble[data-place=away]'));
+  assert.equal(await a.evaluate(()=>LeuraGame.phase),'playing');
   // Set controlled starts, never edit scores, receipts, or results.
   const goal=async side=>{
     await a.waitForFunction(()=>LeuraGame.phase==='playing');
@@ -58,6 +88,9 @@ async function run(){
   for(let i=0;i<4;i++){await goal('red');await goal('blue');}
   await a.waitForTimeout(140);await shot(a,'tie');assert.equal(m.goalSequence,8);assert.ok(await a.isVisible('#rinkClock'));
   await goal(diag.side);await a.waitForSelector('#resultModal.show');
+  await a.waitForSelector('#resultModal[data-promotion=league] .target52');
+  assert.match(await a.innerText('#resultRank'),/Вэнти 1/i);
+  assert.match(await a.innerText('#resultRank .target52'),/25 RP/);
   await a.waitForTimeout(350);await shot(a,'result');console.log('score',m.score,await a.innerText('#matchDetails'));
   assert.equal(m.score[diag.side],5);assert.equal(m.observer.replay().turns.goal,8);assert.equal(m.observer.report().goals[diag.side],5);await a.click('#playClips');
   await a.waitForTimeout(400);await shot(a,'replay');

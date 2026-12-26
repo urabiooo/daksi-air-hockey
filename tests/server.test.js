@@ -94,3 +94,19 @@ test('Free series refuses inventory and deduplicates each opening',async t=>{
  assert.equal(conflict.status,409);
  assert.equal((await api('/api/boxes/history',a.token)).data.history.length,1);
 });
+
+test('in-match reactions are attributed by the server, throttled and isolated from other rooms',async t=>{
+ const {dev,connect}=await launch(t,{botWaitMs:20000,physicsOptions:{countdown:1}});
+ const open=async name=>connect((await dev(name)).token);
+ const a=await open('Alice'),b=await open('Bob'),ma=await a.next('matched');
+ await b.next('matched');
+ const c=await open('Cleo'),d=await open('Dina'),mc=await c.next('matched');
+ await d.next('matched');
+ const send=(icon,id=ma.match_id)=>a.ws.send(JSON.stringify({type:'reaction',icon,match_id:id,slot:'red2',name:'spoof',text:'free text'}));
+ send('heart',mc.match_id);send('arbitrary');send(['gg']);send('fire');send('gg');
+ const first=await b.next('reaction');
+ assert.deepEqual(first,{type:'reaction',slot:ma.slot,match_id:ma.match_id,icon:'fire'});
+ await b.next('snapshot',s=>s.tick>=10);
+ assert.equal(b.messages.filter(e=>e.type==='reaction').length,1);
+ for(const peer of [a,c,d])assert(!peer.messages.some(e=>e.type==='reaction'));
+});

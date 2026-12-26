@@ -100,6 +100,15 @@ function shell(data) {
   assert.equal(feedback.hits50.length,7);
   assert.equal(new Set(feedback.hits50.map(x=>x.length)).size,5);
   assert(feedback.hits50.every(x=>x.peak>0&&x.peak<=1));
+  const stands=await p.evaluate(()=>{
+   hits50.length=0;DaksiArena.crowd('goal');
+   document.getElementById('crowdToggle').click();
+   DaksiArena.crowd('win');
+   document.getElementById('crowdToggle').click();
+   return hits50;
+  });
+  assert.equal(stands.length,1);assert.equal(stands[0].length,48000);
+  assert(stands[0].peak>0&&stands[0].peak<=1);
 
   assert.match(await p.innerText('#homePrize46'),/24 RP/);
   await goRoad();await shot(p,'road');
@@ -166,7 +175,11 @@ function shell(data) {
   assert.equal(app.store.boxHistory(id)[0].currency,'reward');
   await tap(nav);await tap('#botMatchBtn');
   await p.waitForSelector('#game.active');
-  await p.waitForTimeout(2800);await shot(p,'play');
+  await p.waitForFunction(()=>LeuraGame.phase==='playing');await shot(p,'play');
+  await tap('#boardWrap .emoteOpen');await tap('#boardWrap [data-emote=gg]');
+  await p.waitForSelector('#boardWrap [data-place=away]');
+  assert.equal(await p.innerText('#boardWrap [data-place=away] b'),'ИИ');
+  await shot(p,'reply');
   await p.close();
   for(const width of [320,430,1280]){
     const q=await launch(46000+width,width);

@@ -792,6 +792,12 @@ function drawImpacts(c,state,colors,now){
   }else if(event.kind==='save'){
    disk(c,event.x,event.y,38+115*t,null,alpha(tint,fade),6);
    disk(c,event.x,event.y,42+72*t,null,alpha('#ffffff',fade*.6),2);
+   // A curved parry, normal to the incoming shot, clears in 220 ms.
+   for(const sign of [-1,1]){
+    c.beginPath();
+    c.arc(event.x,event.y,62+134*t,event.angle+sign*.99-.43,event.angle+sign*.99+.43);
+    c.strokeStyle=alpha('#99ffe1',fade);c.lineWidth=8*(1-t)+1;c.stroke();
+   }
   }else if(event.kind==='post'||event.kind==='bumper'){
    disk(c,event.x,event.y,22+75*t,null,alpha(tint,fade),4);
   }else if(event.kind==='paddle'&&event.intensity>=.55){
@@ -947,7 +953,7 @@ function preview(canvas,type,gear,fullFace=false){
 root.DaksiArenaRenderer={
  preview,previewMallet,
  onFaceReady(fn){if(atlasForPucks())fn();else faceAtlas?.addEventListener('load',fn,{once:true})},
- version:'0.51.0',
+ version:'0.52.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

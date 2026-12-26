@@ -864,6 +864,19 @@ function createApp(options = {}) {
         return;
       }
       const room = rooms.get(slot.matchId);
+      if (m.type === 'reaction') {
+        // This is a room event, never movement, activity credit, or a chat payload.
+        if (!room || room.id!==m.match_id || room.paused || room.starting || room.finished ||
+            !['playing','countdown'].includes(room.physics.phase) || !Modes.reactions.includes(m.icon) ||
+            now<(slot.nextReactionAt||0)) return;
+        slot.nextReactionAt=now+Modes.reactionDelay;
+        const event={type:'reaction',match_id:room.id,slot:slot.player||slot.side,icon:m.icon};
+        for(const id of room.ids){
+          const peer=slots.get(id);
+          if(peer!==slot&&peer?.matchId===room.id&&peer.ws?.bufferedAmount<4096)safeSend(peer.ws,event);
+        }
+        return;
+      }
       if (m.type === 'input' && m.protocol === 1 && room && m.match_id === room.id && !room.paused) {
         const player=slot.player||slot.side;
         if(Physics.input(room.physics,player,{seq:m.seq,x:m.x,y:m.y}))Activity.moved(room.activity,room.physics,player);
@@ -1007,7 +1020,7 @@ function createApp(options = {}) {
         require('../public/js/highlights').attach(room.physics,Physics.board(room.physics),playerKeys);
         room.activity=Activity.create(room.physics,playerKeys.filter(key=>!bots[key]),options.afkMs??Activity.LIMIT_MS);
         rooms.set(id, room);
-        group.forEach((slot,i)=>{if(!slot.isBot){slot.matchId=id;slot.player=playerKeys[i];slot.side=Modes.team(slot.player);slot.offlineUsedMs=0;}});
+        group.forEach((slot,i)=>{if(!slot.isBot){slot.matchId=id;slot.player=playerKeys[i];slot.side=Modes.team(slot.player);slot.offlineUsedMs=0;slot.nextReactionAt=0;}});
         room.ready=Promise.resolve().then(()=>store.beginMatch(id,roster.blue,roster.red,{roster,mode:rule.id,bots}));
         try {
           await room.ready;

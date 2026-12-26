@@ -23,5 +23,7 @@
  function geometry(id='classic'){const m=maps[id]||maps.classic;return {...m,obstacles:m.obstacles.map(o=>({...o})),left:56,right:m.width-56,top:78,bottom:m.height-78,goalLeft:(m.width-m.goalWidth)/2,goalRight:(m.width+m.goalWidth)/2,post:18};}
  const team=slot=>String(slot).startsWith('red')?'red':'blue';
  const slots=size=>size===4?['blue','red','blue2','red2']:['blue','red'];
- return {maps,modes,get,canonical,geometry,team,slots,publicMaps:Object.fromEntries(Object.entries(maps).filter(([id])=>id!=='ice')),publicModes:Object.values(modes).filter(m=>!m.friendly)};
+ const reactions=Object.freeze(['fire','heart','laugh','wow','star','gg']);
+ const reactionDelay=3000;
+ return {reactions,reactionDelay,maps,modes,get,canonical,geometry,team,slots,publicMaps:Object.fromEntries(Object.entries(maps).filter(([id])=>id!=='ice')),publicModes:Object.values(modes).filter(m=>!m.friendly)};
 });
