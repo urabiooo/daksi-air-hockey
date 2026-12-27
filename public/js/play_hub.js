@@ -173,7 +173,7 @@
   const seed=Math.floor(Math.random()*0x7ffffffe)+1;
   match=P.createMatch({id:'table-'+(++round),seed,mode:'casual',goalLimit:limit,unlimited:true,countdown:3});
   window.LeuraHighlights.attach(match,match.board,P.keys(match));
-  gear=Object.fromEntries(sides.map(side=>[side,{...faces[choice[side]],badge:seats[side].querySelector('canvas')} ]));
+  gear=Object.fromEntries(sides.map(side=>[side,{...faces[choice[side]],flair:window.LeuraArmor.equipped(),badge:seats[side].querySelector('canvas')} ]));
   preferences=window.LeuraPreferences.get();lastGoal=best=null;
   setup.hidden=menu.hidden=true;board.hidden=false;
   mode='play';size();scoreboard();resume();
@@ -244,7 +244,7 @@
   if(lastGoal&&!reduced&&!preferences.quietCourt&&now-lastGoal.time<840){
    const top=lastGoal.side==='blue';
    window.LeuraShow.paintGoal(ctx,b.width/2,top?b.top:b.bottom,b.goalRight-b.goalLeft,top?1:-1,
-    gear[lastGoal.side].finish?.[3]||0,(now-lastGoal.time)/840);
+    gear[lastGoal.side].flair?.goal||gear[lastGoal.side].finish?.[3]||0,(now-lastGoal.time)/840);
   }
   const message=m.phase==='countdown'?(lastGoal?labels[lastGoal.side]+' · Гол!':String(Math.ceil(m.countdownTicks/P.constants.tickRate))):'';
   if(!message){if(!cue.hidden)cue.hidden=true;}

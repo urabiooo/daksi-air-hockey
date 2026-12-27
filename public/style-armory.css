@@ -1,0 +1,92 @@
+@layer tour {
+ #home #arenaCollection #armory54{
+   display:flex!important;align-items:center;order:0;overflow:hidden;position:relative;
+   width:100%;gap:10px;min-height:62px;margin:0 0 10px!important;padding:4px 12px 4px 4px!important;
+   border:1px solid #7586be77!important;border-radius:17px!important;
+   background:radial-gradient(ellipse at 0% 70%,#344fb8,transparent 50%),linear-gradient(115deg,#17244a,#251b44)!important;
+   color:white!important;text-align:left;cursor:pointer
+ }
+ #armory54 canvas{width:56px;height:56px;flex:none}
+ #armory54 span{display:grid;gap:3px;flex:1;min-width:0}
+ #armory54 b{font:900 italic 18px/1 var(--headline)}
+ #armory54 small{font:600 11px/1.2 var(--headline);color:#d2dfff}
+ #armory54 strong{font:800 12px/1 var(--headline);color:#deff75}
+ #armory54 svg{width:16px;height:16px;fill:currentColor}
+ #forge54{
+  box-sizing:border-box;width:min(95vw,458px);max-width:none;max-height:calc(100dvh - 32px);
+  padding:16px;overflow-y:auto;overscroll-behavior:contain;margin:auto;
+  color:#f8fbff;background:linear-gradient(160deg,#1d2441,#101526 50%,#0d1121);
+  border-radius:24px;border:1px solid #7187bd66;box-shadow:0 22px 68px #0008;
+  font-family:var(--headline);color-scheme:dark
+ }
+ #forge54::backdrop{background:#030612dd}
+ #forge54 button{display:flex;align-items:center;justify-content:center;cursor:pointer;font:800 14px/1.1 var(--headline)!important;color:white;
+   border:1px solid #ffffff1a;background:#ffffff09;border-radius:13px;min-height:44px;padding:4px;min-width:0;
+   touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ #forge54 button:disabled{opacity:.53;cursor:default}
+ #forge54 button:focus-visible,#armory54:focus-visible{outline:2px solid #dfff85;outline-offset:2px}
+ #forge54 button:active{scale:.98}
+ #forge54 header,#forge54 nav,#forge54 footer,#forge54 .bar54{display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #forge54 header small{font-size:10px;font-weight:800;letter-spacing:.15em;color:#c3cdf0}
+ #forge54 h2{font:950 italic 30px/1.12 var(--headline);margin:1px 0 0}
+ #forge54 #exit54{width:44px;font-size:22px!important}
+ #forge54 nav{margin:15px 0 12px;background:#070c1a;border-radius:14px;padding:4px;gap:2px}
+ #forge54 nav button{flex:1;min-height:40px;border:none;background:none;color:#a3afcf;gap:5px}
+ #forge54 nav [aria-pressed=true]{color:white;background:#283350}
+ #forge54 nav .slotted:after{content:'';height:5px;width:5px;background:#e1fb7f;border-radius:50%}
+ #forge54 article{
+  position:relative;overflow:hidden;border-radius:18px;border:1px solid color-mix(in srgb,var(--tone) 45%,transparent);
+  background:radial-gradient(ellipse at 74% 43%,var(--wash),transparent 59%),linear-gradient(110deg,#050919 22%,#17132c)
+ }
+ #forge54 article:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(125deg,#fff0 0 13px,#fff1 14px,transparent 15px 61px);opacity:.55}
+ #forge54 article canvas{width:100%;height:auto;display:block;position:relative;filter:drop-shadow(0 6px 7px #08051f88)}
+ #forge54 .caption54{position:absolute;left:5%;top:50%;translate:0 -50%;width:42%;display:grid;gap:7px;text-shadow:0 1px 5px #05071d}
+ #forge54 .caption54 small{font-size:clamp(9px,2.6vw,12px);font-weight:850;text-transform:uppercase;letter-spacing:.06em;color:var(--tone)}
+ #forge54 .caption54 b{font:900 italic clamp(15px,4.6vw,22px)/1.06 var(--headline);overflow-wrap:anywhere}
+ #forge54 .caption54 span{font:650 clamp(10px,2.8vw,13px)/1.3 var(--headline);color:#dce8ff}
+ #forge54 .bar54{font-size:12px;margin:15px 0 8px;flex-wrap:wrap}
+ #forge54 .bar54 span{color:#aebdda}
+ #pick54{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #forge54 #pick54 button{padding:6px 2px 8px;flex-direction:column;gap:5px;justify-content:start;position:relative;
+  background:radial-gradient(ellipse at 50% 34%, color-mix(in srgb,var(--gem) 23%,transparent),transparent 74%),#191e35}
+ #forge54 #pick54 button.marked{border-color:var(--gem);box-shadow:0 0 0 1px var(--gem) inset}
+ #pick54 :is(canvas,svg){width:94%;aspect-ratio:1;height:auto}
+ #pick54 b{font-size:clamp(10px,2.8vw,12px);line-height:1.12;overflow-wrap:anywhere;max-width:100%;margin-bottom:auto}
+ #pick54 small{font-size:10px;color:#c1c7df}
+ #pick54 [aria-pressed=true] small{color:#deff75}
+ #hint54{font:550 12px/1.36 var(--headline);min-height:34px;color:#c2cbea;margin:13px 1px}
+ #forge54 footer{gap:9px}
+ #forge54 footer button{min-height:49px;width:29%}
+ #forge54 #wear54{flex:1;color:#101724;font-weight:900;background:#deff75}
+ #sticker54{width:33%;position:absolute;top:50%;left:70.5%;translate:-50% -50%;filter:drop-shadow(0 10px 16px #05031466)}
+ #forge54 #sticker54 svg{display:block;width:100%!important;height:auto!important}
+ #forge54 #pick54 svg{width:90%!important;height:auto!important}
+ #forge54 :is(nav,footer) button,#forge54 #exit54{background:#ffffff0c!important;border:1px solid #c3d7ff33!important;border-radius:13px!important}
+ #forge54 nav button[aria-pressed=true]{background:#2c3859!important;color:white!important}
+ #forge54 footer #wear54{background:#deff75!important;color:#0b1826!important;font-weight:900!important}
+ #forge54 footer #wear54:disabled{background:#39435c!important;color:#dde2ef!important}
+ #forge54 header #exit54{border-radius:50%!important}
+ :is(#game,#table51 #tableSafe) .emote52 .emotePicker button.bonus54{
+  grid-column:1/-1;width:100%!important;border-color:var(--ink54)!important;
+  background:radial-gradient(ellipse at 50% 90%,color-mix(in srgb,var(--ink54) 55%,transparent),transparent),#1a1334!important
+ }
+ @media (prefers-reduced-motion:no-preference){
+  html:not(.reduce-motion,[data-fx=performance]) #sticker54 svg{animation:pop54 2.5s ease-in-out infinite}
+  html:not(.reduce-motion,[data-fx=performance]) .emoteBubble:has(.rare54) svg{animation:pop54 1.35s ease-out}
+ }
+ @keyframes pop54{0%,100%{transform:rotate(-6deg) scale(.94)}45%{transform:rotate(5deg) scale(1.05)}}
+ @media(max-width:360px){
+  #forge54{padding:11px}
+  #forge54 nav button{font-size:12px!important}
+  #pick54{gap:4px}
+  #pick54 small{font-size:9px}
+ }
+}
+@layer tour {
+ #resultModal #newSeries54{display:flex;align-items:center;gap:9px;text-align:left;
+  margin:9px 0 4px;padding:9px 12px;border-radius:14px;background:#0c152a;
+  border:1px solid color-mix(in srgb,var(--tone) 52%,transparent)}
+ #resultModal #newSeries54 svg{width:38px!important;height:38px!important;flex:none}
+ #newSeries54 b{display:block;color:var(--tone);font:850 14px/1.24 var(--headline)}
+ #newSeries54 small{display:block;color:#e2eaff;font:600 11px/1.28 var(--headline);margin-top:3px}
+}

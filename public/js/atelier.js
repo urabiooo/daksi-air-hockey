@@ -32,7 +32,7 @@
  let localPaint=null,localEdge=0;
  try{const edge=Number(localStorage.getItem(savedKey+'.edge'));if(R.edges[edge])localEdge=edge}catch{}
  try{localPaint=R.validate(JSON.parse(localStorage.getItem(savedKey)))}catch{}
- const current=()=>profile()?.equipped||{...local(),design:localPaint,edge:localEdge};
+ const current=()=>profile()?.equipped||{...local(),design:localPaint,edge:localEdge,flair:window.LeuraArmor?.equipped()};
  const lookup=id=>online.getCatalog()?.items?.find(i=>i.id===id)||window.DaksiArena.getPracticeCatalog().find(i=>i.id===id);
  function painted(e){
   const color=lookup(e.paddle)?.color||'#58c9ff';
@@ -204,7 +204,7 @@
  }
  function reset(){
   const eq=current();undo=[];source=eq.puck;$('#paintSource').value=source;$('#dropSample').hidden=true;channel='body';
-  base={puck:eq.puck,paddle:eq.paddle,trail:eq.trail,arena:eq.arena,crest:eq.crest,edge:eq.edge||0,design:eq.design};gear={...base};refresh();
+  base={puck:eq.puck,paddle:eq.paddle,trail:eq.trail,arena:eq.arena,crest:eq.crest,flair:eq.flair,edge:eq.edge||0,design:eq.design};gear={...base};refresh();
  }
  function close(){if(!busy&&modal.open)modal.close()}
  modal.addEventListener('cancel',e=>{if(busy)e.preventDefault()});

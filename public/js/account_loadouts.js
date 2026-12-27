@@ -18,7 +18,7 @@
   wardrobe.append(section);
  }
  function itemFor(id){return catalog().find(item=>item.id===id);}
- function sameGear(a,b){return !!a&&!!b&&JSON.stringify(a.design)===JSON.stringify(b.design)&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
+ function sameGear(a,b){return !!a&&!!b&&['armor','emote','goal'].every(k=>a.flair?.[k]===b.flair?.[k])&&JSON.stringify(a.design)===JSON.stringify(b.design)&&[...kinds,'crest','edge'].every(k=>a[k]===b[k]);}
  function gearMarkup(gear){
   if(!gear)return '<div class="account-loadout-empty-art">LEURA<br><small>NO PRESET</small></div>';
   return '<div class="account-loadout-art">'+(gear.crest?[...kinds,'crest']:kinds).map(kind=>{
@@ -46,6 +46,9 @@
    const slot=slots[i],gear=slot?.gear,valid=gear&&(!gear.crest||me.owned.includes(gear.crest))&&kinds.every(k=>itemFor(gear[k])?.type===k&&(me.owned||[]).includes(gear[k]));
    const equipped=sameGear(gear,current);
    const names=gear?kinds.map(k=>itemFor(gear[k])?.name||'Недоступный предмет'):[];
+   for(const key of window.LeuraFlair.slots){
+    const part=window.LeuraFlair.byId.get(gear?.flair?.[key]);if(part)names.push(part[key]);
+   }
    const date=slot?.at?new Date(slot.at).toLocaleDateString('ru-RU',{day:'2-digit',month:'short',year:'numeric'}):'Пустой слот';
    return '<article class="account-loadout-card '+(equipped?'is-current':'')+'">'+
     '<div class="account-loadout-card-top"><span>ОБРАЗ 0'+(i+1)+'</span><span>'+(equipped?'АКТИВЕН':slot?'СОХРАНЁН':'СВОБОДЕН')+'</span></div>'+

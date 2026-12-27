@@ -3,6 +3,13 @@
 module.exports=function dress(user,gear,items,fail){
  if(!gear||typeof gear!=='object'||Array.isArray(gear))fail(400,'Выбери комплект.');
  const next={...user.equipped};
+ // Old clients can still update their paddle without stripping earned cosmetics.
+ if(Object.hasOwn(gear,'flair')){
+  const flair=require('../public/js/flair').validate(user,gear.flair);
+  if(!flair)fail(409,'Эта награда пока закрыта. Проверь свой рекорд RP.');
+  if(Object.keys(flair).length)next.flair=flair;
+  else delete next.flair;
+ }
  delete next.crest;delete next.edge;delete next.design;
  if(gear.design!=null){
   const design=require('../public/js/regalia').validate(gear.design);

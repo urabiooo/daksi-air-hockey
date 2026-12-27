@@ -228,8 +228,18 @@
  }
  function result(grant){
    const el=$('#prizeResult46');el.hidden=!grant;
+   $('#newSeries54')?.remove();
    if(!grant)return;
    const reward=R.ROAD[grant.end-1];
+   const milestones=R.ROAD.slice(grant.start-1,grant.end).map(stage=>stage.threshold);
+   const opened=window.LeuraFlair.sets.filter(s=>s.rp>0&&milestones.includes(s.rp));
+   if(opened.length){
+     const notice=document.createElement('div');notice.id='newSeries54';
+     const set=opened.at(-1);
+     notice.style.setProperty('--tone',set.glow);
+     notice.innerHTML=window.LeuraArmor.icon(set.id)+'<div><b>Открыта серия «'+set.series+'»</b><small>Вещи → Арсенал · Броня, гол и эмоция</small></div>';
+     el.after(notice);
+   }
    el.innerHTML='<span class="art46">'+sprite(reward)+'</span><span><small>НАГРАДА ЛИГИ · '+esc(reward.label)+'</small><b>'+esc(name(reward))+'</b></span><strong>✓</strong>';
  }
  const afford=$('#afford46');
