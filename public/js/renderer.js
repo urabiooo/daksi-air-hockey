@@ -953,7 +953,7 @@ function preview(canvas,type,gear,fullFace=false){
 root.DaksiArenaRenderer={
  preview,previewMallet,
  onFaceReady(fn){if(atlasForPucks())fn();else faceAtlas?.addEventListener('load',fn,{once:true})},
- version:'0.52.0',
+ version:'0.53.0',
  draw(c,s){
   if(!c||!s?.puck||!s.local||!s.remote)return;
   const colors={paddle:color(s.style?.paddle,HOME),arena:color(s.style?.arena,'#182b3b'),trail:color(s.style?.trail,'#bdd8cb')};

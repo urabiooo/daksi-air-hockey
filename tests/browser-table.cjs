@@ -78,6 +78,12 @@ const {chromium}=require('playwright'),{createApp}=require('../server');
   await p.locator('#clipMeter').evaluate(e=>{e.value='.36';e.dispatchEvent(new Event('input'))});
   await shot('film');assert.equal(await p.inputValue('#clipMeter'),'0.36');
   await click('#clipPause');await p.waitForFunction(()=>document.querySelector('#clipMeter').valueAsNumber>.36);
+  await click('#clipCue');
+  assert.equal(Number(await p.inputValue('#clipMeter')),1);
+  for(const [width,height] of [[320,568],[844,390],[390,844]]){
+   await p.setViewportSize({width,height});await shot('film'+width);
+   assert(await p.locator('#clipDialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+  }
   await click('#clipDone');await click('#tableAgain');
   await p.waitForFunction(()=>testMatch.phase==='countdown'&&testMatch.score.blue===0);
   await p.setViewportSize({width:844,height:390});await shot('landscape');

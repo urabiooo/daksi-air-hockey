@@ -61,11 +61,12 @@ function boardLayout(){
 function geometry(map){field=window.LeuraModes.geometry(map);W=field.width;H=field.height;boardLayout();}
 let roomCode=null,rematchCode=null,drill=null,pointerAnchor=null,adaptiveLow=false,drawKey='';
 let requestedLeave=false,practiceReceipt='',selected=modes.practice,phase='idle',socket=null,epoch=0,matchID='',side='blue',manualClose=false;
-let lastView=null,lastTick=-1,lastSnapshotAt=0,inputSeq=0,lastInputSent=-Infinity,pendingInput=null,activePointer=null,controlTarget=null;
+let lastView=null,lastTick=-1,lastSnapshotAt=0,inputSeq=0,pendingInput=null,activePointer=null,controlTarget=null;
 let renderPuck={x:500,y:800,vx:0,vy:0},renderLocal={x:500,y:1270},renderRemote={x:500,y:330},trail=[];
 let reconnectTimer=0,pingTimer=0,searchTimer=0,connectAttempt=0,searchStart=0,practiceElapsed=0,resultSeen=false,hidden=false;
 const timers=new Set(),practice=()=>selected.mode==='practice';
 const frames=[],inputFrames=[],renderTimes=[],workTimes=[],packetGaps=[];let pendingInputAt=0,metricAt=0,rtt=null;
+const pacer=C.inputPacer(()=>sendInput(performance.now()));
 let activeFrameMs=0, activeFrameCount=0, slowWindows=0;
 function resetFrameWindow(){activeFrameMs=0;activeFrameCount=0;slowWindows=0;}
 const p95=items=>{if(!items.length)return null;const sorted=[...items].sort((a,b)=>a-b);return sorted[Math.floor((sorted.length-1)*.95)];};
@@ -73,7 +74,7 @@ function metrics(){const mean=frames.reduce((a,b)=>a+b,0)/(frames.length||1);ret
 const set=(id,text)=>{const e=document.getElementById(id);if(e&&e.textContent!==String(text))e.textContent=text;};
 function after(ms,fn){const e=epoch;const t=setTimeout(()=>{timers.delete(t);if(epoch===e)fn();},ms);timers.add(t);}
 function notify(t){window.LeuraOnline?.notify?.(t);if(!window.LeuraOnline){set('toast',t);$('#toast').classList.add('show');after(2600,()=>$('#toast').classList.remove('show'));}}
-function stopInput(){resetStick();pointerAnchor=null;const id=activePointer;activePointer=null;pendingInput=null;pendingInputAt=0;controlTarget=null;try{if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
+function stopInput(){pacer.clear();resetStick();pointerAnchor=null;const id=activePointer;activePointer=null;pendingInput=null;pendingInputAt=0;controlTarget=null;try{if(id!==null&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);}catch{}}
 function clear(){window.DaksiArena?.hush?.();window.LeuraEmotes?.stop();resetFrameWindow();$('#activityWarning').hidden=true;window.LeuraCompetitive?.hideIntro();epoch++;for(const t of timers)clearTimeout(t);timers.clear();clearTimeout(reconnectTimer);clearInterval(searchTimer);clearInterval(pingTimer);stopInput();}
 function disconnect(){manualClose=true;socket=C.retireSocket(socket);clearInterval(pingTimer);}
 function show(which){
@@ -175,7 +176,7 @@ async function connect(){
  };
  if (practice()) ws.onpacket = onPacket;
  else ws.onmessage = event => onPacket(event.data);
- ws.onclose=event=>{if(socket!==ws||epoch!==e)return;socket=null;clearInterval(pingTimer);if(!manualClose&&phase!=='ended'){
+ ws.onclose=event=>{if(socket!==ws||epoch!==e)return;stopInput();socket=null;clearInterval(pingTimer);if(!manualClose&&phase!=='ended'){
  if([4001,4009].includes(event.code)){phase='ended';endSearch();notify('Аккаунт подключён в другой вкладке.');leave(false);return;}
  if(!practice()){phase='reconnecting';searching('СВЯЗЬ ПРЕРВАНА','Возвращаемся в матч. На переподключение — 30 секунд.');connection('Переподключение…');scheduleReconnect();}
  }};
@@ -200,7 +201,7 @@ function receive(m){
   if(Number.isFinite(m.bot_after_ms))botAt=performance.now()+m.bot_after_ms;
   searching(selected.friendly?'ЖДЁМ ДРУЗЕЙ':selected.size===4?'СОБИРАЕМ КОМАНДЫ':'ПОИСК СОПЕРНИКА',selected.friendly?'Комната '+roomCode+' · '+(m.found||1)+' / '+(m.needed||selected.size)+' игроков':`Игроков ${m.found||1} / ${m.needed||selected.size} · ±${m.range||100} RP`);connection('В очереди');return;}
  if(m.type==='matched'){
-  if(m.mode&&modes[m.mode]&&!practice()){selected=modes[m.mode];geometry(selected.map);}matchID=m.match_id;side=m.side;if(!practice())saveResume(matchID);if(requestedLeave&&socket?.readyState===1)socket.send(JSON.stringify({type:'leave'}));phase='countdown';inputSeq=0;lastTick=-1;lastInputSent=-Infinity;unacknowledged=[];networkClock.reset();motion.reset();resultSeen=false;
+  if(m.mode&&modes[m.mode]&&!practice()){selected=modes[m.mode];geometry(selected.map);}matchID=m.match_id;side=m.side;if(!practice())saveResume(matchID);if(requestedLeave&&socket?.readyState===1)socket.send(JSON.stringify({type:'leave'}));phase='countdown';inputSeq=0;lastTick=-1;pacer.reset();unacknowledged=[];networkClock.reset();motion.reset();resultSeen=false;
   set('hudOpponentKind',drill?'УПРАЖНЕНИЕ':practice()?'ТРЕНИРОВОЧНЫЙ ИИ':'СОПЕРНИК');set('gameModeLabel',drill?'УПРАЖНЕНИЕ · БЕЗ RP':selected.label);set('opponentName',drill?'ТРЕНАЖЁР':m.opponent|| (practice()?(B.practiceLevel==='pro'?'DAKSI PRO':'DAKSI AI'):'Соперник'));
   $('#rinkClock').classList.remove('closing-clock');$('#rinkClock').hidden=!!drill;
   $('#toast')?.classList.remove('show');
@@ -268,7 +269,7 @@ function receive(m){
    // The next serve starts from a new position. Keep the finger captured,
    // but discard the previous rally's drag origin and unsent movement.
    if(phase==='countdown'){
-    pointerAnchor=null;controlTarget=pendingInput=null;pendingInputAt=0;
+    pacer.clear();pointerAnchor=null;controlTarget=pendingInput=null;pendingInputAt=0;
     if(stickId!==null)stickTarget={...lastView.local};
    }
    const local=lastView.localScore>prev.localScore;window.LeuraPulse?.goal(lastView.localScore,lastView.remoteScore,local);window.DaksiArena?.onGoal(local);$('#goalCallout').dataset.scorer=local?'local':'remote';set('goalCallout',window.LeuraShow?.score(m,local,style()||{})||(local?'ГОЛ!':'ГОЛ СОПЕРНИКА'));$('#goalCallout').classList.add('show');if(local&&!window.DaksiArena?.reducedMotion())window.LeuraRegalia?.gleam($('#goalCallout'),style()?.crest);after(820,()=>$('#goalCallout').classList.remove('show'));
@@ -313,6 +314,20 @@ function receive(m){
   }}));
   window.LeuraPulse?.review(result,m,side,selected,practice());
   window.LeuraShow?.podium(result,m,practice()||!!drill);
+  const perf=$('#session53');
+  perf.hidden=!window.LeuraPreferences.get().showMetrics||frames.length<15;
+  if(!perf.hidden){
+   const data=metrics(),ms=t=>Math.round(t)+' мс';
+   const stats=[['Частота',Math.round(data.fps)+' FPS'],['Кадр P95',ms(data.frameP95)]];
+   if(data.inputToRenderP95!==null)stats.push(['Ввод P95',ms(data.inputToRenderP95)]);
+   if(!practice()&&Number.isFinite(data.rtt))stats.push(['Пинг',ms(data.rtt)]);
+   const title=document.createElement('small');title.textContent='Последние '+data.samples+' кадров игры';
+   const info=document.createElement('small');info.textContent='P95 — время, в которое уложились 95% замеров. Ввод измеряется от события до отрисовки.';
+   perf.replaceChildren(title,...stats.map(([name,value])=>{
+    const col=document.createElement('span'),b=document.createElement('b');
+    b.textContent=value;col.append(name,b);return col;
+   }),info);
+  }
   let filmDelay=220;
   try{filmDelay=window.LeuraShow?.finish(m)||220;}catch(e){console.warn('Повтор недоступен',e.message);}
   after(filmDelay,()=>{$('#resultModal').classList.add('show');$('#playAgainBtn').focus({preventScroll:true});$('#resultModal .result-card').scrollTop=0;});connection('Матч завершён');
@@ -413,8 +428,9 @@ function pointer(e, flush=false){
 function sendInput(now,flush=false){
  if(!pendingInput||!socket||socket.readyState!==1||!matchID)return;
  // Keep only the newest target when a congested connection is draining.
- if(!flush&&!practice()&&(now-lastInputSent<1000/60-.5||socket.bufferedAmount>=2048))return;
- lastInputSent=now;const world=C.toWorldPoint(side,pendingInput,W,H);socket.send(JSON.stringify({type:'input',protocol:1,match_id:matchID,seq:++inputSeq,x:world.x,y:world.y}));if (!practice()) {
+ if(hidden||B.paused||!['playing','countdown'].includes(phase))return;
+ if(!practice()&&((!flush&&socket.bufferedAmount>=2048)||!pacer.ready(now,flush)))return;
+ const world=C.toWorldPoint(side,pendingInput,W,H);socket.send(JSON.stringify({type:'input',protocol:1,match_id:matchID,seq:++inputSeq,x:world.x,y:world.y}));if (!practice()) {
   const tick = Math.max(lastTick, lastTick + Math.floor(estimatedAge(now)*120) - 1);
   unacknowledged.push({...world,seq:inputSeq,tick});
   if (unacknowledged.length > 32) unacknowledged.shift();
@@ -491,7 +507,8 @@ function loop(now){
  if($('#game').classList.contains('active')&&!document.hidden){
   if(phase==='playing'&&!B.paused){activeFrameMs+=elapsed*1000;activeFrameCount++;frames.push(elapsed*1000);if(frames.length>600)frames.shift();if(practice()){set('matchTimer',time(practiceElapsed));}}
   const workStart=performance.now();
-  advanceStick(elapsed);sendInput(now);if(practice())B.advanceFrame(now);update(now);
+  // A frame timestamp can predate a recent touch or network packet.
+  advanceStick(elapsed);sendInput(workStart);if(practice())B.advanceFrame(now);update(practice()?now:workStart);
   refreshNetwork(now);
   const renderStart=performance.now();
   const preferences=window.LeuraPreferences.get();
@@ -550,7 +567,7 @@ try{
  if(saved)saved.onclick();
 }catch{}
 $('#botMatchBtn').onclick=()=>start('practice');$('#leaveBtn').onclick=requestLeave;$('#homeBtn').onclick=()=>leave(false);$('#playAgainBtn').onclick=()=>start(practice()?'practice':selected.friendly?(selected.size===4?'casual_duo':'casual'):selected.mode);
-window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.52.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
+window.LeuraGame={start,requestLeave,setVisibility:visibility,getDiagnostics:()=>({version:'0.53.0',mode:selected.mode,rotation:rotation(),phase,paused:B.paused,side,matchID,metrics:metrics(),snapshot:lastView?JSON.parse(JSON.stringify(lastView)):null}),get mode(){return selected.mode;},get phase(){return phase;}};
 document.addEventListener('keydown',event=>{if(!$('#resultModal').classList.contains('show')||$('#shotRoom')?.open||$('#clipDialog')?.open)return;if(event.key==='Escape'){event.preventDefault();leave(false);}if(event.key==='Tab'){const order=[...document.querySelectorAll('#resultModal button:enabled')].filter(el=>el.getClientRects().length),first=order[0],last=order.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
 $('#resultCases').onclick=()=>{leave(false);document.querySelector('[data-open-section=cases]')?.click();};
 scheduleDraw();

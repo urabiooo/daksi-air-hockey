@@ -123,6 +123,20 @@
       return {...context, ...packet, type: 'snapshot'};
     };
   }
-  return {snapshotEncoder,snapshotDecoder,clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,dragTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
+  // Coalesce targets into one wake-up independent of display refresh.
+  function inputPacer(wake, schedule=setTimeout, cancel=clearTimeout){
+    let timer=null,last=-Infinity;
+    function clear(){if(timer!==null)cancel(timer);timer=null;}
+    function ready(now,flush=false){
+      const wait=1000/90-(now-last);
+      if(!flush&&wait>.25){
+        if(timer===null)timer=schedule(()=>{timer=null;wake();},Math.ceil(wait));
+        return false;
+      }
+      clear();last=now;return true;
+    }
+    return {ready,clear,reset(){clear();last=-Infinity;}};
+  }
+  return {inputPacer,snapshotEncoder,snapshotDecoder,clamp,toViewPoint,toWorldPoint,toViewSnapshot,extrapolatePuck,clampLocalTarget,dragTarget,wsBase,trailAngle,authQuery,retireSocket,modeCTA,reconnectView};
 });
 
