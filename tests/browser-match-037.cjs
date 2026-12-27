@@ -20,6 +20,8 @@ async function run(){
    }
    const p=await browser.newPage({viewport:{width,height},isMobile:width<700,hasTouch:width<700,deviceScaleFactor:1});
    await p.addInitScript(token=>sessionStorage.setItem('leura.dev.session',token),app.store.session(u.id));
+   p.on('console',msg=>{if(msg.text().startsWith('LEURA message:'))errors.push(msg.text())});
+   await p.addInitScript(()=>localStorage.setItem('leura.comfort',JSON.stringify({showMetrics:true})));
    p.on('pageerror',e=>{errors.push(e.message);console.log(e.stack)});p.setDefaultTimeout(10500);
    p.on('response',r=>{if(r.status()>=400&&r.url().includes('/api/'))console.log(r.url(),r.status())});
    await p.goto(base);await p.waitForFunction(()=>window.LeuraOnline?.getCatalog()?.club);return p;
@@ -94,6 +96,21 @@ async function run(){
   await a.waitForTimeout(350);await shot(a,'result');console.log('score',m.score,await a.innerText('#matchDetails'));
   assert.equal(m.score[diag.side],5);assert.equal(m.observer.replay().turns.goal,8);assert.equal(m.observer.report().goals[diag.side],5);await a.click('#playClips');
   await a.waitForTimeout(400);await shot(a,'replay');
+  assert.match(await a.innerText('#session53'),/FPS/);
+  const clip=m.observer.replay();
+  await a.selectOption('#clipSelect','power');
+  await a.tap('#clipCue');
+  const frames=clip.clips.power,at=(clip.marks.power.tick-frames[0][0])/(frames.at(-1)[0]-frames[0][0]);
+  assert(Math.abs(Number(await a.inputValue('#clipMeter'))-at)<.002);
+  await a.waitForTimeout(160);
+  assert.equal(await a.getAttribute('#clipPause','aria-label'),'Продолжить повтор');
+  await shot(a,'impact');
+  await a.tap('#halfSpeed');await a.tap('#watchAgain');
+  await a.waitForFunction(()=>document.querySelector('#clipMeter').valueAsNumber>0);
+  await a.tap('#halfSpeed');
+  await a.selectOption('#clipSelect','goal');await a.tap('#clipCue');
+  assert.equal(Number(await a.inputValue('#clipMeter')),1);
+  await shot(a,'goal-frame');
   if(await a.isVisible('#makeClip')){
    await a.click('#makeClip');await a.waitForSelector('#saveVideo:visible');
    const dl=a.waitForEvent('download');await a.click('#saveVideo');const file=await dl;const saved=path.join(out,file.suggestedFilename());await file.saveAs(saved);

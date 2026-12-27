@@ -216,14 +216,75 @@ function renderFrame(canvas,frames,tick,winning=false){
  const designs=Object.values(roster).filter(p=>p.puck===puckId&&(p.stickers?.length||p.finish?.some(Boolean)));
  const design=player||(practice?roster.blue:designs[Math.floor(turn/faces.length)%designs.length]);
  window.DaksiArenaRenderer.draw(ctx,{W:w,H:h,field:f,court:'leura',tablePlayers:player?roster:null,paddles,puck,puckId,stickers:design?.stickers,finish:design?.finish,local:paddles.find(p=>p.ally),remote:paddles.find(p=>!p.ally),players:roster,style:{},phase:'playing',matchID:'clip',now:performance.now(),reduced:true,tableLight:'night'});
- ctx.fillStyle='#e2fbff';ctx.font='italic 900 29px sans-serif';ctx.fillText('LEURA   /   '+(winning?'ФИНИШ':'ПОВТОР'),48,80);
+ if(!winning){
+  const cue=cueFor(label,frames),near=Math.abs(tick-cue.tick);
+  // Reconstruct the trail solely from the recorded positions, including on seek.
+  ctx.save();
+  ctx.beginPath();ctx.rect(f.left,f.top,f.right-f.left,f.bottom-f.top);ctx.clip();
+  const color=label==='save'?'#65f4ff':'#ddff72';
+  if(!quiet()){
+   ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;
+   let previous=null;
+   for(const row of frames){
+    const age=tick-row[0];if(age>52||age<0)continue;
+    const px=red?w-row[1]:row[1],py=red?h-row[2]:row[2];
+    if(previous){
+     ctx.globalAlpha=.76*(1-age/53);ctx.lineWidth=7+6*(1-age/53);
+     ctx.beginPath();ctx.moveTo(previous.x,previous.y);ctx.lineTo(px,py);ctx.stroke();
+    }
+    previous={x:px,y:py};
+   }
+   if(previous){
+    ctx.globalAlpha=.84;ctx.lineWidth=10;ctx.beginPath();ctx.moveTo(previous.x,previous.y);ctx.lineTo(puck.x,puck.y);ctx.stroke();
+   }
+  }
+  ctx.restore();
+  if(near<=11){
+   ctx.save();ctx.globalAlpha=1-near/12;ctx.strokeStyle=color;ctx.lineWidth=6;
+   ctx.beginPath();ctx.arc(puck.x,puck.y,60+(quiet()?0:near*2.6),0,TAU);ctx.stroke();
+   ctx.restore();
+  }
+  const header=label==='save'?'СЕЙВ':label==='power'?'УДАР':cue.banks>1?'ДВОЙНОЙ РИКОШЕТ':cue.banks?'ОТ БОРТА':'ГОЛ';
+  ctx.save();ctx.scale(w/1000,1);
+  ctx.font='italic 900 33px sans-serif';ctx.fillStyle=color;
+  ctx.fillText('LEURA   /   '+header,46,56);
+  if(cue.speed){
+   ctx.textAlign='right';ctx.fillStyle='#fff';
+   ctx.fillText(Math.round(cue.speed*100/window.LeuraPhysics.constants.puckMaxSpeed)+'%  '+(label==='save'?'ДО СЕЙВА':'СИЛА УДАРА'),954,56);
+  }
+  ctx.restore();
+ }else{
+  ctx.fillStyle='#e2fbff';ctx.font='italic 900 29px sans-serif';ctx.fillText('LEURA   /   ФИНИШ',48,80);
+ }
  if(winning&&tick>=frames.at(-1)[0]-9)paintGoal(ctx,w/2,lastWinner?f.top:f.bottom,f.goalRight-f.goalLeft,lastWinner?1:-1,pulse?.k||0,.48);
+}
+function cueFor(key,frames){
+ const cue=record.marks?.[key]||(key==='star'&&['goal','bank'].map(k=>record.turns?.[k]===record.turns?.star&&record.marks?.[k]).find(Boolean));
+ const last=frames.at(-1)[0],first=frames[0][0];
+ const tick=cue?.tick??last;
+ return {...cue,tick:tick<first||tick>last?last:tick};
+}
+function syncCue(){
+ const key=$('clipSelect').value,frames=record.clips[key];
+ const cue=cueFor(key,frames),first=frames[0][0],ticks=frames.at(-1)[0]-first;
+ const at=(cue.tick-first)/Math.max(1,ticks);
+ const text=key==='power'?'Удар':key==='save'?'Сейв':key==='bank'&&at<1?'Отскок':'Гол';
+ $('clipCue').textContent=text+' · '+((cue.tick-first)/window.LeuraPhysics.constants.tickRate).toFixed(2).replace('.',',')+' с';
+ $('clipCue').onclick=()=>{pauseFilm();seek(at);};
+ $('meterWrap53').style.setProperty('--cue53',100*at+'%');
 }
 function clipOptions(){
  const options=$('clipSelect');options.replaceChildren();
  const titles={star:'Гол матча',goal:'Последний гол',power:'Самый сильный удар',save:'Лучший сейв',bank:'Гол от борта'};
  for(const [key,name] of Object.entries(titles)){
   if(record?.clips?.[key]?.length>=2)options.add(new Option(name,key));
+ }
+ if(options.length){
+  const best=['star','bank','goal'].find(k=>record.clips[k]?.length>1&&record.turns?.[k]===record.featured);
+  if(best){
+   options.value=best;
+   if(best!=='star')options.selectedOptions[0].textContent='Гол матча'+(best==='bank'?' · от борта':'');
+  }
  }
  return options.length;
 }
@@ -235,7 +296,7 @@ function tableReplay(replay,players,onReturn){
 }
 function pauseFilm(){
  cancelAnimationFrame(raf);raf=0;
- $('clipPause').textContent='▶';$('clipPause').setAttribute('aria-label','Продолжить повтор');
+ $('clipPause').textContent='▶︎';$('clipPause').setAttribute('aria-label','Продолжить повтор');
 }
 function seek(fraction){
  const frames=record.clips[$('clipSelect').value],first=frames[0][0],ticks=frames.at(-1)[0]-first;
@@ -249,10 +310,18 @@ function play(exporting=false,from=0){
  cancelAnimationFrame(raf);
  const frames=record.clips[$('clipSelect').value],start=performance.now();
  const ticks=frames.at(-1)[0]-frames[0][0];
- const rate=$('halfSpeed').checked?.5:1;
+ const focus=cueFor($('clipSelect').value,frames).tick-frames[0][0];
+ // Stretch only the neighbourhood of the event. Convert through the
+ // playback clock so scrubbing stays on the actual simulation tick.
+ const lo=Math.max(0,focus-25),hi=Math.min(ticks,focus+16);
+ const stretch=$('halfSpeed').checked||quiet()?0:1.75;
+ const slow=$('halfSpeed').checked?2:1;
+ const startAt=ticks*from+stretch*Math.max(0,Math.min(hi,ticks*from)-lo);
  $('clipPause').textContent='Ⅱ';$('clipPause').setAttribute('aria-label','Пауза');
  const run=t=>{
-  const f=from+Math.max(0,t-start)*.001*window.LeuraPhysics.constants.tickRate*rate/Math.max(1,ticks);
+  const played=startAt+Math.max(0,t-start)*.001*window.LeuraPhysics.constants.tickRate/slow;
+  const tick=played-stretch*Math.min(hi-lo,Math.max(0,played-lo)/(1+stretch));
+  const f=tick/Math.max(1,ticks);
   seek(f);
   if(f<1)raf=requestAnimationFrame(run);
   else{
@@ -269,7 +338,7 @@ $('clipPause').onclick=()=>{
 };
 $('clipMeter').oninput=()=>{pauseFilm();seek(Number($('clipMeter').value));};
 function lock(on){
- for(const id of ['makeClip','clipSelect','watchAgain','halfSpeed','clipPause','clipMeter'])$(id).disabled=on;
+ for(const id of ['makeClip','clipSelect','watchAgain','halfSpeed','clipPause','clipMeter','clipCue'])$(id).disabled=on;
 }
 function closeReplay(){
  cancelAnimationFrame(raf);if(recording?.state==='recording')recording.stop();recording=null;
@@ -281,14 +350,14 @@ function closeReplay(){
 $('clipDone').onclick=closeReplay;
 $('clipDialog').oncancel=e=>{e.preventDefault();closeReplay();};
 function openReplay(){
- $('clipDialog').showModal();window.DaksiArena.setBack(closeReplay);
+ syncCue();$('clipDialog').showModal();window.DaksiArena.setBack(closeReplay);
  $('clipInfo').textContent='';$('saveVideo').hidden=$('sendVideo').hidden=true;lock(false);
  $('makeClip').hidden=!window.MediaRecorder||!$('clipFilm').captureStream;
  play();
 }
 $('playClips').onclick=openReplay;
 $('watchAgain').onclick=()=>play();
-$('clipSelect').onchange=()=>{$('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';play();};
+$('clipSelect').onchange=()=>{syncCue();$('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';play();};
 $('halfSpeed').onchange=()=>{
  $('saveVideo').hidden=$('sendVideo').hidden=true;$('clipInfo').textContent='';
  if(raf)play(false,Number($('clipMeter').value));

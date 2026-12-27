@@ -131,17 +131,30 @@ function launchSpeed(stroke) {
 function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestitution, mallet = null, slot = null) {
   const puck = m.puck, dx = puck.x - x, dy = puck.y - y;
   const minimum=C.puckRadius+r, squared=dx*dx+dy*dy;
-  if(squared>minimum*minimum)return; // A closing puck touching the mallet exactly at the boundary still collides.
-  const distance=Math.sqrt(squared);
-  // Exactly coincident circles use an incoming-velocity normal, then a fixed
-  // vertical normal. Never divide by zero or choose a random separation.
+  // Rewind the relative segment to first contact, even for a graze
+  // whose start and end positions are both outside the contact circle.
+  const dt=C.fixedDt/C.substeps,span=minimum+2*C.puckMaxSpeed*dt;
+  if(squared>span*span)return;
   const beforeX=puck.vx,beforeY=puck.vy;
-  const relativeX = puck.vx - vx, relativeY = puck.vy - vy;
-  const relativeSpeed = Math.hypot(relativeX, relativeY);
-  const nx = distance > 1e-9 ? dx / distance : relativeSpeed > 1e-9 ? -relativeX / relativeSpeed : 0;
-  const ny = distance > 1e-9 ? dy / distance : relativeSpeed > 1e-9 ? -relativeY / relativeSpeed : -1;
-  puck.x = x + nx * (minimum + 0.001);
-  puck.y = y + ny * (minimum + 0.001);
+  const relativeX=beforeX-vx,relativeY=beforeY-vy;
+  const v2=relativeX*relativeX+relativeY*relativeY;
+  const radial=dx*relativeX+dy*relativeY;
+  const gap=squared-minimum*minimum;
+  let left=0;
+  if(v2>1e-10 && gap+dt*(v2*dt-2*radial)>=-1e-7){
+    const disc=radial*radial-v2*gap;
+    if(disc>=0){
+      const rewind=(radial+Math.sqrt(disc))/v2;
+      if(rewind>=0&&rewind<=dt+1e-10)left=Math.min(dt,rewind);
+    }
+  }
+  if(!left&&gap>0)return;
+  const cx=dx-relativeX*left,cy=dy-relativeY*left;
+  const distance=Math.hypot(cx,cy);
+  const nx=distance>1e-9?cx/distance:v2>1e-10?-relativeX/Math.sqrt(v2):0;
+  const ny=distance>1e-9?cy/distance:v2>1e-10?-relativeY/Math.sqrt(v2):-1;
+  puck.x=x-vx*left+nx*(minimum+.001);
+  puck.y=y-vy*left+ny*(minimum+.001);
   const normalVelocity = relativeX * nx + relativeY * ny;
   if (normalVelocity < 0) {
     const faceSpeed = vx*nx + vy*ny;
@@ -162,26 +175,39 @@ function collideCircle(m, x, y, r, vx = 0, vy = 0, restitution = C.wallRestituti
       mallet?'paddle':r===C.postRadius?'post':'bumper', slot);
     if(mallet)m.observer?.contact(mallet,beforeX,beforeY);
   }
+  if(left){
+    // Complete the unused time without letting a soft shot sink into a moving face.
+    const carry=Math.max(0,(vx-puck.vx)*nx+(vy-puck.vy)*ny);
+    puck.x+=(puck.vx+carry*nx)*left;puck.y+=(puck.vy+carry*ny)*left;
+  }
 }
 
-function walls(m) {
+function walls(m, previous, clean) {
   const c=board(m),p = m.puck, r = C.puckRadius;
   const retention = c.wallRestitution ?? C.wallRestitution;
   // Scale both components together so a straight rail mirrors the angle of incidence.
   if (p.x <= c.left+r || p.x >= c.right-r) {
     const left = p.x <= c.left+r;
-    p.x = left ? c.left+r : c.right-r;
+    const line=left?c.left+r:c.right-r;
+    const time=clean&&p.vx&&(left?previous.x>=line:previous.x<=line)?clamp((p.x-line)/p.vx,0,C.fixedDt/C.substeps):0;
+    p.x=line;
     if (left ? p.vx < 0 : p.vx > 0) {
+      p.y-=p.vy*time;
       impact(m,left ? c.left : c.right,p.y,p.vx);
       m.observer?.rail();p.vx *= -retention; p.vy *= retention;
+      p.x+=p.vx*time;p.y+=p.vy*time;clean=false;
     }
   }
   if ((p.x <= c.goalLeft || p.x >= c.goalRight) && (p.y <= c.top+r || p.y >= c.bottom-r)) {
     const top = p.y <= c.top+r;
-    p.y = top ? c.top+r : c.bottom-r;
+    const line=top?c.top+r:c.bottom-r;
+    const time=clean&&p.vy&&(top?previous.y>=line:previous.y<=line)?clamp((p.y-line)/p.vy,0,C.fixedDt/C.substeps):0;
+    p.y=line;
     if (top ? p.vy < 0 : p.vy > 0) {
+      p.x-=p.vx*time;
       impact(m,p.x,top ? c.top : c.bottom,p.vy);
       p.vy *= -retention; p.vx *= retention;
+      p.x+=p.vx*time;p.y+=p.vy*time;
     }
   }
   if(p.y<c.top+r+C.postRadius||p.y>c.bottom-r-C.postRadius){for(const [x,y] of posts(m))collideCircle(m,x,y,C.postRadius);}
@@ -303,10 +329,10 @@ function simulateTick(m, events) {
   for (let j = 0; j < C.substeps; j++) {
     movePlayers(m,subDt);
     const p = m.puck;
-    const previous = { x: p.x, y: p.y };
+    const previous = { x: p.x, y: p.y },startImpact=m.impactSeq;
     p.x += p.vx * subDt; p.y += p.vy * subDt;
     for(const key of keys(m)){const p=m[key];collideCircle(m,p.x,p.y,C.malletRadius,p.vx,p.vy,C.malletRestitution,p,key);}
-    walls(m);
+    walls(m,previous,m.impactSeq===startImpact);
     resolvePin(m, previous);
     // A whole puck crossing the line is a goal. The phase transition above
     // prevents a second goal in later substeps or repeated network packets.

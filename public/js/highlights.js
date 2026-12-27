@@ -1,5 +1,5 @@
 /* A read-only observer. Only the live kernel creates one, never the predictor.
-   Store a rolling 3.2 s, plus up to four clips. No names, tokens or video. */
+   Store a rolling 3.2 s, plus up to five clips. No names, tokens or video. */
 (function(root,build){
  const api=build();if(typeof module==='object'&&module.exports)module.exports=api;
  else root.LeuraHighlights=api;
@@ -9,6 +9,8 @@
   const shots={};
   const row=()=>({shots:0,onTarget:0,saves:0,peak:0});
   const teams={blue:row(),red:row()},goals={},finishes=[],clips={},turns={},recent=[],pending={};
+  const marks={};
+  let best=null,lastBank=null;
   let shot=null,lastTouch=null,banks=0,topSave=0,topShot=0,bestBank=0,lastTick=-100;
   const team=slot=>slot.startsWith('blue')?'blue':'red';
   const aimed=(p,side)=>{
@@ -37,7 +39,8 @@
     else if(clips[key].at(-1)?.[0]!==m.tick)clips[key].push(f);
    }
   }
-  function capture(key,follow){
+  function capture(key,follow,speed=0,focus=m.tick){
+   marks[key]={tick:focus,speed:Math.round(speed),banks};
    turns[key]=m.goalSequence;clips[key]=recent.slice(follow?-40:-65);
    if(follow)pending[key]=m.tick+115;
   }
@@ -48,7 +51,7 @@
       &&(side==='blue'?p.y>field.height*.65:p.y<field.height*.35)){
     t.saves++;teams[shot.side].onTarget++;m.lastSave=m.impactSeq;
     const incoming=Math.hypot(beforeX,beforeY);
-    if(incoming>topSave){topSave=incoming;sample(true);capture('save',true);}
+    if(incoming>topSave){topSave=incoming;sample(true);capture('save',true,incoming);}
    }
    const repeat=lastTouch===slot&&shot&&m.tick-shot.start<10&&banks===0;
    lastTouch=slot;banks=0;
@@ -57,28 +60,44 @@
    if(!repeat)t.shots++;
    shot={side,start:m.tick,speed};
    t.peak=Math.max(t.peak,Math.round(speed));
-   if(speed>topShot){topShot=speed;sample(true);capture('power',true);}
+   if(speed>topShot){topShot=speed;sample(true);capture('power',true,speed);}
   }
   function goal(side){
-   sample(true);capture('goal',false);
+   sample(true);
    const ownShot=shot?.side===side;
    // The line crossing is recorded before resetting the puck for the serve.
    m.lastGoal={side,banks:ownShot?banks:0,speed:ownShot?Math.round(shot.speed):0,
      corner:ownShot&&Math.abs(m.puck.x-field.width/2)>=field.goalWidth*.23};
+   capture('goal',false,m.lastGoal.speed);
+   const merit=m.lastGoal.speed+(m.lastGoal.corner?350:0)+550*Math.min(m.lastGoal.banks,2);
+   if(clips.goal.length>1&&(!best||merit>best.merit)){
+    best={merit,frames:clips.goal,turn:turns.goal,mark:marks.goal};
+   }
    if(finishes.length<9)finishes.push(m.lastGoal);
    if(ownShot){
     if(shot.candidate&&lastTouch)shots[lastTouch]=shot.candidate;
     teams[side].onTarget++;
-    if(banks>bestBank){bestBank=banks;capture('bank',false);}
+    if(banks>bestBank){bestBank=banks;capture('bank',false,shot.speed,lastBank);}
    }
    m.scorer=lastTouch&&team(lastTouch)===side?lastTouch:null;
    if(m.scorer)goals[m.scorer]=(goals[m.scorer]||0)+1;
-   shot=null;lastTouch=null;banks=0;recent.length=0;
+   shot=null;lastTouch=null;banks=0;lastBank=null;recent.length=0;
    for(const k in pending)delete pending[k];
   }
-  m.observer={shots,sample,contact,goal,rail(){if(shot)banks++;},
+  m.observer={shots,sample,contact,goal,rail(){
+    // Keep an actual point on the rail when sampling a bank shot.
+    if(shot){banks++;lastBank=m.tick;}
+    if(m.tick!==lastTick)sample(true);
+   },
    report(){return {teams,goals,finishes,length:field.height};},
-   replay(){return {slots,clips,turns,map:m.map};}};
+   replay(){
+    // Do not transmit an extra clip when the featured goal is already available.
+    const extra=best&&best.turn!==turns.goal&&best.turn!==turns.bank;
+    return {slots,map:m.map,featured:best?.turn,
+      clips:extra?{...clips,star:best.frames}:clips,
+      turns:extra?{...turns,star:best.turn}:turns,
+      marks:extra?{...marks,star:best.mark}:marks};
+   }};
   return m.observer;
  }
  return {attach};

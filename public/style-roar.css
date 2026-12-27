@@ -125,3 +125,51 @@
  @keyframes level52{from{transform:scaleX(0)}}
  @keyframes medal52{0%{transform:scale(.6) rotate(-30deg)}55%{transform:scale(1.17) rotate(6deg);filter:brightness(1.55)}100%{transform:none}}
 }
+
+@layer tour {
+ #clipDialog[open]{
+  background:linear-gradient(150deg,#1d2c49,#0b1223 54%,#121d31)!important;
+  border:1px solid #728cb572!important;border-radius:22px!important;
+  max-height:calc(100dvh - 26px)!important;width:min(95vw,408px)!important;
+  padding:12px!important;overflow:auto;overscroll-behavior:contain;color:#f0f8ff!important
+ }
+ #clipDialog .ice-head{display:flex;align-items:center;gap:8px;margin:0}
+ #clipDialog .ice-head select{min-width:0;background:#0b1528!important;font:800 14px/1.1 var(--headline)!important;
+  padding:10px 8px;color:#fff!important;min-height:44px!important;border-radius:12px!important;border:1px solid #ffffff24!important}
+ #clipDialog #clipFilm{
+  display:block;margin:10px auto 4px;max-width:100%;
+  max-height:clamp(210px,calc(100dvh - 285px),566px);height:auto;width:auto;
+  border-radius:14px;box-shadow:0 6px 20px #0005,0 0 0 1px #98d7f42e
+ }
+ #clipDialog #meterWrap53{position:relative;flex:1;min-width:0;display:grid;align-items:center}
+ #clipDialog #meterWrap53::before{content:'';position:absolute;top:-2px;left:clamp(7px,var(--cue53),100% - 7px);
+  width:7px;height:7px;background:#dfff84;rotate:45deg;pointer-events:none;border-radius:1px;translate:-50% 0}
+ #clipDialog #meterWrap53 #clipMeter{width:100%;margin:0;accent-color:#cafa63;cursor:pointer}
+ #clipDialog #clipControls{margin:8px 0 4px;display:flex;align-items:center;gap:9px}
+ #clipDialog #clipControls #clipPause{border-radius:50%!important;width:42px;height:42px!important;min-height:42px!important;
+  min-width:42px!important;display:grid;place-items:center;padding:0!important;color:#122027!important;
+  font:900 19px/1 var(--headline)!important;background:#dfff84!important}
+ #clipDialog #clipTools53{display:grid!important;grid-template-columns:1.28fr .96fr 1.12fr;gap:5px;margin:6px 0}
+ #clipDialog #clipTools53 :is(button,label){
+  padding:4px 3px!important;min-height:44px!important;line-height:1.18!important;width:auto!important;min-width:0!important;
+  font:750 12px/1.18 var(--headline)!important;letter-spacing:0!important;color:white!important;
+  justify-content:center;align-items:center;display:flex;background:#ffffff0b!important;border:1px solid #ffffff1f!important;
+  border-radius:11px!important;cursor:pointer
+ }
+ #clipDialog #clipTools53 #clipCue{color:#dfff84!important;background:#dfff8414!important;border-color:#c9fa7e55!important}
+ #clipDialog #clipTools53 #halfSpeed{margin:0;width:18px!important;height:18px!important;flex:none;accent-color:#cafa63}
+ #clipDialog #clipTools53 label{gap:4px!important}
+ #clipDialog #makeClip{border-radius:12px!important;background:#255178!important;color:#f1feff!important;min-height:44px!important}
+ #clipDialog #clipInfo{display:block;color:#a6eafa;font-size:12px;line-height:1.25}
+ #clipDialog #clipInfo:empty{display:none}
+ #resultModal #session53:not([hidden]){margin-top:10px;display:flex;flex-wrap:wrap;justify-content:space-between;
+  align-items:center;gap:8px 2px;padding:12px;background:#071626;border:1px solid #89c4ff38;border-radius:14px}
+ #session53 small{flex:0 0 100%;text-align:left;color:#b8c5da;font:500 11px/1.35 var(--headline)}
+ #session53 span{font:650 11px/1.4 var(--headline);color:#ccdff9}
+ #session53 b{display:block;font:800 13px/1.4 var(--headline);color:#9df8ef}
+ @media (max-height:510px) and (orientation:landscape){
+  #clipDialog[open]{width:min(96vw,790px)!important;display:grid;grid-template-columns:40% 1fr;gap:0 14px;align-items:center}
+  #clipDialog #clipFilm{grid-column:1;grid-row:1/6;max-height:calc(100dvh - 66px);margin:auto}
+  #clipDialog[open]>:not(#clipFilm){grid-column:2}
+ }
+}
