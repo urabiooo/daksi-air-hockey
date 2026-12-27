@@ -13,6 +13,7 @@ async function run(){
    const u=app.store.createUser({id:'test_'+id,name,dev:true});
    // Both players are one point below Вэнти in this isolated test.
    app.store.db.prepare('UPDATE users SET rating=71 WHERE id=?').run(u.id);
+   if(id===1)app.store.dress(u.id,{...u.equipped,flair:{armor:'fox',emote:'fox',goal:'volt'}},'style-room-test');
    if(id>1){
     const skin=['','','puck-axolotl','puck-panther','puck-koi'][id];
     app.store.db.prepare('UPDATE users SET balance=2000 WHERE id=?').run(u.id);
@@ -57,7 +58,7 @@ async function run(){
   await second('#boardWrap .emoteOpen');
   await a.waitForSelector('#boardWrap .emotePicker:visible');
   await a.waitForTimeout(160);await shot(a,'reactions');
-  await second('#boardWrap [data-emote=fire]');
+  await second('#boardWrap [data-emote=badge-fox]');
   const actor=m[diag.side],seq=actor.seq;
   await touch('touchMove',{...hold,x:hold.x+50});
   for(let i=0;i<30&&actor.seq===seq;i++)await a.waitForTimeout(30);
@@ -65,6 +66,9 @@ async function run(){
   await touch('touchEnd');
   await b.waitForSelector('.emoteBubble[data-place=away]');
   assert.equal(await b.locator('.emoteBubble b').innerText(),'Дакси');
+  assert.equal(await b.locator('.emoteBubble .rare54').count(),1);
+  assert.equal(room.cards[diag.side].flair.armor,'fox');
+  assert.equal(await b.locator('#boardWrap .bonus54').count(),0);
   assert(await a.locator('#boardWrap .emoteOpen').isDisabled());
   await b.waitForTimeout(200);await shot(b,'received');
   await a.evaluate(()=>document.getElementById('reactionToggle').click());
@@ -92,6 +96,7 @@ async function run(){
   await goal(diag.side);await a.waitForSelector('#resultModal.show');
   await a.waitForSelector('#resultModal[data-promotion=league] .target52');
   assert.match(await a.innerText('#resultRank'),/Вэнти 1/i);
+  assert.match(await a.innerText('#newSeries54'),/Зенит/);
   assert.match(await a.innerText('#resultRank .target52'),/25 RP/);
   await a.waitForTimeout(350);await shot(a,'result');console.log('score',m.score,await a.innerText('#matchDetails'));
   assert.equal(m.score[diag.side],5);assert.equal(m.observer.replay().turns.goal,8);assert.equal(m.observer.report().goals[diag.side],5);await a.click('#playClips');

@@ -110,3 +110,18 @@ test('in-match reactions are attributed by the server, throttled and isolated fr
  assert.equal(b.messages.filter(e=>e.type==='reaction').length,1);
  for(const peer of [a,c,d])assert(!peer.messages.some(e=>e.type==='reaction'));
 });
+
+test('Match cards carry earned cosmetics and the socket rejects forged or unequipped badges',async t=>{
+ const {app,dev,connect}=await launch(t,{botWaitMs:20000,physicsOptions:{countdown:1}});
+ const one=await dev('Wing'),two=await dev('Ice');
+ const flair={armor:'volt',goal:'volt',emote:'volt'};
+ app.store.dress(one.user.id,{...one.user.equipped,flair},randomUUID());
+ const a=await connect(one.token),b=await connect(two.token);
+ const ma=await a.next('matched'),mb=await b.next('matched');
+ assert.deepEqual(mb.players[ma.slot].flair,flair);
+ for(const icon of ['badge-void','badge-fox','badge-volt'])
+  a.ws.send(JSON.stringify({type:'reaction',match_id:ma.match_id,icon}));
+ assert.equal((await b.next('reaction')).icon,'badge-volt');
+ for(const icon of ['badge-volt','heart'])b.ws.send(JSON.stringify({type:'reaction',match_id:mb.match_id,icon}));
+ assert.equal((await a.next('reaction')).icon,'heart');
+});

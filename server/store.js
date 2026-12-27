@@ -335,6 +335,7 @@ function createStore(filename='data/leura.sqlite'){
    gear[type]=itemId;
   }
   if(u.equipped.crest)gear.crest=u.equipped.crest;
+    if(u.equipped.flair)gear.flair=u.equipped.flair;
     if(u.equipped.design)gear.design=u.equipped.design;
     if(u.equipped.edge)gear.edge=u.equipped.edge;
     const slots=Array.isArray(u.stats.loadouts)?u.stats.loadouts.slice(0,3):[null,null,null];
@@ -353,7 +354,7 @@ function createStore(filename='data/leura.sqlite'){
    const itemId=gear[type],item=CATALOG.find(x=>x.id===itemId);
    if(!item||item.type!==type||!u.owned.includes(itemId))fail(409,'В комплекте есть предмет, которого уже нет в коллекции.');
   }
-  db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(require('./dress')(u,gear,CATALOG,fail)),id);
+  db.prepare('UPDATE users SET equipped=? WHERE id=?').run(JSON.stringify(require('./dress')(u,{flair:{},...gear},CATALOG,fail)),id);
   audit(id,'outfit_apply',String(slot),{gear});
   return {ok:true,slot,user:user(id)};
  });}

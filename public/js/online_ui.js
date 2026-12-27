@@ -152,7 +152,7 @@
         [type,catalog?.items?.find(item => item.id === id)?.color]).filter(pair => pair[1]));
     }
     cachedStyle.arenaId = cachedEquipment?.arena;
-    cachedStyle.design=cachedEquipment?.design;cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
+    cachedStyle.flair=cachedEquipment?.flair;cachedStyle.design=cachedEquipment?.design;cachedStyle.crest=cachedEquipment?.crest;cachedStyle.edge=cachedEquipment?.edge;
     cachedStyle.paddleId = cachedEquipment?.paddle;
     cachedStyle.trailId = cachedEquipment?.trail;
     cachedStyle.surroundId = 'surround-club'; // Archived background skins remain in records, not rendered.
