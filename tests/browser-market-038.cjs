@@ -52,6 +52,7 @@ const {createApp}=require('../server/index');
   await buyerPage.locator('#marketSearch').fill('no-such-item');
   assert.match(await buyerPage.locator('#marketListings').textContent(),/ничего не найдено/);
   await buyerPage.locator('#marketSearch').fill('');
+  await buyerPage.locator('#filters55').click();
   await buyerPage.locator('#marketRarity').selectOption({label:listing.item.rarity});
   assert.equal(await buyerPage.locator('#marketListings [data-market-buy]').count(),1);
   assert.equal(await buyerPage.locator('.market-price-stack small').count(),1);

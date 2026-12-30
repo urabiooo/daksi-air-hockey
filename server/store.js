@@ -1,4 +1,5 @@
 'use strict';
+const Showcase=require('./window-offer');
 const Club=require('./club-economy');
 
 const Cup = require('./cup');
@@ -171,6 +172,14 @@ function createStore(filename='data/leura.sqlite'){
   const result={ok:true,id:randomUUID(),at:Date.now(),box_id:box.id,item,duplicate,refund,fragments,probability:reward.probability,currency,spent,order_id};
   db.prepare('INSERT INTO boxes VALUES(?,?,?,?)').run(result.id,id,JSON.stringify(result),result.at);
   audit(id,'box',result.id,{boxId:box.id,item_id:item.id,refund,fragments,currency,spent,order_id});return result;
+ }
+ function buyShowcase(id,boxId,key,expected){
+  return idempotent(id,key,{action:'showcase',boxId,...expected},()=>{
+   const live=Season.parse(Season.read(db)),u=user(id);
+   const box=Showcase.reserve(u,Season.findBox(boxId,BOXES,live),live,CATALOG,expected,fail);
+   db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+   return {...awardBox(id,box,{currency:'layr',spent:box.price}),user:user(id)};
+  });
  }
  function openBox(id,boxId,key,useInventory=false,promoOnly=false){return idempotent(id,key,{action:'box',boxId,...(promoOnly?{promoOnly:true}:{}),...(useInventory?{useInventory:true}:{})},()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(Season.read(db)));if(!box)fail(404,'Ящик не найден.');
@@ -444,6 +453,6 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,grantLeague,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,buyShowcase,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,grantLeague,beginMatch,finishMatch,history,boxHistory,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={marketOffer,transferable,equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};

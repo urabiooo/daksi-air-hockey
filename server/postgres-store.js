@@ -1,4 +1,5 @@
 'use strict';
+const Showcase=require('./window-offer');
 const Club=require('./club-economy');
 
 const Cup = require('./cup');
@@ -256,6 +257,15 @@ async function createPostgresStore(options = {}) {
     });
     return result;
   }
+ async function buyShowcase(id,boxId,key,expected){
+  return await idempotent(id,key,{action:'showcase',boxId,...expected},async ()=>{
+   await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+   const live=Season.parse(await Season.read(db)),u=await user(id);
+   const box=Showcase.reserve(u,Season.findBox(boxId,BOXES,live),live,CATALOG,expected,fail);
+   await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),id);
+   return {...await awardBox(id,box,{currency:'layr',spent:box.price}),user:await user(id)};
+  });
+ }
  async function openBox(id,boxId,key,useInventory=false,promoOnly=false){return await idempotent(id,key,{action:'box',boxId,...(promoOnly?{promoOnly:true}:{}),...(useInventory?{useInventory:true}:{})},async ()=>{
   const box=Season.findBox(boxId,BOXES,Season.parse(await Season.read(db)));if(!box)fail(404,'Ящик не найден.');
   const u=await user(id),currency=Club.openSource(u.stats,box,useInventory,promoOnly,fail);
@@ -651,7 +661,7 @@ async function grantLeague(id){return tx(async ()=>{
     dress,
     equip,
     equipTitle,
-    openBox,
+    buyShowcase,openBox,
     awardBox,
     gift,
     marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,
