@@ -1,4 +1,5 @@
 'use strict';
+const Showcase=require('./window-offer');
 const Club=require('./club-economy');
 
 const Flair=require('../public/js/flair');
@@ -322,7 +323,7 @@ function createApp(options = {}) {
         drops:{chance:.2,guaranteed_at:5,min_seconds:45,tiers:[{box_id:'club',probability:.7},{box_id:'neon',probability:.25},{box_id:'elite',probability:.05}]},
         items: CATALOG.filter(i=>i.type!=='surround').map(i=>marketOffer(i,live)),
         crafting:{enabled:true,costs:Missions.craftingCosts,fragments_from_earned_duplicates:true},
-        boxes: Season.baseBoxes(BOXES,live).map(b=>Season.boxOffer(b,live)).filter(Boolean).sort((a,b)=>Number(b.id==='winter')-Number(a.id==='winter')),
+        boxes: Season.baseBoxes(BOXES,live).map(b=>Season.boxOffer(b,live)).filter(Boolean).map(b=>({...b,offer:Showcase.offer(b,live,CATALOG)})).sort((a,b)=>Number(b.id==='winter')-Number(a.id==='winter')),
         packs,
         ranks: Ranks.TIERS,
         rating_rules: {
@@ -474,6 +475,7 @@ function createApp(options = {}) {
           if (route === '/api/profile/title') return json(res, 200, await store.equipTitle(u.id, b.title_id, key));
           if (route === '/api/shop/dress') return json(res,200,await store.dress(u.id,b.gear,key));
           if (route === '/api/shop/equip') return json(res, 200, await store.equip(u.id, b.item_id, key));
+          if (route === '/api/boxes/showcase') return json(res,200,await store.buyShowcase(u.id,b.box_id,key,{day:b.day,item_id:b.item_id,price:b.expected_price}));
           if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true,b.promo_only===true));
           if (route === '/api/missions/claim') return json(res,200,await store.claimMission(u.id,b.mission_id,key));
           if (route === '/api/season-pass/claim') return json(res,200,await store.claimSeasonLevel(u.id,b.level,key));

@@ -270,7 +270,7 @@
       const progress=me&&pool.length?'<span class="caseProgress43" aria-label="Собрано '+found+' из '+pool.length+'"><i style="--pct:'+100*found/pool.length+'%"></i>'+found+' / '+pool.length+'</span>':'';
       const access=own?'В запасе · '+num(own):b.earnedOnly?'За игру':b.daily?(used?'Посмотреть':'Кейс дня'):'Бесплатно';
       return '<button class="case-chip vault-card" data-pick-case="'+escape(b.id)+'" aria-pressed="'+(b.id===selectedBox)+'" style="--vault-color:'+safeColor(b.color)+'">'+
-        '<span class="vault-window">'+vaultArt(b)+progress+'</span><span class="vault-caption"><small>'+escape(b.rarity||'Клубный')+'</small><strong>'+escape(b.name)+'</strong><span class="vault-access">'+access+' <b aria-hidden="true">↗</b></span></span></button>';
+        '<span class="vault-window">'+vaultArt(b)+progress+'</span><span class="vault-caption"><small>'+escape(b.rarity||'Клубный')+'</small><strong>'+escape(b.name)+'</strong>'+(b.offer?'<span class="price55">Витрина · '+num(b.offer.price)+' L</span>':'')+'<span class="vault-access">'+access+' <b aria-hidden="true">↗</b></span></span></button>';
     }).join('');
     const inventory = me?.stats?.cases?.[box.id] || 0;
     const daily=box.daily&&!used,event=box.free&&!box.earnedOnly&&!box.daily;
@@ -297,6 +297,11 @@
     const faceIds=box.id==='faces'?['puck-axolotl','puck-mask','puck-pop']:box.id==='pitlane'?['puck-turbine','puck-panther','puck-vinyl']:[];
     const offeredFaces=faceIds.filter(id=>options.some(o=>o.item.id===id));
     const medals=offeredFaces.map(id=>{const n=window.LeuraPucks.find(id).face;return '<i class="puck-face" style="--fx:'+(n%4)*100/3+'%;--fy:'+Math.floor(n/4)*100/3+'%"></i>';}).join('');
+    const offer=box.offer,deal=catalog.items.find(i=>i.id===offer?.item_id);
+    const spent=offer&&me?.stats?.showcase?.day===offer.day&&me.stats.showcase.ids.includes(box.id);
+    const collected=me?.owned?.includes(deal?.id);
+    const badge=spent?'Куплено':collected?'В коллекции':num(offer?.price)+' L';
+    const windowDeal=deal?'<button type="button" class="offer55" data-offer55="'+escape(box.id)+'" '+(!me||spent||collected?'disabled':'')+'><span class="art55">'+art(deal)+'</span><span><small>ВИТРИНА ДНЯ</small><b>'+escape(deal.name)+'</b><em>Получишь эту вещь</em></span><strong>'+badge+'</strong></button>':'';
     grid.innerHTML = `<article class="case-card studio-case" data-case="${escape(box.id)}" data-case-model="${window.LeuraStudio.model(box.model||box.id)}">
       <div class="case-poster"><div class="case-photograph" aria-hidden="true">${vaultArt(box)}</div>
         <div class="case-faces" aria-hidden="true">${medals}</div><div class="case-caption"><span>${escape(box.rarity || 'Редкий')} кейс</span><h3>${escape(box.name)}</h3></div>
@@ -306,7 +311,7 @@
         ${event&&me?'<div class="burst37"><span>Серия</span>'+[1,3,5].map(n=>'<button data-burst="'+n+'" aria-pressed="'+(n===packSize)+'">×'+n+'</button>').join('')+'</div>':''}
         <div class="case-actions"><button data-open-box="${escape(box.id)}" data-use-ticket="${!daily&&!event}" ${me&&enabled ? '' : 'disabled'}>${title}<svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
         <button class="case-demo" data-preview-box="${escape(box.id)}">Предпросмотр</button>${earnedButton}</div>${stars}
-        <div class="owned-case-count">${note}</div>
+        <div class="owned-case-count">${note}</div>${windowDeal}
         <details class="case-odds"><summary>Вероятности выпадения</summary>${odds}</details>
       </div></article>`;
   }
@@ -536,7 +541,7 @@
       ?listing.status==='active'?'<button type="button" class="market-cancel" data-market-cancel="'+escape(listing.id)+'">Снять</button>':'<span class="market-status">'+status+'</span>'
       :listing.seller?.id===me?.id?'<span class="market-status">ТВОЙ ЛОТ</span>':has?'<span class="market-status">У тебя есть</span>':'<button type="button" class="market-buy" data-market-buy="'+escape(listing.id)+'" '+(!me||Number(me.balance)<Number(listing.price)?'disabled':'')+'>Купить</button>';
     const info=item.for_sale?(item.price>listing.price?'Выгода · '+num(item.price-listing.price):item.price?'В магазине · '+num(item.price):'Бесплатно в магазине'):'Из кейса';
-    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art">'+(window.Vault42?.art(item)||art(item))+'</div><div class="market-card-info"><h3>'+escape(item.name)+'</h3><p><i>'+escape(Array.from(seller)[0])+'</i>'+escape(own?'Мой лот':seller)+'</p><div class="market-card-bottom"><div class="market-price-stack"><strong><i class="coin42"></i>'+num(listing.price)+'</strong><small>'+info+'</small></div>'+action+'</div></div></article>';
+    return '<article class="market-card" style="--market-rarity:'+rarityColor(item)+'"><div class="market-card-art"><small>'+escape(item.rarity)+'</small>'+(window.Vault42?.art(item)||art(item))+'</div><div class="market-card-info"><h3>'+escape(item.name)+'</h3><p><i>'+escape(Array.from(seller)[0])+'</i>'+escape(own?'Мой лот':seller)+'</p><div class="market-card-bottom"><div class="market-price-stack"><strong><i class="coin42"></i>'+num(listing.price)+'</strong><small>'+info+'</small></div>'+action+'</div></div></article>';
   }
   function renderMarket(){
     if(!catalog||!$('#supplyMarket'))return;
@@ -562,18 +567,28 @@
       if($('#tradeCase').getAttribute('aria-pressed')==='true'&&item?.for_sale!==false)return false;
       return (!query||haystack.includes(query))&&(rarity==='all'||item?.rarity===rarity);
     });
+    const n=+(rarity!=='all')+ +($('#marketType').value!=='all')+ +($('#marketSort').value!=='newest')+$$('#tradeScope [aria-pressed=true]').length;
+    $('#filters55').textContent='Фильтры'+(n?' · '+n:'');
     $('#marketCount').textContent=String(filtered.length);
-    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'||$('#marketType').value!=='all'||$('#tradeScope [aria-pressed=true]')?'По этим фильтрам ничего не найдено. <button data-clear43="market" class="clear43">Сбросить фильтры</button>':'Пока нет предложений. Выставь первый предмет из своей коллекции.')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'||$('#marketType').value!=='all'||$('#tradeScope [aria-pressed=true]')?'По этим фильтрам ничего не найдено. <button data-clear43="market" class="clear43">Сбросить фильтры</button>':'<section class="empty55"><div>'+['puck-fox','paddle-lilac','puck-axolotl'].map(id=>catalog.items.find(i=>i.id===id)).filter(Boolean).map(i=>'<span>'+art(i)+'</span>').join('')+'</div><h3>Пока нет лотов</h3><p>Выбери вещь и назначь свою цену.</p><button data-trade="sell">Выставить вещь</button></section>')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
     $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
     if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
     else $('#marketFormNote').textContent=listed.size>=10?'У тебя 10 активных лотов. Сними один, чтобы выставить новый.':!available.length?'Все доступные вещи уже выставлены или привязаны к аккаунту. В кейсах можно получить предметы для продажи.':'Лот можно снять до покупки. После сделки ты получишь всю сумму без комиссии.';
   }
+  $('#filters55').onclick=()=>{
+    const pane=$('#refine55');pane.hidden=!pane.hidden;
+    $('#filters55').setAttribute('aria-expanded',String(!pane.hidden));
+  };
   for(const b of $$('#tradeScope button'))b.onclick=()=>{
     b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));renderMarket();
   };
   $('#marketListings').addEventListener('click',e=>{
     if(!e.target.closest('[data-clear43=market]'))return;
-    for(const b of $$('#tradeScope button'))b.setAttribute('aria-pressed','false');
+    $('#filters55').onclick=()=>{
+    const pane=$('#refine55');pane.hidden=!pane.hidden;
+    $('#filters55').setAttribute('aria-expanded',String(!pane.hidden));
+  };
+  for(const b of $$('#tradeScope button'))b.setAttribute('aria-pressed','false');
     $('#marketSearch').value='';$('#marketRarity').value='all';$('#marketType').value='all';loadMarket();
   });
   async function loadMarket(){
@@ -709,8 +724,8 @@
         openModal('onlinePurchaseModal');
       }
       $('#onlinePurchaseError').textContent=error.message;
-      if(['daily_case_used','case_not_owned','price_changed'].includes(error.code)){
-        closeModal('onlinePurchaseModal');pendingPurchase=null;notify(error.message);await refresh().catch(()=>{});renderShop();
+      if(['daily_case_used','case_not_owned','price_changed','offer_used'].includes(error.code)){
+        closeModal('onlinePurchaseModal');pendingPurchase=null;notify(error.message);await loadShop();
       }
       $('#onlinePurchaseConfirm').textContent='Повторить';
     }
@@ -916,6 +931,15 @@
     if(button.dataset.burst){
       packSize=Number(button.dataset.burst);
       document.querySelectorAll('[data-burst]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.burst===packSize)));
+    }
+    if(button.dataset.offer55&&me){
+      const box=catalog.boxes.find(b=>b.id===button.dataset.offer55),o=box?.offer;
+      const item=catalog.items.find(i=>i.id===o?.item_id);
+      if(!item)return;
+      if(me.balance<o.price)return notify('Не хватает '+num(o.price-me.balance)+' лэйров');
+      showPurchase({product:item,title:item.name,copy:'Витрина «'+box.name+'» · получишь именно эту вещь. Кейс дня и запас сохранятся. Останется '+num(me.balance-o.price)+' лэйров.',
+        signature:['showcase',box.id,o.day,o.item_id,o.price].join(':'),path:'/api/boxes/showcase',body:{box_id:box.id,item_id:o.item_id,day:o.day,expected_price:o.price},
+        button:'Купить за '+num(o.price)+' L',onSuccess:()=>{notify('В коллекции · '+item.name);void loadCases()}});
     }
     if(button.dataset.openBox)openBox(button.dataset.openBox,button.dataset.useTicket==='true',{n:1,total:packSize});
     if(button.dataset.openEarnedBox)openBox(button.dataset.openEarnedBox,true);
