@@ -1,21 +1,49 @@
 'use strict';
 const {menuButton}=require('./bot-launch');
 
+// If another service receives commands, only upgrade our own older launch
+// button. Leave custom labels, other web apps and newer releases untouched.
+function olderLaunch(actual,expected){
+  if(actual?.type!=='web_app'||!actual.web_app?.url)return false;
+  const target=new URL(expected.web_app.url);
+  const old=new URL(actual.web_app.url);
+  const from=old.searchParams.get('v'),to=target.searchParams.get('v');
+  if(!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(from)||old.searchParams.getAll('v').length!==1)return false;
+  if(actual.text!=='LEURA '+from.split('.').slice(0,2).join('.')+' · ИГРАТЬ')return false;
+  old.searchParams.set('v',to);
+  if(old.href!==target.href)return false;
+  const next=to.split('.').map(Number);
+  for(const [i,n] of from.split('.').map(Number).entries()){
+    if(n!==next[i])return n<next[i];
+  }
+  return false;
+}
+
 // One startup check, not a keep-alive and not a broadcast to players.
 function createBotStatus({token,publicUrl,frontendUrl,call,now=Date.now,delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))}) {
   let api=null,webhook=null,menu=null,lastDelivery=null,inFlight=null;
   const clean=e=>String(e?.message||e||'Ошибка Telegram').replaceAll(token||'__NONE__','[redacted]').slice(0,220);
   async function check(){
     if(!token||!publicUrl)return;
-    try{await call('getMe',{}, {timeout:3000});api={ok:true,at:now()};}
+    let identity;
+    try{identity=await call('getMe',{}, {timeout:3000});api={ok:true,at:now()};}
     catch(e){api={ok:false,at:now(),error:clean(e)};return;}
     try{
       const info=await call('getWebhookInfo',{}, {timeout:3000});
       webhook={ok:info.url===new URL('/api/telegram/webhook',publicUrl).href,at:now(),pending:info.pending_update_count||0};
-      if(!webhook.ok){webhook.error='В Telegram указан другой адрес получения команд.';return;}
+      if(!webhook.ok){
+        webhook.error='В Telegram указан другой адрес получения команд.';
+        menu=null;
+        if(!identity?.is_bot||identity.username?.toLowerCase()!=='test_daksi_bot'||
+           new URL(publicUrl).origin!=='https://leura-daksi.onrender.com')return;
+      }
       const expected=menuButton(frontendUrl||publicUrl),actual=await call('getChatMenuButton',{}, {timeout:3000});
       const matches=value=>value.web_app?.url===expected.web_app.url&&value.text===expected.text;
-      if(actual.web_app?.url!==expected.web_app.url||actual.text!==expected.text){
+      if(!matches(actual)){
+        if(!webhook.ok&&!olderLaunch(actual,expected)){
+          menu={ok:false,at:now(),error:'Кнопка отличается от прежней кнопки LEURA. Она оставлена без изменений.'};
+          return;
+        }
         await call('setChatMenuButton',{menu_button:expected},{timeout:3000});
         let confirmed;
         for(const wait of [0,300,1200]){
