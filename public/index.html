@@ -8,7 +8,7 @@
   <meta name="description" content="LEURA by DAKSI. Аэрохоккей: тренируй реакцию, собирай свою коллекцию и выходи на арену.">
   <title>LEURA by DAKSI — Competitive Air Hockey</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23101211'/%3E%3Cpath d='M18 14h11v34H18zm13 23h18v11H31z' fill='%2368f1ef'/%3E%3C/svg%3E">
-  <style>@layer leura56;</style>
+  <style>@layer leuraRoad,leura56;</style>
   <link rel="stylesheet" href="style-1.css">
   <link rel="stylesheet" href="style-2.css">
   <link rel="stylesheet" href="style-3.css">
@@ -45,7 +45,8 @@
 </style>
 <link rel="stylesheet" href="style-play-038.css">
 <link rel="stylesheet" href="style-tour-039.css"><link rel="stylesheet" href="style-atelier.css"><link rel="stylesheet" href="style-personal.css"><link rel="stylesheet" href="style-vault.css"><link rel="stylesheet" href="style-pulse.css"><link rel="stylesheet" href="style-speed.css"><link rel="stylesheet" href="style-showroom.css"><link rel="stylesheet" href="style-journey.css"><link rel="stylesheet" href="style-ice-050.css"><link rel="stylesheet" href="style-table.css"><link rel="stylesheet" href="style-roar.css"><link rel="stylesheet" href="style-armory.css"><link rel="stylesheet" href="style-hall.css">
-<link rel="stylesheet" href="style-56.css?v=0570">
+<link rel="stylesheet" href="style-56.css?v=0541">
+<link rel="stylesheet" href="style-road.css?v=0541">
 </head>
 <body class="browser-edition arena-edition circuit">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -78,7 +79,7 @@
  <button class="nav-link" data-view="shop"><svg><use href="#i-shop"/></svg><span>Магазин</span></button>
  <button class="nav-link" data-view="rating" data-road45><svg><use href="#i-rank"/></svg><span>Путь</span></button>
  </nav>
-      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.57.0</small></div>
+      <div class="sidebar-bottom"><button class="sidebar-settings" aria-label="Настройки" data-action="settings"><svg><use href="#i-settings"/></svg>Настройки</button><small>LEURA HOCKEY CLUB · 0.54.1</small></div>
     </aside>
     <div class="arena-main">
       <header class="arena-topbar">
@@ -164,7 +165,7 @@
               <button type="button" id="friendOpen" class="club-practice menu-friend"><svg aria-hidden="true"><use href="#i-crew"/></svg><span><b>С друзьями</b><small>По коду комнаты</small></span></button>
               <button type="button" id="tableOpen" aria-haspopup="dialog" aria-controls="table51">
                 <svg class="pairIcon" viewBox="0 0 52 42" aria-hidden="true"><path d="M7 35L45 7" stroke="#a9cbea" stroke-dasharray="3 4"/><circle cx="13" cy="29" r="10" stroke="#83e9ff" fill="#144865"/><circle cx="39" cy="13" r="10" stroke="#ff9e9a" fill="#782d45"/><circle cx="13" cy="29" r="5" fill="#83e9ff" stroke="none"/><circle cx="39" cy="13" r="5" fill="#ff9e9a" stroke="none"/></svg>
-                <span>Вдвоём</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>
+                <span>Вдвоём на телефоне</span><svg aria-hidden="true"><use href="#i-arrow"/></svg>
               </button>
             </div>
             <button type="button" id="hall55" aria-haspopup="dialog"><i aria-hidden="true">✦</i><span><b>Сезонные подарки</b><small>Полярная ночь</small></span><strong>›</strong></button>
@@ -242,10 +243,20 @@
           <button class="season-link56" type="button" data-season56><span>СЕЗОН 01</span><b>Полярная ночь</b><small>Ежедневные подарки и дополнительные награды ↗</small></button><div class="rating-hero"><div class="rank-mark" aria-hidden="true"><svg><use href="#i-rank"/></svg></div><div class="rank-copy"><span class="eyebrow">ТВОЙ ДИВИЗИОН</span><h2 id="rankLeague">—</h2><p id="rankAccountLabel">Подключаем аккаунт…</p><div class="rank-progress"><span id="rankProgressFill"></span></div><small id="rankProgressLabel">Рейтинг появится после авторизации</small></div><div class="rank-value"><strong id="rankNumber">—</strong><span>RP</span></div></div>
           <div class="online-stats" id="onlineStats"></div><button id="nextLeague45" type="button" data-road45><span></span><b></b></button>
           <div class="club-tabs" role="group" aria-label="Разделы"><button type="button" data-club-tab="rating" data-tab-key="leaders" aria-pressed="true">Лидеры</button><button type="button" data-club-tab="rating" data-tab-key="history" aria-pressed="false">Матчи</button><button type="button" data-club-tab="rating" data-tab-key="road" aria-pressed="false">Лиги</button><button type="button" data-club-tab="rating" data-tab-key="cup" aria-pressed="false">Кубок</button></div><section data-club-panel="rating/leaders" class="leaderboard-panel"><div class="section-heading"><h2>Таблица лидеров</h2></div><div class="leaderboard-table" id="leaderboard"><div class="empty-state">Загружаем рейтинг…</div></div></section><aside data-club-panel="rating/cup" hidden class="season-panel"><section class="season-rewards" aria-live="polite"><h2>Кубок месяца</h2><p>Загружаем турнир…</p></section><details class="rating-rules"><summary>Как считается рейтинг?</summary><p>Старт с 0 RP. Победа: +2…+8; обычное поражение: до −5. Ничья: 0. Ниже нуля рейтинг не падает.</p><div class="season-rule"><span>01</span><p>Подбор по рейтингу.<br>Диапазон расширяется с ожиданием.</p></div><div class="season-rule"><span>02</span><p>Суммарно 30 секунд на возвращение.<br>Затем — техническое поражение.</p></div><div class="season-rule"><span>03</span><p>Нано и выше: сдача до 10 с — −9;<br>до 60 с — −6. За обрыв связи — обычное поражение.</p></div><div class="season-rule"><span>04</span><p>Первые 3 матча с одним соперником за 24 часа дают рейтинг. При завершении до минуты из-за выхода: победителю до +2, лэйры не выдаются.</p></div></details></aside><section data-club-panel="rating/history" hidden><div class="section-heading history-heading"><h2>Сетевые матчи</h2><span>РЕЙТИНГ · ИСТОРИЯ</span></div><div id="onlineHistory" class="match-history"><div class="empty-state">Здесь будет твоя история матчей.</div></div></section>
-        <section class="rank-journey" data-club-panel="rating/road" hidden><div class="section-heading"><h2>Дорога лиг</h2><button class="text-link" id="findMyStage" type="button" hidden>Моя лига ↓</button></div><div id="route45" aria-label="Переход к лиге"></div><div id="goal45"></div><button type="button" id="nextPrize46"></button>
+        <section class="rank-journey" data-club-panel="rating/road" hidden>
+          <div id="skyRoad">
+            <header id="skyHead">
+             <div class="skyTitle"><button type="button" id="skyBack" aria-label="К рейтингу">←</button><h2>Дорога лиг</h2><em>/// LEURA</em></div>
+             <div class="skySwitch"><button id="skyPrev"></button><button id="skyLeague" aria-label="Выбрать лигу"></button><button id="skyNext"></button></div>
+             <div class="skyProgress"><b id="skyPoints"></b><i><span></span></i><small id="skyGap"></small></div>
+            </header>
+            <div id="rankRoad" class="rank-road"></div>
+          </div>
+          <div id="skyTools"><button id="skyPending" hidden></button><button id="skyMe">Моя ступень</button><button data-season56>Сезонные подарки</button></div>
+          <div class="section-heading"><h2>Все лиги</h2><button class="text-link" id="findMyStage" type="button" hidden>Моя лига ↓</button></div><div id="route45" aria-label="Переход к лиге"></div><div id="goal45"></div><button type="button" id="nextPrize46"></button>
           <details id="album46"><summary>Трофеи лиг <span>0 / 21</span></summary><div id="cabinet46"></div></details>
-          <p class="rules46">Награды выдаются один раз по лучшему рейтингу и остаются у тебя. Нажми на ступень, чтобы увидеть приз.</p>
-          <div id="rankRoad" class="rank-road"></div></section>
+          <p class="rules46">Шайбы, следы и кейсы выдаются автоматически. Забирай лэйры и фрагменты на дороге. Награды сохраняются при снижении рейтинга.</p>
+          </section>
         </main>
         <main class="arena-view" id="arenaOnline" hidden>
           <div class="page-heading"><div><h1 id="supplyTitle">Магазин</h1></div><button class="sell-link" type="button" data-trade="sell">+ Продать</button><div class="account-balance"><span>Лэйры</span><b id="onlineBalance">—</b></div></div>
@@ -471,7 +482,8 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 -->
 <script src="js/tour.js"></script><script src="js/atelier.js"></script><script src="js/personal.js"></script><script src="js/vault.js"></script><script src="js/pulse.js"></script><script src="js/armory.js"></script><script src="js/hall.js"></script>
 
-<script src="js/design56.js?v=0570"></script>
+<script src="js/design56.js?v=0541"></script>
+<script src="js/league-road.js?v=0541"></script>
 </body>
 </html>
 

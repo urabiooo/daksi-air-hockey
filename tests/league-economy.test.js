@@ -105,3 +105,36 @@ for(const engine of ['sqlite','postgres'])test(engine+' authoritative road, pric
   assert.deepEqual(v,w);assert.deepEqual(await store.grantLeague(a),w);
  }finally{await store.close()}
 });
+
+for(const engine of ['sqlite','postgres'])test(engine+' Venti II and later currency prizes wait for collection and cannot be paid twice',async()=>{
+ const store=engine==='sqlite'?createStore(':memory:'):await createPostgresStore({pool:poolFor(new PGlite()),exclusive:false});
+ try{
+  const id='road_54',other='road_opponent';
+  await store.createUser({id});await store.createUser({id:other});
+  const u=await store.user(id);
+  await store.db.prepare('UPDATE users SET rating=?,stats=? WHERE id=?').run(96,JSON.stringify({...u.stats,peakRating:96,leagueStage:4}),id);
+  await store.db.prepare('UPDATE users SET rating=? WHERE id=?').run(96,other);
+  await store.beginMatch('venti2',id,other);
+  const match={winner:'blue',score:{blue:5,red:3},reason:'goals',elapsed:100};
+  await store.finishMatch('venti2',match);
+  const after=await store.user(id);
+  assert.equal(after.rating,104);
+  assert.deepEqual(after.stats.leaguePending,[5]);
+  assert.equal(after.stats.fragments||0,u.stats.fragments||0);
+  await assert.rejects(async()=>store.claimLeague(id,6,key()),e=>e.code==='league_unavailable');
+  const token=key();
+  await store.claimLeague(id,5,token);
+  assert.equal((await store.claimLeague(id,5,token)).duplicate_request,true);
+  await assert.rejects(async()=>store.claimLeague(id,5,key()),e=>e.code==='league_unavailable');
+  const got=await store.user(id);
+  assert.equal(got.stats.fragments,(u.stats.fragments||0)+10);
+  assert.deepEqual(got.stats.leaguePending,[]);
+  const coin=R.ROAD.find(g=>g.kind==='layrs');
+  const prize=Club.advance({stats:{leagueStage:coin.stage-1},rating:coin.threshold,owned:[]},true);
+  assert.equal(prize.coins,0);
+  await store.db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify({...got.stats,leagueStage:coin.stage,leaguePending:[coin.stage]}),id);
+  const results=await Promise.allSettled([key(),key()].map(async k=>store.claimLeague(id,coin.stage,k)));
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  assert.equal((await store.user(id)).balance,got.balance+coin.amount);
+ }finally{await store.close()}
+});

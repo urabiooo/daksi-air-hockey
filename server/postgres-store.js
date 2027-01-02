@@ -397,7 +397,17 @@ async function createPostgresStore(options = {}) {
     await audit(playerId,'challenge_result',id,{saves});
     return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
   });}
-async function grantLeague(id){return tx(async ()=>{
+async function claimLeague(id,stage,key){
+  return idempotent(id,key,{action:'league_collect',stage},async ()=>{
+   await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+   const u=await user(id),prize=Club.collectStage(u.stats,stage);
+   if(!prize)fail(409,'Приз закрыт или уже получен.','league_unavailable');
+   await db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(prize.kind==='layrs'?prize.amount:0,JSON.stringify(u.stats),id);
+   await audit(id,'league_collect',String(stage),prize);
+   return {ok:true,prize};
+  });
+ }
+ async function grantLeague(id){return tx(async ()=>{
    const u=await user(id);
    if(!u||u.banned)fail(403,'Профиль недоступен.');
    const grant=Club.advance(u);
@@ -425,7 +435,7 @@ async function grantLeague(id){return tx(async ()=>{
    const previous=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
    if(planned.record.delta>0){
-     const grants=Club.advance({stats:planned.stats,rating:planned.rating,owned:u.owned});
+     const grants=Club.advance({stats:planned.stats,rating:planned.rating,owned:u.owned},true);
      if(grants)planned.record.league=grants;
    }
    const cupRow=Cup.entry(u,planned,Object.keys(metadata.bots||{}).length>0);
@@ -698,7 +708,7 @@ async function grantLeague(id){return tx(async ()=>{
     awardBox,
     gift,
     marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,
-    grantLeague,beginMatch,
+    claimLeague,grantLeague,beginMatch,
     cup:(u,at)=>Cup.forUser(db,u,at),
     finishMatch,
     history,

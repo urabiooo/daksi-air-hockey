@@ -56,6 +56,7 @@
     const tab=ev.target.closest('[data-club-tab]');
     if(tab)show(tab.dataset.clubTab,tab.dataset.tabKey);
     if(ev.target.closest('#findMyStage')){
+      if(window.LeuraRoad){window.LeuraRoad.home();return}
       const tier=$('#rankRoad details.current');if(tier){tier.open=true;tier.querySelector('summary').focus({preventScroll:true});const step=tier.querySelector('.at-stage');
         if(step&&step.getBoundingClientRect().top-tier.getBoundingClientRect().top>window.innerHeight*.45)step.scrollIntoView({block:'center'});
         else tier.scrollIntoView({block:'start'});}
@@ -104,7 +105,7 @@
    return item.type==='puck'?item.rarity+' шайба':'След шайбы';
  }
  function tile(g,highlight=false){
-   const have=!!user()&&g.stage<=credit(),title=name(g);
+   const have=!!user()&&g.stage<=credit()&&!user().stats.leaguePending?.includes(g.stage),title=name(g);
    return '<button type="button" class="prize46 '+(highlight?'trophy46':'')+(have?' paid46':'')+'" data-prize46="'+g.stage+'" aria-label="'+esc(g.label+' · '+title+' · '+g.threshold+' RP'+(have?' · получено':''))+'">'+
       '<span class="stageNo46">'+(have?'✓ ':'')+(highlight?g.label:g.division)+'</span><span class="art46">'+sprite(g)+'</span>'+
       '<b>'+esc(title)+'</b><small>'+nice(g.threshold)+' RP</small></button>';
@@ -127,7 +128,7 @@
  function inspect(g){
    if(!g)return;
    if(g.kind==='item'&&catalog())return api.inspect(g.item_id);
-   const earned=g.stage<=credit()&&user();
+   const earned=g.stage<=credit()&&user()&&!user().stats.leaguePending?.includes(g.stage);
    const description=g.kind==='fragments'?'Собирай предметы на свой выбор в мастерской коллекции.':
      g.kind==='layrs'?'Лэйры можно потратить в магазине или на рынке игроков.':
      g.kind==='case'?'Заработанный кейс хранится в запасе. Его можно открыть отдельно от кейса дня.':
@@ -240,7 +241,7 @@
      notice.innerHTML=window.LeuraArmor.icon(set.id)+'<div><b>Открыта серия «'+set.series+'»</b><small>Вещи → Арсенал · Броня, гол и эмоция</small></div>';
      el.after(notice);
    }
-   el.innerHTML='<span class="art46">'+sprite(reward)+'</span><span><small>НАГРАДА ЛИГИ · '+esc(reward.label)+'</small><b>'+esc(name(reward))+'</b></span><strong>✓</strong>';
+   el.innerHTML='<span class="art46">'+sprite(reward)+'</span><span><small>НАГРАДА ЛИГИ · '+esc(reward.label)+'</small><b>'+esc(name(reward))+'</b></span><strong>'+(grant.collect?'Забрать в «Пути»':'✓')+'</strong>';
  }
  const afford=$('#afford46');
  const filter=on=>{afford.setAttribute('aria-pressed',String(on));api.renderShop()};

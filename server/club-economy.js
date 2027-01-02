@@ -42,11 +42,15 @@ function checkPrice(item,expected,fail){
 }
 function reached(user){return rank(Math.max(user.rating,user.stats.peakRating||0)).stageOrdinal}
 function pending(user){return Math.max(0,reached(user)-(user.stats.leagueStage||1))}
-function advance(user){
+function advance(user,collect=false){
  const n=pending(user);if(!n)return null;
  const stats=user.stats,end=reached(user),start=end-n+1;
  let coins=0,fragments=0;const items=[],cases={};
  for(const prize of ROAD.slice(start-1,end)){
+  if(collect&&['layrs','fragments'].includes(prize.kind)){
+   (stats.leaguePending??=[]).push(prize.stage);
+   continue;
+  }
   if(prize.kind==='item'&&!user.owned.includes(prize.item_id)){
    user.owned.push(prize.item_id);items.push(prize.item_id);
   }
@@ -59,6 +63,15 @@ function advance(user){
  }
  if(fragments)stats.fragments=(stats.fragments||0)+fragments;
  stats.leagueStage=end;
- return {start,end,coins,fragments,items,cases};
+ return {start,end,coins,fragments,items,cases,...(collect&&stats.leaguePending?.includes(end)?{collect:true}:{})};
 }
-module.exports={prices,rarities,value,calendar,openSource,refund,checkPrice,pending,advance};
+function collectStage(stats,stage){
+ if(!Number.isInteger(stage)||stage<1||stage>ROAD.length||stage>stats.leagueStage||!stats.leaguePending?.includes(stage))return null;
+ const prize=ROAD[stage-1];
+ if(!['layrs','fragments'].includes(prize.kind))return null;
+ stats.leaguePending=stats.leaguePending.filter(n=>n!==stage);
+ if(prize.kind==='fragments')stats.fragments=(stats.fragments||0)+prize.amount;
+ return prize;
+}
+module.exports={collectStage,prices,rarities,value,calendar,openSource,refund,checkPrice,pending,advance};
+

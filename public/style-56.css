@@ -13,42 +13,6 @@
  #home .arena-nav .nav-link[aria-current=page]{color:var(--hi)!important;background:transparent!important}
  #home .arena-nav .nav-link{gap:5px!important;min-height:56px!important}
  #home .arena-nav .nav-link svg{width:25px!important;height:25px!important}
- #home #arenaLobby .tour-field{min-height:clamp(230px,34vw,420px)!important;flex:initial!important;background:linear-gradient(90deg,#070e22ab,transparent 65%),url('assets/studio/duel-041.webp') center/cover no-repeat!important;border:1px solid #364568!important;border-radius:20px!important;justify-content:center!important;gap:0!important}
- #home #arenaLobby .tour-field::after{display:none!important}
- #home #arenaLobby .tour-field #clubModeTitle{font-size:clamp(38px,10vw,76px)!important;max-width:65%!important;line-height:.95!important;letter-spacing:-.055em!important;text-transform:uppercase!important}
- #home #arenaLobby .tour-field:not([data-mode=ranked]) #clubModeTitle{font-size:clamp(24px,6.5vw,48px)!important;max-width:61%!important;text-transform:none!important}
- #home #arenaLobby #icePuck{inset:10px 10px auto auto!important;width:41px!important;height:41px!important;background:#080e1ac9!important;border:1px solid #a8b8e35e!important;border-radius:50%!important}
- #home #arenaLobby #icePuck :is(.iceBody,.iceShadow,.iceCaption b){display:none!important}
- #home #arenaLobby #icePuck .iceCaption{inset:0!important;transform:none!important;justify-content:center!important;padding:0!important;border:0!important;background:none!important}
- #home #arenaLobby #icePuck .iceCaption svg{width:19px!important;height:19px!important;color:white!important}
- #home #arenaLobby #changeFormat{margin-top:16px!important;background:#101b2bce!important;min-height:42px!important;border-radius:20px!important}
- #home #arenaLobby .tour-format{color:#d4ff53!important;font-size:12px!important}
- #home #arenaLobby .club-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
- #home #arenaLobby .club-actions :is(.club-play,.club-telegram-play){min-height:65px!important;background:linear-gradient(105deg,#ccff39,#b8ed32)!important;color:#10161e!important;border-radius:17px!important}
- #home #arenaLobby .club-actions :is(.club-play,.club-telegram-play) b{color:#10161e!important;font-size:clamp(23px,6.8vw,33px)!important;font-style:italic!important;text-transform:uppercase!important}
- #home #arenaLobby .club-actions .club-play small{color:#33430e!important}
- #home #arenaLobby .club-actions :is(.club-practice,#tableOpen){grid-area:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;padding:10px 5px!important;gap:7px!important;min-height:79px!important;background:linear-gradient(160deg,#1c2b42,#121b2c)!important;border:1px solid #30405c!important;border-radius:15px!important;color:#f7f8ff!important;min-width:0!important}
- #home #arenaLobby .club-actions :is(.club-practice,#tableOpen)[hidden]{display:none!important}
- #home #arenaLobby .club-actions #friendOpen{order:1}
- #home #arenaLobby .club-actions #botMatchBtn{order:2}
- #home #arenaLobby .club-actions #tableOpen{order:3}
- #home #arenaLobby .club-actions :is(.club-practice,#tableOpen) svg{width:29px!important;height:29px!important;color:#b8a2ff!important}
- #home #arenaLobby .club-actions #tableOpen>svg:last-child{display:none!important}
- #home #arenaLobby .club-actions .club-practice span{display:block!important;text-align:center!important}
- #home #arenaLobby .club-actions .club-practice b,#home #arenaLobby #tableOpen span{font:700 12px/1.2 var(--headline)!important;color:white!important}
- #home #arenaLobby .club-actions .club-practice small{display:none!important}
- #home #arenaLobby #hall55{background:linear-gradient(110deg,#27214b,#172c45)!important;border-color:#575486!important;min-height:76px!important;border-radius:16px!important}
- #home #arenaLobby .festival-showcase{min-height:180px!important;border-radius:18px!important}
- #home #arenaLobby .festival-showcase .feature-story h2{font-size:clamp(22px,7vw,38px)!important}
- #home #arenaLobby .festival-showcase .feature-story{padding:18px!important}
- #home #arenaLobby .festival-match{gap:12px!important}
- #home #arenaRating #rankRoad .stage-grid{grid-template-columns:1fr!important;gap:9px!important;max-width:680px!important;margin:auto!important;padding:10px 10px 14px 30px!important;border-left:2px solid var(--rank-color)!important}
- #home #arenaRating #rankRoad .stage-step{min-height:92px!important;width:100%!important;display:flex!important;align-items:center!important;flex-direction:row!important;gap:12px!important;padding:10px!important;position:relative!important}
- #home #arenaRating #rankRoad .stage-step::before{content:'';position:absolute;left:-40px;top:50%;width:13px;height:13px;border:2px solid var(--rank-color);border-radius:50%;background:#0b1424}
- #home #arenaRating #rankRoad .stage-step.at-stage::before{background:#caff39;box-shadow:0 0 10px #caff39}
- #home #arenaRating #rankRoad .rank-stop{border-left:3px solid var(--rank-color)!important;border-radius:15px!important;background:#141e30!important}
- #home #arenaRating #rankRoad .rank-stop summary{min-height:80px!important}
- #home #arenaRating #rankRoad .stage-step .step-art{width:78px!important;height:78px!important}
  #home #arenaOnline :is(.supply-tabs,.store-switch),#home #arenaCollection :is(.scope41,.gear-filter){gap:7px!important}
  #home #arenaOnline .supply-tabs button,#home #arenaCollection .gear-filter button{min-height:42px!important;border-radius:12px!important}
  #home #arenaOnline .supply-tabs button[aria-pressed=true],#home #arenaCollection .gear-filter button[aria-pressed=true]{background:#caff39!important;color:#111b22!important}
@@ -61,20 +25,6 @@
   #home .topbar-right .profile-button{margin-right:auto!important;padding:0!important}
   #home .arena-nav{grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important}
   #home .arena-content{padding:12px 12px 18px!important}
-  #home #arenaLobby:not([hidden]){display:flex!important;flex-direction:column!important;gap:13px!important}
-  #home #arenaLobby .festival-match{order:1!important}
-  #home #arenaLobby #friendRoom{order:1!important}
-  #home #arenaLobby .festival-showcase{order:2!important;height:clamp(150px,41vw,245px)!important;min-height:0!important}
-  #home #arenaLobby .club-secondary{order:3!important}
-  #home #arenaLobby .soloKit{order:4!important}
-  #home #arenaLobby .fast43{order:5!important}
-  #home #arenaLobby .club-drills{order:6!important}
-  #home #arenaLobby #seasonLinks{order:7!important}
-  #home #arenaLobby .arena-footer{order:8!important}
-  #home #arenaLobby #rankStrip{min-height:42px!important;padding:5px 10px!important}
-  #home #arenaLobby #rankStrip .rank-copy b{display:none!important}
-  #home #arenaLobby #rankStrip .rank-copy small{font-size:12px!important}
-  #home #arenaLobby .tour-field{min-height:clamp(205px,58vw,300px)!important;padding:18px!important;background-position:57% center!important}
  }
  @media(max-width:355px){#home .profile-button .profile-copy{max-width:110px!important}#home .profile-button .profile-copy b{font-size:14px!important}}
 }
@@ -114,34 +64,11 @@
 .giftCard56.claimed{border-color:#4a8d69}.giftCard56.claimed small{color:#87e4a9}
 .giftFocus56{margin:0 14px 8px;min-height:38px;padding:8px 12px;border:1px solid #3e5070;background:#1c2c42;color:white;border-radius:10px;font-size:12px}
 @layer leura56 {
- #home #arenaRating #rankRoad .stage-step button.prize46{display:grid!important;grid-template-columns:36px 72px minmax(0,1fr) auto!important;align-items:center!important;justify-items:center!important;gap:8px!important;width:100%!important;padding:0!important;min-height:72px!important;background:transparent!important;border:0!important}
- #home #arenaRating #rankRoad .stage-step .prize46 b{text-align:left!important;font-size:13px!important;overflow-wrap:normal!important}
- #home #arenaRating #rankRoad .stage-step .prize46 small{white-space:nowrap!important}
- #home #arenaRating #rankRoad .stage-step .prize46 .art46{width:65px!important;height:65px!important}
 }
 #giftStatus56{position:sticky;top:73px;z-index:3;background:#142239;margin:0;padding:7px 16px;color:#caff91;display:none}
 #giftStatus56:not(:empty){display:block}
 @layer leura56 {
- #home #arenaLobby .club-actions .club-play b{white-space:nowrap!important;font-size:clamp(23px,6.5vw,34px)!important;letter-spacing:-.03em!important}
- #home #arenaLobby .club-actions .club-play small{display:none!important}
- #home #arenaLobby .club-actions .club-play>span{display:block!important;width:auto!important;min-width:0!important}
  @media(max-width:740px){
-  #home #arenaLobby .club-feature:not(.in-party) .festival-match{display:contents!important}
-  #home #arenaLobby #rankStrip{order:0!important}
-  #home #arenaLobby .tour-field{order:1!important}
-  #home #arenaLobby .club-mode-picker{order:2!important}
-  #home #arenaLobby .club-actions{order:3!important}
-  #home #arenaLobby .festival-showcase{order:4!important}
-  #home #arenaLobby #myClub46{order:5!important;grid-template-columns:1fr 1fr!important}
-  #home #arenaLobby #hall55{order:6!important}
-  #home #arenaLobby .club-secondary{order:7!important}
-  #home #arenaLobby .soloKit{order:8!important}
-  #home #arenaLobby .fast43{order:9!important}
-  #home #arenaLobby #leuraToday{order:10!important}
-  #home #arenaLobby .club-drills{order:11!important}
-  #home #arenaLobby #seasonLinks{order:12!important}
-  #home #arenaLobby .club-load-status{order:13!important}
-  #home #arenaLobby .arena-footer{order:14!important}
  }
 }
 @layer leura56 {

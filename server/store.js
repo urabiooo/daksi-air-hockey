@@ -281,6 +281,16 @@ function createStore(filename='data/leura.sqlite'){
   audit(playerId,'challenge_result',id,{saves});
   return {ok:true,saves,personal_best:Math.max(saves,previous?.saves||0),challenge:challengeView(record)};
  });}
+ function claimLeague(id,stage,key){
+  return idempotent(id,key,{action:'league_collect',stage},()=>{
+   
+   const u=user(id),prize=Club.collectStage(u.stats,stage);
+   if(!prize)fail(409,'Приз закрыт или уже получен.','league_unavailable');
+   db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(prize.kind==='layrs'?prize.amount:0,JSON.stringify(u.stats),id);
+   audit(id,'league_collect',String(stage),prize);
+   return {ok:true,prize};
+  });
+ }
  function grantLeague(id){return tx(()=>{
    const u=user(id);
    if(!u||u.banned)fail(403,'Профиль недоступен.');
@@ -309,7 +319,7 @@ function createStore(filename='data/leura.sqlite'){
    const previous=(db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=?').all(u.id,at-86400000)).map(r=>JSON.parse(r.data));
    const planned=settlePlayer({id,at,result,mode,slot,user:u,opponents,previous,roll:{chance:randomInt(1000000)/1000000,tier:randomInt(1000000)/1000000}});
    if(planned.record.delta>0){
-     const grants=Club.advance({stats:planned.stats,rating:planned.rating,owned:u.owned});
+     const grants=Club.advance({stats:planned.stats,rating:planned.rating,owned:u.owned},true);
      if(grants)planned.record.league=grants;
    }
    const cupRow=Cup.entry(u,planned,Object.keys(metadata.bots||{}).length>0);
@@ -480,7 +490,7 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,buyShowcase,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,grantLeague,beginMatch,finishMatch,history,boxHistory,claimSeasonGift,claimAllSeasonGifts,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,buyShowcase,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,claimLeague,grantLeague,beginMatch,finishMatch,history,boxHistory,claimSeasonGift,claimAllSeasonGifts,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={marketOffer,transferable,equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};
 

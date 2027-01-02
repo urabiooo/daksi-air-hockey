@@ -181,6 +181,7 @@
  loadCover();window.LeuraArenaReady.then(refresh);
  const road=$('#rankRoad');
  function jump(id){
+   if(window.LeuraRoad){window.LeuraRoad.jump(id);return}
    const dest=[...road.children].find(el=>el.dataset.tier===id);
    if(!dest)return;
    dest.open=true;
@@ -190,6 +191,7 @@
  }
  function showRoad(){
    LeuraClubhouse.show('rating','road');
+   if(window.LeuraRoad){window.LeuraRoad.home();return}
    const current=road.querySelector('.current');
    if(current)current.open=true;
    $('.rank-journey').scrollIntoView({block:'start'});
@@ -239,3 +241,4 @@
  }
  window.LeuraShowroom={player};
 })();
+
