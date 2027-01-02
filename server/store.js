@@ -379,6 +379,17 @@ function createStore(filename='data/leura.sqlite'){
    return {ok:true,reward,gifts:Gifts56.status(u.stats,at)};
   });
  }
+  function claimAllSeasonGifts(id,key,at=Date.now()){
+    return idempotent(id,key,{action:'season_gift_all57'},()=>{
+      
+      const u=user(id),result=Gifts56.claimAll(u.stats,at);
+      if(result.rewards.length){
+        db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(result.layrs,JSON.stringify(u.stats),id);
+        audit(id,'season_gift_all57',Gifts56.ID,result);
+      }
+      return {ok:true,...result,gifts:Gifts56.status(u.stats,at)};
+    });
+  }
  function getSeasonPass(id,at=Date.now()){
   const u=user(id);if(!u)fail(404,'Игрок не найден.');
   const records=db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=? AND created_at<?')
@@ -469,7 +480,7 @@ function createStore(filename='data/leura.sqlite'){
   db.prepare('UPDATE invoices SET fulfillment=? WHERE id=?').run(JSON.stringify(fulfillment),order.id);
   audit('telegram','payment',order.id,{kind:product.kind,chips:order.chips,stars:order.stars});
  });}
- return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,buyShowcase,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,grantLeague,beginMatch,finishMatch,history,boxHistory,claimSeasonGift,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
+ return {cup:(u,at)=>Cup.forUser(db,u,at),setPrivacy,createInvoice,acceptCheckout,settlePayment,db,tx,user,row,createUser,session,authenticate,audit,idempotent,purchase,dress,equip,equipTitle,buyShowcase,openBox,awardBox,gift,marketBrowse,marketMine,marketCreate,marketCancel,marketBuy,createChallenge,getChallenge,submitChallengeResult,grantLeague,beginMatch,finishMatch,history,boxHistory,claimSeasonGift,claimAllSeasonGifts,getSeasonPass,claimSeasonLevel,claimSeasonTask,getMissions,claimMission,craftItem,savePuckArt,saveOutfit,applyOutfit,leaderboard,users,ban,audits,close:()=>db.close()};
 }
 module.exports={marketOffer,transferable,equipmentFor,createStore,CATALOG,BOXES,PACKS,DEFAULTS,SEASON,league,hash,fail,validateChallengeShot,challengeView};
 

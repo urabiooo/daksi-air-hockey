@@ -207,7 +207,7 @@
   function reasonLabel(reason) { return ({score:'5 голов',time:'Время матча',timeout:'Время матча',afk:'10 секунд без движения',double_afk:'Обе стороны бездействовали',goals:'5 голов',disconnect:'Обрыв связи',disconnect_timeout:'Технический результат',forfeit:'Выход из матча',server_restart:'Перезапуск сервера',moderation:'Решение модератора',goal_limit:'5 голов'})[reason] || 'Матч'; }
   const art = window.LeuraStudio.itemArt;
   let selectedBox = 'winter', packSize=1, series=null;
-  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.type!=='surround'&&i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
+  function filteredItems(){const type=$('#catalogType')?.value||'all',rarity=$('#catalogRarity')?.value||'all',search=($('#catalogSearch')?.value||'').trim().toLocaleLowerCase('ru');return (catalog?.items||[]).filter(i=>i.type!=='surround'&&i.for_sale!==false&&(type==='all'||i.type===type||(type==='glass'&&i.glass))&&(rarity==='all'||i.rarity===rarity)&&(!search||(i.name+' '+i.description).toLocaleLowerCase('ru').includes(search)));}
   const studioVaults=['club','neon','titan','elite','arena','aurora','winter','faces','pitlane'];
   let caseDetail=false, galleryScroll=0;
   function vaultArt(box, opened=false) {
@@ -570,7 +570,7 @@
     const n=+(rarity!=='all')+ +($('#marketType').value!=='all')+ +($('#marketSort').value!=='newest')+$$('#tradeScope [aria-pressed=true]').length;
     $('#filters55').textContent='Фильтры'+(n?' · '+n:'');
     $('#marketCount').textContent=String(filtered.length);
-    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'||$('#marketType').value!=='all'||$('#tradeScope [aria-pressed=true]')?'По этим фильтрам ничего не найдено. <button data-clear43="market" class="clear43">Сбросить фильтры</button>':'<section class="empty55"><div>'+['puck-fox','paddle-lilac','puck-axolotl'].map(id=>catalog.items.find(i=>i.id===id)).filter(Boolean).map(i=>'<span>'+art(i)+'</span>').join('')+'</div><h3>Пока нет лотов</h3><p>Выбери вещь и назначь свою цену.</p><button data-trade="sell">Выставить вещь</button></section>')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
+    $('#marketListings').innerHTML=!me?'<div class="empty-state">Подключи аккаунт, чтобы открыть рынок.</div>':marketData?filtered.map(l=>marketCard(l)).join('')||'<div class="empty-state">'+(query||rarity!=='all'||$('#marketType').value!=='all'||$('#tradeScope [aria-pressed=true]')?'По этим фильтрам ничего не найдено. <button data-clear43="market" class="clear43">Сбросить фильтры</button>':'<section class="empty55"><div>'+['puck-fox','paddle-lilac','puck-axolotl'].map(id=>catalog.items.find(i=>i.id===id)).filter(Boolean).map(i=>'<span>'+art(i)+'</span>').join('')+'</div><h3>Пока нет лотов</h3>'+(available.length?'<p>Выбери вещь и назначь свою цену.</p><button data-trade="sell">Выставить вещь</button>':'<p>У тебя пока нет свободных предметов для продажи. Получи их в кейсах.</p><button data-open-section="cases">К кейсам</button>')+'</section>')+'</div>':'<div class="empty-state">Загружаем рынок…</div>';
     $('#marketMine').innerHTML=!me?'<div class="empty-state">Войди через Telegram, чтобы управлять своими лотами.</div>':marketData?mine.map(l=>marketCard(l,{own:true})).join('')||'<div class="empty-state">Здесь появятся твои объявления и история продаж.</div>':'<div class="empty-state">Загружаем объявления…</div>';
     if(!me&&$('#marketFormNote'))$('#marketFormNote').textContent='Для торговли нужен серверный аккаунт LEURA.';
     else $('#marketFormNote').textContent=listed.size>=10?'У тебя 10 активных лотов. Сними один, чтобы выставить новый.':!available.length?'Все доступные вещи уже выставлены или привязаны к аккаунту. В кейсах можно получить предметы для продажи.':'Лот можно снять до покупки. После сделки ты получишь всю сумму без комиссии.';
@@ -996,3 +996,4 @@
   window.addEventListener('leura:telegram-ready',()=>{if(!token&&!booting)window.LeuraOnline.ready=bootstrap();});
   window.LeuraOnline.ready=bootstrap();
 })();
+

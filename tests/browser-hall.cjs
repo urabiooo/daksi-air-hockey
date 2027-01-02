@@ -32,6 +32,15 @@ const season=require('../server/season-pass');
   await p.waitForFunction(()=>document.querySelector('#giftStatus56').textContent.includes('получен'));
   assert.equal(app.store.user(id).balance,beforeGift+20);
   assert.equal(await p.locator('[data-claim56=free][data-day56="1"]').count(),0);
+  const pending=await p.locator('[data-claim56=free]').count();
+  if(pending){
+   const start=app.store.user(id).balance;
+   await p.tap('[data-gift-all57]');
+   await p.waitForFunction(()=>document.querySelector('#giftStatus56').textContent.includes('Получено:')&&document.querySelector('[data-gift-all57]').disabled);
+   assert.equal(await p.locator('[data-claim56=free]').count(),0);
+   assert(app.store.user(id).balance>=start);
+   assert.equal(await p.locator('[data-claim56=premium]').count(),0);
+  }
  }
  await p.tap('[data-gift-route56=xp]');await p.waitForSelector('.step55');
  await p.waitForTimeout(100);
@@ -51,7 +60,10 @@ const season=require('../server/season-pass');
   await p.waitForFunction(()=>document.querySelector('[data-prize=xp-three_matches]').innerText.includes('Получено'));
  }
  await p.tap('[data-hall=rank]');await p.tap('[data-prize=armor]');await p.waitForSelector('#forge54[open]');
- await p.tap('#exit54');await p.tap('.arena-nav [data-view=shop]');if(!await p.isVisible('#arenaOnline'))await p.tap('#arenaShop .store-switch [data-view=online]');await p.tap('[data-supply=cases]');
+ await p.tap('#exit54');await p.tap('.arena-nav [data-view=shop]');if(!await p.isVisible('#arenaOnline'))await p.tap('#arenaShop .store-switch [data-view=online]');if(await p.locator('#arenaOnline').getAttribute('data-supply')!=='items')await p.locator('[data-supply=items]').click();await p.waitForSelector('#catalogSearch',{state:'visible'});await p.waitForTimeout(350);
+ await p.waitForSelector('#onlineShopGrid .shop-card');await p.fill('#catalogSearch','zz-no-such-item');await p.waitForFunction(()=>document.querySelector('#catalogCount').textContent==='0');
+ await p.fill('#catalogSearch','');await p.waitForFunction(()=>Number(document.querySelector('#catalogCount').textContent)>0);
+ await p.tap('[data-supply=cases]');
  const price=app.store.user(id).balance;
  const b=await p.evaluate(max=>window.LeuraOnline.getCatalog().boxes.find(b=>b.offer?.price<=max),price);
  await p.tap('[data-pick-case="'+b.id+'"]');await p.tap('[data-offer55]');await p.tap('#onlinePurchaseConfirm');

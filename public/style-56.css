@@ -148,3 +148,28 @@
  #home #arenaOnline .supply-tabs{display:flex!important;flex-wrap:wrap!important;align-items:stretch!important}
  #home #arenaOnline .supply-tabs button:not([hidden]){display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 0!important;white-space:nowrap!important;font-size:clamp(10px,3.1vw,15px)!important;padding-inline:3px!important}
 }
+
+/* 0.57 — shopping and daily reward accessibility. */
+@layer leura56 {
+ #home #arenaOnline #supplyItems .search57{display:flex!important;align-items:center!important;gap:9px!important;min-height:44px!important;margin:9px 0!important;padding:0 12px!important;border:1px solid #514568!important;border-radius:12px!important;background:#19172a!important;color:#b7afc8!important}
+ #home #arenaOnline #supplyItems .search57 input{flex:1!important;min-width:0!important;width:100%!important;border:0!important;outline:none!important;background:transparent!important;color:#fff!important;font:600 14px system-ui!important;padding:10px 0!important}
+ #home #arenaOnline #supplyItems .search57:focus-within{border-color:#caff39!important}
+ #home #arenaOnline #supplyItems .catalog-toolbar{grid-template-columns:1fr 1fr!important}
+ #home #arenaOnline .supply-tabs{border-radius:13px!important;overflow:hidden!important;background:#141625!important;padding:3px!important;gap:3px!important}
+ #home #arenaOnline .supply-tabs button:not([hidden]){min-height:42px!important;border-radius:10px!important}
+}
+.giftProgress57{margin:12px 14px 2px;padding:13px;border:1px solid #394e68;border-radius:14px;background:linear-gradient(145deg,#1e3046,#121e30);display:grid;gap:9px}
+.giftProgress57>div{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px}
+.giftProgress57>div span{color:#caff39;font-variant-numeric:tabular-nums}
+.giftProgress57 progress{appearance:none;width:100%;height:8px;border:0;border-radius:8px;background:#33435c;overflow:hidden}
+.giftProgress57 progress::-webkit-progress-bar{background:#33435c;border-radius:8px}
+.giftProgress57 progress::-webkit-progress-value{background:#caff39;border-radius:8px}
+.giftProgress57 progress::-moz-progress-bar{background:#caff39;border-radius:8px}
+.giftProgress57 button{min-height:44px;border:0;background:#caff39;color:#122014;border-radius:10px;padding:9px 7px}
+.giftProgress57 button:disabled{background:#27364b;color:#cad5e7}
+.giftProgress57 small{font-size:11px;color:#c5d5e7;text-align:center}
+@layer leura56 {
+ @media(max-width:600px){
+  #home #arenaOnline #supplyItems .hero42{min-height:clamp(142px,38vw,210px)!important}
+ }
+}

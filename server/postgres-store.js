@@ -503,6 +503,17 @@ async function grantLeague(id){return tx(async ()=>{
       return {ok:true,reward,gifts:Gifts56.status(u.stats,at)};
     });
   }
+  async function claimAllSeasonGifts(id,key,at=Date.now()){
+    return idempotent(id,key,{action:'season_gift_all57'},async ()=>{
+      await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+      const u=await user(id),result=Gifts56.claimAll(u.stats,at);
+      if(result.rewards.length){
+        await db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(result.layrs,JSON.stringify(u.stats),id);
+        await audit(id,'season_gift_all57',Gifts56.ID,result);
+      }
+      return {ok:true,...result,gifts:Gifts56.status(u.stats,at)};
+    });
+  }
   async function getSeasonPass(id,at=Date.now()){
     const u=await user(id);if(!u)fail(404,'Игрок не найден.');
     const records=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=? AND created_at<?')
@@ -692,7 +703,7 @@ async function grantLeague(id){return tx(async ()=>{
     finishMatch,
     history,
     boxHistory,
-    claimSeasonGift,getSeasonPass,
+    claimSeasonGift,claimAllSeasonGifts,getSeasonPass,
     claimSeasonLevel,
     claimSeasonTask,
     getMissions,

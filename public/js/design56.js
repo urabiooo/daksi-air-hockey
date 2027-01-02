@@ -17,8 +17,13 @@
  }
  function render(){
   if(!data)return;
+  const scroll=gifts.scrollTop;
   const d=data,canBuy=d.active&&!d.pass&&payAllowed();
-  content.innerHTML='<section class="giftHero56"><small>СЕЗОН 01 · ДО '+date(d.endAt).toUpperCase()+'</small><h3>Полярная ночь</h3><p>День '+d.day+' из '+d.count+' · подарки открываются каждый день</p><button id="buyPass56" '+(canBuy?'':'disabled')+'>'+(d.pass?'Пропуск активен ✓':d.active?'Приобрести за 1 ⭐':'Сезон завершён')+'</button>'+(!d.pass&&d.active&&!canBuy?'<p>Оплата пока недоступна. Бесплатные подарки остаются доступны.</p>':'')+'</section><div class="giftNav56"><button data-gift-route56="league">Дорога лиг ›</button><button data-gift-route56="xp">Путь побед и задания ›</button></div><div class="giftHeads56"><span>Бесплатно</span><span></span><span>С пропуском</span></div><button class="giftFocus56" data-gift-today56>К сегодняшнему дню ↓</button><div class="giftList56">'+d.days.map(day=>'<div class="giftRow56 '+(day.day===d.day?'today':'')+'" data-row56="'+day.day+'">'+card(day.free,'free',day.day)+'<div class="giftDay56"><b>'+day.day+'</b>день</div>'+card(day.premium,'premium',day.day)+'</div>').join('')+'</div>';
+  const available=d.days.flatMap(day=>['free','premium'].filter(t=>day[t].unlocked&&!day[t].claimed).map(t=>({day:day.day,...day[t]})));
+  const received=d.days.filter(day=>day.free.claimed).length;
+  const progress='<div class="giftProgress57"><div><b>Бесплатная дорога</b><span>'+received+' / '+d.count+'</span></div><progress max="'+d.count+'" value="'+received+'"></progress><button data-gift-all57 '+(!available.length||busy?'disabled':'')+'>'+(available.length?'Забрать доступное · '+available.length:'Все доступные подарки получены')+'</button>'+(available.length?'<small>'+available.filter(r=>r.kind==='layrs').reduce((n,r)=>n+r.amount,0)+' лэйров · '+available.filter(r=>r.kind==='fragments').reduce((n,r)=>n+r.amount,0)+' фрагм.</small>':'')+'</div>';
+  content.innerHTML='<section class="giftHero56"><small>СЕЗОН 01 · ДО '+date(d.endAt).toUpperCase()+'</small><h3>Полярная ночь</h3><p>День '+d.day+' из '+d.count+' · подарки открываются каждый день</p><button id="buyPass56" '+(canBuy?'':'disabled')+'>'+(d.pass?'Пропуск активен ✓':d.active?'Приобрести за 1 ⭐':'Сезон завершён')+'</button>'+(!d.pass&&d.active&&!canBuy?'<p>Оплата пока недоступна. Бесплатные подарки остаются доступны.</p>':'')+'</section>'+progress+'<div class="giftNav56"><button data-gift-route56="league">Дорога лиг ›</button><button data-gift-route56="xp">Путь побед и задания ›</button></div><div class="giftHeads56"><span>Бесплатно</span><span></span><span>С пропуском</span></div><button class="giftFocus56" data-gift-today56>К сегодняшнему дню ↓</button><div class="giftList56">'+d.days.map(day=>'<div class="giftRow56 '+(day.day===d.day?'today':'')+'" data-row56="'+day.day+'">'+card(day.free,'free',day.day)+'<div class="giftDay56"><b>'+day.day+'</b>день</div>'+card(day.premium,'premium',day.day)+'</div>').join('')+'</div>';
+  gifts.scrollTop=scroll;
  }
  async function read(){
   const n=++epoch;content.innerHTML='<p style="padding:18px">Загружаем подарки…</p>';
@@ -55,6 +60,17 @@
   if(b.dataset.giftRoute56){gifts.close();if(b.dataset.giftRoute56==='xp')$('#hall55').onclick?.();else document.querySelector('.arena-nav [data-view=rating]')?.click();return}
   if(b.hasAttribute('data-gift-today56')){gifts.querySelector('.today')?.scrollIntoView({block:'center'});return}
   if(b.id==='buyPass56'){void buy();return}
+  if(b.hasAttribute('data-gift-all57')){
+   if(busy||!data)return;
+   busy=true;for(const btn of content.querySelectorAll('[data-claim56], [data-gift-all57], #buyPass56'))btn.disabled=true;
+   try{
+    const r=await api.request('/api/season-gifts/claim-all',{method:'POST',body:{},headers:{'Idempotency-Key':crypto.randomUUID()}});
+    if(gifts.open){data=r.gifts;note.textContent=r.rewards.length?'Получено: '+r.layrs+' лэйров · '+r.fragments+' фрагм.':'Все доступные подарки уже получены.';}
+    arena.onReward();await api.refresh().catch(()=>{});
+   }catch(e){if(gifts.open){note.textContent=e.message;await read()}}
+   finally{busy=false;if(gifts.open&&data)render()}
+   return;
+  }
   if(!b.dataset.claim56||busy||!data)return;
   busy=true;b.disabled=true;
   try{
@@ -62,7 +78,7 @@
    const r=await api.request('/api/season-gifts/claim',{method:'POST',body:{day,track},headers:{'Idempotency-Key':['gift56',data.id,u.id,day,track].join(':')}});
    data=r.gifts;render();note.textContent='Подарок получен ✓';arena.onReward();await api.refresh().catch(()=>{});
   }catch(e){note.textContent=e.message;await read()}
-  finally{busy=false;if(b.isConnected)b.disabled=false}
+  finally{busy=false;if(gifts.open&&data)render();if(b.isConnected)b.disabled=false}
  });
  gifts.addEventListener('close',()=>{if(gifts.open)return;epoch++;if(!document.querySelector('dialog[open]'))arena.restoreBack()});
  document.addEventListener('click',e=>{

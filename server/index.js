@@ -480,6 +480,7 @@ function createApp(options = {}) {
           if (route === '/api/boxes/showcase') return json(res,200,await store.buyShowcase(u.id,b.box_id,key,{day:b.day,item_id:b.item_id,price:b.expected_price}));
           if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true,b.promo_only===true));
           if (route === '/api/missions/claim') return json(res,200,await store.claimMission(u.id,b.mission_id,key));
+          if (route === '/api/season-gifts/claim-all') return json(res,200,await store.claimAllSeasonGifts(u.id,key));
           if (route === '/api/season-gifts/claim') return json(res,200,await store.claimSeasonGift(u.id,b.day,b.track,key));
           if (route === '/api/season-pass/claim') return json(res,200,await store.claimSeasonLevel(u.id,b.level,key));
           if (route === '/api/season-pass/task') return json(res,200,await store.claimSeasonTask(u.id,b.task_id,key));

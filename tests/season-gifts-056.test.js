@@ -37,3 +37,28 @@ for(const [name,create] of [['SQLite',()=>createStore(':memory:')],['Postgres',(
   assert.equal((await s.user(id)).balance,initial+r.reward.amount+premium.reward.amount);
  }finally{await s.close()}
 });
+for(const [name,create] of [['SQLite',()=>createStore(':memory:')],['Postgres',()=>createPostgresStore({pool:poolFor(new PGlite()),exclusive:false})]])test(name+' bulk awards only unlocked rewards, never double pays or unlocks premium',async()=>{
+ const s=await create();try{
+  const id='gift57-user';await s.createUser({id,telegramId:'5550157',dev:false,name:'QA'});
+  const initial=(await s.user(id)).balance;
+  const single=await s.claimSeasonGift(id,1,'free','gift57-single',at);
+  const batch=await s.claimAllSeasonGifts(id,'gift57-batch1',at);
+  assert.equal(batch.rewards.length,6);
+  assert(batch.rewards.every(r=>r.track==='free'&&r.day<=7&&r.day!==1));
+  assert.equal(batch.fragments,8);
+  const after=await s.user(id);
+  assert.equal(after.balance,initial+single.reward.amount+batch.layrs);
+  assert.equal(after.stats.fragments,8);
+  assert.equal((await s.claimAllSeasonGifts(id,'gift57-batch1',at)).duplicate_request,true);
+  assert.equal((await s.claimAllSeasonGifts(id,'gift57-batch2',at)).rewards.length,0);
+  assert.equal((await s.user(id)).balance,after.balance);
+  const invoice=await s.createInvoice(after,'gift57-invoice',{action:'season-pass',season:Pass.ID},{kind:'season-pass',season:Pass.ID,pack:{stars:1,chips:0}});
+  const order=await s.db.prepare('SELECT * FROM invoices WHERE id=?').get(invoice.id);
+  await s.settlePayment(order,{chargeId:'qa-gift57-charge'});
+  const premium=await s.claimAllSeasonGifts(id,'gift57-batch3',at);
+  assert.equal(premium.rewards.length,7);
+  assert(premium.rewards.every(r=>r.track==='premium'&&r.day<=7));
+  assert.equal((await s.user(id)).stats.fragments,26);
+  assert.equal((await s.claimAllSeasonGifts(id,'gift57-expired',Pass.CLAIM_END)).rewards.length,0);
+ }finally{await s.close()}
+});
