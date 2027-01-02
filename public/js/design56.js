@@ -64,7 +64,7 @@
   }catch(e){note.textContent=e.message;await read()}
   finally{busy=false;if(b.isConnected)b.disabled=false}
  });
- gifts.addEventListener('close',()=>{epoch++;arena.restoreBack()});
+ gifts.addEventListener('close',()=>{if(gifts.open)return;epoch++;if(!document.querySelector('dialog[open]'))arena.restoreBack()});
  document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='hall55'||b.hasAttribute('data-season56')){e.preventDefault();e.stopImmediatePropagation();openGifts()}
