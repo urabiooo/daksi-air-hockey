@@ -38,3 +38,13 @@ test('Shared bot leaves unrelated launches and newer menus untouched',async()=>{
  assert.deepEqual((await probe(old,'different_bot')).writes,[]);
  assert.deepEqual((await probe(old,'test_daksi_bot','https://other.example')).writes,[]);
 });
+test('Classic roadmap release can replace the exact 0.57.0 launch only, preserving a shared webhook',async()=>{
+ const btn=v=>({type:'web_app',text:'LEURA 0.57 · ИГРАТЬ',web_app:{url:url+'/?launch=telegram&v='+v}});
+ const expected=menuButton(url);
+ if(!expected.web_app.url.endsWith('v=0.54.1'))return;
+ const {writes,health}=await probe(btn('0.57.0'));
+ assert.deepEqual(writes,[{method:'setChatMenuButton',body:{menu_button:expected}}]);
+ assert.equal(health.bot_menu.status,'confirmed');
+ for(const other of [btn('0.57.1'),{...btn('0.57.0'),text:'Custom'},btn('0.57.0&room=1')])
+  assert.deepEqual((await probe(other)).writes,[]);
+});

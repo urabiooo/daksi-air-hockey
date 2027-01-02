@@ -12,6 +12,8 @@ function olderLaunch(actual,expected){
   if(actual.text!=='LEURA '+from.split('.').slice(0,2).join('.')+' · ИГРАТЬ')return false;
   old.searchParams.set('v',to);
   if(old.href!==target.href)return false;
+  // Authorized return to the classic arena. Only this exact LEURA release pair.
+  if(from==="0.57.0"&&to==="0.54.1")return true;
   const next=to.split('.').map(Number);
   for(const [i,n] of from.split('.').map(Number).entries()){
     if(n!==next[i])return n<next[i];
