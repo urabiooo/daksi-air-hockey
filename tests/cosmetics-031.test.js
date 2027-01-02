@@ -43,7 +43,7 @@ test('archived environmental purchases cannot be equipped but remain in account 
   assert.equal(s.user(id).equipped.puck,user.equipped.puck);
  }finally{s.close();}
 });
-test('visible LEURA interface has no environment category and keeps five navigation buttons',()=>{
+test('visible LEURA interface has no environment category and groups navigation into four primary sections',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../public/index.html'),'utf8');
  assert(!html.includes('data-shop-filter="surround"'));
  assert(!html.includes('data-gear-filter="surround"'));
@@ -51,8 +51,11 @@ test('visible LEURA interface has no environment category and keeps five navigat
  assert(!html.includes('<option value="surround"'));
  assert(!/Окружение/.test(html));
  const nav=html.match(/<nav class="arena-nav"[\s\S]*?<\/nav>/)[0];
- assert.equal((nav.match(/<button/g)||[]).length,5);
- let pos=-1;for(const label of ['Магазин','Рынок','Арена','Вещи','Кейсы']){const at=nav.indexOf(label);assert(at>pos);pos=at;}
+ assert.equal((nav.match(/<button/g)||[]).length,4);
+ let pos=-1;for(const label of ['Арена','Вещи','Магазин','Путь']){const at=nav.indexOf(label);assert(at>pos);pos=at;}
  assert(html.includes('data-view="profile"'));
+ assert(html.includes('data-supply="market"'));
+ assert(html.includes('data-supply="cases"'));
  assert(html.includes('style-cosmetics-031.css'));
 });
+

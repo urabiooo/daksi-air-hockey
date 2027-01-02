@@ -1,4 +1,5 @@
 'use strict';
+const Gifts56=require('./season-gifts');
 const Showcase=require('./window-offer');
 const Club=require('./club-economy');
 
@@ -492,6 +493,16 @@ async function grantLeague(id){return tx(async ()=>{
   });}
 
 
+  async function claimSeasonGift(id,day,track,key,at=Date.now()){
+    return idempotent(id,key,{action:'season_gift56',day,track},async()=>{
+      await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(id);
+      const u=await user(id),reward=Gifts56.claim(u.stats,day,track,at);
+      if(!reward)fail(409,'Подарок ещё закрыт или уже получен.','gift_unavailable');
+      await db.prepare('UPDATE users SET balance=balance+?,stats=? WHERE id=?').run(reward.kind==='layrs'?reward.amount:0,JSON.stringify(u.stats),id);
+      await audit(id,'season_gift56',String(day),{track,reward});
+      return {ok:true,reward,gifts:Gifts56.status(u.stats,at)};
+    });
+  }
   async function getSeasonPass(id,at=Date.now()){
     const u=await user(id);if(!u)fail(404,'Игрок не найден.');
     const records=(await db.prepare('SELECT data FROM history WHERE user_id=? AND created_at>=? AND created_at<?')
@@ -596,6 +607,12 @@ async function grantLeague(id){return tx(async ()=>{
       const tg = require('./telegram.js'),
         order = await db.prepare('SELECT * FROM invoices WHERE payload=?').get(q.invoice_payload);
       if (!order || (await user(order.user_id))?.banned || order.status === 'paid' || Date.now() - order.created_at > 900000) fail(409, 'Счёт истёк или уже оплачен.');
+      if(order.product&&JSON.parse(order.product).kind==='season-pass'){
+        await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(order.user_id);
+        if(Gifts56.state((await user(order.user_id)).stats).pass||!Gifts56.status({},Date.now()).active)fail(409,'Пропуск уже активен или сезон завершён.');
+        const other=await db.prepare("SELECT i.id FROM invoices i JOIN audit a ON a.target=i.id AND a.action='checkout' WHERE i.user_id=? AND i.id<>? AND i.status='pending' AND i.product LIKE ?").get(order.user_id,order.id,'%"kind":"season-pass"%');
+        if(other)fail(409,'Подождите завершения предыдущего платежа.');
+      }
       tg.validatePreCheckout(q, {
         payload: order.payload,
         telegramId: order.telegram_id,
@@ -628,7 +645,12 @@ async function grantLeague(id){return tx(async ()=>{
         currency: 'XTR',
         spent: order.stars,
         order_id: order.id
-      });else {
+      });else if(product.kind==='season-pass'){
+        await db.prepare('SELECT id FROM users WHERE id=? FOR UPDATE').get(order.user_id);
+        const u=await user(order.user_id);Gifts56.activate(u.stats,product.season);
+        await db.prepare('UPDATE users SET stats=? WHERE id=?').run(JSON.stringify(u.stats),order.user_id);
+        fulfillment={kind:'season-pass',season:product.season};
+      }else {
         await db.prepare('UPDATE users SET balance=balance+? WHERE id=?').run(order.chips, order.user_id);
         fulfillment = {
           kind: 'layrs',
@@ -670,7 +692,7 @@ async function grantLeague(id){return tx(async ()=>{
     finishMatch,
     history,
     boxHistory,
-    getSeasonPass,
+    claimSeasonGift,getSeasonPass,
     claimSeasonLevel,
     claimSeasonTask,
     getMissions,
@@ -688,3 +710,4 @@ async function grantLeague(id){return tx(async ()=>{
 module.exports = {
   createPostgresStore
 };
+

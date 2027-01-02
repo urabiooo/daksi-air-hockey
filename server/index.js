@@ -33,6 +33,7 @@ const Activity = require('./match-activity');
 const {snapshotEncoder} = require('../public/js/client_helpers');
 const Cup = require('./cup');
 const Missions = require('./missions');
+const Gifts56=require('./season-gifts');
 const VERSION = require('../package.json').version;
 const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
 function json(res, status, data) {
@@ -412,6 +413,7 @@ function createApp(options = {}) {
           const challengeRead=/^\/api\/challenges\/([a-f0-9]{32})$/.exec(route);
           if(challengeRead)return json(res,200,await store.getChallenge(challengeRead[1],u.dev));
           if (route === '/api/missions') return json(res,200,await store.getMissions(u.id));
+          if (route === '/api/season-gifts') return json(res,200,Gifts56.status(u.stats));
           if (route === '/api/season-pass') return json(res,200,await store.getSeasonPass(u.id));
           if(route==='/api/admin/season'){if(!admin(u))fail(403,'Нужны права администратора.');return json(res,200,{config:await loadSeason(),items:CATALOG,boxes:BOXES});}
           if (route === '/api/admin/users') {
@@ -478,6 +480,7 @@ function createApp(options = {}) {
           if (route === '/api/boxes/showcase') return json(res,200,await store.buyShowcase(u.id,b.box_id,key,{day:b.day,item_id:b.item_id,price:b.expected_price}));
           if (route === '/api/boxes/open') return json(res, 200, await store.openBox(u.id, b.box_id, key,b.use_inventory===true,b.promo_only===true));
           if (route === '/api/missions/claim') return json(res,200,await store.claimMission(u.id,b.mission_id,key));
+          if (route === '/api/season-gifts/claim') return json(res,200,await store.claimSeasonGift(u.id,b.day,b.track,key));
           if (route === '/api/season-pass/claim') return json(res,200,await store.claimSeasonLevel(u.id,b.level,key));
           if (route === '/api/season-pass/task') return json(res,200,await store.claimSeasonTask(u.id,b.task_id,key));
           if (route === '/api/collection/craft') return json(res,200,await store.craftItem(u.id,b.item_id,key));
@@ -561,18 +564,20 @@ function createApp(options = {}) {
   async function invoice(req, res, u, b, key) {
     if (!paymentsEnabled) fail(403, 'Реальные платежи выключены владельцем.', 'payments_disabled');
     if (u.dev || !u.telegram_id) fail(403, 'Покупки Stars доступны только подтверждённому Telegram-аккаунту.');
-    if (!!b.box_id === !!b.pack_id) fail(400, 'Выбери один товар.');
+    const pass=b.season_pass===Gifts56.ID;
+    if (Number(!!b.box_id)+Number(!!b.pack_id)+Number(pass)!==1) fail(400, 'Выбери один товар.');
+    if(pass&&(!Gifts56.status(u.stats).active||Gifts56.state(u.stats).pass))fail(409,'Пропуск уже активен или сезон завершён.');
     const box = BOXES.find(p => p.id === b.box_id),
       pack = packs.find(p => p.id === b.pack_id);
-    if (!box && !pack) fail(404, 'Товар не найден.');
-    const product = box ? {
+    if (!box && !pack && !pass) fail(404, 'Товар не найден.');
+    const product = pass?{kind:'season-pass',season:Gifts56.ID,pack:{stars:1,chips:0}}:box ? {
       kind: 'box',
       box
     } : {
       kind: 'layrs',
       pack
     };
-    const signature = box ? {
+    const signature = pass?{action:'season-pass',season:Gifts56.ID}:box ? {
       action: 'invoice_box',
       box_id: box.id
     } : {
@@ -603,8 +608,8 @@ function createApp(options = {}) {
     const saved = order.product ? JSON.parse(order.product) : {
       kind: 'layrs'
     };
-    const title = saved.kind === 'box' ? 'LEURA · ' + saved.box.name : 'LEURA · лэйры';
-    const description = saved.kind === 'box' ? 'Один случайный косметический предмет. Вероятности в приложении. Дубликат: 25% цены предмета в лэйрах.' : `${order.chips} лэйров для косметики`;
+    const title = saved.kind==='season-pass'?'LEURA · Полярная ночь':saved.kind === 'box' ? 'LEURA · ' + saved.box.name : 'LEURA · лэйры';
+    const description = saved.kind==='season-pass'?'Дополнительная дорожка ежедневных фиксированных наград текущего сезона.':saved.kind === 'box' ? 'Один случайный косметический предмет. Вероятности в приложении. Дубликат: 25% цены предмета в лэйрах.' : `${order.chips} лэйров для косметики`;
     let invoiceUrl = order.url;
     if (!invoiceUrl) {
       invoiceUrl = await callTelegram(token, 'createInvoiceLink', {
@@ -614,7 +619,7 @@ function createApp(options = {}) {
         provider_token: '',
         currency: 'XTR',
         prices: [{
-          label: saved.kind === 'box' ? '1 открытие' : `${order.chips} лэйров`,
+          label: saved.kind==='season-pass'?'Сезонный пропуск':saved.kind === 'box' ? '1 открытие' : `${order.chips} лэйров`,
           amount: order.stars
         }]
       });
@@ -1252,3 +1257,4 @@ module.exports = {
   createApp,
   VERSION
 };
+

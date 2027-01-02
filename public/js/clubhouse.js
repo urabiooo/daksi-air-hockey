@@ -17,7 +17,7 @@
     const active=cases?'cases':online&&$('#arenaOnline').dataset.supply==='market'?'market':online?'shop':!$('#arenaCollection').hidden?'collection':
       ['lobby','shop','rating','profile'].find(k=>!$('#arena'+k[0].toUpperCase()+k.slice(1)).hidden);
     for(const b of all('.arena-nav .nav-link')){
-      const selected=(b.dataset.view||b.dataset.openSection)===active;
+      const selected=(b.dataset.view||b.dataset.openSection)===(['cases','market'].includes(active)?'shop':active);
       b.classList.toggle('active',selected);b.classList.toggle('selected',selected);
       if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
     }
@@ -263,3 +263,4 @@
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user()){refresh();if(!$('#arenaOnline').hidden&&!$('#supplyCases').hidden)api.renderShop()}});
  refresh();
 })();
+
